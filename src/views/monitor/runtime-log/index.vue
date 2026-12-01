@@ -59,7 +59,11 @@
     </div>
 
     <el-table v-loading="loading" :data="logList" border stripe>
-      <el-table-column label="时间" prop="timestamp" width="180" />
+      <el-table-column label="时间" width="180">
+        <template #default="{ row }">
+          {{ formatLogDatetime(row, 'millisecond') }}
+        </template>
+      </el-table-column>
       <el-table-column label="级别" prop="level" width="80">
         <template #default="{ row }">
           <el-tag :type="getLevelType(row.level)" size="small">{{ row.level }}</el-tag>
@@ -79,7 +83,7 @@
   <!-- 详情对话框 -->
   <el-dialog v-model="dialogVisible" title="日志详情" width="800px">
     <el-descriptions :column="1" border>
-      <el-descriptions-item label="时间">{{ currentLog.timestamp }}</el-descriptions-item>
+      <el-descriptions-item label="时间">{{ formatLogDatetime(currentLog, 'millisecond') }}</el-descriptions-item>
       <el-descriptions-item label="级别">{{ currentLog.level }}</el-descriptions-item>
       <el-descriptions-item label="Logger">{{ currentLog.logger }}</el-descriptions-item>
       <el-descriptions-item label="线程">{{ currentLog.thread }}</el-descriptions-item>
@@ -101,7 +105,7 @@
  */
 import { onMounted, reactive, ref } from 'vue'
 import { Refresh, Search } from '@element-plus/icons-vue'
-import { countRuntimeLogs, queryRuntimeLogs, type RuntimeLog } from '@/api/log'
+import { countRuntimeLogs, formatLogDatetime, queryRuntimeLogs, type RuntimeLog } from '@/api/log'
 import { showError } from '@/utils/request'
 
 /** ========== 查询状态 ========== */

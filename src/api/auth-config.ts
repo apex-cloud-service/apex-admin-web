@@ -6,8 +6,8 @@
  * 
  * 后端接口（OAuth2 客户端与权限码的读/写前缀不同，注意区分）：
  * - GET/PUT /admin-api/v1/auth/config/jwt - JWT Token 配置
- * - GET /admin-api/v1/auth/config/oauth2/clients - OAuth2 客户端列表（读）
- * - POST/PUT/DELETE /admin-api/v1/oauth2/clients[/{id}] - OAuth2 客户端创建/更新/删除（写）
+ * - OAuth2 客户端端点已随 system V92 退役（apex.features.system-oauth2-endpoints 默认 false）；
+ *   保留的封装仅供临时恢复该开关的环境使用，新代码改用 /api/v1/open-apps
  * - GET /admin-api/v1/auth/config/permissions - 权限码列表（读，全量裸数组）
  * - POST /admin-api/v1/auth/config/permissions/sync - 权限码同步（从代码注解扫描）
  * - POST/DELETE /api/v1/auth/permissions（更新走 POST /update 子路径）- 权限码创建/更新/删除（写）
@@ -197,7 +197,10 @@ export function testJwtConfig(options?: { expiresIn?: number; payload?: Record<s
 }
 
 /**
- * 查询 OAuth2 客户端列表
+ * 查询 OAuth2 客户端列表。
+ *
+ * @deprecated system 库 oauth2_* 表已由 V92 退役，该端点默认返回 404；
+ *     开放应用请改用 {@link listOpenApps}（/api/v1/open-apps）。
  * @returns OAuth2 客户端列表
  */
 export function listOAuth2Clients(): Promise<OAuth2ClientConfig[]> {
@@ -206,6 +209,8 @@ export function listOAuth2Clients(): Promise<OAuth2ClientConfig[]> {
 
 /**
  * 创建 OAuth2 客户端。
+ *
+ * @deprecated 同 {@link listOAuth2Clients}；写端点同属受开关保护的路由组，默认不注册。
  * @param payload 客户端配置；PKCE、授权确认须显式为 boolean，三种 TTL 须为正安全整数
  * @returns 请求完成的 Promise，不返回客户端记录
  * @throws Error 设置缺失/无效，或公共授权码客户端未启用 PKCE；不发送请求
@@ -217,6 +222,8 @@ export async function createOAuth2Client(payload: Omit<OAuth2ClientConfig, 'id' 
 
 /**
  * 更新 OAuth2 客户端配置。
+ *
+ * @deprecated 同 {@link listOAuth2Clients}；写端点同属受开关保护的路由组，默认不注册。
  * @param id 客户端 ID
  * @param payload 客户端配置；必须显式提供 PKCE、授权确认及三种正安全整数 TTL
  * @returns 请求完成的 Promise，不返回客户端记录
@@ -228,7 +235,9 @@ export async function updateOAuth2Client(id: string, payload: Omit<OAuth2ClientC
 }
 
 /**
- * 删除 OAuth2 客户端
+ * 删除 OAuth2 客户端。
+ *
+ * @deprecated 同 {@link listOAuth2Clients}；写端点同属受开关保护的路由组，默认不注册。
  * @param id 客户端 ID
  */
 export function deleteOAuth2Client(id: string): Promise<void> {

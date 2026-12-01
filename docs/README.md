@@ -1,5 +1,7 @@
 # Apex Admin Web 文档中心
 
+- [FE-035 日期时间改造记录](records/2026-12-01-fe035-datetime-contract.md) — 变更、验证与发布边界。
+
 欢迎来到 Apex Scaffold 管理后台前端项目的文档中心。本文档提供完整的开发指南、功能说明和参考资料。
 
 ## 📚 文档导航
@@ -12,6 +14,8 @@
 - [更新日志](../CHANGELOG.md) - 版本变更记录
 
 ### 本次联调
+
+- [FE-035 日期时间响应兼容迁移](specs/2026-12-01-fe035-datetime-contract.md) — 新增 `datetime`，兼容旧消费者。
 
 - [2026-11-17 联调契约修复方案](specs/2026-11-17-integration-contract-repair.md) — FE-026，日期/数组分页/状态契约及验证边界。
 - [2026-11-18 前后端全量联调方案](specs/2026-11-18-fullstack-integration.md) — FE-029 / BE-043，Podman Compose 联调环境、全量 API 对照和缺陷闭环。

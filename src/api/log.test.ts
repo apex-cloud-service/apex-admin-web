@@ -14,7 +14,22 @@ const request = vi.hoisted(() => ({
 
 vi.mock('@/utils/request', () => request)
 
-import { countRuntimeLogs, queryBusinessLogs, queryRuntimeLogs } from './log'
+import { countRuntimeLogs, formatLogDatetime, queryBusinessLogs, queryRuntimeLogs } from './log'
+
+describe('日志时间展示', () => {
+  it('优先使用 datetime，按原口径展示本地午夜及毫秒', () => {
+    const log = { datetime: '2026-12-01T00:00:00.123', timestamp: '2026-11-30 16:00:00.000' }
+    expect(formatLogDatetime(log, 'millisecond')).toBe('2026-12-01 00:00:00.123')
+    expect(formatLogDatetime(log, 'second')).toBe('2026-12-01 00:00:00')
+  })
+
+  it('旧响应、空值和仅含 datetime 的响应仍可显示', () => {
+    expect(formatLogDatetime({ datetime: null, timestamp: '2026-11-30 23:59:59.999' }, 'millisecond'))
+      .toBe('2026-11-30 23:59:59.999')
+    expect(formatLogDatetime({ datetime: '2026-12-01T00:00:00' }, 'second')).toBe('2026-12-01 00:00:00')
+    expect(formatLogDatetime({}, 'second')).toBe('-')
+  })
+})
 
 describe('日志查询 API', () => {
   beforeEach(() => vi.clearAllMocks())

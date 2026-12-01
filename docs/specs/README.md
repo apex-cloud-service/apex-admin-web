@@ -8,6 +8,7 @@
 
 | 方案 | 状态 | 说明 |
 | --- | --- | --- |
+| [FE-035 日期时间响应兼容迁移](2026-12-01-fe035-datetime-contract.md) | 已通过规格评审 | 日志、会话和监控响应过渡 |
 | [2026-11-17-integration-contract-repair.md](2026-11-17-integration-contract-repair.md) | 已实施（FE-026） | 真实联调既有改动补记及后续日期/分页修复边界；非事前审批 |
 | [2026-11-18-fullstack-integration.md](2026-11-18-fullstack-integration.md) | 执行中（FE-029 / BE-043） | 全量 API 对照、Podman Compose 真实联调及前后端缺陷闭环 |
 | [2026-11-23-frontend-resilience-ddd-release.md](2026-11-23-frontend-resilience-ddd-release.md) | Wave A 已复验，后续波次待规划（FE-030） | 前端领域边界、性能韧性与静态资源发布能力分波次评审 |

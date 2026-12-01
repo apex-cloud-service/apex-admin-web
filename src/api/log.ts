@@ -10,6 +10,7 @@ import type { PageResponse } from '@/types'
  * 运行时日志
  */
 export interface RuntimeLog {
+  datetime?: string | null
   timestamp: string
   level: string
   logger: string
@@ -27,6 +28,7 @@ export interface RuntimeLog {
 export interface BusinessLog {
   id: string
   logType: string
+  datetime?: string | null
   timestamp: string
   username: string
   module: string
@@ -91,3 +93,12 @@ export function queryBusinessLogs(params: BusinessLogQuery): Promise<PageRespons
   return get<PageResponse<BusinessLog>>('/admin-api/v1/logs/business', params as unknown as Record<string, unknown>)
 }
 
+export function formatLogDatetime(
+  log: { datetime?: string | null; timestamp?: string | null },
+  precision: 'second' | 'millisecond',
+): string {
+  const datetime = log.datetime || log.timestamp
+  if (!datetime) return '-'
+  const display = datetime.replace('T', ' ')
+  return precision === 'second' ? display.slice(0, 19) : display
+}

@@ -1,13 +1,12 @@
 <!--
   认证配置页面
   ------------------------------------------------------------------
-  功能：JWT 配置（密钥轮换与连接测试）、OAuth2 客户端管理、权限码管理与
+  功能：JWT 配置（密钥轮换与连接测试）、OAuth2 客户端迁移提示、权限码管理与
   同步、在线用户/会话管理（强制与批量下线）、会话配置、安全策略、
   登录尝试记录查询（无解锁账号能力）
 
   权限要求（与 v-permission 实际值一致）：
     - system:auth:config:jwt:edit - 更新/测试 JWT 配置
-    - system:auth:oauth2:create / :edit / :delete - OAuth2 客户端管理
     - system:auth:config:permission:sync - 权限码同步
     - system:auth:permission:create / :edit / :delete - 权限码管理
     - staff:session:revoke - 强制/批量下线
@@ -69,29 +68,15 @@
         <el-card>
           <template #header>
             <div class="card-header">
-              <span>OAuth2 客户端配置</span>
-              <el-button type="primary" @click="handleAddOAuth2Client" v-permission="PERMISSIONS.system.auth_oauth2_create">
-                <el-icon><Plus /></el-icon>
-                新增客户端
-              </el-button>
+              <span>OAuth2 客户端配置（已迁移）</span>
             </div>
           </template>
-          <el-table :data="oauth2Clients" border stripe v-loading="oauth2Loading">
-            <el-table-column prop="clientName" label="客户端名称" width="120" />
-            <el-table-column prop="clientId" label="客户端ID" min-width="200" />
-            <el-table-column prop="redirectUris" label="回调地址" min-width="200" />
-            <el-table-column prop="scopes" label="授权范围" min-width="150" />
-            <el-table-column label="操作" width="250" fixed="right">
-              <template #default="{ row }">
-                <el-button link type="primary" @click="handleEditOAuth2Client(row)" v-permission="PERMISSIONS.system.auth_oauth2_edit">
-                  编辑
-                </el-button>
-                <el-button link type="danger" @click="handleDeleteOAuth2Client(row)" v-permission="PERMISSIONS.system.auth_oauth2_delete">
-                  删除
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
+          <el-alert
+            type="info"
+            :closable="false"
+            title="OAuth2 客户端已统一由认证中心管理"
+            description="system 库的 oauth2_* 历史表已退役（V92），本页签不再读写。请前往「平台治理 - 开放应用」维护第三方应用；授权服务器端点由认证中心 /oauth2/** 提供。"
+          />
         </el-card>
       </el-tab-pane>
 
@@ -362,48 +347,7 @@
       </el-tab-pane>
     </el-tabs>
 
-    <el-dialog v-model="oauth2DialogVisible" :title="oauth2Form.id ? '编辑OAuth2客户端' : '新增OAuth2客户端'" width="700px">
-      <el-form :model="oauth2Form" :rules="oauth2Rules" ref="oauth2FormRef" label-width="120px">
-        <el-alert v-if="oauth2Form.id" title="当前接口不返回原有安全设置和有效期。保存将替换这些设置，请明确填写；如需保留原值，请先向管理员确认。" type="warning" :closable="false" />
-        <el-form-item label="启用PKCE" prop="requireProofKey">
-          <el-select v-model="oauth2Form.requireProofKey" :disabled="oauth2Form.clientAuthenticationMethods?.includes('none')">
-            <el-option label="启用" :value="true" />
-            <el-option label="关闭" :value="false" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="授权确认" prop="requireAuthorizationConsent">
-          <el-select v-model="oauth2Form.requireAuthorizationConsent" placeholder="请选择">
-            <el-option label="需要" :value="true" />
-            <el-option label="不需要" :value="false" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="访问令牌(秒)" prop="accessTokenTimeToLive">
-          <el-input-number v-model="oauth2Form.accessTokenTimeToLive" :min="1" />
-        </el-form-item>
-        <el-form-item label="刷新令牌(秒)" prop="refreshTokenTimeToLive">
-          <el-input-number v-model="oauth2Form.refreshTokenTimeToLive" :min="1" />
-        </el-form-item>
-        <el-form-item label="授权码(秒)" prop="authorizationCodeTimeToLive">
-          <el-input-number v-model="oauth2Form.authorizationCodeTimeToLive" :min="1" />
-        </el-form-item>
-        <el-form-item label="客户端名称" prop="clientName">
-          <el-input v-model="oauth2Form.clientName" placeholder="请输入客户端名称" />
-        </el-form-item>
-        <el-form-item label="客户端ID" prop="clientId">
-          <el-input v-model="oauth2Form.clientId" :disabled="!!oauth2Form.id" placeholder="请输入客户端ID" />
-        </el-form-item>
-        <el-form-item label="回调地址" prop="redirectUris">
-          <el-select v-model="oauth2Form.redirectUris" multiple filterable allow-create default-first-option />
-        </el-form-item>
-        <el-form-item label="授权范围" prop="scopes">
-          <el-select v-model="oauth2Form.scopes" multiple filterable allow-create default-first-option />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="oauth2DialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitOAuth2Client">确定</el-button>
-      </template>
-    </el-dialog>
+
 
     <el-dialog v-model="permissionDialogVisible" :title="permissionForm.id ? '编辑权限' : '新增权限'" width="600px">
       <el-form :model="permissionForm" :rules="permissionRules" ref="permissionFormRef" label-width="100px">
@@ -491,10 +435,6 @@ import {
   getJwtConfig,
   updateJwtConfig,
   testJwtConfig,
-  listOAuth2Clients,
-  createOAuth2Client,
-  updateOAuth2Client,
-  deleteOAuth2Client,
   listPermissions,
   createPermission,
   updatePermission,
@@ -510,7 +450,6 @@ import {
   updateSecurityPolicy,
   type JwtConfig,
   type JwtTestResult,
-  type OAuth2ClientConfig,
   type Permission,
   type OnlineUser,
   type SessionConfig,
@@ -546,44 +485,6 @@ const jwtRules: FormRules = {
   accessTokenExpiration: [{ required: true, message: '请输入访问令牌过期时间', trigger: 'blur' }],
   refreshTokenExpiration: [{ required: true, message: '请输入刷新令牌过期时间', trigger: 'blur' }],
   refreshWindowSeconds: [{ required: true, message: '请输入刷新窗口', trigger: 'blur' }],
-}
-
-// ==================== OAuth2配置 ====================
-// OAuth2客户端列表加载状态
-const oauth2Loading = ref(false)
-const oauth2Clients = ref<OAuth2ClientConfig[]>([])
-const oauth2DialogVisible = ref(false)
-const oauth2FormRef = ref<FormInstance>()
-// OAuth2客户端表单数据
-const oauth2Form = reactive<Partial<OAuth2ClientConfig>>({
-  clientAuthenticationMethods: ['none'],
-  authorizationGrantTypes: ['authorization_code', 'refresh_token'],
-  requireProofKey: true,
-  requireAuthorizationConsent: true,
-  accessTokenTimeToLive: 3600,
-  refreshTokenTimeToLive: 2592000,
-  authorizationCodeTimeToLive: 300,
-  clientName: '',
-  clientId: '',
-
-
-  redirectUris: [],
-  scopes: [],
-
-})
-
-const oauth2Rules: FormRules = {
-  requireProofKey: [{ required: true, message: '请选择PKCE设置', trigger: 'change' }],
-  requireAuthorizationConsent: [{ required: true, message: '请选择授权确认设置', trigger: 'change' }],
-  accessTokenTimeToLive: [{ required: true, message: '请输入访问令牌有效期', trigger: 'change' }],
-  refreshTokenTimeToLive: [{ required: true, message: '请输入刷新令牌有效期', trigger: 'change' }],
-  authorizationCodeTimeToLive: [{ required: true, message: '请输入授权码有效期', trigger: 'change' }],
-  clientName: [{ required: true, message: '请输入客户端名称', trigger: 'blur' }],
-  clientId: [{ required: true, message: '请输入客户端ID', trigger: 'blur' }],
-
-
-  redirectUris: [{ required: true, message: '请输入回调地址', trigger: 'blur' }],
-  scopes: [{ required: true, message: '请输入授权范围', trigger: 'blur' }],
 }
 
 // ==================== 权限码管理 ====================
@@ -740,88 +641,6 @@ async function handleJwtTest() {
     showError(error, 'JWT 配置测试失败')
   } finally {
     jwtTestLoading.value = false
-  }
-}
-
-/** 加载 OAuth2 客户端列表 */
-async function loadOAuth2Clients() {
-  oauth2Loading.value = true
-  try {
-    oauth2Clients.value = await listOAuth2Clients()
-  } catch (error) {
-    showError(error, '加载OAuth2客户端失败')
-  } finally {
-    oauth2Loading.value = false
-  }
-}
-
-/** 重置表单为默认公共客户端配置（PKCE + 授权码/刷新令牌）并打开新增弹窗 */
-function handleAddOAuth2Client() {
-  Object.assign(oauth2Form, {
-    id: undefined,
-    clientSecret: undefined,
-    postLogoutRedirectUris: [],
-    clientAuthenticationMethods: ['none'],
-    authorizationGrantTypes: ['authorization_code', 'refresh_token'],
-    requireProofKey: true,
-    requireAuthorizationConsent: true,
-    accessTokenTimeToLive: 3600,
-    refreshTokenTimeToLive: 2592000,
-    authorizationCodeTimeToLive: 300,
-    clientName: '',
-    clientId: '',
-    redirectUris: [],
-    scopes: [],
-  })
-  oauth2DialogVisible.value = true
-}
-
-/** 回填所选客户端并打开编辑弹窗（密钥不回显，查询未返回的设置需显式补填） */
-function handleEditOAuth2Client(row: OAuth2ClientConfig) {
-  Object.assign(oauth2Form, {
-    ...row,
-    clientSecret: undefined,
-    requireProofKey: row.clientAuthenticationMethods.includes('none') ? true : undefined,
-    requireAuthorizationConsent: undefined,
-    accessTokenTimeToLive: undefined,
-    refreshTokenTimeToLive: undefined,
-    authorizationCodeTimeToLive: undefined,
-    redirectUris: [...row.redirectUris],
-    scopes: [...row.scopes],
-  })
-  oauth2DialogVisible.value = true
-}
-
-/** 校验并提交 OAuth2 客户端（按有无 id 区分创建/更新），成功后刷新列表 */
-async function submitOAuth2Client() {
-  if (!oauth2FormRef.value) return
-  await oauth2FormRef.value.validate()
-  try {
-    if (oauth2Form.id) {
-      await updateOAuth2Client(oauth2Form.clientId!, oauth2Form as OAuth2ClientConfig)
-      ElMessage.success('更新成功')
-    } else {
-      await createOAuth2Client(oauth2Form as OAuth2ClientConfig)
-      ElMessage.success('创建成功')
-    }
-    oauth2DialogVisible.value = false
-    await loadOAuth2Clients()
-  } catch (error) {
-    showError(error, '操作失败')
-  }
-}
-
-
-/** 确认后删除 OAuth2 客户端并刷新列表 */
-async function handleDeleteOAuth2Client(row: OAuth2ClientConfig) {
-  if (!row.id) return
-  await ElMessageBox.confirm('确认删除该OAuth2客户端?', '提示', { type: 'warning' })
-  try {
-    await deleteOAuth2Client(row.clientId)
-    ElMessage.success('删除成功')
-    await loadOAuth2Clients()
-  } catch (error) {
-    showError(error, '删除失败')
   }
 }
 
@@ -1026,7 +845,6 @@ function resetAttemptQuery() {
 
 onMounted(() => {
   loadJwtConfig()
-  loadOAuth2Clients()
   loadPermissions()
   loadOnlineUsers()
   loadSessionConfig()

@@ -387,6 +387,7 @@ export interface MonitorOverview {
   status: string
   uptimeSeconds: number
   startTime?: string
+  datetime?: string
   timestamp: number
   /** 已使用 JVM 堆内存（字节） */
   heapUsed: number
@@ -429,6 +430,7 @@ export interface MonitorOverview {
 
 /** 系统资源监控（system）：内存/CPU/磁盘/网络/JVM/线程/GC */
 export interface MonitorSystem {
+  datetime?: string
   timestamp: number
   jvm: {
     /** 已使用堆内存（字节） */
@@ -522,6 +524,7 @@ export interface BlockingIoPool {
 
 /** 中间件监控（middleware）：MySQL/Redis/MQ/SkyWalking */
 export interface MonitorMiddleware {
+  datetime?: string
   timestamp: number
   mysql: {
     available: boolean
@@ -568,6 +571,7 @@ export interface TracingStats {
 
 /** 治理监控（governance）：Sentinel 熔断/限流 + 网关流量 */
 export interface MonitorGovernance {
+  datetime?: string
   timestamp: number
   sentinel: {
     enabled: boolean
@@ -658,6 +662,7 @@ export interface PathTraffic {
 
 /** 核心业务监控（business） */
 export interface MonitorBusiness {
+  datetime?: string
   timestamp: number
   metrics: BusinessMetricPoint[]
   trends: BusinessTrend[]
@@ -1571,6 +1576,7 @@ export interface OnlineSession {
 /** 在线用户统计（后端 OnlineStatistics） */
 export interface OnlineStatistics {
   totalOnlineUsers: number
+  datetime?: string
   timestamp?: string
 }
 

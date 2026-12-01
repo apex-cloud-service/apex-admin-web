@@ -28,6 +28,16 @@
 | `/api/mfa/**`、`/api/ip-access-control/**` | 认证中心的 MFA 与 IP 访问控制（参数走 query） | 同 `/api` |
 | `/oauth2/authorize`、`/oauth2/token`、`/oauth2/consent` | OAuth2 标准端点与授权同意提交 | Vite/Nginx 代理 `authorize`、`token`（全方法）与 `consent`（仅 POST 反代，GET 回退 SPA 首页） |
 
+#### OAuth2 客户端端点退役（FE-035 / BE-078）
+
+- `GET /admin-api/v1/auth/config/oauth2/clients` 与 `/admin-api/v1/oauth2/clients[/{id}]` 依赖 system 库 `oauth2_registered_client`，该表已由 V92 收敛删除；`apex.features.system-oauth2-endpoints` 默认 `false`，端点默认不注册。前端 `system/auth` 的「OAuth2配置」页签改为只读迁移提示，`src/api/auth-config.ts` 中相关函数标注 `@deprecated`。
+- 第三方应用改由 `/api/v1/open-apps`（开放平台）维护；OAuth2 授权服务器端点归属认证中心 `/oauth2/**`。
+
+#### 日期时间响应兼容（FE-035）
+
+- `/admin-api/v1/logs/runtime`、`/admin-api/v1/logs/business`、`/auth/v1/sessions/statistics`：新增 `datetime`（ISO 本地时间，无时区），旧 `timestamp` 保持原格式；日志列表和详情优先使用 `datetime`，缺失时回退。运行时日志保留毫秒，业务日志仍按秒展示。
+- 管理监控五类采样快照新增 UTC `datetime`；旧采样 `timestamp` 仍为毫秒，Redis 的 `lastSuccessTimestamp` 仍为秒。日志查询 `startTime/endTime` 仍传 `YYYY-MM-DD HH:mm:ss`，不转 UTC。
+
 ### 1.3 分页口径（三套并存）
 
 | 口径 | 请求 | 响应 | 使用范围 |
