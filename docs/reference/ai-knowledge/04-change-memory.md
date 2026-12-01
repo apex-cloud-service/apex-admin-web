@@ -253,3 +253,4 @@ memory: docs/reference/ai-knowledge/04-change-memory.md#151
 memory: docs/reference/ai-knowledge/04-change-memory.md#152
 | 153 | 2026-12-01 | 代码/迁移/文档 | FE-035 日期时间兼容改造 | 未提交 | 详见 docs/records/2026-12-01-fe035-datetime-contract.md | 限独立工作区，保留旧字段和已应用 Flyway 历史 |
 | 154 | 2026-12-01 | 代码/文档 | FE-035 追加：system/auth「OAuth2配置」页签改为只读迁移提示、移除读写弹窗、auth-config.ts 四函数 @deprecated、新增 e2e/auth-oauth2-retired.spec.ts | 未提交 | 详见 docs/records/2026-12-01-fe035-datetime-contract.md | 配合 BE-078 V92 退役 oauth2_registered_client |
+| 155 | 2026-12-01 | 代码/测试/报告 | FE-034 R5 hotfix：ProTable visibleWhen 空实现修复（模板改用 actionsForRow）、labelOn/labelOff 按行切换、system/config 启停文案恢复；新增 ProTable.spec 3 条；清 open-app 死代码；OAuth2 三常量 @deprecated；reports 刷新为 608/21 | 本条提交 | vitest 70 文件/608 项、E2E 21/21、vue-tsc 通过 | 已在 master，hotfix 提交 159b880 |
