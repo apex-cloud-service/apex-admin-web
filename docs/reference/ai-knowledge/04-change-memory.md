@@ -243,3 +243,6 @@ memory: docs/reference/ai-knowledge/04-change-memory.md#146
 memory: docs/reference/ai-knowledge/04-change-memory.md#147
 | 148 | 2026-11-28 | 治理 | **P2-5 悬置闭环（业主追问触发）**：业主追问 FE-033 遗留的「P2-5 范围补登待主控确认或拆独立补强卡」是否需修复。评估后由业主确认：**补登有效、不拆独立卡**——理由为治理脚本改动与交付同提交（`a79e202`）不可拆分、已经 R5 复核覆盖、方向为收紧无回归、追溯性已在卡/记录/台账三处达成。任务卡 §2 行表述精确化；执行记录按 append-only 追加「P2-5 闭环」小节（不改 §7 表原文） | 未提交（工作区交付） | 涉改仅 `docs/tasks/project-tasks.md`（1 处措辞）与 `docs/records/2026-11-28-docs-reorg-and-diagram-rebuild.md`（追加小节）；零代码改动 | 纯文书闭环；消除「待主控确认」悬置态，FE-033 关闭链路完整收口 |
 memory: docs/reference/ai-knowledge/04-change-memory.md#148
+
+| 153 | 2026-12-01 | 代码/迁移/文档 | FE-035 日期时间兼容改造 | 未提交 | 详见 docs/records/2026-12-01-fe035-datetime-contract.md | 限独立工作区，保留旧字段和已应用 Flyway 历史 |
+| 154 | 2026-12-01 | 代码/文档 | FE-035 追加：system/auth「OAuth2配置」页签改为只读迁移提示、移除读写弹窗、auth-config.ts 四函数 @deprecated、新增 e2e/auth-oauth2-retired.spec.ts | 未提交 | 详见 docs/records/2026-12-01-fe035-datetime-contract.md | 配合 BE-078 V92 退役 oauth2_registered_client |
