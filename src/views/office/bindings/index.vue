@@ -73,7 +73,7 @@
               v-if="row.status === 'PENDING'"
               type="success"
               size="small"
-              v-permission="'office:binding:review'"
+              v-permission="PERMISSIONS.office.binding_review"
               @click="handleApprove(row)"
             >
               批准
@@ -82,7 +82,7 @@
               v-if="row.status === 'PENDING'"
               type="warning"
               size="small"
-              v-permission="'office:binding:review'"
+              v-permission="PERMISSIONS.office.binding_review"
               @click="handleReject(row)"
             >
               拒绝
@@ -91,7 +91,7 @@
               v-if="row.status === 'APPROVED'"
               type="danger"
               size="small"
-              v-permission="'office:binding:unbind'"
+              v-permission="PERMISSIONS.office.binding_unbind"
               @click="handleUnbind(row)"
             >
               解绑
@@ -126,6 +126,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 /**
  * 办公平台绑定审批页逻辑
  * - 按平台+状态查询绑定申请，支持批准/拒绝（PENDING）与解绑（APPROVED）

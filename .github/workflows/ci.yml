@@ -66,5 +66,8 @@ jobs:
       - name: 安装依赖
         run: npm ci
 
+      - name: 校验路由注册表（VIEW_REGISTRY 与 views 目录一致）
+        run: npm run check:registry
+
       - name: 构建
         run: npm run build

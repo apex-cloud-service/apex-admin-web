@@ -49,18 +49,18 @@
               type="primary"
               size="small"
               @click="openEditDialog(platform)"
-              v-permission="'office:app:update'"
+              v-permission="PERMISSIONS.office.app_update"
               v-if="getAppConfig(platform)"
             >
               编辑配置
             </el-button>
-            <el-button type="success" size="small" @click="openCreateDialog(platform)" v-else v-permission="'office:app:create'">
+            <el-button type="success" size="small" @click="openCreateDialog(platform)" v-else v-permission="PERMISSIONS.office.app_create">
               创建配置
             </el-button>
             <el-button
               type="danger"
               size="small"
-              v-permission="'office:app:delete'"
+              v-permission="PERMISSIONS.office.app_delete"
               @click="handleDelete(platform)"
               v-if="getAppConfig(platform)"
             >
@@ -124,6 +124,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 /**
  * 办公平台配置页逻辑
  * - 三平台配置卡片展示 + 创建/编辑/删除（密钥以环境变量引用，不回显明文）

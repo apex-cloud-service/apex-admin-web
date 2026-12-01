@@ -49,7 +49,7 @@
             <el-option label="文件" value="FILE" />
           </el-select>
           <el-button
-            v-permission="'office:document:create'"
+            v-permission="PERMISSIONS.office.document_create"
             type="primary"
             :icon="Plus"
             @click="handleCreate"
@@ -101,13 +101,13 @@
         </el-table-column>
         <el-table-column label="操作" width="220" fixed="right">
           <template #default="{ row }">
-            <el-button v-permission="'office:document:query'" link type="primary" @click="handleView(row)">
+            <el-button v-permission="PERMISSIONS.office.document_query" link type="primary" @click="handleView(row)">
               查看
             </el-button>
-            <el-button v-permission="'office:document:copy'" link type="primary" @click="handleCopy(row)">
+            <el-button v-permission="PERMISSIONS.office.document_copy" link type="primary" @click="handleCopy(row)">
               复制
             </el-button>
-            <el-button v-permission="'office:document:delete'" link type="danger" @click="handleDelete(row)">
+            <el-button v-permission="PERMISSIONS.office.document_delete" link type="danger" @click="handleDelete(row)">
               删除
             </el-button>
           </template>
@@ -220,6 +220,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 /**
  * 办公平台文档操作页逻辑
  * - 数据源为「我的文档」接口（裸数组），平台/类型/关键词筛选与分页在前端完成

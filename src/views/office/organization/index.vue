@@ -37,7 +37,7 @@
               <el-option label="正常" value="ACTIVE" />
               <el-option label="停用" value="INACTIVE" />
             </el-select>
-            <el-button type="primary" @click="openDeptDialog()" v-permission="'office:organization:dept'">新增部门</el-button>
+            <el-button type="primary" @click="openDeptDialog()" v-permission="PERMISSIONS.office.organization_dept">新增部门</el-button>
           </div>
           <el-table
             v-loading="deptLoading"
@@ -58,8 +58,8 @@
             <el-table-column prop="externalId" label="平台侧ID" min-width="140" show-overflow-tooltip />
             <el-table-column label="操作" width="140" fixed="right">
               <template #default="{ row }">
-                <el-button link type="primary" @click.stop="openDeptDialog(row)" v-permission="'office:organization:dept'">编辑</el-button>
-                <el-button link type="danger" @click.stop="handleDeleteDept(row)" v-permission="'office:organization:dept'">删除</el-button>
+                <el-button link type="primary" @click.stop="openDeptDialog(row)" v-permission="PERMISSIONS.office.organization_dept">编辑</el-button>
+                <el-button link type="danger" @click.stop="handleDeleteDept(row)" v-permission="PERMISSIONS.office.organization_dept">删除</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -98,7 +98,7 @@
             </el-table-column>
             <el-table-column label="操作" width="90" fixed="right">
               <template #default="{ row }">
-                <el-button link type="primary" @click="showEmployeeDetail(row)" v-permission="'office:organization:user'">详情</el-button>
+                <el-button link type="primary" @click="showEmployeeDetail(row)" v-permission="PERMISSIONS.office.organization_user">详情</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -173,7 +173,7 @@
               <el-switch v-model="syncForm.fullSync" />
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" :loading="syncing" v-permission="'office:organization:sync'" @click="handleTriggerSync">
+              <el-button type="primary" :loading="syncing" v-permission="PERMISSIONS.office.organization_sync" @click="handleTriggerSync">
                 触发同步
               </el-button>
             </el-form-item>
@@ -193,9 +193,9 @@
               </el-radio-group>
             </el-form-item>
             <el-form-item>
-              <el-button :loading="wizardLoading" v-permission="'office:sync:read'" @click="handleWizardPreflight">预检</el-button>
-              <el-button type="primary" :loading="wizardLoading" v-permission="'office:sync:read'" @click="handleWizardPreview">预览</el-button>
-              <el-button type="success" :loading="wizardLoading" :disabled="!wizardReady" v-permission="'office:sync:execute'" @click="handleWizardExecute">执行同步</el-button>
+              <el-button :loading="wizardLoading" v-permission="PERMISSIONS.office.sync_read" @click="handleWizardPreflight">预检</el-button>
+              <el-button type="primary" :loading="wizardLoading" v-permission="PERMISSIONS.office.sync_read" @click="handleWizardPreview">预览</el-button>
+              <el-button type="success" :loading="wizardLoading" :disabled="!wizardReady" v-permission="PERMISSIONS.office.sync_execute" @click="handleWizardExecute">执行同步</el-button>
             </el-form-item>
           </el-form>
           <el-alert v-if="wizardMessage" :title="wizardMessage" :type="wizardReady ? 'success' : 'warning'" :closable="false" style="margin-bottom: 12px" />
@@ -233,7 +233,7 @@
             <el-table-column prop="version" label="版本" width="80" />
             <el-table-column label="操作" width="90" fixed="right">
               <template #default="{ row }">
-                <el-button v-if="row.state === 'FAILED'" link type="primary" v-permission="'office:sync:execute'" @click="handleWizardRetry(row)">重试</el-button>
+                <el-button v-if="row.state === 'FAILED'" link type="primary" v-permission="PERMISSIONS.office.sync_execute" @click="handleWizardRetry(row)">重试</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -346,6 +346,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { ElMessage } from 'element-plus/es/components/message/index.mjs'

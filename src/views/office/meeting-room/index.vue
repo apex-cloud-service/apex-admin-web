@@ -13,7 +13,7 @@
     <template #header>
       <div class="card-header">
         <span>会议室管理</span>
-        <el-button type="primary" :icon="Plus" @click="openRoomDialog()" v-permission="'office:meeting-room:manage'">新增会议室</el-button>
+        <el-button type="primary" :icon="Plus" @click="openRoomDialog()" v-permission="PERMISSIONS.office['meeting-room_manage']">新增会议室</el-button>
       </div>
     </template>
 
@@ -30,7 +30,7 @@
       <el-form-item>
         <el-button type="primary" :icon="Search" @click="search">查询</el-button>
         <el-button :icon="Refresh" @click="reset">重置</el-button>
-        <el-button @click="availableVisible = true" v-permission="'office:meeting-room:read'">查询可用</el-button>
+        <el-button @click="availableVisible = true" v-permission="PERMISSIONS.office['meeting-room_read']">查询可用</el-button>
       </el-form-item>
     </el-form>
 
@@ -53,9 +53,9 @@
       <el-table-column prop="remark" label="备注" min-width="160" show-overflow-tooltip />
       <el-table-column label="操作" width="230" fixed="right">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openRoomDialog(row)" v-permission="'office:meeting-room:manage'">编辑</el-button>
-          <el-button link type="success" @click="openBookingDialog(row)" v-permission="'office:meeting-room:book'">预订</el-button>
-          <el-button link type="danger" @click="handleDelete(row)" v-permission="'office:meeting-room:manage'">删除</el-button>
+          <el-button link type="primary" @click="openRoomDialog(row)" v-permission="PERMISSIONS.office['meeting-room_manage']">编辑</el-button>
+          <el-button link type="success" @click="openBookingDialog(row)" v-permission="PERMISSIONS.office['meeting-room_book']">预订</el-button>
+          <el-button link type="danger" @click="handleDelete(row)" v-permission="PERMISSIONS.office['meeting-room_manage']">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -102,6 +102,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { ElMessage } from 'element-plus/es/components/message/index.mjs'

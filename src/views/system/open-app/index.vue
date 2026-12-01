@@ -20,11 +20,11 @@
       <div class="card-header">
         <span>开放应用</span>
         <div class="header-actions">
-          <el-button :icon="Download" @click="handleExportMigration" v-permission="'open:app:manage'">
+          <el-button :icon="Download" @click="handleExportMigration" v-permission="PERMISSIONS.open.app_manage">
             导出配置
           </el-button>
-          <el-button @click="triggerImportFile" v-permission="'open:app:manage'">导入配置</el-button>
-          <el-button type="primary" :icon="Plus" @click="openCreate" v-permission="'open:app:manage'">
+          <el-button @click="triggerImportFile" v-permission="PERMISSIONS.open.app_manage">导入配置</el-button>
+          <el-button type="primary" :icon="Plus" @click="openCreate" v-permission="PERMISSIONS.open.app_manage">
             注册应用
           </el-button>
         </div>
@@ -69,8 +69,8 @@
       <el-table-column prop="createdAt" label="创建时间" width="170" />
       <el-table-column label="操作" width="180" fixed="right">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openEdit(row)" v-permission="'open:app:manage'">编辑</el-button>
-          <el-button link type="warning" @click="handleResetSecret(row)" v-permission="'open:app:manage'">
+          <el-button link type="primary" @click="openEdit(row)" v-permission="PERMISSIONS.open.app_manage">编辑</el-button>
+          <el-button link type="warning" @click="handleResetSecret(row)" v-permission="PERMISSIONS.open.app_manage">
             重置密钥
           </el-button>
         </template>
@@ -199,6 +199,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 /**
  * 开放应用管理脚本
  * - 列表分页为 page/size 且后端返回数组（无 total），以「本页满页」判断下一页

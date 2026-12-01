@@ -20,7 +20,7 @@
         <div class="card-header">
           <span>代码生成器</span>
           <div>
-            <el-button type="primary" @click="handleAddDataSource" v-permission="'system:generator:create'">
+            <el-button type="primary" @click="handleAddDataSource" v-permission="PERMISSIONS.system.generator_create">
               <el-icon><Plus /></el-icon>
               新增数据源
             </el-button>
@@ -50,16 +50,16 @@
             </el-table-column>
             <el-table-column label="操作" width="300" fixed="right">
               <template #default="{ row }">
-                <el-button link type="primary" @click="handleTestConnection(row)" v-permission="'system:generator:test'">
+                <el-button link type="primary" @click="handleTestConnection(row)" v-permission="PERMISSIONS.system.generator_test">
                   测试连接
                 </el-button>
-                <el-button link type="primary" @click="handleViewTables(row)" v-permission="'system:generator:view'">
+                <el-button link type="primary" @click="handleViewTables(row)" v-permission="PERMISSIONS.system.generator_view">
                   查看表
                 </el-button>
-                <el-button link type="primary" @click="handleEditDataSource(row)" v-permission="'system:generator:edit'">
+                <el-button link type="primary" @click="handleEditDataSource(row)" v-permission="PERMISSIONS.system.generator_edit">
                   编辑
                 </el-button>
-                <el-button link type="danger" @click="handleDeleteDataSource(row)" v-permission="'system:generator:delete'">
+                <el-button link type="danger" @click="handleDeleteDataSource(row)" v-permission="PERMISSIONS.system.generator_delete">
                   删除
                 </el-button>
               </template>
@@ -69,7 +69,7 @@
 
         <el-tab-pane label="代码生成配置" name="config">
           <div class="config-toolbar">
-            <el-button type="primary" @click="handleAddConfig" v-permission="'system:generator:config:create'">
+            <el-button type="primary" @click="handleAddConfig" v-permission="PERMISSIONS.system.generator_config_create">
               <el-icon><Plus /></el-icon>
               新增配置
             </el-button>
@@ -83,16 +83,16 @@
             <el-table-column prop="author" label="作者" width="100" />
             <el-table-column label="操作" width="250" fixed="right">
               <template #default="{ row }">
-                <el-button link type="success" @click="handleGenerate(row)" v-permission="'system:generator:generate'">
+                <el-button link type="success" @click="handleGenerate(row)" v-permission="PERMISSIONS.system.generator_generate">
                   生成
                 </el-button>
-                <el-button link type="primary" @click="handleShowHistory(row)" v-permission="'system:generator:history'">
+                <el-button link type="primary" @click="handleShowHistory(row)" v-permission="PERMISSIONS.system.generator_history">
                   历史
                 </el-button>
-                <el-button link type="primary" @click="handleEditConfig(row)" v-permission="'system:generator:config:edit'">
+                <el-button link type="primary" @click="handleEditConfig(row)" v-permission="PERMISSIONS.system.generator_config_edit">
                   编辑
                 </el-button>
-                <el-button link type="danger" @click="handleDeleteConfig(row)" v-permission="'system:generator:config:delete'">
+                <el-button link type="danger" @click="handleDeleteConfig(row)" v-permission="PERMISSIONS.system.generator_config_delete">
                   删除
                 </el-button>
               </template>
@@ -135,10 +135,10 @@
             </el-form-item>
             <el-form-item>
               <el-checkbox v-model="wizardOverwrite" style="margin-right: 12px">覆盖同任务目录已有产物</el-checkbox>
-              <el-button type="primary" :loading="wizardPreflightLoading" @click="handleWizardPreflight" v-permission="'system:generator:preflight'">
+              <el-button type="primary" :loading="wizardPreflightLoading" @click="handleWizardPreflight" v-permission="PERMISSIONS.system.generator_preflight">
                 结构预检
               </el-button>
-              <el-button type="primary" :loading="wizardPreviewLoading" @click="handleWizardPreview" v-permission="'system:generator:preview'">
+              <el-button type="primary" :loading="wizardPreviewLoading" @click="handleWizardPreview" v-permission="PERMISSIONS.system.generator_preview">
                 预览
               </el-button>
               <el-button
@@ -146,7 +146,7 @@
                 :loading="wizardSubmitting"
                 :disabled="!wizardPreview?.previewToken"
                 @click="handleWizardSubmit"
-                v-permission="'system:generator:task:create'"
+                v-permission="PERMISSIONS.system.generator_task_create"
               >
                 提交异步任务
               </el-button>
@@ -400,7 +400,7 @@
               type="primary"
               :disabled="row.status !== 'PUBLISHED'"
               @click="handleDownloadArtifact(row)"
-              v-permission="'system:generator:artifact:download'"
+              v-permission="PERMISSIONS.system.generator_artifact_download"
             >
               下载
             </el-button>
@@ -413,7 +413,7 @@
           type="warning"
           :loading="taskCancelLoading"
           @click="handleTaskCancel"
-          v-permission="'system:generator:task:cancel'"
+          v-permission="PERMISSIONS.system.generator_task_cancel"
         >
           取消任务
         </el-button>
@@ -424,6 +424,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 import { ref, reactive, onMounted, onBeforeUnmount, watch } from 'vue'
 import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { ElMessage } from 'element-plus/es/components/message/index.mjs'

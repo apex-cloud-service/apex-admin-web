@@ -34,7 +34,7 @@
               type="success"
               :icon="Plus"
               @click="openConnectorDialog()"
-              v-permission="'integration:connector:create'"
+              v-permission="PERMISSIONS.integration.connector_create"
             >
               新增连接器
             </el-button>
@@ -63,10 +63,10 @@
           <el-table-column prop="updateTime" label="更新时间" width="170" />
           <el-table-column label="操作" width="140" fixed="right">
             <template #default="{ row }">
-              <el-button link type="primary" @click="openConnectorDialog(row)" v-permission="'integration:connector:update'">
+              <el-button link type="primary" @click="openConnectorDialog(row)" v-permission="PERMISSIONS.integration.connector_update">
                 编辑
               </el-button>
-              <el-button link type="danger" @click="handleDeleteConnector(row)" v-permission="'integration:connector:delete'">
+              <el-button link type="danger" @click="handleDeleteConnector(row)" v-permission="PERMISSIONS.integration.connector_delete">
                 删除
               </el-button>
             </template>
@@ -82,7 +82,7 @@
             type="success"
             :icon="Plus"
             @click="openCredentialDialog()"
-            v-permission="'integration:credential:manage'"
+            v-permission="PERMISSIONS.integration.credential_manage"
           >
             注册凭据
           </el-button>
@@ -100,10 +100,10 @@
           <el-table-column prop="createTime" label="创建时间" width="170" />
           <el-table-column label="操作" width="180" fixed="right">
             <template #default="{ row }">
-              <el-button link type="warning" @click="openRotateDialog(row)" v-permission="'integration:credential:manage'">
+              <el-button link type="warning" @click="openRotateDialog(row)" v-permission="PERMISSIONS.integration.credential_manage">
                 轮换
               </el-button>
-              <el-button link type="danger" @click="handleDeleteCredential(row)" v-permission="'integration:credential:manage'">
+              <el-button link type="danger" @click="handleDeleteCredential(row)" v-permission="PERMISSIONS.integration.credential_manage">
                 删除
               </el-button>
             </template>
@@ -183,6 +183,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 /**
  * 集成中心脚本
  * - 连接器分页 CRUD（配置 JSON 提交前做语法校验）

@@ -16,7 +16,7 @@
     <template #header>
       <div class="card-header">
         <span>物联网规则</span>
-        <el-button type="primary" :icon="Plus" @click="openCreateDialog" v-permission="'iot:rule:manage'">
+        <el-button type="primary" :icon="Plus" @click="openCreateDialog" v-permission="PERMISSIONS.iot.rule_manage">
           新建规则
         </el-button>
       </div>
@@ -60,7 +60,7 @@
             link
             :type="ruleEnabled(row) ? 'warning' : 'success'"
             @click="handleToggle(row)"
-            v-permission="'iot:rule:manage'"
+            v-permission="PERMISSIONS.iot.rule_manage"
           >
             {{ ruleEnabled(row) ? '停用' : '启用' }}
           </el-button>
@@ -91,7 +91,7 @@
           :type="detail.enabled ? 'warning' : 'success'"
           :loading="toggling"
           @click="handleToggle(detail)"
-          v-permission="'iot:rule:manage'"
+          v-permission="PERMISSIONS.iot.rule_manage"
         >
           {{ detail.enabled ? '停用规则' : '启用规则' }}
         </el-button>
@@ -138,6 +138,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 /**
  * 物联网规则管理脚本
  * - 分页列表（keyword/enabled 过滤）

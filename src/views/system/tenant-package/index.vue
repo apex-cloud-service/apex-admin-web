@@ -19,7 +19,7 @@
     <template #header>
       <div class="card-header">
         <span>租户套餐</span>
-        <el-button type="primary" :icon="Plus" @click="openDialog()" v-permission="'tenant:package:create'">
+        <el-button type="primary" :icon="Plus" @click="openDialog()" v-permission="PERMISSIONS.tenant.package_create">
           新建套餐
         </el-button>
       </div>
@@ -50,7 +50,7 @@
       <el-table-column prop="updateTime" label="更新时间" width="170" />
       <el-table-column label="操作" width="90" fixed="right">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openDialog(row)" v-permission="'tenant:package:update'">
+          <el-button link type="primary" @click="openDialog(row)" v-permission="PERMISSIONS.tenant.package_update">
             编辑
           </el-button>
         </template>
@@ -151,6 +151,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 /**
  * 租户套餐管理脚本
  * - 列表/新建/编辑（后端无删除端点，停用通过 status=0）

@@ -25,7 +25,7 @@
         <el-button type="primary" :icon="Search" @click="search">查询</el-button>
         <el-button :icon="Refresh" @click="reset">重置</el-button>
         <!-- 新增用户：按钮级权限示例 -->
-        <el-button v-permission="'staff:manage'" type="success" :icon="Plus" @click="openCreate">新增</el-button>
+        <el-button v-permission="PERMISSIONS.staff.manage" type="success" :icon="Plus" @click="openCreate">新增</el-button>
         <el-button :icon="Download" :loading="exporting" @click="handleExport">导出Excel</el-button>
       </el-form-item>
     </el-form>
@@ -132,6 +132,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 /**
  * 用户管理脚本
  * - 查询：关键字 + 状态，分页拉取

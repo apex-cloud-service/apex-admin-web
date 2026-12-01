@@ -53,7 +53,7 @@
 
     <!-- ========== 工具栏 ========== -->
     <div class="toolbar">
-      <el-button type="primary" :icon="Plus" @click="handleCreate" v-permission="'data:document:create'">新增文档</el-button>
+      <el-button type="primary" :icon="Plus" @click="handleCreate" v-permission="PERMISSIONS.data.document_create">新增文档</el-button>
       <el-button :icon="Refresh" @click="fetchList">刷新</el-button>
     </div>
 
@@ -86,8 +86,8 @@
             :type="row.status === 1 ? 'warning' : 'success'"
             @click="handleToggleStatus(row)"
           >{{ row.status === 1 ? '归档' : '启用' }}</el-button>
-          <el-button link type="warning" :icon="Edit" @click="handleEdit(row)" v-permission="'data:document:edit'">编辑</el-button>
-          <el-button link type="danger" :icon="Delete" @click="handleDelete(row)" v-permission="'data:document:delete'">删除</el-button>
+          <el-button link type="warning" :icon="Edit" @click="handleEdit(row)" v-permission="PERMISSIONS.data.document_edit">编辑</el-button>
+          <el-button link type="danger" :icon="Delete" @click="handleDelete(row)" v-permission="PERMISSIONS.data.document_delete">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -162,6 +162,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 /**
  * 文档查询页面脚本
  * ------------------------------------------------------------------

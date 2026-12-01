@@ -83,6 +83,10 @@ declare module 'vue' {
     GlobalSearch: typeof import('./src/components/GlobalSearch/index.vue')['default']
     NotificationCenter: typeof import('./src/components/NotificationCenter/index.vue')['default']
     Pagination: typeof import('./src/components/Pagination.vue')['default']
+    ProForm: typeof import('./src/components/pro/ProForm.vue')['default']
+    ProPage: typeof import('./src/components/pro/ProPage.vue')['default']
+    ProSearch: typeof import('./src/components/pro/ProSearch.vue')['default']
+    ProTable: typeof import('./src/components/pro/ProTable.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
   }

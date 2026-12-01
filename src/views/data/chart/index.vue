@@ -58,7 +58,7 @@
 
     <!-- ========== 工具栏 ========== -->
     <div class="toolbar">
-      <el-button type="primary" :icon="Plus" @click="handleCreate" v-permission="'data:chart:create'">新增图表</el-button>
+      <el-button type="primary" :icon="Plus" @click="handleCreate" v-permission="PERMISSIONS.data.chart_create">新增图表</el-button>
       <el-button :icon="Refresh" @click="fetchList">刷新</el-button>
     </div>
 
@@ -85,8 +85,8 @@
       <el-table-column label="操作" width="280" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" :icon="View" @click="handleViewChart(row)">查看图表</el-button>
-          <el-button link type="warning" :icon="Edit" @click="handleEdit(row)" v-permission="'data:chart:edit'">编辑</el-button>
-          <el-button link type="danger" :icon="Delete" @click="handleDelete(row)" v-permission="'data:chart:delete'">删除</el-button>
+          <el-button link type="warning" :icon="Edit" @click="handleEdit(row)" v-permission="PERMISSIONS.data.chart_edit">编辑</el-button>
+          <el-button link type="danger" :icon="Delete" @click="handleDelete(row)" v-permission="PERMISSIONS.data.chart_delete">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -153,6 +153,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 /**
  * 图表查询页面脚本
  * ------------------------------------------------------------------

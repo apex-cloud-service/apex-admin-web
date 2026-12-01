@@ -18,15 +18,15 @@
             <el-button
               type="primary"
               :icon="Upload"
-              v-permission="'kb:doc:upload'"
+              v-permission="PERMISSIONS.kb.doc_upload"
               @click="uploadVisible = true"
             >
               上传文档
             </el-button>
-            <el-button :icon="EditPen" v-permission="'kb:doc:upload'" @click="manualVisible = true">
+            <el-button :icon="EditPen" v-permission="PERMISSIONS.kb.doc_upload" @click="manualVisible = true">
               在线录入
             </el-button>
-            <el-button :icon="View" v-permission="'kb:doc:read'" @click="openCleanups">
+            <el-button :icon="View" v-permission="PERMISSIONS.kb.doc_read" @click="openCleanups">
               清理记录
             </el-button>
           </div>
@@ -89,10 +89,10 @@
         <el-table-column prop="updateTime" label="更新时间" width="170" />
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" :icon="View" v-permission="'kb:doc:read'" @click="openChunkPreview(row)">
+            <el-button link type="primary" :icon="View" v-permission="PERMISSIONS.kb.doc_read" @click="openChunkPreview(row)">
               分块
             </el-button>
-            <el-button link type="warning" :icon="RefreshRight" v-permission="'kb:doc:reindex'" @click="handleReindex(row)">
+            <el-button link type="warning" :icon="RefreshRight" v-permission="PERMISSIONS.kb.doc_reindex" @click="handleReindex(row)">
               重建
             </el-button>
             <el-button
@@ -100,7 +100,7 @@
               type="danger"
               :icon="Delete"
               :loading="deletingIds.has(row.id)"
-              v-permission="'kb:doc:delete'"
+              v-permission="PERMISSIONS.kb.doc_delete"
               @click="handleDelete(row)"
             >
               删除
@@ -115,7 +115,7 @@
     <el-drawer v-model="cleanupVisible" title="文档清理记录" size="85%" class="cleanup-drawer">
       <div class="cleanup-toolbar">
         <span class="tip-text">删除接受后文档已隐藏；后台清理可能失败，可刷新状态或重试待清理、失败的记录。「已完成」仅表示最近清理已确认，后台复核不保证永久物理擦除。</span>
-        <el-button :icon="Refresh" :loading="cleanupLoading" v-permission="'kb:doc:read'" @click="fetchCleanups">
+        <el-button :icon="Refresh" :loading="cleanupLoading" v-permission="PERMISSIONS.kb.doc_read" @click="fetchCleanups">
           刷新
         </el-button>
       </div>
@@ -150,7 +150,7 @@
               link
               type="warning"
               :loading="retryingIds.has(row.documentId)"
-              v-permission="'kb:doc:delete'"
+              v-permission="PERMISSIONS.kb.doc_delete"
               @click="handleCleanupRetry(row)"
             >
               重试
@@ -217,6 +217,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import { Delete, EditPen, Refresh, RefreshRight, Search, Upload, View } from '@element-plus/icons-vue'

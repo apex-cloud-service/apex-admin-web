@@ -28,7 +28,7 @@
       <!-- 系统角色 -->
       <el-tab-pane label="系统角色" name="roles">
         <div class="tab-toolbar">
-          <el-button type="primary" @click="openRoleDialog()" v-permission="'system:role:create'">
+          <el-button type="primary" @click="openRoleDialog()" v-permission="PERMISSIONS.system.role_create">
             <el-icon><Plus /></el-icon>
             新增角色
           </el-button>
@@ -49,8 +49,8 @@
           </el-table-column>
           <el-table-column label="操作" width="140" fixed="right">
             <template #default="{ row }">
-              <el-button link type="primary" @click="openRoleDialog(row)" v-permission="'system:role:update'">编辑</el-button>
-              <el-button link type="danger" @click="handleDeleteRole(row)" v-permission="'system:role:remove'">删除</el-button>
+              <el-button link type="primary" @click="openRoleDialog(row)" v-permission="PERMISSIONS.system.role_update">编辑</el-button>
+              <el-button link type="danger" @click="handleDeleteRole(row)" v-permission="PERMISSIONS.system.role_remove">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -59,7 +59,7 @@
       <!-- 系统权限 -->
       <el-tab-pane label="系统权限" name="permissions">
         <div class="tab-toolbar">
-          <el-button type="primary" @click="openPermissionDialog()" v-permission="'system:permission:create'">
+          <el-button type="primary" @click="openPermissionDialog()" v-permission="PERMISSIONS.system.permission_create">
             <el-icon><Plus /></el-icon>
             新增权限
           </el-button>
@@ -83,8 +83,8 @@
           </el-table-column>
           <el-table-column label="操作" width="140" fixed="right">
             <template #default="{ row }">
-              <el-button link type="primary" @click="openPermissionDialog(row)" v-permission="'system:permission:update'">编辑</el-button>
-              <el-button link type="danger" @click="handleDeletePermission(row)" v-permission="'system:permission:remove'">删除</el-button>
+              <el-button link type="primary" @click="openPermissionDialog(row)" v-permission="PERMISSIONS.system.permission_update">编辑</el-button>
+              <el-button link type="danger" @click="handleDeletePermission(row)" v-permission="PERMISSIONS.system.permission_remove">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -182,6 +182,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { ElMessage } from 'element-plus/es/components/message/index.mjs'

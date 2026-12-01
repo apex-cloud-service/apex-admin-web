@@ -20,7 +20,7 @@
       <template #header>
         <div class="card-header">
           <span>审批流程管理</span>
-          <el-button type="primary" @click="openInitiateDialog" v-permission="'office:approval:initiate'">
+          <el-button type="primary" @click="openInitiateDialog" v-permission="PERMISSIONS.office.approval_initiate">
             <el-icon><Plus /></el-icon>
             发起审批
           </el-button>
@@ -48,8 +48,8 @@
             </el-table-column>
             <el-table-column label="操作" width="200" fixed="right">
               <template #default="{ row }">
-                <el-button link type="success" @click="handleApprove(row)" v-permission="'office:approval:approve'">通过</el-button>
-                <el-button link type="danger" @click="handleReject(row)" v-permission="'office:approval:approve'">拒绝</el-button>
+                <el-button link type="success" @click="handleApprove(row)" v-permission="PERMISSIONS.office.approval_approve">通过</el-button>
+                <el-button link type="danger" @click="handleReject(row)" v-permission="PERMISSIONS.office.approval_approve">拒绝</el-button>
                 <el-button link type="primary" @click="openDetail(row)">详情</el-button>
               </template>
             </el-table-column>
@@ -105,12 +105,12 @@
             </el-table-column>
             <el-table-column label="操作" width="170" fixed="right">
               <template #default="{ row }">
-                <el-button link type="primary" @click="openDetail(row)" v-permission="'office:approval:query'">详情</el-button>
+                <el-button link type="primary" @click="openDetail(row)" v-permission="PERMISSIONS.office.approval_query">详情</el-button>
                 <el-button
                   v-if="isPending(row.status)"
                   link
                   type="warning"
-                  v-permission="'office:approval:cancel'"
+                  v-permission="PERMISSIONS.office.approval_cancel"
                   @click="handleCancel(row)"
                 >撤回</el-button>
               </template>
@@ -193,6 +193,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 /**
  * 审批流程管理脚本
  * - 待办按当前登录用户 approverId 查询；审批人 ID 取自用户 store（后端 @NotBlank 拒绝空串）

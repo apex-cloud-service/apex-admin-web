@@ -54,10 +54,10 @@
               <el-switch v-model="jwtConfig.validateAudience" />
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" @click="saveJwtConfig" v-permission="'system:auth:config:jwt:edit'">
+              <el-button type="primary" @click="saveJwtConfig" v-permission="PERMISSIONS.system.auth_config_jwt_edit">
                 保存配置
               </el-button>
-              <el-button type="success" @click="jwtTestVisible = true" v-permission="'system:auth:config:jwt:edit'">
+              <el-button type="success" @click="jwtTestVisible = true" v-permission="PERMISSIONS.system.auth_config_jwt_edit">
                 测试配置
               </el-button>
             </el-form-item>
@@ -70,7 +70,7 @@
           <template #header>
             <div class="card-header">
               <span>OAuth2 客户端配置</span>
-              <el-button type="primary" @click="handleAddOAuth2Client" v-permission="'system:auth:oauth2:create'">
+              <el-button type="primary" @click="handleAddOAuth2Client" v-permission="PERMISSIONS.system.auth_oauth2_create">
                 <el-icon><Plus /></el-icon>
                 新增客户端
               </el-button>
@@ -83,10 +83,10 @@
             <el-table-column prop="scopes" label="授权范围" min-width="150" />
             <el-table-column label="操作" width="250" fixed="right">
               <template #default="{ row }">
-                <el-button link type="primary" @click="handleEditOAuth2Client(row)" v-permission="'system:auth:oauth2:edit'">
+                <el-button link type="primary" @click="handleEditOAuth2Client(row)" v-permission="PERMISSIONS.system.auth_oauth2_edit">
                   编辑
                 </el-button>
-                <el-button link type="danger" @click="handleDeleteOAuth2Client(row)" v-permission="'system:auth:oauth2:delete'">
+                <el-button link type="danger" @click="handleDeleteOAuth2Client(row)" v-permission="PERMISSIONS.system.auth_oauth2_delete">
                   删除
                 </el-button>
               </template>
@@ -101,11 +101,11 @@
             <div class="card-header">
               <span>权限码管理</span>
               <div>
-                <el-button type="success" @click="handleSyncPermissions" v-permission="'system:auth:config:permission:sync'">
+                <el-button type="success" @click="handleSyncPermissions" v-permission="PERMISSIONS.system.auth_config_permission_sync">
                   <el-icon><Refresh /></el-icon>
                   同步权限
                 </el-button>
-                <el-button type="primary" @click="handleAddPermission" v-permission="'system:auth:permission:create'">
+                <el-button type="primary" @click="handleAddPermission" v-permission="PERMISSIONS.system.auth_permission_create">
                   <el-icon><Plus /></el-icon>
                   新增权限
                 </el-button>
@@ -147,10 +147,10 @@
             </el-table-column>
             <el-table-column label="操作" width="250" fixed="right">
               <template #default="{ row }">
-                <el-button link type="primary" @click="handleEditPermission(row)" v-permission="'system:auth:permission:edit'">
+                <el-button link type="primary" @click="handleEditPermission(row)" v-permission="PERMISSIONS.system.auth_permission_edit">
                   编辑
                 </el-button>
-                <el-button link type="danger" @click="handleDeletePermission(row)" v-permission="'system:auth:permission:delete'">
+                <el-button link type="danger" @click="handleDeletePermission(row)" v-permission="PERMISSIONS.system.auth_permission_delete">
                   删除
                 </el-button>
               </template>
@@ -173,7 +173,7 @@
           <template #header>
             <div class="card-header">
               <span>在线用户列表</span>
-              <el-button type="danger" @click="handleBatchLogout" :disabled="selectedSessions.length === 0" v-permission="'staff:session:revoke'">
+              <el-button type="danger" @click="handleBatchLogout" :disabled="selectedSessions.length === 0" v-permission="PERMISSIONS.staff.session_revoke">
                 <el-icon><SwitchButton /></el-icon>
                 批量强制下线
               </el-button>
@@ -187,7 +187,7 @@
             <el-table-column prop="lastHeartbeatTime" label="最后访问" width="180" />
             <el-table-column label="操作" width="120" fixed="right">
               <template #default="{ row }">
-                <el-button link type="danger" @click="handleForceLogout(row)" v-permission="'staff:session:revoke'">
+                <el-button link type="danger" @click="handleForceLogout(row)" v-permission="PERMISSIONS.staff.session_revoke">
                   强制下线
                 </el-button>
               </template>
@@ -239,7 +239,7 @@
               <el-input-number v-model="sessionConfig.cleanupInterval" :min="60" />
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" @click="saveSessionConfig" v-permission="'system:auth:config:session:edit'">
+              <el-button type="primary" @click="saveSessionConfig" v-permission="PERMISSIONS.system.auth_config_session_edit">
                 保存配置
               </el-button>
             </el-form-item>
@@ -306,7 +306,7 @@
             </el-form-item>
 
             <el-form-item>
-              <el-button type="primary" @click="saveSecurityPolicy" v-permission="'system:auth:config:security:edit'">
+              <el-button type="primary" @click="saveSecurityPolicy" v-permission="PERMISSIONS.system.auth_config_security_edit">
                 保存配置
               </el-button>
             </el-form-item>
@@ -448,7 +448,7 @@
           <el-input-number v-model="jwtTestExpiresIn" :min="60" :max="3600" />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" :loading="jwtTestLoading" @click="handleJwtTest" v-permission="'system:auth:config:jwt:edit'">
+          <el-button type="primary" :loading="jwtTestLoading" @click="handleJwtTest" v-permission="PERMISSIONS.system.auth_config_jwt_edit">
             执行测试
           </el-button>
         </el-form-item>
@@ -481,6 +481,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { ElMessage } from 'element-plus/es/components/message/index.mjs'

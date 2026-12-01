@@ -23,7 +23,7 @@
             <el-option label="钉钉" value="DINGTALK" />
             <el-option label="企业微信" value="WECOM" />
           </el-select>
-          <el-button type="primary" :icon="Plus" @click="handleCreate" v-permission="'office:calendar:create'">创建事件</el-button>
+          <el-button type="primary" :icon="Plus" @click="handleCreate" v-permission="PERMISSIONS.office.calendar_create">创建事件</el-button>
         </div>
       </div>
     </el-card>
@@ -98,9 +98,9 @@
         </el-table-column>
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="handleView(row)" v-permission="'office:calendar:query'">查看</el-button>
-            <el-button link type="primary" @click="handleEdit(row)" v-permission="'office:calendar:update'">编辑</el-button>
-            <el-button link type="danger" @click="handleDelete(row)" v-permission="'office:calendar:delete'">删除</el-button>
+            <el-button link type="primary" @click="handleView(row)" v-permission="PERMISSIONS.office.calendar_query">查看</el-button>
+            <el-button link type="primary" @click="handleEdit(row)" v-permission="PERMISSIONS.office.calendar_update">编辑</el-button>
+            <el-button link type="danger" @click="handleDelete(row)" v-permission="PERMISSIONS.office.calendar_delete">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -265,6 +265,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { ElMessage } from 'element-plus/es/components/message/index.mjs'

@@ -17,6 +17,7 @@
     "test:perf": "vite build && node scripts/performance/perf-check.mjs",
     "test:stress": "node scripts/performance/stress-test.mjs",
     "check:comments": "node scripts/quality/check-comments.mjs",
+    "check:registry": "node scripts/build/gen-view-registry.mjs --strict",
     "verify:deploy": "bash scripts/verify/post-deploy-check.sh",
     "analyze": "vite build && open dist/stats.html",
     "generate:api": "openapi-generator-cli generate",

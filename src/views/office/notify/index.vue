@@ -32,7 +32,7 @@
           </el-form-item>
           <el-form-item>
             <el-button type="primary" :icon="Search" @click="searchTemplates">查询</el-button>
-            <el-button type="success" :icon="Plus" @click="openTemplateDialog()" v-permission="'office:notify:template:manage'">
+            <el-button type="success" :icon="Plus" @click="openTemplateDialog()" v-permission="PERMISSIONS.office.notify_template_manage">
               新增模板
             </el-button>
           </el-form-item>
@@ -57,10 +57,10 @@
           <el-table-column prop="updateTime" label="更新时间" width="170" />
           <el-table-column label="操作" width="140" fixed="right">
             <template #default="{ row }">
-              <el-button link type="primary" @click="openTemplateDialog(row)" v-permission="'office:notify:template:manage'">
+              <el-button link type="primary" @click="openTemplateDialog(row)" v-permission="PERMISSIONS.office.notify_template_manage">
                 编辑
               </el-button>
-              <el-button link type="danger" @click="handleDeleteTemplate(row)" v-permission="'office:notify:template:manage'">
+              <el-button link type="danger" @click="handleDeleteTemplate(row)" v-permission="PERMISSIONS.office.notify_template_manage">
                 删除
               </el-button>
             </template>
@@ -158,6 +158,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 /**
  * 统一通知脚本
  * - 模板 CRUD（分页 pageNum/pageSize）

@@ -29,7 +29,7 @@
                 </el-form-item>
               </el-form>
               <el-button
-                v-permission="'system:sso:provider:add'"
+                v-permission="PERMISSIONS.system.sso_provider_add"
                 type="primary"
                 :icon="Plus"
                 @click="handleAdd"
@@ -51,7 +51,7 @@
               <template #default="{ row }">
                 <el-switch
                   v-model="row.enabled"
-                  v-permission="'system:sso:provider:edit'"
+                  v-permission="PERMISSIONS.system.sso_provider_edit"
                   @change="handleToggle(row)"
                 />
               </template>
@@ -61,7 +61,7 @@
             <el-table-column label="操作" width="280" fixed="right">
               <template #default="{ row }">
                 <el-button
-                  v-permission="'system:sso:provider:test'"
+                  v-permission="PERMISSIONS.system.sso_provider_test"
                   link
                   type="primary"
                   @click="handleTest(row)"
@@ -69,7 +69,7 @@
                   测试连接
                 </el-button>
                 <el-button
-                  v-permission="'system:sso:provider:metadata'"
+                  v-permission="PERMISSIONS.system.sso_provider_metadata"
                   link
                   type="info"
                   @click="handleViewMetadata(row)"
@@ -77,7 +77,7 @@
                   查看元数据
                 </el-button>
                 <el-button
-                  v-permission="'system:sso:provider:edit'"
+                  v-permission="PERMISSIONS.system.sso_provider_edit"
                   link
                   type="primary"
                   @click="handleEdit(row)"
@@ -85,7 +85,7 @@
                   编辑
                 </el-button>
                 <el-button
-                  v-permission="'system:sso:provider:remove'"
+                  v-permission="PERMISSIONS.system.sso_provider_remove"
                   link
                   type="danger"
                   @click="handleDelete(row)"
@@ -125,7 +125,7 @@
                 </el-form-item>
               </el-form>
               <el-button
-                v-permission="'system:sso:session:revoke'"
+                v-permission="PERMISSIONS.system.sso_session_revoke"
                 type="danger"
                 :disabled="selectedSessions.length === 0"
                 @click="handleBatchTerminate"
@@ -156,7 +156,7 @@
             <el-table-column label="操作" width="110" fixed="right">
               <template #default="{ row }">
                 <el-button
-                  v-permission="'system:sso:session:revoke'"
+                  v-permission="PERMISSIONS.system.sso_session_revoke"
                   link
                   type="danger"
                   @click="handleTerminateSession(row)"
@@ -363,6 +363,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { ElMessage } from 'element-plus/es/components/message/index.mjs'

@@ -22,7 +22,7 @@
     <template #header>
       <div class="card-header">
         <span>物联网设备</span>
-        <el-button type="primary" :icon="Plus" @click="openRegisterDialog" v-permission="'iot:device:manage'">
+        <el-button type="primary" :icon="Plus" @click="openRegisterDialog" v-permission="PERMISSIONS.iot.device_manage">
           注册设备
         </el-button>
       </div>
@@ -70,7 +70,7 @@
             link
             type="danger"
             @click="handleDeregister(row)"
-            v-permission="'iot:device:manage'"
+            v-permission="PERMISSIONS.iot.device_manage"
           >
             注销
           </el-button>
@@ -118,7 +118,7 @@
         <!-- 命令 -->
         <el-tab-pane label="命令" name="commands">
           <div class="tab-toolbar">
-            <el-button type="primary" :icon="Promotion" @click="openCommandDialog" v-permission="'iot:command:send'">
+            <el-button type="primary" :icon="Promotion" @click="openCommandDialog" v-permission="PERMISSIONS.iot.command_send">
               下发命令
             </el-button>
             <el-button :icon="Refresh" @click="fetchCommands">刷新</el-button>
@@ -215,6 +215,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 /**
  * 物联网设备管理脚本
  * - 设备分页、注册（一次性 secret）、注销

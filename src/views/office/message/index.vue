@@ -20,10 +20,10 @@
         <div class="card-header">
           <span>消息中心</span>
           <div class="header-actions">
-            <el-button :disabled="unreadCount === 0" @click="handleReadAll" v-permission="'office:message:list'">
+            <el-button :disabled="unreadCount === 0" @click="handleReadAll" v-permission="PERMISSIONS.office.message_list">
               全部已读
             </el-button>
-            <el-button type="primary" @click="openSendDialog" v-permission="'office:message:send'">
+            <el-button type="primary" @click="openSendDialog" v-permission="PERMISSIONS.office.message_send">
               <el-icon><Position /></el-icon>
               发送消息
             </el-button>
@@ -85,8 +85,8 @@
             </el-table-column>
             <el-table-column label="操作" width="160" fixed="right">
               <template #default="{ row }">
-                <el-button link type="primary" @click="openDetail(row)" v-permission="'office:message:query'">详情</el-button>
-                <el-button link type="primary" @click="openDeliveries(row)" v-permission="'office:message:query'">投递记录</el-button>
+                <el-button link type="primary" @click="openDetail(row)" v-permission="PERMISSIONS.office.message_query">详情</el-button>
+                <el-button link type="primary" @click="openDeliveries(row)" v-permission="PERMISSIONS.office.message_query">投递记录</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -96,7 +96,7 @@
         <!-- 消息模板 -->
         <el-tab-pane label="消息模板" name="templates">
           <div class="tab-toolbar">
-            <el-button type="primary" @click="openTemplateDialog()" v-permission="'office:notify:template:manage'">
+            <el-button type="primary" @click="openTemplateDialog()" v-permission="PERMISSIONS.office.notify_template_manage">
               <el-icon><Plus /></el-icon>
               新增模板
             </el-button>
@@ -120,8 +120,8 @@
             </el-table-column>
             <el-table-column label="操作" width="140" fixed="right">
               <template #default="{ row }">
-                <el-button link type="primary" @click="openTemplateDialog(row)" v-permission="'office:notify:template:manage'">编辑</el-button>
-                <el-button link type="danger" @click="handleDeleteTemplate(row)" v-permission="'office:notify:template:manage'">删除</el-button>
+                <el-button link type="primary" @click="openTemplateDialog(row)" v-permission="PERMISSIONS.office.notify_template_manage">编辑</el-button>
+                <el-button link type="danger" @click="handleDeleteTemplate(row)" v-permission="PERMISSIONS.office.notify_template_manage">删除</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -267,6 +267,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from '@/constants/permissions'
 import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { ElMessage } from 'element-plus/es/components/message/index.mjs'
