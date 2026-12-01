@@ -1,28 +1,28 @@
 {
   "total": {
     "lines": {
-      "total": 2639,
-      "covered": 2161,
+      "total": 2692,
+      "covered": 2185,
       "skipped": 0,
-      "pct": 81.88
+      "pct": 81.16
     },
     "statements": {
-      "total": 2869,
-      "covered": 2313,
+      "total": 2932,
+      "covered": 2342,
       "skipped": 0,
-      "pct": 80.62
+      "pct": 79.87
     },
     "functions": {
-      "total": 1005,
-      "covered": 733,
+      "total": 1037,
+      "covered": 739,
       "skipped": 0,
-      "pct": 72.93
+      "pct": 71.26
     },
     "branches": {
-      "total": 1465,
-      "covered": 1096,
+      "total": 1520,
+      "covered": 1117,
       "skipped": 0,
-      "pct": 74.81
+      "pct": 73.48
     },
     "branchesTrue": {
       "total": 0,
@@ -423,26 +423,26 @@
   },
   "src/api/log.ts": {
     "lines": {
-      "total": 3,
-      "covered": 3,
+      "total": 7,
+      "covered": 7,
       "skipped": 0,
       "pct": 100
     },
     "functions": {
-      "total": 3,
-      "covered": 3,
+      "total": 4,
+      "covered": 4,
       "skipped": 0,
       "pct": 100
     },
     "statements": {
-      "total": 3,
-      "covered": 3,
+      "total": 8,
+      "covered": 8,
       "skipped": 0,
       "pct": 100
     },
     "branches": {
-      "total": 0,
-      "covered": 0,
+      "total": 6,
+      "covered": 6,
       "skipped": 0,
       "pct": 100
     }
@@ -1331,6 +1331,32 @@
       "pct": 85.71
     }
   },
+  "src/components/pro/ProTable.vue": {
+    "lines": {
+      "total": 42,
+      "covered": 13,
+      "skipped": 0,
+      "pct": 30.95
+    },
+    "functions": {
+      "total": 31,
+      "covered": 5,
+      "skipped": 0,
+      "pct": 16.12
+    },
+    "statements": {
+      "total": 52,
+      "covered": 17,
+      "skipped": 0,
+      "pct": 32.69
+    },
+    "branches": {
+      "total": 49,
+      "covered": 15,
+      "skipped": 0,
+      "pct": 30.61
+    }
+  },
   "src/composables/useAgenda.ts": {
     "lines": {
       "total": 65,
@@ -1423,10 +1449,10 @@
       "pct": 94.11
     },
     "statements": {
-      "total": 127,
+      "total": 126,
       "covered": 105,
       "skipped": 0,
-      "pct": 82.67
+      "pct": 83.33
     },
     "branches": {
       "total": 71,
@@ -1485,6 +1511,32 @@
       "covered": 45,
       "skipped": 0,
       "pct": 86.53
+    }
+  },
+  "src/constants/permissions.ts": {
+    "lines": {
+      "total": 7,
+      "covered": 7,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 7,
+      "covered": 7,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
     }
   },
   "src/directives/permission.ts": {

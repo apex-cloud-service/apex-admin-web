@@ -84,7 +84,7 @@ const schema: PageSchema<SysConfig, ConfigForm> = {
   ],
   rowActions: [
     { key: 'edit', label: '编辑', type: 'primary' },
-    { key: 'toggle', label: '停用/启用', type: 'warning' },
+    { key: 'toggle', label: '停用/启用', labelOn: '停用', labelOff: '启用', type: 'warning' },
     { key: 'delete', label: '删除', type: 'danger' },
   ],
   api: {

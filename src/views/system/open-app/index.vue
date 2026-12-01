@@ -171,7 +171,6 @@
       </el-input>
     </el-dialog>
 
-    <!-- 迁移导入结果 -->
   </el-card>
 </template>
 
@@ -247,7 +246,6 @@ const rules: FormRules = {
 const secretVisible = ref(false)
 const secretValue = ref('')
 
-/** 迁移导入文件选择器与结果弹窗 */
 
 /**
  * 解析 scope（后端列表接口可能返回 JSON 文本或数组）。
@@ -440,18 +438,6 @@ onMounted(async () => {
 .scope-tag {
   margin-right: 4px;
   margin-bottom: 2px;
-}
-
-.failure-list {
-  max-height: 200px;
-  overflow-y: auto;
-  text-align: left;
-  font-size: 13px;
-  color: var(--el-color-danger);
-}
-
-.failure-item {
-  padding: 2px 0;
 }
 
 .pager {

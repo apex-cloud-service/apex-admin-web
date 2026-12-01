@@ -34,7 +34,7 @@
 
     <el-table-column v-if="visibleActions.length" label="操作" :width="actionWidth" fixed="right">
       <template #default="{ row }">
-        <template v-for="act in visibleActions" :key="act.key">
+        <template v-for="act in actionsForRow(row)" :key="act.key">
           <!-- 下拉形态：菜单项按行数据动态过滤（如租户生命周期动作） -->
           <el-dropdown
             v-if="act.items && act.items.length"
@@ -66,7 +66,7 @@
             v-permission="act.permission"
             @click="emit('action', act.key, row)"
           >
-            {{ actionLabel(act) }}
+            {{ actionLabel(act, row) }}
           </el-button>
         </template>
       </template>
@@ -113,13 +113,23 @@ const actionWidth = computed(() => {
 })
 
 /**
- * 按「行状态」过滤后的可见操作。
- * 权限过滤交由 v-permission 指令在 DOM 层处理（与既有页面语义一致）。
+ * 全部操作定义（不做行级过滤）。
+ * 权限过滤仍交由 v-permission 指令在 DOM 层处理；行级可见性用 {@link actionsForRow}。
  */
-const visibleActions = computed(() => {
-  const actions = props.rowActions ?? []
-  return actions
-})
+const visibleActions = computed(() => props.rowActions ?? [])
+
+/**
+ * 按行数据过滤出该行应展示的操作。
+ *
+ * <p>{@code visibleWhen} 为 {@code status-on} / {@code status-off} 时按 {@code statusProp}
+ * 与 {@code statusOnValue} 判定；其余（缺省或 {@code always}）一律展示。</p>
+ *
+ * @param row 当前行数据
+ * @returns 过滤后的操作列表；模板据此渲染，避免声明与实现不一致
+ */
+function actionsForRow(row: Record<string, unknown>): RowAction[] {
+  return visibleActions.value.filter((act) => actionVisible(act, row))
+}
 
 /**
  * 计算状态标签文案。
@@ -168,8 +178,10 @@ function visibleItems(act: RowAction, row: Record<string, unknown>): RowActionIt
  * @param act 操作定义
  * @param row 行数据
  */
-function actionLabel(act: RowAction): string {
-  return act.label
+function actionLabel(act: RowAction, row: Record<string, unknown>): string {
+  if (!act.labelOn && !act.labelOff) return act.label
+  const isOn = row[props.statusProp] === props.statusOnValue
+  return isOn ? act.labelOn ?? act.label : act.labelOff ?? act.label
 }
 
 /**

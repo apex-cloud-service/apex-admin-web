@@ -96,9 +96,12 @@ export const PERMISSIONS = {
     auth_config_permission_sync: 'system:auth:config:permission:sync',
     auth_config_security_edit: 'system:auth:config:security:edit',
     auth_config_session_edit: 'system:auth:config:session:edit',
-    auth_oauth2_create: 'system:auth:oauth2:create',
-    auth_oauth2_delete: 'system:auth:oauth2:delete',
-    auth_oauth2_edit: 'system:auth:oauth2:edit',
+    /** @deprecated FE-035 下线 OAuth2 页签后全仓零引用，保留仅为兼容旧配置。 */
+  auth_oauth2_create: 'system:auth:oauth2:create',
+    /** @deprecated FE-035 下线 OAuth2 页签后全仓零引用，保留仅为兼容旧配置。 */
+  auth_oauth2_delete: 'system:auth:oauth2:delete',
+    /** @deprecated FE-035 下线 OAuth2 页签后全仓零引用，保留仅为兼容旧配置。 */
+  auth_oauth2_edit: 'system:auth:oauth2:edit',
     auth_permission_create: 'system:auth:permission:create',
     auth_permission_delete: 'system:auth:permission:delete',
     auth_permission_edit: 'system:auth:permission:edit',

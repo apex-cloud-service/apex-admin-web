@@ -162,6 +162,13 @@ export interface RowAction {
    * 与 `label` 配合：label 为触发按钮文字。
    */
   items?: RowActionItem[]
+  /**
+   * 行状态为「开启」时的按钮文案（缺省回退 `label`）。
+   * 与 {@link labelOff} 配合实现按行切换「启用 / 停用」措辞。
+   */
+  labelOn?: string
+  /** 行状态为「关闭」时的按钮文案（缺省回退 `label`）。 */
+  labelOff?: string
 }
 
 /** 工具栏按钮 */
