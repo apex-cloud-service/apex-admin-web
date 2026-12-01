@@ -8,8 +8,9 @@
       PUT  /{clientId}              - 更新
       POST /{clientId}/reset-secret - 重置密钥（响应含一次性明文 clientSecret）
   - scope 目录 /api/v1/open-apps/scopes（apex-system，与创建校验同源注册表）
-  - 存量迁移 /admin-api/v1/open-apps/migration/export|import（导出含哈希不含明文，
-      导入逐条汇总成功与失败，单条失败不影响其余）
+  - 存量迁移端点 /admin-api/v1/open-apps/migration/export|import 读取 system 旧
+      oauth2_registered_client，该表已由 V92 退役；端点随
+      apex.features.system-oauth2-endpoints 默认下线，页面导出/导入入口已移除。
   权限要求（按钮 v-permission）：open:app:manage。
   明文密钥只在创建/重置响应出现一次，页面仅内存展示，不写入本地存储。
   主体用户（subjectUserId）须为同租户启用用户，文件/工作流开放写 scope 必填。
@@ -19,25 +20,16 @@
     <template #header>
       <div class="card-header">
         <span>开放应用</span>
+        <el-text type="info" size="small">
+          存量迁移导出/导入依赖 system 旧 oauth2_registered_client，该表已由 V92 退役，相关按钮已下线。
+        </el-text>
         <div class="header-actions">
-          <el-button :icon="Download" @click="handleExportMigration" v-permission="'open:app:manage'">
-            导出配置
-          </el-button>
-          <el-button @click="triggerImportFile" v-permission="'open:app:manage'">导入配置</el-button>
           <el-button type="primary" :icon="Plus" @click="openCreate" v-permission="'open:app:manage'">
             注册应用
           </el-button>
         </div>
       </div>
     </template>
-
-    <input
-      ref="importFileInput"
-      type="file"
-      accept=".json,application/json"
-      style="display: none"
-      @change="handleImportFile"
-    />
 
     <el-table v-loading="loading" :data="list" border stripe>
       <el-table-column prop="clientId" label="客户端 ID" min-width="180">
@@ -180,21 +172,6 @@
     </el-dialog>
 
     <!-- 迁移导入结果 -->
-    <el-dialog v-model="importResultVisible" title="迁移导入结果" width="560px">
-      <el-result
-        :icon="importSummary?.failures.length ? 'warning' : 'success'"
-        :title="`共 ${importSummary?.total ?? 0} 条，成功 ${importSummary?.succeeded ?? 0} 条`"
-      >
-        <template #sub-title>
-          <div v-if="importSummary?.failures.length" class="failure-list">
-            <div v-for="item in importSummary.failures" :key="item.importId" class="failure-item">
-              {{ item.importId }}：{{ item.error }}
-            </div>
-          </div>
-          <span v-else>全部导入成功</span>
-        </template>
-      </el-result>
-    </el-dialog>
   </el-card>
 </template>
 
@@ -209,12 +186,10 @@ import { onMounted, reactive, ref } from 'vue'
 import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import type { FormInstance, FormRules } from 'element-plus'
-import { Plus, Download } from '@element-plus/icons-vue'
+import { Plus } from '@element-plus/icons-vue'
 import { showError } from '@/utils/request'
 import {
   createOpenApp,
-  exportOpenAppMigration,
-  importOpenAppMigration,
   listOpenApps,
   listOpenAppScopes,
   resetOpenAppSecret,
@@ -224,8 +199,6 @@ import { listUsers } from '@/api/user'
 import type {
   AdminUser,
   OpenApp,
-  OpenAppImportItem,
-  OpenAppMigrationSummary,
   OpenAppPayload,
   OpenAppScope,
 } from '@/types'
@@ -274,9 +247,6 @@ const secretVisible = ref(false)
 const secretValue = ref('')
 
 /** 迁移导入文件选择器与结果弹窗 */
-const importFileInput = ref<HTMLInputElement>()
-const importResultVisible = ref(false)
-const importSummary = ref<OpenAppMigrationSummary>()
 
 /**
  * 解析 scope（后端列表接口可能返回 JSON 文本或数组）。
@@ -447,65 +417,7 @@ async function fetchSubjectUsers(): Promise<void> {
   }
 }
 
-/** 导出迁移配置（含密钥哈希，JSON 文件下载） */
-async function handleExportMigration(): Promise<void> {
-  try {
-    const items = (await exportOpenAppMigration()) || []
-    const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `open-apps-migration-${Date.now()}.json`
-    link.click()
-    URL.revokeObjectURL(url)
-    ElMessage.success(`已导出 ${items.length} 条配置`)
-  } catch (error) {
-    showError(error, '导出迁移配置失败')
-  }
-}
 
-/** 触发迁移导入文件选择 */
-function triggerImportFile(): void {
-  importFileInput.value?.click()
-}
-
-/**
- * 解析所选 JSON 文件并提交迁移导入
- * @param event 文件选择事件
- */
-async function handleImportFile(event: Event): Promise<void> {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = ''
-  if (!file) return
-
-  let items: OpenAppImportItem[]
-  try {
-    const parsed = JSON.parse(await file.text())
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      ElMessage.warning('导入文件须为非空 JSON 数组')
-      return
-    }
-    items = parsed
-  } catch {
-    ElMessage.error('导入文件不是合法的 JSON')
-    return
-  }
-
-  try {
-    await ElMessageBox.confirm(`确认导入 ${items.length} 条开放应用配置？`, '提示', { type: 'warning' })
-  } catch {
-    return
-  }
-
-  try {
-    importSummary.value = await importOpenAppMigration(items)
-    importResultVisible.value = true
-    fetchList()
-  } catch (error) {
-    showError(error, '迁移导入失败')
-  }
-}
 
 onMounted(async () => {
   await Promise.all([fetchList(), fetchScopes(), fetchSubjectUsers()])

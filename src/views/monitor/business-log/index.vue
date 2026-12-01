@@ -61,9 +61,9 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="时间" prop="timestamp" width="180">
+      <el-table-column label="时间" width="180">
         <template #default="{ row }">
-          {{ formatTimestamp(row.timestamp) }}
+          {{ formatLogDatetime(row, 'second') }}
         </template>
       </el-table-column>
       <el-table-column label="用户名" prop="username" width="120" />
@@ -94,7 +94,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { Refresh, Search } from '@element-plus/icons-vue'
 import Pagination from '@/components/Pagination.vue'
-import { queryBusinessLogs, type BusinessLog } from '@/api/log'
+import { formatLogDatetime, queryBusinessLogs, type BusinessLog } from '@/api/log'
 import { showError } from '@/utils/request'
 
 /** ========== 查询状态 ========== */
@@ -218,17 +218,6 @@ function getTypeTag(type: string): 'success' | 'warning' | 'info' | '' {
 function formatDateTime(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
-}
-
-/**
- * 格式化后端 LocalDateTime 字符串（去 T、截断到秒）
- * @param timestamp ISO 时间字符串
- * @returns 可读时间文案（空值返回 '-'）
- */
-function formatTimestamp(timestamp: string): string {
-  if (!timestamp) return '-'
-  // LocalDateTime 带 T 与毫秒：替换 T 并截断到秒展示
-  return timestamp.replace('T', ' ').substring(0, 19)
 }
 </script>
 

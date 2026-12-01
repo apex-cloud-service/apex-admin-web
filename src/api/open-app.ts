@@ -73,14 +73,19 @@ export function listOpenAppScopes(): Promise<OpenAppScope[]> {
 }
 
 /**
- * 导出存量开放应用迁移清单（含密钥哈希，不含明文；平台管理员专用）
+ * 导出存量开放应用迁移清单（含密钥哈希，不含明文；平台管理员专用）。
+ *
+ * @deprecated 源表 oauth2_registered_client 已由 system V92 退役，端点随
+ *     `apex.features.system-oauth2-endpoints` 默认下线；页面已不再调用。
  */
 export function exportOpenAppMigration(): Promise<OpenAppImportItem[]> {
   return get<OpenAppImportItem[]>('/admin-api/v1/open-apps/migration/export')
 }
 
 /**
- * 批量导入存量开放应用（逐条写入，单条失败不影响其余）
+ * 批量导入存量开放应用（逐条写入，单条失败不影响其余）。
+ *
+ * @deprecated 同 {@link exportOpenAppMigration}；功能已随 V92 下线。
  * @param items 迁移清单（通常来自 export 响应）
  * @returns 汇总与逐条错误（OpenAppMigrationSummary），应检查明细而非只看请求是否成功
  */
