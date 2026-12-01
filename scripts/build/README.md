@@ -36,3 +36,40 @@ bash scripts/build/build-image.sh --no-cache               # 禁用构建缓存
 
 - [部署指南](../../docs/guides/deployment.md)
 - 图：[guides-deployment-02](../../docs/diagrams/guides-deployment-02.svg)（镜像设计与运行期注入）
+---
+
+## 附：`gen-view-registry.mjs`（VIEW_REGISTRY 一致性校验，FE-034 W5）
+
+### 用途
+
+`src/router/dynamic.ts` 的 `VIEW_REGISTRY` 把「后端菜单 `component` 字符串」映射到前端视图模块。
+新增页面时必须手工加一行，是「新增页面必改多处」的主要来源之一。
+
+本脚本**不改运行时行为**，只做校验与生成建议：
+
+1. 注册表每一项是否指向真实存在的 `.vue`（不存在的项会导致菜单 404）；
+2. `src/views/**` 中是否遗漏了应注册的页面（与注册表求差集）；
+3. key 与视图路径的命名一致性提示（既有人工命名不报错，仅 INFO）。
+
+### 用法
+
+```bash
+node scripts/build/gen-view-registry.mjs             # 明细输出
+node scripts/build/gen-view-registry.mjs --strict    # 有未注册页则 exit 1（CI 用）
+node scripts/build/gen-view-registry.mjs --emit      # 输出可直接替换的注册表片段
+npm run check:registry                               # 等价于 --strict
+```
+
+### fail-closed 与 allowlist
+
+- 注册表指向不存在的文件 → **无论是否 `--strict` 都视为失败**（运行时必致 404）。
+- 未注册页面 → 默认告警，`--strict` 时失败。
+- 静态路由页（`login`、`oauth2/*`、`public/*`、`error/*`）、作为子组件的页面
+  （`workflow/monitor/*`、`dashboard/components/*`）、演示页（`demo/*`）
+  已在脚本内 `ALLOWLIST` 显式登记，不视为缺陷。
+
+### 已知边界
+
+- 只扫描 `src/views/**`，`src/components/` 与 `src/layouts/` 不参与；
+- 后端 `component` 的命名约定由脚本推断（`<域>/<页>/index`），与后端种子不一致处需人工登记；
+- 「已注册但后端菜单未使用」无法由本仓判定，须对照后端菜单数据核验。
