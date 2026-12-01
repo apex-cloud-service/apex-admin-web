@@ -1,0 +1,31 @@
+flowchart TB
+    subgraph NOW["现状：页面逐份复制"]
+        P1["standard CRUD page A<br/>模板 601 列 + 156 弹窗"]
+        P2["standard CRUD page B<br/>同一套查询/提交/删除样板"]
+        P3["standard CRUD page C<br/>同一套 loading/分页/确认"]
+        C1["useCrud / useTableConfig / useFormDraft<br/>生产消费者 = 0"]
+        V1["FormRules 内联 47 处"]
+        V2["权限码内联 94 个 / 137 处"]
+        V3["状态 Tag 映射 98 处"]
+        T1["types/index.ts 1770 行 / 124 interface"]
+    end
+
+    subgraph PAIN["扩展成本的三处硬点"]
+        H1["新增页面要改 4 处<br/>视图 + VIEW_REGISTRY + 菜单 + 权限"]
+        H2["校验/状态/时间格式无法复用<br/>每个页面重新实现"]
+        H3["页面测试 2/65<br/>回归只能人工点击"]
+    end
+
+    P1 --> H1
+    P2 --> H2
+    P3 --> H3
+    C1 -.->|"存在但零采纳"| H2
+    V1 --> H2
+    V2 --> H1
+    V3 --> H2
+    T1 --> H2
+    H1 --> COST["页面数增长 = 线性复制成本"]
+    H2 --> COST
+    H3 --> COST
+
+    NOTE["审计口径：静态源码与配置盘点<br/>未运行真实业务链路"] -.-> COST

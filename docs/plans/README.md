@@ -10,7 +10,8 @@
 
 | 日期 | 主题 | 状态 | 文件 |
 | --- | --- | --- | --- |
-| 2026-11-28 | 全仓文档/脚本/配置目录重组 + 图表全量重制 + 代码对照评审（FE-033） | 执行中（待独立 R5） | [2026-11-28-docs-reorg-and-diagram-rebuild-plan.md](./2026-11-28-docs-reorg-and-diagram-rebuild-plan.md) |
+| 2026-11-29 | FE-034 前端模板化（schema+渲染器）与类型/权限/路由收敛分波次计划 | **待业主确认**（未执行） | [2026-11-29-frontend-template-driven-architecture.md](./2026-11-29-frontend-template-driven-architecture.md) |
+| 2026-11-28 | 全仓文档/脚本/配置目录重组 + 图表全量重制 + 代码对照评审（FE-033） | 已完成（提交 `a79e202` 三支同指） | [2026-11-28-docs-reorg-and-diagram-rebuild-plan.md](./2026-11-28-docs-reorg-and-diagram-rebuild-plan.md) |
 | 2026-11-23 | FE-030 前端韧性、DDD 与发布能力分波次计划 | Wave A 审计及隔离复验 R5 `APPROVE_WITH_NITS`；未实施代码 | [2026-11-23-frontend-resilience-ddd-release.md](./2026-11-23-frontend-resilience-ddd-release.md) |
 | 2026-11-16 | 目录规范化（docs 总览 / 一级目录 README / reports 分层 / 结构自检） | 已执行 | [2026-11-16-directory-normalization-plan.md](./2026-11-16-directory-normalization-plan.md) |
 | 2026-11-16 | `dev` 分支一致性整改（前端 B1/B2/B3/B5/B6） | **待业主确认**（未执行） | [2026-11-16-dev-alignment-remediation-plan.md](./2026-11-16-dev-alignment-remediation-plan.md) |

@@ -39,10 +39,18 @@
 | [useFormDraft.ts](../../src/composables/useFormDraft.ts) | `useFormDraft<T>(draftKey, options?)` | 表单草稿自动暂存与恢复（键前缀 `draft_`，时间戳后缀 `_timestamp` 用于 TTL 过期清理） |
 | [useBreakpoint.ts](../../src/composables/useBreakpoint.ts) | `useBreakpoint(customBreakpoints?)` | 响应式断点侦测（返回当前断点与各区间布尔值），用于布局自适应 |
 | [useAgenda.ts](../../src/composables/useAgenda.ts) | `useAgenda()` | 工作台「我的事项」聚合数据源：工作流待办/办公审批/站内信/近期日程/系统通知五域并行加载、失败隔离、单域重试与通知标记已读（调用方 `views/dashboard/components/AgendaPanel.vue`） |
+| [useCrudPage.ts](../../src/composables/useCrudPage.ts) | `useCrudPage<T, P>(schema: PageSchema<T, P>)` | **标准列表页完整流程**（FE-034）：全量/分页加载、搜索与重置、弹窗开关、表单校验、提交、删除确认（含取消）、启停切换；含 `mapPageParams`（后端口径改名）与 `errorMessages`（错误上下文）。由 `components/pro/ProPage.vue` 消费，调用点 `views/system/config`、`views/knowledge/space` |
 
-统一从 [src/composables/index.ts](../../src/composables/index.ts) 桶导出。`useAgenda` 已由工作台我的事项面板使用；`useCrud`/`useTableConfig`/`useFormDraft`/`useBreakpoint` 当前未发现页面调用点，属已实现未接入能力。
+统一从 [src/composables/index.ts](../../src/composables/index.ts) 桶导出。`useAgenda` 已由工作台我的事项面板使用；**`useCrudPage` 已由 2 个标准页接入**（`system/config`、`knowledge/space`）；`useCrud`/`useTableConfig`/`useFormDraft`/`useBreakpoint` 当前仍未发现页面调用点，属已实现未接入能力。
 
 > 选型参考（AGENTS.md §3.4）：单页内状态用 ref/reactive；跨页复用的列表 CRUD 行为优先用 `useCrud`；只有跨页面共享且需持久化/全局通知的状态才进 Pinia store。
+
+## 附：标准列表页渲染器（src/components/pro，FE-034 新增）
+
+见 `src/components/pro/{schema.ts,ProSearch.vue,ProTable.vue,ProForm.vue,ProPage.vue}`：
+页面以声明式 `schema`（列/搜索/表单/行操作/API）描述标准列表页，由渲染器统一出界面与流程；
+自定义扩展通过 `#col-<slot>`、`#field-<prop>`、`#search-<prop>` 提供。
+不覆盖：向导、图表大盘、双列表联动、两级结构页（如 dict 的类型+数据抽屉）。
 
 ## 4. stores（含未在早期文档记载的 office store）
 

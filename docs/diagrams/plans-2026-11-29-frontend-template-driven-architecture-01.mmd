@@ -1,0 +1,39 @@
+flowchart LR
+    subgraph W1["W1 基线（只加不改）"]
+        A1["types/ 分域骨架"]
+        A2["constants/permissions.ts"]
+        A3["useCrudPage + spec"]
+    end
+
+    subgraph W2["W2 渲染器 + 3 页试点"]
+        B1["ProTable / ProForm / ProSearch / ProPage"]
+        B2["dict · config · job-query"]
+    end
+
+    subgraph W3["W3 批量迁移"]
+        C1["user · tenant · dept"]
+        C2["document · iot×2 · notify · space"]
+        C3["复杂页不迁<br/>generator/sso/auth/dashboard"]
+    end
+
+    subgraph W4["W4 类型收敛"]
+        D1["index.ts 1770 行 → 7 个分域文件"]
+        D2["修 ApprovalRecord / OnlineUser 冲突"]
+    end
+
+    subgraph W5["W5 权限与路由"]
+        E1["94 码接入常量表"]
+        E2["gen-view-registry<br/>fail-closed + allowlist"]
+    end
+
+    subgraph W6["W6 测试补强"]
+        F1["schema 快照测试"]
+        F2["渲染器边界用例"]
+        F3["CI 增 vitest + vue-tsc"]
+    end
+
+    W1 --> W2 --> W3 --> W4 --> W5 --> W6
+    W2 -.->|"每页独立 commit<br/>可单页 revert"| W3
+    W3 -.->|"行为等价对拍"| GATE["门禁：vue-tsc 0 / vitest 全绿 / build / e2e / 三项 --strict 治理"]
+    GATE --> NEXT["不通过即停止，不进下一波"]
+    C3 -.->|"边界声明"| SCOPE["不属本次迁移"]

@@ -14,7 +14,7 @@
 | 复用 | `src/composables` 5 个（`useCrud` / `useTableConfig` / `useFormDraft` / `useBreakpoint` / `useAgenda`）+ `src/components`（分页、全局搜索、空态、上传） |
 | 测试 | 单元 **68 个**：`src/api/` 31 个 `*.test.ts` 契约测试（**40 个模块中 31 个**有直接用例）+ 37 个 `*.spec.ts`（`utils/__tests__` 18、`components` 6、`composables` 5、`stores` 4、`views/knowledge` 2、`router`/`directives` 各 1）；另 **6 个** Playwright E2E spec（`e2e/`，`playwright.config.ts` 已配置）；**2026-11-28 实测 68 文件 / 592 用例全绿** |
 | 文档 | `docs/` 下 **110 个 Markdown** + 图表资产 58 对 `.mmd`/`.svg`（13 个一级目录；含 `diagrams/` 与治理六目录） |
-| 工作树 | FE-033 交付在途（2026-11-28：150 项已暂存——docs/scripts/门面文档，零 `src/`）；最后提交 2026-11-27 `d4db4d1` |
+| 工作树 | **53 项在途**（2026-12-01 实测：39 项已跟踪修改 + 14 项未跟踪——FE-033 治理收尾与联调脚本，零 `src/`）；最后提交 2026-11-28 `b33414f` |
 
 ## 2. 启动与验证
 

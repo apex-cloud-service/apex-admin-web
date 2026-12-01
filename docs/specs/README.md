@@ -12,6 +12,7 @@
 | [2026-11-18-fullstack-integration.md](2026-11-18-fullstack-integration.md) | 执行中（FE-029 / BE-043） | 全量 API 对照、Podman Compose 真实联调及前后端缺陷闭环 |
 | [2026-11-23-frontend-resilience-ddd-release.md](2026-11-23-frontend-resilience-ddd-release.md) | Wave A 已复验，后续波次待规划（FE-030） | 前端领域边界、性能韧性与静态资源发布能力分波次评审 |
 | [2026-11-26-fe032-upload-and-retry.md](2026-11-26-fe032-upload-and-retry.md) | 已实施（FE-032） | 上传链路（MIME/压缩/分片/裁剪顺序与 XHR 终结）与请求重试收窄契约 |
+| [2026-11-29-frontend-template-driven-architecture.md](2026-11-29-frontend-template-driven-architecture.md) | **待业主确认**（FE-034，未实施） | 页面模板化（schema + 渲染器）、类型分域、权限码集中、路由生成；与 FE-030 不重叠 |
 | （历史评审材料见 `docs/archived/project-reports/`） | — | 历史报告保持原位，不搬迁 |
 
 > 规则：涉及路由注册、权限码、令牌刷新、租户头、分页口径、上传链路的改动，必须先在此出方案。

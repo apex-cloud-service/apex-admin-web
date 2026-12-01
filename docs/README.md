@@ -24,6 +24,11 @@
 - [2026-11-23 FE-030 Wave A 静态基线](reviews/2026-11-23-fe030-wave-a-baseline.md) — 模块、请求韧性与发布链路抽查。
 - [2026-11-23 FE-030 Wave A 回归证据审计](records/2026-11-23-fe030-wave-a-test-report.md) — 区分历史产物与 2026-11-24 带日志复验及独立复核结论。
 
+### 架构扩展方案（待确认）
+
+- [2026-11-29 前端模板化与可扩展架构规格](specs/2026-11-29-frontend-template-driven-architecture.md) — FE-034，**待业主确认**；20 个标准 CRUD 页 schema 化、`types/index.ts`（1770 行/124 接口）分域、94 个内联权限码集中、`VIEW_REGISTRY`（51 条）生成化；与 FE-030 包体/图标/发布范围不重叠。
+- [2026-11-29 前端模板化分波次计划](plans/2026-11-29-frontend-template-driven-architecture.md) — W1 只加不改 → W2 渲染器+3 页试点 → W3 批量迁移 → W4 类型 → W5 权限/路由 → W6 测试；每波独立回滚。
+
 ### 注释评审与交接
 
 - [FE-032 评审遗留逻辑修复](records/2026-11-25-logic-remediation.md) — 下载、上传、脱敏、持久化、治理脚本和测试补强；执行中，最终验证与独立复核待收口。
