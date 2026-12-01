@@ -289,3 +289,4 @@ bash scripts/governance/audit-frontend-rules.sh   # 前端红线扫描（默认�
 ```
 
 脚本用法与判据见 [scripts/governance/README.md](../scripts/governance/README.md)；配合 `.githooks/pre-commit`（`git config core.hooksPath .githooks`）在提交前自动提示。
+- [2026-12-01 跨仓 datetime 改造与 V92 收敛执行计划](./plans/2026-12-01-cross-repo-datetime-rollout.md) — 前后端联合改造的执行计划与验证边界。

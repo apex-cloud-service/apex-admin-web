@@ -18,3 +18,4 @@
 | 2026-11-16 | 文档治理一次性执行步骤 | 已完成（未单独拆 plan，见记录） | [records/2026-11-16-docs-governance.md](../records/2026-11-16-docs-governance.md) |
 
 > 备注：`2026-11-23-frontend-resilience-ddd-release.md` 未实施代码；FE-029 的 `reports/**` 与租约外 `components.d.ts` 均保留，不归属 FE-030。
+- [2026-12-01 跨仓 datetime 改造与 V92 收敛执行计划](2026-12-01-cross-repo-datetime-rollout.md) — FE-035/FE-034 与 BE-078/BE-073/BE-063 的落地顺序、冲突处置与验证口径。
