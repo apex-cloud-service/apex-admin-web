@@ -56,6 +56,14 @@ reports/*
 !reports/coverage/
 reports/coverage/*
 !reports/coverage/coverage-summary.json
+# lighthouse/stress 目录本体入库（.gitkeep 占位，供文档门禁校验分层），
+# 测试生成物仍不入库
+!reports/lighthouse/
+reports/lighthouse/*
+!reports/lighthouse/.gitkeep
+!reports/stress/
+reports/stress/*
+!reports/stress/.gitkeep
 
 # ===== 测试缓存 =====
 test-results/

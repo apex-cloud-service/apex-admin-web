@@ -1,7 +1,7 @@
 # 记忆卡 · apex-admin-web（管理后台前端）
 
 > **用法**：接手前端或需要改页面时先读本卡（约 3 分钟），细节按文末指针进入 `AGENTS.md` 与 `docs/`。
-> **基线**：2026-12-01 实测（`package.json` + 源码 + `git log`）· 版本 1.2.0 · `dev` 分支，末次提交 `b33414f`（11-28），工作树 **53 项在途**（39 项已跟踪修改 + 14 项未跟踪文件：FE-033 文档治理收尾与联调脚本等）
+> **基线**：2026-12-02 实测（`package.json` + 源码 + `git log`）· 版本 1.2.0 · `dev` 分支，末次提交 `8c8cab7`（12-02），工作树 **干净**（`git status` 0 项）
 > **仓库基线**：默认工作分支 **`dev`**（长期分支 `master`/`dev`/`test`，`main` 已删除）· 远端 `origin` = `git@github.com:apex-cloud-service/apex-admin-web.git`（固定 SSH 443）· 许可 **MIT**（`package.json` 已声明）
 > **权威优先级**：执行代码与类型定义 > `AGENTS.md`（核对日 2026-11-10）> `docs/` > 本卡。文档与实现冲突时以代码为准并回改文档。
 
@@ -96,8 +96,9 @@ src/
 | 集成/IoT/在线会话/密码找回页 404 或返回 HTML | 代理须覆盖 `/integration/v1`、`/auth/v1\|v2`（带版本前缀，勿用裸 `/integration` 撞菜单路由）；`/oauth2/consent` 仅 POST 反代 |
 | 站内信模板编辑/删除 404 | 网关 office 路由须含 `/admin-api/v1/message-templates/**`（后端已修，环境需滚动新配置） |
 
-## 7. 当前状态（2026-11-28）
+## 7. 当前状态（2026-12-02）
 
+- 12-01～12-02（**FE-034 页面模版化 + FE-035 datetime 契约**）：`0b40935` 收敛页面模版化与权限常量配置、`cf1d7f2` 同步 FE-034 规格/计划/图表与任务台账、`159b880` 修复 `visibleWhen` 空实现与状态文案回退（R5 hotfix）、`9521fb4` 回写实施状态；`c45e32e` 日志/会话/监控响应新增 datetime 并下线旧 OAuth2 页签、`06c92bd` 同步 FE-035 契约与任务卡；`de8d61f` 权限码管理按钮对齐后端 `system:permission:*`、`8c8cab7` 私有目录检查放行合规指针文件。`docs/` Markdown 110→**115**（5 篇：`docs/specs|plans|records`）；`src/views` 仍 **65**、`src/api` 仍 **40**、`*.test.ts` 仍 **31**。
 - 11-28（**FE-033 文档治理与图表重制**）：治理规范升 **v1.3**（§3.2 受控归位五项准入、§3.5 允许重制 + `_legacy/` 归档）；`AGENTS.md` 第 0 章新增 **§0.10 附录 A 事实勘误表**，附录 A 正文冻结不变（700 行哈希 `9e9f3cda…` 复验通过）；`docs/` 受控归位 4 文件 + 3 对图表资产随名迁移；**图表 27 对全量重制 + 新增 9 张专题图**，根下共 **36 对（31 现行 + 5 历史证据）**；旧版 22 对入 `docs/diagrams/_legacy/`（5 张 `archived-*` 刻意不重制）；`scripts/` 补总索引 + 7 子目录 README。`docs/` 文件 161→**226**、Markdown 107→**110**、图表资产 27→**36 对**；`src/views` 仍 **65**、`src/api` 仍 **40**、`*.test.ts` 仍 **31**（`src/` 零改动）；测试实测 **68 文件 / 592 用例全绿**。
 - 11-24～11-25（发布聚合与请求缓存修复）：`8a839cb` 发布工作区更新，新增 6 篇 `docs/specs|plans|records|reviews` 文档（11-23 前端韧性方案、API 契约矩阵、FE-030 Wave A 基线与测试报告、任务归属交接），`docs/` Markdown 98→**104**；`748a8f6` 澄清历史 AI 缓存引用口径；`71d8230` 修复 `utils` 请求缓存并发缺陷（仅 `src/utils`，页面与接口文件数不变）。`src/views` 仍 **65**、`src/api` 仍 **40**、`*.test.ts` 仍 **31**。
 - 11-19～11-21（全栈联调与记忆同步）：`a0be46bb`/`52a4e5c` 提交全栈联调验证变更（容器化与联调脚本收口）、`f41e385` 隔离 Podman 验证、`aec9c44` 登记三仓全栈分支同步留痕，新增 `docs/specs/2026-11-18-fullstack-integration.md`、`docs/records/2026-11-19-fullstack-integration.md`、`docs/records/2026-11-19-api-route-matrix.md`，`docs/` Markdown 95→**98**；`src/views` 仍 **65**、`src/api` 仍 **40**、`*.test.ts` 仍 **31**。

@@ -139,7 +139,7 @@
 
 ## 6. 参考
 
-- 后端中台评审：[middle-platform-architecture-review.md](../../../../apex-scaffold/docs/08-project-management/reports/middle-platform-architecture-review.md)
-- 后端整改计划：[middle-platform-remediation-plan.md](../../../../apex-scaffold/docs/08-project-management/plans/middle-platform-remediation-plan.md)
+- 后端中台评审：`apex-scaffold/docs/08-project-management/reports/middle-platform-architecture-review.md`（跨仓文件，未入库）
+- 后端整改计划：`apex-scaffold/docs/08-project-management/plans/middle-platform-remediation-plan.md`（跨仓文件，未入库）
 - 前后端对照（上一轮）：[frontend-backend-review-2026-11-08.md](./frontend-backend-review-2026-11-08.md)
 - 项目约束：[AGENTS.md](../../../AGENTS.md)
