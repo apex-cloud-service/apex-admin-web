@@ -102,9 +102,11 @@ export const PERMISSIONS = {
   auth_oauth2_delete: 'system:auth:oauth2:delete',
     /** @deprecated FE-035 下线 OAuth2 页签后全仓零引用，保留仅为兼容旧配置。 */
   auth_oauth2_edit: 'system:auth:oauth2:edit',
-    auth_permission_create: 'system:auth:permission:create',
-    auth_permission_delete: 'system:auth:permission:delete',
-    auth_permission_edit: 'system:auth:permission:edit',
+    auth_permission_create: 'system:permission:create',
+    /** 后端动作为 remove（AuthorizationHandler:492），勿写成 delete。 */
+    auth_permission_delete: 'system:permission:remove',
+    /** 后端动作为 update（AuthorizationHandler:446），勿写成 edit。 */
+    auth_permission_edit: 'system:permission:update',
     generator_artifact_download: 'system:generator:artifact:download',
     generator_config_create: 'system:generator:config:create',
     generator_config_delete: 'system:generator:config:delete',
