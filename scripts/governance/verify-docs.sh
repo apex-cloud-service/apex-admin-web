@@ -36,13 +36,20 @@ grep -q "项目治理与任务管理（2026-11-16 增补）" docs/README.md && p
 echo "== 4. 私有目录边界（禁止存放业务文档） =="
 for d in .workbuddy/knowledge .zcode/plans .trae/documents .qoder .codex; do
   [ -d "$d" ] || continue
-  # 允许：MIGRATED.md 指针、rules/memory/agents 子目录；其余 >10 行的 md 视为业务正文
+  # 允许：MIGRATED.md 指针、rules/memory/agents 子目录；
+  # 允许「指针文件」——只含标题与指向 docs/ 的链接、不含正文段落（治理 §0.3 要求正文进 docs，
+  #   工具缓存保留指针是合规做法）；其余 >10 行且含正文的 md 视为业务正文。
   bad=$(find "$d" -type f -name "*.md" 2>/dev/null \
     | grep -v -E "MIGRATED\.md$" \
     | grep -v -E "/(memory|agents|rules|rag|automations)/" \
     | while read -r f; do
         lines=$(wc -l < "$f" 2>/dev/null | tr -d ' ')
-        if [ "${lines:-0}" -gt 10 ]; then echo "$f"; fi
+        [ "${lines:-0}" -gt 10 ] || continue
+        # 指针判定：引用 docs/ 且去掉链接行与空行后，剩余正文行 <= 3 视为指针
+        refs_docs=$(grep -c 'docs/' "$f" 2>/dev/null || echo 0)
+        body_lines=$(grep -v -E '^\s*$|^#|docs/' "$f" 2>/dev/null | wc -l | tr -d ' ')
+        if [ "${refs_docs:-0}" -gt 0 ] && [ "${body_lines:-99}" -le 3 ]; then continue; fi
+        echo "$f"
       done)
   if [ -n "$bad" ]; then warn "私有目录疑似存放业务正文：$(echo "$bad" | tr '\n' ' ')"; else pass "$d 边界合规"; fi
 done
