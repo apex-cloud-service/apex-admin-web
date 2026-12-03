@@ -26,6 +26,7 @@
 - [2026-11-23 前端韧性、DDD 与发布能力优化规格](specs/2026-11-23-frontend-resilience-ddd-release.md) — FE-030 分波次目标与兼容性边界。
 - [2026-11-23 前端韧性优化计划](plans/2026-11-23-frontend-resilience-ddd-release.md) — FE-030 Wave A 完成隔离复验与 R5，后续业务页基线与优化单独推进。
 - [2026-11-23 FE-030 Wave A 静态基线](reviews/2026-11-23-fe030-wave-a-baseline.md) — 模块、请求韧性与发布链路抽查。
+- [统一权限认证与多租户适配评审](reviews/auth-tenant-adaptation.md) — 后端统一权限认证/多租户评审结论与前端适配说明（2026-12-03 自 guides 归位）。
 - [2026-11-23 FE-030 Wave A 回归证据审计](records/2026-11-23-fe030-wave-a-test-report.md) — 区分历史产物与 2026-11-24 带日志复验及独立复核结论。
 
 ### 架构扩展方案（待确认）
@@ -43,7 +44,7 @@
 - [总体架构](architecture/overview.md) - 技术栈、分层架构、请求时序、部署架构、质量保障
 - [认证与路由架构](architecture/auth-and-routing.md) - 登录、令牌无感刷新、OAuth2/PKCE、动态路由全流程图
 - [领域模型与状态机图](architecture/domain-and-state-diagrams.md) - 核心领域模型类图、工作流实例/租户生命周期/办公绑定状态机、我的事项与数据总览聚合时序图
-- [图表资产（Mermaid 源 + SVG）](diagrams/README.md) - 36 对图的 `.mmd` 源与同名 `.svg`（31 现行 + 5 历史证据）、`_legacy/` 22 对旧版、重导出命令与语法注意点
+- [图表资产（Mermaid 源 + SVG）](diagrams/README.md) - 39 对图的 `.mmd` 源与同名 `.svg`（34 现行 + 5 历史证据）、`_legacy/` 22 对旧版、重导出命令与语法注意点
 
 ### API 文档
 
@@ -53,8 +54,6 @@
 
 - [部署指南](guides/deployment.md) - 生产环境部署配置与上线验证
 - [数据库配置接口联调](guides/database-config-integration.md) - 数据库配置采集与数据源管理的前后端接口对接（历史文件名，内容为数据库专用联调指南）
-- [统一权限认证与多租户适配](guides/auth-tenant-adaptation.md) - 后端统一权限认证/多租户评审结论与前端适配说明
-- [功能配置与数据维护覆盖](guides/config-maintenance-coverage.md) - 配置/维护能力清单、前端接入状态与外部核验项
 - [数据库配置验证](guides/database-config-verification.md) - 数据库配置功能说明
 - [Mock 数据服务](guides/mock-data-service.md) - 前端开发 Mock 数据使用指南
 
@@ -70,6 +69,7 @@
 - [测试指南](reference/testing.md) - Vitest 配置、现有用例、编写规范与覆盖率
 - [工具库与组合式函数参考](reference/toolkit.md) - utils/composables/stores 全量导出与选型建议
 - [注释规范](reference/comment-style.md) - 注释语言、文件头模板与禁止的坏注释
+- [功能配置与数据维护覆盖](reference/config-maintenance-coverage.md) - 配置/维护能力清单、前端接入状态与外部核验项（2026-12-03 自 guides 归位）
 
 ### 归档文档
 
@@ -88,6 +88,7 @@
   - [聚合评审与事项发现方案（2026-11-11）](archived/project-reports/frontend-aggregation-review-2026-11-11.md) - 聚合能力分层评审结论与「我的事项」工作台区块实施方案（已实施）
   - [聚合能力优化调整方案（2026-11-11）](archived/project-reports/frontend-aggregation-optimization-plan-2026-11-11.md) - P0/P1/P2 各项的详细执行步骤、代码设计、测试与验收标准（P0/P1 已实施，P2-1 另立项）
   - [前端测试报告（2026-11-13）](archived/project-reports/test-report-2026-11-13.md) - 单元/组件 65 文件 475 用例全绿 + E2E/Lighthouse/压测首建基线
+  - [前端测试报告（2026-12-03）](archived/project-reports/test-report-2026-12-03.md) - 单元/组件 71 文件 610 用例全绿 + E2E 9 spec 21 用例全绿 + 文档对齐修复清单
 - [前后端优化实施方案](archived/frontend-backend-optimization-plan-2026-10-01.md) - 前后端功能匹配评审与分级优化方案
 - [后端待实现功能清单](archived/backend-pending-features-2026-10-01.md) - 后端待实现功能清单与接口契约
 - [后端代码生成器实现](archived/backend-code-generator-implementation-2026-10-01.md) - 代码生成器模块后端完整实现代码
@@ -116,7 +117,7 @@ apex-admin-web/
 │   ├── features/               # 单功能实现说明（上传 / 数据库 / 文档图表）
 │   ├── guides/                 # 操作指南（部署 / 联调 / Mock / 分支保护）
 │   ├── reference/              # 参考手册（测试 / 工具包 / 注释风格）+ ai-knowledge/
-│   ├── diagrams/               # 图表资产：36 对 .mmd + .svg；_legacy/ 存 22 对历史件
+│   ├── diagrams/               # 图表资产：39 对 .mmd + .svg；_legacy/ 存 22 对历史件
 │   ├── tasks/                  # 任务大盘（唯一可信源）
 │   ├── specs/                  # 规范正文 + 技术方案 + AI 角色卡 R1–R5
 │   ├── plans/                  # 实施 / 迁移计划
@@ -136,7 +137,7 @@ apex-admin-web/
 │   └── verify/                 # 上线后端到端验证（C1–C13）
 ├── container/                   # nginx.conf 模板 + container-entrypoint.sh
 ├── Containerfile / .containerignore
-├── e2e/                         # Playwright 打桩集成测试（6 spec）
+├── e2e/                         # Playwright 打桩集成测试（9 spec / 21 用例）
 ├── reports/                     # 测试报告（分层 + 白名单入库，见 reports/README.md）
 └── src/                         # 源代码
 ```
@@ -219,7 +220,7 @@ apex-admin-web/
 
 ---
 
-**最后更新**: 2026-11-28（FE-033：项目结构与文档分类按 13 个一级目录重建；补按场景跳转到新增专题图）  
+**最后更新**: 2026-12-03（对齐实测：图表 39 对、E2E 9 spec / 21 用例、单测 71 文件 / 610 用例）
 **维护者**: Apex Admin Web Team
 
 ---
@@ -256,7 +257,7 @@ apex-admin-web/
 | `docs/features/` | 单功能实现说明（上传、数据库配置、图表管理等） | 功能 | 是 | [README](features/README.md) |
 | `docs/guides/` | 操作指南（部署、联调、Mock、分支保护等） | 指南 | 是 | [README](guides/README.md) |
 | `docs/reference/` | 参考手册（测试命令、注释风格、工具包）+ `ai-knowledge/` | 参考（受控） | 是（`ai-knowledge/` 强制台账） | [README](reference/README.md) |
-| `docs/diagrams/` | 图表资产：`.mmd` 源 + 同名 `.svg`（根下 36 对 = 31 现行 + 5 历史证据；`_legacy/` 另存 22 对旧版） | 资产 | 是（必须成对） | [README](diagrams/README.md) |
+| `docs/diagrams/` | 图表资产：`.mmd` 源 + 同名 `.svg`（根下 39 对 = 34 现行 + 5 历史证据；`_legacy/` 另存 22 对旧版） | 资产 | 是（必须成对） | [README](diagrams/README.md) |
 | `docs/tasks/` | 任务大盘（唯一任务登记处） | 规范六目录 | 是（强制） | [README](tasks/README.md) |
 | `docs/specs/` | 规范正文与角色卡 | 规范六目录 | 是 | [README](specs/README.md) |
 | `docs/plans/` | 方案/计划 | 规范六目录 | 是 | [README](plans/README.md) |

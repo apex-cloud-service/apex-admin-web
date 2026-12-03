@@ -18,6 +18,8 @@
 | 2026-11-16 | [2026-11-16-dev-branch-governance-audit.md](./2026-11-16-dev-branch-governance-audit.md) | 两仓 `dev` 分支治理一致性（前端基线 `d957e6f`）：有条件通过（P1 5 / P2 1） |
 | 2026-11-18 | [2026-11-18-fe026-028-review.md](./2026-11-18-fe026-028-review.md) | FE-026/027/028 三卡复核：APPROVE / APPROVE / APPROVE_WITH_NITS（R5 角色卡子代理独立复核） |
 | 2026-11-23 | [2026-11-23-fe030-wave-a-baseline.md](./2026-11-23-fe030-wave-a-baseline.md) | FE-030 Wave A 前端静态基线；报告范围审计见[回归证据记录](../records/2026-11-23-fe030-wave-a-test-report.md)，增量 R5 `APPROVE_WITH_NITS` |
+| 2026-10-26 | [auth-tenant-adaptation.md](./auth-tenant-adaptation.md) | 统一权限认证与多租户前端适配评审：租户声明、`X-Tenant-Id` 与单租户登录态边界（2026-12-03 自 guides 归位） |
+| 2026-12-03 | [2026-12-03-layout-compliance-audit-review.md](./2026-12-03-layout-compliance-audit-review.md) | 全仓文档/脚本/配置目录归位合规审计：2 处偏差归位 + 配置一致性零偏差（迁移留痕见 records 同日记录） |
 
 ## 跨仓评审（正文在 apex-scaffold）
 

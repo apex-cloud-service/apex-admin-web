@@ -13,6 +13,7 @@
 | [testing.md](./testing.md) | 测试命令全集（Vitest/Playwright/Lighthouse/压测/覆盖率）、现有用例清单与编写规范、覆盖率双口径 |
 | [toolkit.md](./toolkit.md) | `src/utils`、`src/composables`、`src/stores` 的全量导出与选型建议 |
 | [comment-style.md](./comment-style.md) | 注释语言、文件头模板、JSDoc 契约与禁止的坏注释 |
+| [config-maintenance-coverage.md](./config-maintenance-coverage.md) | 功能配置与数据维护能力覆盖基线：前端接入状态与需外部核验项（2026-12-03 自 guides 归位） |
 | [ai-knowledge/README.md](./ai-knowledge/README.md) | AI 知识库入口（现状速查、约定与陷阱、契约映射、变更记忆台账） |
 
 ### ai-knowledge 子目录清单

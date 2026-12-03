@@ -33,3 +33,4 @@
 | 2026-11-16 | [2026-11-16-governance-alignment-remediation.md](./2026-11-16-governance-alignment-remediation.md) | BE-020 / FE-015 治理评审整改（唯一正文在后端仓；本仓为副本） |
 | 2026-11-16 | [2026-11-16-orphan-views.md](./2026-11-16-orphan-views.md) | FE-004 孤儿页面盘点与处置（原 `docs/notes/`，2026-11-28 归位） |
 | 2026-11-28 | [2026-11-28-docs-reorg-and-diagram-rebuild.md](./2026-11-28-docs-reorg-and-diagram-rebuild.md) | FE-033 文档/脚本/配置目录重组、文档对照代码评审与图表重制（执行中） |
+| 2026-12-03 | [2026-12-03-docs-layout-compliance-audit.md](./2026-12-03-docs-layout-compliance-audit.md) | 目录归位合规审计执行记录：2 文件受控归位（guides→reviews/reference）+ 全部活引用更新 + 配置一致性零偏差 |

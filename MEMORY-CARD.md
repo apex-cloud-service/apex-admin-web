@@ -1,7 +1,7 @@
 # 记忆卡 · apex-admin-web（管理后台前端）
 
 > **用法**：接手前端或需要改页面时先读本卡（约 3 分钟），细节按文末指针进入 `AGENTS.md` 与 `docs/`。
-> **基线**：2026-12-02 实测（`package.json` + 源码 + `git log`）· 版本 1.2.0 · `dev` 分支，末次提交 `8c8cab7`（12-02），工作树 **干净**（`git status` 0 项）
+> **基线**：2026-12-03 实测（`package.json` + 源码 + `git log`）· 版本 1.2.0 · `dev` 分支，工作树对齐中（文档一致性批次，台账 #157）
 > **仓库基线**：默认工作分支 **`dev`**（长期分支 `master`/`dev`/`test`，`main` 已删除）· 远端 `origin` = `git@github.com:apex-cloud-service/apex-admin-web.git`（固定 SSH 443）· 许可 **MIT**（`package.json` 已声明）
 > **权威优先级**：执行代码与类型定义 > `AGENTS.md`（核对日 2026-11-10）> `docs/` > 本卡。文档与实现冲突时以代码为准并回改文档。
 
@@ -40,9 +40,9 @@ src/
 └── test/         Vitest 全局准备
 ```
 
-业务目录：`dashboard` `system` `monitor` `data` `office` `workflow` `integration` `iot` `knowledge` `oauth2` `profile` `public` `login` `demo` `error`。单元测试文件 **68 个**（31 个 `src/api/*.test.ts` 契约测试，覆盖 40 个 API 模块中的 31 个；另 37 个 `*.spec.ts` 单测：`utils/__tests__` 18、`components/__tests__` 6、`composables/__tests__` 5、`stores/__tests__` 4、`router`/`directives` 各 1、`views/knowledge` 2）；**2026-11-28 实测 592 用例全绿**。另有 Playwright E2E **6 个 spec**（`npm run test:e2e`，接口层打桩）、Lighthouse（`test:perf`）与 autocannon 压测（`test:stress`）。
+业务目录：`dashboard` `system` `monitor` `data` `office` `workflow` `integration` `iot` `knowledge` `oauth2` `profile` `public` `login` `demo` `error`。单元测试文件 **71 个**（31 个 `src/api/*.test.ts` 契约测试，覆盖 40 个 API 模块中的 31 个；另 40 个 `*.spec.ts` 单测：`utils/__tests__` 18、`components/__tests__` 6 + `components/pro/__tests__` 1（ProTable）、`composables/__tests__` 6、`stores/__tests__` 4、`router`/`directives` 各 1、`constants/__tests__` 1（权限常量）、`views/knowledge` 2）；**2026-12-03 实测 610 用例全绿**。另有 Playwright E2E **9 个 spec / 21 条用例**（`npm run test:e2e`，接口层打桩）、CI（`.github/workflows/ci.yml`：治理 + 构建门禁）、Lighthouse（`test:perf`）与 autocannon 压测（`test:stress`）。
 
-文档与图表：`docs/` 共 13 个一级目录（含 `diagrams/`）；图表资产 **36 对 `.mmd`+`.svg`**，旧件 22 对在 `docs/diagrams/_legacy/`（勿引用）；`docs/` 文件总数 226。脚本 9 个子目录，总索引 `scripts/README.md`。
+文档与图表：`docs/` 共 13 个一级目录（含 `diagrams/`）；图表资产 **39 对 `.mmd`+`.svg`**（34 现行 + 5 历史证据），旧件 22 对在 `docs/diagrams/_legacy/`（勿引用）；`docs/` 文件总数 241（md 119）。脚本 9 个子目录，总索引 `scripts/README.md`。
 
 ## 4. 契约前缀（后端改路径必查这里）
 
@@ -98,6 +98,8 @@ src/
 
 ## 7. 当前状态（2026-12-02）
 
+- 12-03（**目录归位合规审计 + 受控归位**）：以治理规范 v1.3 为基准复核全仓 docs/scripts/configs 布局（机器校验全 strict 0 项），内容级逐文件职责比对发现 2 处偏差并归位——`docs/guides/auth-tenant-adaptation.md`（评审结论）→ `docs/reviews/`、`docs/guides/config-maintenance-coverage.md`（覆盖基线）→ `docs/reference/`，`git mv` 不改名，新增 `docs/guides/MIGRATED.md` 指针；同批更新 8 处活文档引用与三个目录 README 索引（CHANGELOG/archived 历史条目 §3.6 豁免不改）；配置一致性审计零偏差（.env/env.d.ts/运行时三方一致、scripts 四方一致）；新增 [归位审计评审](docs/reviews/2026-12-03-layout-compliance-audit-review.md) 与 [迁移留痕](docs/records/2026-12-03-docs-layout-compliance-audit.md)。`docs/guides` 5→**3** 篇指南；零 `src/` 零配置改动；`docs/` 文件 241（md 119）。台账 #158。
+- 12-03（**文档/脚本/配置全量对齐代码实现**）：修正 8 处陈旧口径——`AGENTS.md` §0.10 勘误表与 §9（66/486→**71/610**、E2E 3→**9 spec/21 用例**、API 契约「39 全有」→「40 中 31」）、`docs/reference/testing.md`（计数 + CI「无」→ 已配置 `ci.yml` 治理/构建门禁 + 覆盖率双口径实测回填）、`docs/architecture/overview.md` §7、`docs/README.md`（图表 36→**39 对**、E2E 9 spec）、`docs/diagrams/README.md`（39 对 + 补 FE-034 规格/计划 3 张图清单）、`docs/specs/project-governance.md` §9.4 快照（docs 237 文件 = md 115 / svg 61 / mmd 61）、`MEMORY-CARD.md` §3；同步测试代码：`e2e/pro-page.spec.ts` 状态标签 locator 与 FE-034 渲染器行内「停用/启用」toggle 按钮对齐（strict mode 冲突修复）。重新生成 `reports/unit|coverage|e2e` 产物并新增[测试报告（2026-12-03）](docs/archived/project-reports/test-report-2026-12-03.md)。实测 **71 文件 / 610 用例全绿、E2E 21/21、vue-tsc 0、build 36.66s**；覆盖率默认口径行 81.16% / 全量口径行 20.83%。台账 #157。
 - 12-01～12-02（**FE-034 页面模版化 + FE-035 datetime 契约**）：`0b40935` 收敛页面模版化与权限常量配置、`cf1d7f2` 同步 FE-034 规格/计划/图表与任务台账、`159b880` 修复 `visibleWhen` 空实现与状态文案回退（R5 hotfix）、`9521fb4` 回写实施状态；`c45e32e` 日志/会话/监控响应新增 datetime 并下线旧 OAuth2 页签、`06c92bd` 同步 FE-035 契约与任务卡；`de8d61f` 权限码管理按钮对齐后端 `system:permission:*`、`8c8cab7` 私有目录检查放行合规指针文件。`docs/` Markdown 110→**115**（5 篇：`docs/specs|plans|records`）；`src/views` 仍 **65**、`src/api` 仍 **40**、`*.test.ts` 仍 **31**。
 - 11-28（**FE-033 文档治理与图表重制**）：治理规范升 **v1.3**（§3.2 受控归位五项准入、§3.5 允许重制 + `_legacy/` 归档）；`AGENTS.md` 第 0 章新增 **§0.10 附录 A 事实勘误表**，附录 A 正文冻结不变（700 行哈希 `9e9f3cda…` 复验通过）；`docs/` 受控归位 4 文件 + 3 对图表资产随名迁移；**图表 27 对全量重制 + 新增 9 张专题图**，根下共 **36 对（31 现行 + 5 历史证据）**；旧版 22 对入 `docs/diagrams/_legacy/`（5 张 `archived-*` 刻意不重制）；`scripts/` 补总索引 + 7 子目录 README。`docs/` 文件 161→**226**、Markdown 107→**110**、图表资产 27→**36 对**；`src/views` 仍 **65**、`src/api` 仍 **40**、`*.test.ts` 仍 **31**（`src/` 零改动）；测试实测 **68 文件 / 592 用例全绿**。
 - 11-24～11-25（发布聚合与请求缓存修复）：`8a839cb` 发布工作区更新，新增 6 篇 `docs/specs|plans|records|reviews` 文档（11-23 前端韧性方案、API 契约矩阵、FE-030 Wave A 基线与测试报告、任务归属交接），`docs/` Markdown 98→**104**；`748a8f6` 澄清历史 AI 缓存引用口径；`71d8230` 修复 `utils` 请求缓存并发缺陷（仅 `src/utils`，页面与接口文件数不变）。`src/views` 仍 **65**、`src/api` 仍 **40**、`*.test.ts` 仍 **31**。

@@ -25,7 +25,7 @@ UI 偏好通过 `utils/storage.ts` 读写（app store 不直接触碰 localStora
 
 > 图源：[architecture-auth-and-routing-01.mmd](../diagrams/architecture-auth-and-routing-01.mmd)（Mermaid 源码；导出件同名 `.svg`，由 `mmdc` 生成）
 
-登录后请求层（`utils/request.ts`）在会话存在租户 ID 时附带 `X-Tenant-Id` 请求头，仅作匹配声明：租户作用域始终由后端从令牌解析，网关会剥离并重建该头。租户适配的完整评审结论见 [统一权限认证与多租户适配](../guides/auth-tenant-adaptation.md)。MFA 二步分支中 `mfaRequired=true` 时 store 不写会话直接返回挑战信息，由登录页引导输入动态码后调 `POST /auth/v1/mfa/verify` 换取正式令牌。
+登录后请求层（`utils/request.ts`）在会话存在租户 ID 时附带 `X-Tenant-Id` 请求头，仅作匹配声明：租户作用域始终由后端从令牌解析，网关会剥离并重建该头。租户适配的完整评审结论见 [统一权限认证与多租户适配](../reviews/auth-tenant-adaptation.md)。MFA 二步分支中 `mfaRequired=true` 时 store 不写会话直接返回挑战信息，由登录页引导输入动态码后调 `POST /auth/v1/mfa/verify` 换取正式令牌。
 
 ## 3. 路由守卫流程
 

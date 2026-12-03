@@ -2,20 +2,26 @@
 
 ## 用途与边界
 
-- 收录：**"怎么一步步做"**——部署、前后端联调、Mock 服务、租户适配、配置维护与验证、GitHub 分支保护等。
-- 不收：架构原理 → `docs/architecture/`；功能实现 → `docs/features/`。
+- 收录：**"怎么一步步做"**——部署、前后端联调、Mock 服务、数据库配置验证、GitHub 分支保护等。
+- 不收：架构原理 → `docs/architecture/`；功能实现 → `docs/features/`；评审/审计结论 → `docs/reviews/`；参考基线 → `docs/reference/`。
 
 ## 索引
 
 | 文档 | 内容 |
 | --- | --- |
-| [auth-tenant-adaptation.md](./auth-tenant-adaptation.md) | 后端统一权限认证/多租户评审结论与前端适配说明（租户声明、`X-Tenant-Id` 与单租户登录态边界） |
-| [config-maintenance-coverage.md](./config-maintenance-coverage.md) | 配置/维护能力清单、前端接入状态与需外部核验项 |
 | [database-config-verification.md](./database-config-verification.md) | 数据库配置页（`/system/database`）验证清单：前置条件、8 个接口、逐项验证步骤 |
 | [database-config-integration.md](./database-config-integration.md) | 数据库配置采集与数据源管理的前后端接口联调（原文件名 `frontend-backend-integration.md`） |
 | [deployment.md](./deployment.md) | 构建、三种部署形态、代理矩阵（SSE/WS location）、镜像设计、上线验证 |
 | [github-branch-protection.md](./github-branch-protection.md) | `master`/`test`/`dev` 分支保护规则与开启步骤（唯一正文在后端仓） |
 | [mock-data-service.md](./mock-data-service.md) | Mock.js 服务用法与开关（仅 DEV 动态加载） |
+| [MIGRATED.md](./MIGRATED.md) | 归位指针：2026-12-03 迁出的 2 篇文档去向与理由（auth-tenant-adaptation → reviews、config-maintenance-coverage → reference） |
+
+### 已迁出（2026-12-03 受控归位）
+
+| 原文件 | 现位置 | 理由 |
+| --- | --- | --- |
+| `auth-tenant-adaptation.md` | [docs/reviews/auth-tenant-adaptation.md](../reviews/auth-tenant-adaptation.md) | 评审结论类，非操作性指南 |
+| `config-maintenance-coverage.md` | [docs/reference/config-maintenance-coverage.md](../reference/config-maintenance-coverage.md) | 持续维护的覆盖基线，非操作性指南 |
 
 ## 维护约定
 

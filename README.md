@@ -150,7 +150,7 @@ apex-admin-web/
 4. **错误排查**：接口失败提示中携带 `traceId`，与后端日志（TraceId 贯穿）联动定位。
 5. **菜单驱动路由**：后端新增菜单时，需在 `src/router/dynamic.ts` 的 `VIEW_REGISTRY` 注册对应 `component` 名。
 6. **分页口径**：普通列表 `page/size` + `list/total`；工作流实例 `pageNum/pageSize` + `records/total`；工作流待办 `pageNum/pageSize` 但响应为 `PageResponse`（读 `list/total`）；租户 `/api/v2/platform/tenants` 必填 `pageNum/pageSize`。以 `src/api/*.ts` 类型为准，不可全局替换。
-7. **多租户**：租户作用域由后端从令牌解析；前端仅在登录响应返回 `tenantId` 时记录并附带 `X-Tenant-Id`，详见 [`docs/guides/auth-tenant-adaptation.md`](docs/guides/auth-tenant-adaptation.md)。
+7. **多租户**：租户作用域由后端从令牌解析；前端仅在登录响应返回 `tenantId` 时记录并附带 `X-Tenant-Id`，详见 [`docs/reviews/auth-tenant-adaptation.md`](docs/reviews/auth-tenant-adaptation.md)。
 
 ## 架构概览
 
