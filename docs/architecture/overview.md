@@ -85,8 +85,9 @@
 | 手段 | 命令/位置 | 说明 |
 |------|-----------|------|
 | 类型检查 | `vue-tsc --noEmit`（build 前置） | tsconfig `strict` + `noUnusedLocals` + `noUnusedParameters` |
-| 单元测试 | `npm run test`（Vitest + happy-dom） | 68 个测试文件 / 592 用例全绿（2026-11-28 实测）：40 个 API 模块中 31 个有契约用例，utils/stores/composables/通用组件全覆盖，详见 [测试指南](../reference/testing.md) |
-| E2E | `npm run test:e2e`（Playwright + chromium） | `e2e/` 6 个 spec 打桩集成测试（未登录跳转/登录/退出/动态菜单/401 刷新/工作流/租户/办公审批），后端接口在用例内 `page.route` 打桩 |
+| 单元测试 | `npm run test`（Vitest + happy-dom） | 71 个测试文件 / 610 用例全绿（2026-12-03 实测）：40 个 API 模块中 31 个有契约用例，utils/stores/composables/通用组件全覆盖，详见 [测试指南](../reference/testing.md) |
+| E2E | `npm run test:e2e`（Playwright + chromium） | `e2e/` 9 个 spec / 21 条用例，打桩集成测试（未登录跳转/登录/退出/动态菜单/401 刷新/工作流/租户/办公审批/OAuth2 旧页签下线/日志 datetime/模版化 ProTable 页面），后端接口在用例内 `page.route` 打桩 |
+| CI | `.github/workflows/ci.yml` | 两 job：`docs-and-rules`（治理脚本 + 台账校验）与 `build`（vue-tsc + vite build + check:registry），Node 24；单测与 E2E 本地执行 |
 | 产物分析 | `npm run analyze` | rollup-plugin-visualizer |
 | 性能测试 | `npm run test:perf`（Lighthouse desktop） | 构建产物静态基线口径，报告输出 `./reports/lighthouse`（`scripts/performance/lighthouse-test.sh` 为其底层脚本） |
 | 压力测试 | `npm run test:stress`（autocannon） | 静态服务两档并发承载基线，报告输出 `./reports/stress`；业务接口压测属后端/网关范畴 |
@@ -105,4 +106,4 @@
 
 ---
 
-**最后更新**：2026-11-11（依据 src/ 与 package.json 当前实现核对：系统图/部署图补 /auth、/integration、consent POST、通知 SSE 与新增业务域，构建表行号刷新，质量保障表按实际 script 改写）
+**最后更新**：2026-12-03（质量保障表对齐实测：单测 71 文件/610 用例、E2E 9 spec/21 用例、补 CI 行）

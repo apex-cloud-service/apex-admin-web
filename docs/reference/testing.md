@@ -1,7 +1,7 @@
 # 测试指南
 
 > 报告目录规范见 [reports/README.md](../../reports/README.md)；
-> 依据 [vitest.config.ts](../../vitest.config.ts)、[playwright.config.ts](../../playwright.config.ts)、[package.json](../../package.json) 与 `src/**/__tests__/`、`src/api/*.test.ts`、`e2e/` 当前实现核对（2026-11-13）。历史全量执行结果见[测试报告（2026-11-05）](../archived/project-reports/test-report-2026-11-05.md)与[测试报告（2026-11-13）](../archived/project-reports/test-report-2026-11-13.md)。
+> 依据 [vitest.config.ts](../../vitest.config.ts)、[playwright.config.ts](../../playwright.config.ts)、[package.json](../../package.json) 与 `src/**/__tests__/`、`src/api/*.test.ts`、`e2e/` 当前实现核对（2026-12-03）。历史全量执行结果见[测试报告（2026-11-05）](../archived/project-reports/test-report-2026-11-05.md)、[测试报告（2026-11-13）](../archived/project-reports/test-report-2026-11-13.md)与[测试报告（2026-12-03）](../archived/project-reports/test-report-2026-12-03.md)。
 
 ## 1. 技术选型与现状
 
@@ -9,13 +9,13 @@
 |----|------|
 | 单元测试框架 | Vitest ^5.0.1 |
 | DOM 测试环境 | happy-dom ^20.14.5（`environment: 'happy-dom'`，`globals: true`；`e2e/` 已排除，归 Playwright） |
-| 组件测试 | @vue/test-utils ^2.5.0（已用于 `Pagination`/`FileUpload`/`EmptyState`/`FileUploadEnhanced`/`GlobalSearch`/`NotificationCenter` 与 `v-permission` 指令） |
+| 组件测试 | @vue/test-utils ^2.5.0（已用于 `Pagination`/`FileUpload`/`EmptyState`/`FileUploadEnhanced`/`GlobalSearch`/`NotificationCenter`/`ProTable` 与 `v-permission` 指令） |
 | 全局准备 | [src/test/setup.ts](../../src/test/setup.ts)：mock `ResizeObserver` 与 `window.matchMedia`（Element Plus / ECharts 依赖） |
 | E2E | Playwright ^1.63.0：`playwright.config.ts` + `e2e/`（`npm run test:e2e`）；webServer 起 Vite 开发服务，后端接口在用例内经 `page.route` 打桩，不依赖真实后端；首次运行须 `npx playwright install chromium` |
 | 性能/压测 | `npm run test:perf`（Lighthouse desktop，构建产物基线口径）、`npm run test:stress`（autocannon 静态服务两档并发）；业务接口压测属后端/网关范畴 |
 | 覆盖率 | v8 provider（`@vitest/coverage-v8`），报告 text/json/html/lcov（`npm run test:coverage`） |
 | 报告产物 | `npm run test:report` 输出 JUnit XML + JSON 到 `reports/unit/`、覆盖率（text/html/lcov + `coverage-summary.json` 摘要）到 `reports/coverage/`；脚本末尾调用 `scripts/quality/normalize-test-report.mjs` 归一化路径与主机名；机器可读结果（含 `e2e-results.xml`）入库，HTML/lcov/lighthouse/stress 生成物不入库 |
-| CI | 无（本地执行） |
+| CI | 已配置 [.github/workflows/ci.yml](../../.github/workflows/ci.yml)：`docs-and-rules`（治理脚本 + 台账校验）与 `build`（vue-tsc + vite build + check:registry）两个 job，Node 24；单测与 E2E 仍为本地执行，未纳入 CI |
 
 ## 2. 常用命令
 
@@ -26,7 +26,7 @@ npm run test:coverage   # 覆盖率报告（v8，输出 coverage/）
 npm run test:report     # 单次运行 + JUnit/JSON 输出 reports/unit/、HTML/lcov 输出 reports/coverage/（归一化后仅机器可读结果入库）
 npx vitest run          # CI 式单次运行（不 watch）
 npx vitest run src/utils/__tests__/request.spec.ts   # 指定文件
-npm run test:e2e        # Playwright E2E（6 条核心链路用例）
+npm run test:e2e        # Playwright E2E（9 个 spec / 21 条打桩用例）
 npm run test:perf       # Lighthouse（构建 + vite preview + 报告到 reports/lighthouse/）
 npm run test:stress     # 压测（vite preview + autocannon，报告到 reports/stress/，需已构建）
 ```
@@ -35,7 +35,7 @@ npm run test:stress     # 压测（vite preview + autocannon，报告到 reports
 
 ## 3. 现有用例清单
 
-共 **68 个测试文件、592 个用例**（2026-11-28 实测 `npx vitest run` 全绿：31 个 `*.test.ts` + 37 个 `*.spec.ts`），分布于 `src/**/__tests__/`（工具、Store、组件、指令、路由）与 `src/api/`（业务 API 契约）。下表为 2026-11-05 基线时已存在的用例；此后新增的 40 文件 / 371 用例（23 个 API 契约、7 个 utils、office Store、2 个 composables、4 个组件，以及 FE-026/031/032 的补强用例）与逐文件用例数见[测试报告（2026-11-13）](../archived/project-reports/test-report-2026-11-13.md) §3：
+共 **71 个测试文件、610 个用例**（2026-12-03 实测 `npx vitest run` 全绿：31 个 `*.test.ts` + 40 个 `*.spec.ts`），分布于 `src/**/__tests__/`（工具、常量、Store、组件、指令、路由）与 `src/api/`（业务 API 契约）。`*.spec.ts` 分布：`utils/__tests__` 18、`components/__tests__` 6 + `components/pro/__tests__` 1（ProTable）、`composables/__tests__` 6、`stores/__tests__` 4、`router`/`directives` 各 1、`constants/__tests__` 1（权限常量）、`views/knowledge` 2。下表为 2026-11-05 基线时已存在的用例；此后新增的 43 文件 / 389 用例与逐文件用例数见[测试报告（2026-11-13）](../archived/project-reports/test-report-2026-11-13.md) §3 与[测试报告（2026-12-03）](../archived/project-reports/test-report-2026-12-03.md)：
 
 | 用例文件 | 用例数 | 覆盖内容 |
 |----------|-------|---------|
@@ -104,7 +104,7 @@ describe('auth-config api', () => {
 
 1. **必须测**：`utils/request.ts`（解包/刷新/401）、`api/oauth2.ts`（PKCE/state）、权限指令、`composables/useCrud` 等有状态的复用逻辑——已于 2026-11-05 补齐；
 2. **建议测**：表单校验规则、脱敏/XSS 工具、`validate-rules.ts`、`message-socket.ts`、`request-cache.ts`、`error-handler.ts`、`useFormDraft.ts`、`useBreakpoint.ts`、API 契约与通用组件——**40 个 `src/api/*.ts` 模块中 31 个有直接契约用例**（`src/api/*.test.ts`）；未覆盖 9 个模块：`auth-config`、`capability`、`integration`、`iot`、`notify`、`oauth2`、`open-app`、`overview`、`session`（`tenant-package` 另有工具层用例 `utils/tenant-package.spec.ts` 间接覆盖）；
-3. **待补**：`src/views/**` 页面组件交互（63 个视图组件暂无用例，核心链路由 `e2e/` 打桩集成抽样覆盖）；上述 9 个 API 模块的直接契约用例。
+3. **待补**：`src/views/**` 页面组件交互（65 个视图中仅 knowledge 聊天/文档 2 页有组件级用例，其余核心链路由 `e2e/` 打桩集成抽样覆盖）；上述 9 个 API 模块的直接契约用例。
 
 ## 5. 覆盖率
 
@@ -116,7 +116,7 @@ npm run test:report      # 输出到 reports/unit/（JUnit + JSON）与 reports/
 - Provider：v8（依赖 `@vitest/coverage-v8`，须与 `vitest` 主版本一致）；
 - 报告输出 text/json/html/lcov；
 - 排除：`node_modules`、`src/test`、`**/*.spec.ts`、`**/*.test.ts`、`dist`、`*.config.ts`（见 vitest.config.ts `coverage.exclude`）；
-- **默认不设 `coverage.include`，只统计被用例加载过的模块**。2026-11-13 实测：默认口径行覆盖 77.35%，强制统计 `src/**` 的全量口径行覆盖 15.58%——两者差异全部来自 63 个页面组件无组件级用例（API/工具/组件层已全部有直接用例）。引用覆盖率数字时必须注明口径，不能只用默认口径宣称整体覆盖水平。
+- **默认不设 `coverage.include`，只统计被用例加载过的模块**。2026-12-03 实测：默认口径行覆盖 81.16%（2185/2692）、语句 79.87%、分支 73.48%、函数 71.26%；强制统计 `src/**` 的全量口径行覆盖 20.83%（2185/10485）——两者差异几乎全部来自 63 个无组件级用例的页面组件（API/工具/组件层已全部有直接用例）。引用覆盖率数字时必须注明口径，不能只用默认口径宣称整体覆盖水平。
 - 当前未设覆盖率门槛（thresholds），引入 CI 时建议对 `src/utils`、`src/stores`、`src/composables` 设定下限，并单独跟踪 `src/views`。
 
 ## 6. 测试环境注意事项
@@ -134,4 +134,4 @@ npm run test:report      # 输出到 reports/unit/（JUnit + JSON）与 reports/
 
 ---
 
-**最后更新**：2026-11-13
+**最后更新**：2026-12-03（对齐实测：71 文件 / 610 用例、E2E 9 spec、CI 已配置 ci.yml）

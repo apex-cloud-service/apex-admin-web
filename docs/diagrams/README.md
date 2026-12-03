@@ -14,7 +14,7 @@
 # 单张
 npx -y @mermaid-js/mermaid-cli@10.9.1 -q -i docs/diagrams/xxx.mmd -o docs/diagrams/xxx.svg -b white
 
-# 全量（根下 36 张）
+# 全量（根下 39 张）
 for f in docs/diagrams/*.mmd; do npx -y @mermaid-js/mermaid-cli@10.9.1 -q -i "$f" -o "${f%.mmd}.svg" -b white; done
 ```
 
@@ -39,13 +39,13 @@ for f in docs/diagrams/*.mmd; do npx -y @mermaid-js/mermaid-cli@10.9.1 -q -i "$f
 
 | 项 | 现行图 | `_legacy/` 历史件 |
 | --- | --- | --- |
-| 数量 | 36 对 | 22 对（另 5 对为 `archived-*` 归档评审图，迁回根目录未重制） |
+| 数量 | 39 对 | 22 对（另 5 对为 `archived-*` 归档评审图，迁回根目录未重制） |
 | 是否被正文引用 | 是 | **否，勿引用** |
 | 用途 | 与当前代码一致 | 保留 2026-11-28 之前的原始画法与措辞，供追溯 |
 
 > `docs/archived/project-reports/` 的 5 张 `archived-*` 图**刻意未重制**：它们记录的是当时后端网关的真实缺陷状态（如「SSE 有通道无发布者」「消息模板 /{id} 落入 system 兜底 404」），本仓库代码无法重新推导该状态，重绘等于伪造评审证据。按治理规范 §3.6 历史归档豁免处理。
 
-## 清单（`docs/diagrams/` 根下 36 对 = 31 张现行图 + 5 张历史证据图）
+## 清单（`docs/diagrams/` 根下 39 对 = 34 张现行图 + 5 张历史证据图）
 
 ### 架构（16）
 
@@ -82,6 +82,14 @@ for f in docs/diagrams/*.mmd; do npx -y @mermaid-js/mermaid-cli@10.9.1 -q -i "$f
 | `upload-transport-paths` | 上传两条传输通道与 Axios 拦截器差异 | [features/README.md](../features/README.md) |
 | `state-machine-overview` | 三套状态机总览（工作流/租户/绑定） | [architecture/domain-and-state-diagrams.md](../architecture/domain-and-state-diagrams.md) |
 
+### 规格/计划（FE-034 页面模版化，3）
+
+| 文档 | 图文件名 | 图名 |
+| --- | --- | --- |
+| [specs/2026-11-29-frontend-template-driven-architecture.md](../specs/2026-11-29-frontend-template-driven-architecture.md) | `specs-2026-11-29-frontend-template-driven-architecture-01` | 现状：页面逐份复制的扩展成本 |
+| [specs/2026-11-29-frontend-template-driven-architecture.md](../specs/2026-11-29-frontend-template-driven-architecture.md) | `specs-2026-11-29-frontend-template-driven-architecture-02` | 目标态：schema 声明 + 渲染器 + 共享层 |
+| [plans/2026-11-29-frontend-template-driven-architecture.md](../plans/2026-11-29-frontend-template-driven-architecture.md) | `plans-2026-11-29-frontend-template-driven-architecture-01` | 波次依赖与门禁 |
+
 ### 接口与指南（6）
 
 | 文档 | 图文件名 | 图名 |
@@ -107,4 +115,4 @@ for f in docs/diagrams/*.mmd; do npx -y @mermaid-js/mermaid-cli@10.9.1 -q -i "$f
 
 ---
 
-**最后更新**：2026-11-28（FE-033：27 对既有图全量重制并按代码补强；新增 9 张专题图；旧件 22 对归档至 `_legacy/`）
+**最后更新**：2026-12-03（对齐实测：根下 39 对 = 34 现行 + 5 历史证据，补 FE-034 规格/计划 3 张图清单）

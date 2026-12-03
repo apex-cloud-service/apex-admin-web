@@ -72,11 +72,13 @@ test.describe('ProPage 渲染器 · 参数配置（全量列表）', () => {
     // 列与数据
     await expect(page.getByRole('cell', { name: '系统名称' })).toBeVisible()
     await expect(page.getByRole('cell', { name: 'apex.system.name' })).toBeVisible()
-    // 状态标签：1=正常 0=停用（schema.statusMap）
-    // 状态标签按 schema.statusMap 渲染：1=正常 / 0=停用（限定在表格内，避免与表单选项重名）
+    // 状态标签按 schema.statusMap 渲染：1=正常 / 0=停用。
+    // 行内同时存在「停用/启用」toggle 操作按钮（schema rowActions），因此
+    // 定位状态标签必须限定 .el-tag__content，避免 strict mode 命中两个元素。
     const table = page.getByRole('table')
-    await expect(table.getByText('正常', { exact: true })).toBeVisible()
-    await expect(table.getByText('停用', { exact: true })).toBeVisible()
+    const statusTags = table.locator('.el-tag__content')
+    await expect(statusTags.filter({ hasText: /^正常$/ })).toBeVisible()
+    await expect(statusTags.filter({ hasText: /^停用$/ })).toBeVisible()
 
     // 新增 → 直接保存 → 必填校验应拦截（create 未被调用）
     await page.getByRole('button', { name: '新增' }).click()

@@ -1,62 +1,62 @@
-<testsuites id="" name="" tests="21" failures="0" skipped="0" errors="0" time="75.53607799999999">
-<testsuite name="auth-oauth2-retired.spec.ts" timestamp="2026-12-01T14:08:07.959Z" hostname="chromium" tests="1" failures="0" skipped="0" time="5.752" errors="0">
-<testcase name="认证配置 OAuth2 页签仅提示迁移，不再请求已退役端点" classname="auth-oauth2-retired.spec.ts" time="5.752">
+<testsuites id="" name="" tests="21" failures="0" skipped="0" errors="0" time="60.913033999999996">
+<testsuite name="auth-oauth2-retired.spec.ts" timestamp="2026-12-03T06:42:37.321Z" hostname="chromium" tests="1" failures="0" skipped="0" time="19.928" errors="0">
+<testcase name="认证配置 OAuth2 页签仅提示迁移，不再请求已退役端点" classname="auth-oauth2-retired.spec.ts" time="19.928">
 </testcase>
 </testsuite>
-<testsuite name="auth.spec.ts" timestamp="2026-12-01T14:08:07.959Z" hostname="chromium" tests="3" failures="0" skipped="0" time="7.179" errors="0">
-<testcase name="认证与路由守卫 › 未登录访问受保护路由跳转登录页并携带回跳地址" classname="auth.spec.ts" time="1.087">
+<testsuite name="auth.spec.ts" timestamp="2026-12-03T06:42:37.321Z" hostname="chromium" tests="3" failures="0" skipped="0" time="33.782" errors="0">
+<testcase name="认证与路由守卫 › 未登录访问受保护路由跳转登录页并携带回跳地址" classname="auth.spec.ts" time="7.968">
 </testcase>
-<testcase name="认证与路由守卫 › 表单登录成功进入工作台并写入会话" classname="auth.spec.ts" time="2.209">
+<testcase name="认证与路由守卫 › 表单登录成功进入工作台并写入会话" classname="auth.spec.ts" time="12.231">
 </testcase>
-<testcase name="认证与路由守卫 › 退出登录清理会话并回到登录页" classname="auth.spec.ts" time="3.883">
-</testcase>
-</testsuite>
-<testsuite name="dynamic-menu.spec.ts" timestamp="2026-12-01T14:08:07.959Z" hostname="chromium" tests="3" failures="0" skipped="0" time="9.13" errors="0">
-<testcase name="动态菜单与路由 › 菜单临时不可用时进入工作台，并在下一次导航恢复菜单" classname="dynamic-menu.spec.ts" time="2.646">
-</testcase>
-<testcase name="动态菜单与路由 › 登录后渲染菜单树，点击子菜单进入动态页面" classname="dynamic-menu.spec.ts" time="2.93">
-</testcase>
-<testcase name="动态菜单与路由 › 动态路由支持 URL 直达（刷新后守卫重新注册）" classname="dynamic-menu.spec.ts" time="3.554">
+<testcase name="认证与路由守卫 › 退出登录清理会话并回到登录页" classname="auth.spec.ts" time="13.583">
 </testcase>
 </testsuite>
-<testsuite name="log-datetime.spec.ts" timestamp="2026-12-01T14:08:07.959Z" hostname="chromium" tests="1" failures="0" skipped="0" time="3.333" errors="0">
-<testcase name="运行时日志兼容新旧日期字段，列表和详情保留本地时间" classname="log-datetime.spec.ts" time="3.333">
+<testsuite name="dynamic-menu.spec.ts" timestamp="2026-12-03T06:42:37.321Z" hostname="chromium" tests="3" failures="0" skipped="0" time="42.385" errors="0">
+<testcase name="动态菜单与路由 › 菜单临时不可用时进入工作台，并在下一次导航恢复菜单" classname="dynamic-menu.spec.ts" time="15.267">
+</testcase>
+<testcase name="动态菜单与路由 › 登录后渲染菜单树，点击子菜单进入动态页面" classname="dynamic-menu.spec.ts" time="13.547">
+</testcase>
+<testcase name="动态菜单与路由 › 动态路由支持 URL 直达（刷新后守卫重新注册）" classname="dynamic-menu.spec.ts" time="13.571">
 </testcase>
 </testsuite>
-<testsuite name="office-approval.spec.ts" timestamp="2026-12-01T14:08:07.959Z" hostname="chromium" tests="2" failures="0" skipped="0" time="8.542" errors="0">
-<testcase name="办公审批主链路 › 待办审批列表渲染标题/发起人/当前节点" classname="office-approval.spec.ts" time="4.333">
-</testcase>
-<testcase name="办公审批主链路 › 已办审批由 /initiated 终态记录聚合展示" classname="office-approval.spec.ts" time="4.209">
+<testsuite name="log-datetime.spec.ts" timestamp="2026-12-03T06:42:37.321Z" hostname="chromium" tests="1" failures="0" skipped="0" time="12.157" errors="0">
+<testcase name="运行时日志兼容新旧日期字段，列表和详情保留本地时间" classname="log-datetime.spec.ts" time="12.157">
 </testcase>
 </testsuite>
-<testsuite name="pro-page.spec.ts" timestamp="2026-12-01T14:08:07.959Z" hostname="chromium" tests="5" failures="0" skipped="0" time="18.906" errors="0">
-<testcase name="ProPage 渲染器 · 参数配置（全量列表） › 渲染列与状态标签，新增弹窗校验拦截空提交" classname="pro-page.spec.ts" time="4.721">
+<testsuite name="office-approval.spec.ts" timestamp="2026-12-03T06:42:37.321Z" hostname="chromium" tests="2" failures="0" skipped="0" time="25.768" errors="0">
+<testcase name="办公审批主链路 › 待办审批列表渲染标题/发起人/当前节点" classname="office-approval.spec.ts" time="12.985">
 </testcase>
-<testcase name="ProPage 渲染器 · 参数配置（全量列表） › 删除需二次确认，取消不发起请求" classname="pro-page.spec.ts" time="3.937">
-</testcase>
-<testcase name="ProPage 渲染器 · 知识空间（分页 + 搜索） › 首屏按 pageNum/pageSize 请求，并映射为后端 page/size" classname="pro-page.spec.ts" time="3.397">
-</testcase>
-<testcase name="ProPage 渲染器 · 知识空间（分页 + 搜索） › 搜索关键字与重置都回到第一页并携带 keyword" classname="pro-page.spec.ts" time="3.531">
-</testcase>
-<testcase name="ProPage 渲染器 · 知识空间（分页 + 搜索） › 空态展示 EmptyState" classname="pro-page.spec.ts" time="3.32">
+<testcase name="办公审批主链路 › 已办审批由 /initiated 终态记录聚合展示" classname="office-approval.spec.ts" time="12.783">
 </testcase>
 </testsuite>
-<testsuite name="tenant.spec.ts" timestamp="2026-12-01T14:08:07.959Z" hostname="chromium" tests="2" failures="0" skipped="0" time="6.625" errors="0">
-<testcase name="租户主链路 › 租户列表渲染编码/名称/状态并带 pageNum/pageSize" classname="tenant.spec.ts" time="3.05">
+<testsuite name="pro-page.spec.ts" timestamp="2026-12-03T06:42:37.321Z" hostname="chromium" tests="5" failures="0" skipped="0" time="64.658" errors="0">
+<testcase name="ProPage 渲染器 · 参数配置（全量列表） › 渲染列与状态标签，新增弹窗校验拦截空提交" classname="pro-page.spec.ts" time="16.355">
 </testcase>
-<testcase name="租户主链路 › 租户查询表单按编码过滤后重新请求" classname="tenant.spec.ts" time="3.575">
+<testcase name="ProPage 渲染器 · 参数配置（全量列表） › 删除需二次确认，取消不发起请求" classname="pro-page.spec.ts" time="13.522">
+</testcase>
+<testcase name="ProPage 渲染器 · 知识空间（分页 + 搜索） › 首屏按 pageNum/pageSize 请求，并映射为后端 page/size" classname="pro-page.spec.ts" time="12.618">
+</testcase>
+<testcase name="ProPage 渲染器 · 知识空间（分页 + 搜索） › 搜索关键字与重置都回到第一页并携带 keyword" classname="pro-page.spec.ts" time="11.887">
+</testcase>
+<testcase name="ProPage 渲染器 · 知识空间（分页 + 搜索） › 空态展示 EmptyState" classname="pro-page.spec.ts" time="10.276">
 </testcase>
 </testsuite>
-<testsuite name="token-refresh.spec.ts" timestamp="2026-12-01T14:08:07.959Z" hostname="chromium" tests="2" failures="0" skipped="0" time="3.764" errors="0">
-<testcase name="令牌无感刷新 › 单个 401 触发一次刷新并重放成功" classname="token-refresh.spec.ts" time="1.647">
+<testsuite name="tenant.spec.ts" timestamp="2026-12-03T06:42:37.321Z" hostname="chromium" tests="2" failures="0" skipped="0" time="20.509" errors="0">
+<testcase name="租户主链路 › 租户列表渲染编码/名称/状态并带 pageNum/pageSize" classname="tenant.spec.ts" time="11.048">
 </testcase>
-<testcase name="令牌无感刷新 › 并发 401 共享同一次刷新（单飞），两个请求都重放成功" classname="token-refresh.spec.ts" time="2.117">
+<testcase name="租户主链路 › 租户查询表单按编码过滤后重新请求" classname="tenant.spec.ts" time="9.461">
 </testcase>
 </testsuite>
-<testsuite name="workflow.spec.ts" timestamp="2026-12-01T14:08:07.959Z" hostname="chromium" tests="2" failures="0" skipped="0" time="8.032" errors="0">
-<testcase name="工作流主链路 › 进入流程监控页并切换三个 Tab" classname="workflow.spec.ts" time="4.045">
+<testsuite name="token-refresh.spec.ts" timestamp="2026-12-03T06:42:37.321Z" hostname="chromium" tests="2" failures="0" skipped="0" time="10.874" errors="0">
+<testcase name="令牌无感刷新 › 单个 401 触发一次刷新并重放成功" classname="token-refresh.spec.ts" time="5.81">
 </testcase>
-<testcase name="工作流主链路 › 待办任务按 pageNum/pageSize 请求并按 list/total 渲染" classname="workflow.spec.ts" time="3.987">
+<testcase name="令牌无感刷新 › 并发 401 共享同一次刷新（单飞），两个请求都重放成功" classname="token-refresh.spec.ts" time="5.064">
+</testcase>
+</testsuite>
+<testsuite name="workflow.spec.ts" timestamp="2026-12-03T06:42:37.321Z" hostname="chromium" tests="2" failures="0" skipped="0" time="14.498" errors="0">
+<testcase name="工作流主链路 › 进入流程监控页并切换三个 Tab" classname="workflow.spec.ts" time="7.326">
+</testcase>
+<testcase name="工作流主链路 › 待办任务按 pageNum/pageSize 请求并按 list/total 渲染" classname="workflow.spec.ts" time="7.172">
 </testcase>
 </testsuite>
 </testsuites>

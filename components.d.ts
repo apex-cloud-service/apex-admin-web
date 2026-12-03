@@ -71,6 +71,7 @@ declare module 'vue' {
     ElTabPane: typeof import('element-plus/es/components/tabs/index')['ElTabPane']
     ElTabs: typeof import('element-plus/es/components/tabs/index')['ElTabs']
     ElTag: typeof import('element-plus/es/components/tag/index')['ElTag']
+    ElText: typeof import('element-plus/es/components/text/index')['ElText']
     ElTimeline: typeof import('element-plus/es/components/timeline/index')['ElTimeline']
     ElTimelineItem: typeof import('element-plus/es/components/timeline/index')['ElTimelineItem']
     ElTooltip: typeof import('element-plus/es/components/tooltip/index')['ElTooltip']
