@@ -4,7 +4,7 @@
 #   1) docs/ 下每个一级目录都有 README.md
 #   2) 一级目录在 EXPECTED 白名单内（新增目录须同步本文与总览表）
 #   3) docs/README.md「🗂 目录总览」覆盖全部一级目录
-#   4) 仓库根目录无散落业务 Markdown（白名单之外报缺）
+#   4) 仓库根目录无散落业务 Markdown（白名单：门面/许可/行为准则/安全策略之外报缺）
 #   5) reports/ 的 e2e/unit/coverage/lighthouse/stress 目录与 reports/README.md 存在。
 #      audit 目录可选；不检查各子目录自己的说明件。
 #   6) scripts/ 下每个一级子目录（除 __tests__）有 README.md，且 scripts/README.md 总索引存在。
@@ -23,7 +23,7 @@ FAIL=0
 warn() { echo "  [WARN] $*"; FAIL=$((FAIL + 1)); }
 pass() { echo "  [OK]   $*"; }
 
-EXPECTED="api architecture archived diagrams features guides notes plans records reference reviews specs tasks"
+EXPECTED="api architecture archived delivery diagrams features guides notes plans records reference reviews specs tasks"
 
 echo "== 1. docs 一级目录都有 README =="
 miss=""
@@ -48,7 +48,7 @@ done
 if [ -z "$noindex" ]; then pass "docs/README.md 总览已覆盖全部一级目录"; else warn "总览未覆盖：${noindex}"; fi
 
 echo "== 4. 根目录无散落业务 Markdown =="
-ROOT_ALLOW="AGENTS.md CHANGELOG.md CONTRIBUTING.md MEMORY-CARD.md README.md LICENSE.md"
+ROOT_ALLOW="AGENTS.md CHANGELOG.md CODE_OF_CONDUCT.md CONTRIBUTING.md LICENSE.md MEMORY-CARD.md README.md SECURITY.md"
 stray=""
 for f in *.md; do
   [ -f "$f" ] || continue

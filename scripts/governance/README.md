@@ -114,10 +114,10 @@ done
 
 | 断言 | 内容 |
 | --- | --- |
-| 1 | `docs/` 下 13 个一级目录**都有 `README.md`** |
+| 1 | `docs/` 下每个一级目录**都有 `README.md`** |
 | 2 | 一级目录在脚本 `EXPECTED` 白名单内（新增目录要同步脚本） |
 | 3 | `docs/README.md` 的「🗂 目录总览」覆盖全部一级目录 |
-| 4 | 仓库根目录无散落业务 Markdown（白名单：门面 + 许可） |
+| 4 | 仓库根目录无散落业务 Markdown（白名单：门面 + 许可 + 行为准则 + 安全策略） |
 | 5 | `reports/` 已按测试类型分层（`e2e`/`unit`/`coverage`/`lighthouse`/`stress`）+ `reports/README.md` 存在（`audit` 可选） |
 | 阻断 | 默认警告（exit 0），`--strict` 有问题 exit 1 |
 | 接入 | `verify-docs.sh` 第 10 项 |

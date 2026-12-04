@@ -11,10 +11,10 @@
 | 页面 | `src/views` 下 **65 个 `.vue`**，15 个业务目录（11-16 删除 0 引用遗留页 `office/components/PlatformSelector.vue`；11-18 `62855d2` 删除 0 引用 `workflow/components/TaskActions.vue`） |
 | 接口层 | `src/api` **40 个业务文件**（另有 31 个 `*.test.ts` 契约测试），无统一 `index.ts` |
 | 状态 | `src/stores` 4 个：`user` / `permission` / `app` / `office` |
-| 复用 | `src/composables` 5 个（`useCrud` / `useTableConfig` / `useFormDraft` / `useBreakpoint` / `useAgenda`）+ `src/components`（分页、全局搜索、空态、上传） |
-| 测试 | 单元 **68 个**：`src/api/` 31 个 `*.test.ts` 契约测试（**40 个模块中 31 个**有直接用例）+ 37 个 `*.spec.ts`（`utils/__tests__` 18、`components` 6、`composables` 5、`stores` 4、`views/knowledge` 2、`router`/`directives` 各 1）；另 **6 个** Playwright E2E spec（`e2e/`，`playwright.config.ts` 已配置）；**2026-11-28 实测 68 文件 / 592 用例全绿** |
-| 文档 | `docs/` 下 **115 个 Markdown** + 图表资产 **61 对** `.mmd`/`.svg`（13 个一级目录；含 `diagrams/` 与治理六目录；文件合计 237） |
-| 工作树 | **干净**（2026-12-02 实测 `git status` 0 项）；最后提交 2026-12-02 `8c8cab7` |
+| 复用 | `src/composables` 7 个（`useCrud` / `useTableConfig` / `useFormDraft` / `useBreakpoint` / `useAgenda` 等）+ `src/components`（分页、全局搜索、空态、上传） |
+| 测试 | 单元 **71 个**：`src/api/` 31 个 `*.test.ts` 契约测试（**40 个模块中 31 个**有直接用例）+ 40 个 `*.spec.ts`；另有 **9 个** Playwright E2E spec / 21 用例（`e2e/`，接口层打桩）；**2026-12-03 实测 71 文件 / 610 用例全绿** |
+| 文档 | `docs/` 下 **129 个 Markdown** + 图表资产 **39 对** `.mmd`/`.svg`（根下 39 对，`_legacy/` 另 22 对；14 个一级目录，含 `diagrams/`、`delivery/` 与治理六目录；文件合计 251） |
+| 工作树 | **交付文档批次未提交**（2026-12-04 在改：`docs/delivery/` 八件套 + 根门面 + `.github` 模板 + 索引台账）；代码基线提交 `b9ae085` |
 
 ## 2. 启动与验证
 
@@ -76,8 +76,9 @@ npx vitest run         # 单次测试
 5. `utils/` 下的缓存、XSS、性能监控工具**不是全局生效**，是否执行要看调用点。
 6. Mock 仅 `import.meta.env.DEV` 动态加载，不得当生产数据源。
 
-## 6. 近期交付（2026-12-02）
+## 6. 近期交付（2026-12-04）
 
+- 12-04（**交付文档集补齐**）：新增 `docs/delivery/` 八件套（README + 交付范围与基线、交付物清单、需求追踪矩阵、质量与验证计划、风险登记册、变更与配置控制、验收方案、交付交接清单），新增根门面 `CODE_OF_CONDUCT.md`、`SECURITY.md` 与 `.github/PULL_REQUEST_TEMPLATE.md`、`.github/ISSUE_TEMPLATE/{bug_report,feature_request}.md`；治理同步 `check-doc-layout.sh` 白名单（`EXPECTED` 增 `delivery`、`ROOT_ALLOW` 增行为准则/安全策略）与 `docs/README.md` 索引；`docs/` Markdown 119→**129**、文件 241→**251**、一级目录 13→**14**；`src/`、`e2e/`、`package.json` 零改动。台账 #159。
 - 12-01～12-02（**FE-034 页面模版化 + FE-035 datetime 契约**）：`0b40935` 收敛页面模版化与权限常量配置、`cf1d7f2` 同步 FE-034 规格/计划/图表与任务台账、`159b880` 修复 `visibleWhen` 空实现与状态文案回退（R5 hotfix）、`9521fb4` 回写实施状态并登记 R5 hotfix；`c45e32e` 日志/会话/监控响应新增 datetime 并下线旧 OAuth2 页签、`06c92bd` 同步 FE-035 契约与任务卡；`de8d61f` 权限码管理按钮对齐后端 `system:permission:*`、`8c8cab7` 私有目录检查放行合规指针文件。`docs/` Markdown 110→**115**（5 篇：`docs/specs|plans|records`）、图表资产 58→**61 对**（FE-034 新增 3 对）；`src/views` 仍 65、`src/api` 仍 40、`*.test.ts` 仍 31——`src/` 零改动。
 - 11-28（**FE-033 文档治理与图表重制**）：治理规范升 v1.3（§3.2 受控归位五项准入、§3.5 允许重制 + `_legacy/` 归档）；`AGENTS.md` 第 0 章新增 **§0.10 附录 A 事实勘误表**（附录 A 正文冻结，700 行哈希 `9e9f3cda…` 复验一致）；`docs/` 受控归位 4 文件（notes 2 篇→records、1 篇→reviews、guides `frontend-backend-integration.md`→`database-config-integration.md`）+ 3 对图表资产随名迁移；图表 **27 对全量重制 + 新增 9 张专题图**，根下共 **36 对（31 现行 + 5 历史证据）**；旧版 22 对入 `docs/diagrams/_legacy/`（5 张 `archived-*` 刻意不重制）；`scripts/` 补总索引与 7 子目录 README（共 8 个）。`docs/` 文件 161→**226**（md 110、svg 58、mmd 58，含 `_legacy/` 44 个历史资产 + 1 个归档 README）；`src/views` 仍 65、`src/api` 仍 40、`*.test.ts` 仍 31——**`src/` 零改动**。
 

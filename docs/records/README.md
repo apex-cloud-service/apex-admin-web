@@ -34,3 +34,4 @@
 | 2026-11-16 | [2026-11-16-orphan-views.md](./2026-11-16-orphan-views.md) | FE-004 孤儿页面盘点与处置（原 `docs/notes/`，2026-11-28 归位） |
 | 2026-11-28 | [2026-11-28-docs-reorg-and-diagram-rebuild.md](./2026-11-28-docs-reorg-and-diagram-rebuild.md) | FE-033 文档/脚本/配置目录重组、文档对照代码评审与图表重制（执行中） |
 | 2026-12-03 | [2026-12-03-docs-layout-compliance-audit.md](./2026-12-03-docs-layout-compliance-audit.md) | 目录归位合规审计执行记录：2 文件受控归位（guides→reviews/reference）+ 全部活引用更新 + 配置一致性零偏差 |
+| 2026-12-04 | [2026-12-04-delivery-docs-backfill.md](./2026-12-04-delivery-docs-backfill.md) | 按交付规范补齐 `docs/delivery/` 八件套 + 客户交付类文件（行为准则/安全策略/PR 与 Issue 模板），同步治理白名单与索引台账；`src/` 零改动 |

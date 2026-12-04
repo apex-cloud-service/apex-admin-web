@@ -13,6 +13,18 @@
 - [贡献指南](../CONTRIBUTING.md) - 分支/提交/质量门/文档同步义务
 - [更新日志](../CHANGELOG.md) - 版本变更记录
 
+### 交付管理（2026-12-04 增补）
+
+- [交付文档集](delivery/README.md) — 八件套索引：交付范围、交付物、需求追踪、质量计划、风险、变更控制、验收、交接
+- [交付范围与基线](delivery/delivery-scope.md) — 交付主体、目录边界、技术基线、后端契约前缀
+- [交付物清单](delivery/deliverables.md) — 源码/构建产物/镜像/部署资产/报告与完整性校验
+- [需求追踪矩阵](delivery/requirements-traceability.md) — 功能条目 → 页面 → API 模块 → 验证证据
+- [质量与验证计划](delivery/quality-plan.md) — 门禁命令、CI 结构、当前基线、环境矩阵
+- [风险登记册](delivery/risk-register.md) — 已知风险、影响、应对与状态
+- [变更与配置控制](delivery/change-control.md) — 分支、提交、契约、环境变量、发布与回滚
+- [验收方案](delivery/acceptance-plan.md) — 验收项、准出条件、不可复跑项处理
+- [交付交接清单](delivery/handover-checklist.md) — 交付前/中/后逐项核对与签署
+
 ### 本次联调
 
 - [FE-035 日期时间响应兼容迁移](specs/2026-12-01-fe035-datetime-contract.md) — 新增 `datetime`，兼容旧消费者。
@@ -110,10 +122,12 @@ apex-admin-web/
 ├── AGENTS.md                    # 开发规范：第 0 章治理 + 附录 A 技术事实
 ├── MEMORY-CARD.md               # 一页式记忆卡（结论 + 指针）
 ├── CONTRIBUTING.md / CHANGELOG.md / LICENSE
+├── CODE_OF_CONDUCT.md / SECURITY.md   # 行为准则与安全策略
 ├── docs/                        # 文档中心（全量入库，禁止 ignore）
 │   ├── README.md               # 本文档（唯一目录索引）
 │   ├── architecture/           # 总体架构 / 认证与路由 / 领域与状态机
 │   ├── api/                    # API 接口目录（README.md 即全量接口文档）
+│   ├── delivery/               # 交付管理八件套（范围/交付物/追踪/质量/风险/变更/验收/交接）
 │   ├── features/               # 单功能实现说明（上传 / 数据库 / 文档图表）
 │   ├── guides/                 # 操作指南（部署 / 联调 / Mock / 分支保护）
 │   ├── reference/              # 参考手册（测试 / 工具包 / 注释风格）+ ai-knowledge/
@@ -177,6 +191,7 @@ apex-admin-web/
 
 - **architecture/** - 系统架构设计（图已资产化到 `diagrams/`）
 - **api/** - API 接口目录（按前端 API 封装、类型、页面调用和代理配置核对）
+- **delivery/** - 交付管理文档集（交付范围/交付物/追踪/质量/风险/变更/验收/交接）
 - **features/** - 功能特性说明，从实现与使用角度描述单个功能
 - **guides/** - 面向开发者的操作指南，含部署、联调、配置等实践指导
 - **reference/** - 参考手册（测试命令、工具包、注释风格）+ 受控 AI 知识库
@@ -220,7 +235,7 @@ apex-admin-web/
 
 ---
 
-**最后更新**: 2026-12-03（对齐实测：图表 39 对、E2E 9 spec / 21 用例、单测 71 文件 / 610 用例）
+**最后更新**: 2026-12-04（新增交付文档集 `docs/delivery/` 八件套与根门面文件；图表 39 对、E2E 9 spec / 21 用例、单测 71 文件 / 610 用例口径不变）
 **维护者**: Apex Admin Web Team
 
 ---
@@ -254,6 +269,7 @@ apex-admin-web/
 | --- | --- | --- | --- | --- |
 | `docs/architecture/` | 总体架构、认证与路由、领域/状态机（图已资产化） | 架构 | 是 | [README](architecture/README.md) |
 | `docs/api/` | 按业务域整理的接口文档（与 `src/api/*.ts` 对齐） | 接口 | 是 | [README](api/README.md) |
+| `docs/delivery/` | 交付管理八件套（范围/交付物/追踪/质量/风险/变更/验收/交接） | 交付（受控） | 是（范围变更先改 delivery-scope） | [README](delivery/README.md) |
 | `docs/features/` | 单功能实现说明（上传、数据库配置、图表管理等） | 功能 | 是 | [README](features/README.md) |
 | `docs/guides/` | 操作指南（部署、联调、Mock、分支保护等） | 指南 | 是 | [README](guides/README.md) |
 | `docs/reference/` | 参考手册（测试命令、注释风格、工具包）+ `ai-knowledge/` | 参考（受控） | 是（`ai-knowledge/` 强制台账） | [README](reference/README.md) |
@@ -269,7 +285,7 @@ apex-admin-web/
 **三条归置规则**
 
 1. 新产出只进「收新内容 = 是」的目录；归档区只读、不追加。
-2. 同一主题只一个权威落点：架构 → `architecture/`；接口 → `api/`；功能 → `features/`；操作 → `guides/`；测试命令 → `reference/testing.md`；图表源 → `diagrams/`。
+2. 同一主题只一个权威落点：架构 → `architecture/`；接口 → `api/`；功能 → `features/`；操作 → `guides/`；交付 → `delivery/`；测试命令 → `reference/testing.md`；图表源 → `diagrams/`。
 3. 图表必须 `.mmd` + 同名 `.svg` 成对提交（`check-diagram-assets.sh` 校验），正文引用 `.svg` 并保留「图源」链接。
 
 ### 规范正文（完整、可独立阅读）

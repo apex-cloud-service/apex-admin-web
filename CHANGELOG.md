@@ -6,6 +6,8 @@
 
 ### Added
 - 功能配置与数据维护盘点：JWT 配置测试（`POST /admin-api/v1/auth/config/jwt/test`，认证配置页"测试配置"弹窗）；覆盖说明见 `docs/guides/config-maintenance-coverage.md`
+- 交付文档集 `docs/delivery/` 八件套（交付范围与基线、交付物清单、需求追踪矩阵、质量与验证计划、风险登记册、变更与配置控制、验收方案、交付交接清单），口径对照后端 `apex-scaffold` 交付规范并按本仓实测改写
+- 客户交付类文件：`CODE_OF_CONDUCT.md`、`SECURITY.md`、`.github/PULL_REQUEST_TEMPLATE.md`、`.github/ISSUE_TEMPLATE/{bug_report,feature_request}.md`
 - 统一权限认证与多租户适配：登录可选 `tenantId` 租户匹配声明（登录页租户输入由 `VITE_AUTH_TENANT_ENABLED` 控制，默认关闭）、租户 ID 会话存取（`apex.admin.tenant-id`）、请求层条件附带 `X-Tenant-Id` 头；评审结论见 `docs/guides/auth-tenant-adaptation.md`
 - 认证配置管理模块（`src/api/auth-config.ts`、`views/system/auth`）：JWT/OAuth2 客户端/权限码/会话/安全策略/登录尝试管理
 - SSO 单点登录模块（`src/api/sso.ts`、`views/system/sso`）：SAML/CAS/LDAP/OAuth2/OIDC 提供商、会话、审计

@@ -443,10 +443,10 @@ git branch test master && git push -u origin test
 
 | 项 | 结果 | 命令 |
 | --- | --- | --- |
-| `docs/` 文件总数 | 241（md 119 / svg 61 / mmd 61） | `find docs -type f \| wc -l` |
+| `docs/` 文件总数 | 251（md 129 / svg 61 / mmd 61） | `find docs -type f \| wc -l` |
 | 图表资产 | 根下 39 对（34 现行 + 5 历史证据）+ `_legacy/` 22 对旧版 | `bash scripts/governance/check-diagram-assets.sh` |
 | 断链 / 私有路径残留 | 0 | `bash scripts/governance/check-doc-refs.sh` |
-| 目录结构 | 13 个一级目录 README 齐全且被总览覆盖 | `bash scripts/governance/check-doc-layout.sh` |
+| 目录结构 | 14 个一级目录 README 齐全且被总览覆盖 | `bash scripts/governance/check-doc-layout.sh` |
 | 前端红线 | 无阻断；TS `: any` **0** 处 | `bash scripts/governance/audit-frontend-rules.sh` |
 | 单元/组件测试 | 71 文件 / 610 用例全绿 | `npx vitest run` |
 | E2E | 9 spec / 21 用例全绿（接口层打桩） | `npx playwright test` |
