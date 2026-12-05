@@ -50,6 +50,9 @@ coverage-html/
 reports/*
 # 入库白名单：目录说明 + 机器可读汇总件（其余全部可重建、不入库）
 !reports/README.md
+# e2e/ 目录本体需放行，否则 reports/* 忽略目录后无法进入其白名单文件
+!reports/e2e/
+reports/e2e/*
 !reports/e2e/e2e-results.xml
 !reports/unit/test-results.xml
 !reports/unit/test-results.json

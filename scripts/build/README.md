@@ -30,6 +30,24 @@ bash scripts/build/package-release.sh --version 1.3.0 --out /tmp/release
 - `--version` 必须与 `package.json` `version` 一致，否则退出码 2。
 - 退出码：`0` 成功；`1` 包内容校验失败；`2` 参数/版本/仓库错误。
 
+## 镜像签名与验签：`sign-image.sh`
+
+```bash
+# 签名（必须按 digest，不接受 tag）
+./scripts/build/sign-image.sh --image 127.0.0.1:5001/apex-admin-web@sha256:<digest> \
+  --key cosign.key --insecure
+
+# 验签
+./scripts/build/sign-image.sh --verify --image 127.0.0.1:5001/apex-admin-web@sha256:<digest> \
+  --pub cosign.pub --insecure
+```
+
+- 依赖 `cosign`（不在 package.json 内，需单独安装）。
+- 拒绝按 tag 签名：tag 可变，签名对象不稳定。
+- 私有/本地 registry 用 `--insecure` 跳过 TLS 校验。
+- 未接入透明日志（tlog）时，验签走 `--insecure-ignore-tlog`，**只能证明签名与公钥匹配，不含公开可审计性**；交付说明须写明该限制。
+- 私钥由交付方保管，**不入库**；公钥随交付包提供用于验签。
+
 ## 退出码
 
 | 码 | 含义 |

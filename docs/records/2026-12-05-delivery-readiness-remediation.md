@@ -101,9 +101,8 @@ bash scripts/build/package-release.sh --version 1.3.0 --out /tmp/apex-release-ch
 
 | 项 | 原因 | 后续 |
 | --- | --- | --- |
-| E2E 复跑 | 本批无 `src/` 业务改动；并行冷启动历史 flaky | 发布前本地 `npm run test:e2e` |
-| 镜像推送与签名 | 本批仅本地构建并验证，未推送镜像库、未做签名 | 交付渠道补充推送与签名 |
-| 真实后端联调 | 需部署方授权材料 | 按部署指南 §10 冒烟 |
+| 正式镜像仓库推送 | 本批在本地 registry（`127.0.0.1:5001`）完成推送/签名/验签闭环，无正式仓库凭据 | 交付渠道推送并记录新 digest 与签名 |
+| 真实后端运行时联调 | 需部署方授权材料（reader token / 可信 CA / 共享身份命名空间）；本批以静态审计替代（见 §7.3） | 按部署指南 §10 冒烟 |
 | 客户包实际外发 | 客户包边界已定（排除 records/reviews/tasks/archived） | 交付时执行 |
 
 ## 7. 执行结果（已回填）
@@ -134,6 +133,17 @@ bash scripts/build/package-release.sh --version 1.3.0 --out /tmp/apex-release-ch
 1. **镜像已构建并验证**：`podman build` 成功（53.9 MB，ID `883dac6f…`）。首次 `podman run` 直接失败——Nginx 启动期解析默认 upstream `apex-gateway` 报 `[emerg] host not found`；显式 `-e API_PROXY_PASS=http://127.0.0.1:8080` 后容器正常。该缺陷已写入 `deliverables.md` 独立运行注意与 `release-notes` 升级说明（此前文档写「`podman run -p 8080:80` 即可」，属错误指引）。
 2. **安全联系方式已闭环**：`SECURITY.md` 的「交付时由业主填写」占位改为 GitHub 私有漏洞报告 `https://github.com/apex-cloud-service/apex-admin-web/security/advisories/new`（与后端仓 `SECURITY.md` 口径一致），并保留「无法访问 GitHub 时走交付渠道」备用说明，不再依赖未填写的邮箱。
 3. **任务大盘已按业主直派补登**：新增 `FE-036`（待复核）；`FE-029`/`FE-030`/`FE-034` 按实际证据置「搁置」；`FE-035` 保持「待复核」（已随 1.3.0 发布，真实网关联调与正式 R5 未完成）。
+
+### 7.3 2026-12-05 追加：E2E、静态契约审计与镜像签名闭环
+
+1. **E2E 已复跑**：`npx playwright test --workers=2` → **21/21 通过**（1.2m，9 spec，接口层打桩）。
+2. **API 契约静态审计已重跑并落盘**：[2026-12-05-api-route-audit.md](./2026-12-05-api-route-audit.md)。348 个导出函数 → **185 `DOC_MATCH` + 157 `DOC_MATCH_DYNAMIC` + 6 `NO_HTTP_BY_DESIGN`**，`DYNAMIC_ROUTE_REVIEW` / `NOT_IN_ROUTE_INDEX` / `SOURCE_PATH_FOUND_DOC_MISSING` **均为 0**。
+3. **审计脚本修复了三类误判**（`scripts/integration/api-route-audit.mjs`）：
+   - 包装函数（`batchForceLogout`→`forceLogout`、`getMyInitiatedApprovals`→`listMyInitiatedApprovals`、`batchTerminateSSOSessions`→`terminateSSOSession`）原被记为「无静态 HTTP 调用」，现递归展开同模块委托；
+   - 同模块路径构造函数（`listPath(type)`）原被丢弃，现解析工厂返回模板；
+   - 三元路径段（`${enabled ? 'enable' : 'disable'}`）原整条判为待复核，现按字面量分支展开候选路径匹配。
+   修复前 `NO_STATIC_HTTP_CALL=10`、`DYNAMIC_ROUTE_REVIEW=3`；修复后为 6 条纯工具函数（PKCE、sessionStorage 校验、时间格式化）归入 `NO_HTTP_BY_DESIGN`，其余全部可匹配后端路由索引。
+4. **镜像推送/签名/验签闭环**：本地 registry（`127.0.0.1:5001`）推送成功；`cosign sign` 按 registry manifest digest `sha256:df6844e8…d96956` 签名；`cosign verify` 通过（公钥 SHA-256 `7d1c13c2…b9b6f`）。新增 `scripts/build/sign-image.sh` 固化流程（拒绝按 tag 签名）。**限制**：未接透明日志，验签走 `--insecure-ignore-tlog`，只能证明签名与公钥匹配。
 
 ## 8. 交接包（待主控补登）
 

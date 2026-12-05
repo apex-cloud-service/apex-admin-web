@@ -31,6 +31,7 @@
 | 检查注释规范 | `quality/check-comments.mjs` | `npm run check:comments` |
 | 构建前端镜像 | `build/build-image.sh` | `bash scripts/build/build-image.sh --tag v1.3.0` |
 | 生成源码交付包（含 SHA-256） | `build/package-release.sh` | `bash scripts/build/package-release.sh --version 1.3.0` |
+| 镜像签名 / 验签 | `build/sign-image.sh` | `bash scripts/build/sign-image.sh --image <ref@sha256:...> --key cosign.key` |
 | 校验路由注册表 | `build/gen-view-registry.mjs` | `npm run check:registry` |
 | 静态审计前端 API 与后端路由 | `integration/api-route-audit.mjs` | `node scripts/integration/api-route-audit.mjs` |
 | 起 Podman Compose 联调冒烟 | `integration/podman-verify.sh` | `bash scripts/integration/podman-verify.sh` |
