@@ -41,16 +41,16 @@
 
 ---
 
-## 3. 当前基线（2026-12-03 / 12-04 实测）
+## 3. 当前基线（2026-12-05 复核）
 
 | 项 | 值 | 证据 |
 | --- | --- | --- |
-| 单元/组件测试 | 71 文件 / 610 用例全绿 | `reports/unit/test-results.json`、`npx vitest run` |
-| E2E | 9 spec / 21 用例全绿（接口层打桩） | `e2e/`、`reports/e2e/e2e-results.xml` |
+| 单元/组件测试 | 71 文件 / 610 用例全绿 | `reports/unit/test-results.json`、`npx vitest run`（2026-12-05 复跑） |
+| E2E | 9 spec / 21 用例（接口层打桩；本批未复跑） | `e2e/`、`reports/e2e/e2e-results.xml` |
 | 覆盖率（默认 `src` 口径） | 行 81.16% | `reports/coverage/coverage-summary.json` |
 | 覆盖率（全量口径） | 行 20.83% | 同上（全量统计含未测分支） |
-| 构建 | `npm run build` 成功（约 36.7s） | 2026-12-03 实测记录 |
-| 治理自检 | 5 个脚本 0 项 | `docs/specs/project-governance.md` §9.4 |
+| 构建 | `npm run build` 成功（约 54.3s，2026-12-05 实测） | 本批执行记录 |
+| 治理自检 | 6 个脚本 0 项 + `governance-selftest.sh` 33/0 | `docs/specs/project-governance.md` §9.4；`docs/records/2026-12-05-delivery-readiness-remediation.md` §7 |
 
 > 数值随基线变化；复核时以当次命令输出与 `reports/` 汇总件为准，不在本文档长期冻结。
 

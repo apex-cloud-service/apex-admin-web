@@ -270,3 +270,5 @@ memory: docs/reference/ai-knowledge/04-change-memory.md#161
 memory: docs/reference/ai-knowledge/04-change-memory.md#162
 | 163 | 2026-12-05 | 文档 | **回填 1.3.0 源码包校验和**：按提交后 HEAD `3038a70` 重新执行 `package-release.sh --version 1.3.0`，源码包 6.5M、SHA256 `9c138b19…216b`；同步写入 `docs/records/2026-12-05-delivery-readiness-remediation.md` §7 与 `docs/delivery/release-notes-1.3.0.md` §6（前值 `0de9e1ee…` 为提交前工作区快照，作废） | 本条提交 | `shasum -a 256 -c` 通过；包内 `.env` 仅 `.env.example`；治理六脚本 `--strict` 0 项 | 仅文档校验和回填；源码包本身不入库 |
 memory: docs/reference/ai-knowledge/04-change-memory.md#163
+| 164 | 2026-12-05 | 文档 | **收尾：清理残留旧口径并回写派生视图**：①`docs/delivery/quality-plan.md` 当前基线改为 2026-12-05 复核（610 用例复跑、build 54.31s、治理 6 脚本 + selftest 33/0、E2E 标注本批未复跑）；②`release-notes-1.3.0.md` 验证表去掉「实施时执行」占位，补具体结果与日期；③`docs/reference/ai-knowledge/README.md` 基线与版本改 2026-12-05 / v1.3.0；④`01-current-state.md` 与 `MEMORY-CARD.md` 近期交付段置顶 12-05 条目并回填 254 文件 / md 132 | 本条提交 | 治理六脚本 `--strict` 0 项（verify-docs / check-doc-refs / check-doc-layout 复跑通过）；`check-memory-sync --worktree` 0 项 | 仅文档派生视图与交付基线描述；`src/` 零改动 |
+memory: docs/reference/ai-knowledge/04-change-memory.md#164

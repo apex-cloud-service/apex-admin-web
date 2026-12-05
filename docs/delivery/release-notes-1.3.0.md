@@ -52,12 +52,12 @@
 
 | 项 | 命令 | 结果 |
 | --- | --- | --- |
-| 类型检查 | `npx vue-tsc --noEmit` | 0 error（实施时执行） |
-| 单元/组件测试 | `npx vitest run` | 71 文件 / 610 用例全绿（2026-12-03 基线；本批无 `src/` 改动） |
-| 生产构建 | `npm run build` | 成功（实施时执行） |
-| 路由注册表 | `npm run check:registry` | 通过 |
+| 类型检查 | `npx vue-tsc --noEmit` | 0 error（2026-12-05 执行） |
+| 单元/组件测试 | `npx vitest run` | 71 文件 / 610 用例全绿（2026-12-05 复跑；本批仅 2 处注释补充，无逻辑变更） |
+| 生产构建 | `npm run build` | 成功（54.31s，2026-12-05） |
+| 路由注册表 | `npm run check:registry` | 通过（51 项 / 65 视图） |
 | E2E（本地） | `npm run test:e2e` | 9 spec / 21 用例（接口层打桩；本批未复跑，登记为未验证项） |
-| 文档治理 | 6 个治理脚本 `--strict` + `governance-selftest.sh` | 0 项 / 通过（实施时执行） |
+| 文档治理 | 6 个治理脚本 `--strict` + `governance-selftest.sh` | 0 项 / 33 passed（2026-12-05 执行） |
 | 附录 A 冻结区 | `tail -n 700 AGENTS.md \| shasum -a 256` | `9e9f3cda…1aa3` 不变 |
 | 源码包 | `scripts/build/package-release.sh --version 1.3.0` | 包内仅 `.env.example`，SHA-256 已生成 |
 | 镜像 | `build-image.sh --tag v1.3.0` | 未执行（环境无 Podman 或未授权），登记为未验证项 |
