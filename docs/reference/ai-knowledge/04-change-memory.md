@@ -272,3 +272,5 @@ memory: docs/reference/ai-knowledge/04-change-memory.md#162
 memory: docs/reference/ai-knowledge/04-change-memory.md#163
 | 164 | 2026-12-05 | 文档 | **收尾：清理残留旧口径并回写派生视图**：①`docs/delivery/quality-plan.md` 当前基线改为 2026-12-05 复核（610 用例复跑、build 54.31s、治理 6 脚本 + selftest 33/0、E2E 标注本批未复跑）；②`release-notes-1.3.0.md` 验证表去掉「实施时执行」占位，补具体结果与日期；③`docs/reference/ai-knowledge/README.md` 基线与版本改 2026-12-05 / v1.3.0；④`01-current-state.md` 与 `MEMORY-CARD.md` 近期交付段置顶 12-05 条目并回填 254 文件 / md 132 | 本条提交 | 治理六脚本 `--strict` 0 项（verify-docs / check-doc-refs / check-doc-layout 复跑通过）；`check-memory-sync --worktree` 0 项 | 仅文档派生视图与交付基线描述；`src/` 零改动 |
 memory: docs/reference/ai-knowledge/04-change-memory.md#164
+| 165 | 2026-12-05 | 文档/发布 | **发布动作与 tag 口径澄清**：①`release-notes-1.3.0.md` 头注明 tag `v1.3.0` 指向 `3038a70`，其后 `3f398c7`/`2c2f75e` 为发布后文档回填（不改 `src/`、`package.json`、CI 与产物），故不重打 tag；②按分支模型 `dev`→`test`/`master` `--ff-only` 合入并推送，推送 tag `v1.3.0`；③复核 tag 归档 SHA-256 与版本说明记录一致（`9c138b19…216b`） | 本条提交 | `git rev-list -n1 v1.3.0` = `3038a70`；`git archive v1.3.0` SHA-256 与记录一致；`git rev-parse` 三支同点；远端 refs 核对 | 发布动作；代码零改动 |
+memory: docs/reference/ai-knowledge/04-change-memory.md#165
