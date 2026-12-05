@@ -123,7 +123,7 @@ else
   fi
   if [ "$FAST" -eq 0 ]; then
     echo "  -- 治理自检（每次数秒，失败即视为未通过）--"
-    for s in verify-docs.sh check-doc-refs.sh; do
+    for s in verify-docs.sh check-doc-refs.sh check-doc-layout.sh check-diagram-assets.sh; do
       if [ -f "${GOV}/${s}" ]; then
         STRICT_ARG=""
         [ "$STRICT" -eq 1 ] && STRICT_ARG="--strict"
@@ -134,12 +134,28 @@ else
           fail "${s}：${OUT}"
         else
           case "$OUT" in
-            *"0 项"*|*"通过"*) pass "${s}：${OUT}" ;;
+            *"0 项"*|*"通过"*|*"缺失 0"*|*"全部配对"*) pass "${s}：${OUT}" ;;
             *) warn "${s}：${OUT}（默认告警；--strict 阻断）" ;;
           esac
         fi
       fi
     done
+    # 前端红线扫描（后端仓另有 audit-backend-rules.sh）
+    if [ "$REPO" = "frontend" ] && [ -f "${GOV}/audit-frontend-rules.sh" ]; then
+      OUT="$(bash "${GOV}/audit-frontend-rules.sh" 2>&1 | tail -1)"
+      case "$OUT" in
+        *"无阻断"*|*"阻断 0"*|*"0 阻断"*|*"通过"*) pass "audit-frontend-rules.sh 无阻断" ;;
+        *) warn "audit-frontend-rules.sh：$(echo "$OUT" | sed 's/^[[:space:]]*//')（提交后仍需手跑一次）" ;;
+      esac
+    fi
+    # 记忆台账工作区同步（仅前端仓有 04-change-memory.md；默认告警）
+    if [ "$REPO" = "frontend" ] && [ -f "${GOV}/check-memory-sync.sh" ]; then
+      OUT="$(bash "${GOV}/check-memory-sync.sh" --worktree 2>&1 | tail -1)"
+      case "$OUT" in
+        *"0 项"*|*"通过"*|*"一致"*) pass "check-memory-sync.sh --worktree：${OUT}" ;;
+        *) warn "check-memory-sync.sh --worktree：$(echo "$OUT" | sed 's/^[[:space:]]*//')" ;;
+      esac
+    fi
     if [ "$REPO" = "backend" ] && [ -f "${GOV}/audit-backend-rules.sh" ]; then
       OUT="$(bash "${GOV}/audit-backend-rules.sh" 2>&1 | tail -1)"
       case "$OUT" in

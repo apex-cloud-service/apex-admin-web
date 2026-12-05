@@ -160,4 +160,5 @@ for (const group of Object.values(grouped)) {
     flatCodes.push(code)
   }
 }
+/** 全量权限码（按编码排序，供校验与全量比对使用）。 */
 export const ALL_PERMISSIONS: readonly PermissionCode[] = flatCodes.sort()

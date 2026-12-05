@@ -8,6 +8,13 @@ on:
     branches: [ master, test ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   # 治理脚本均以 --strict 运行：命中问题即失败，不再只告警。
   # 记忆台账校验使用 --range 覆盖提交范围（checkout 后无暂存区，必须用 range）。
@@ -71,3 +78,21 @@ jobs:
 
       - name: 构建
         run: npm run build
+
+  test:
+    name: 单测（vitest）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # 与 build job 一致：Vitest 5 要求 ^22.12 / ^24 / >=26。
+          node-version: 24
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 单元/组件测试
+        run: npx vitest run

@@ -93,6 +93,12 @@ export function queryBusinessLogs(params: BusinessLogQuery): Promise<PageRespons
   return get<PageResponse<BusinessLog>>('/admin-api/v1/logs/business', params as unknown as Record<string, unknown>)
 }
 
+/**
+ * 格式化日志时间用于展示（优先 datetime，回退 timestamp；空值返回 '-'）
+ * @param log 含 datetime/timestamp 的日志对象
+ * @param precision 展示精度：秒或毫秒
+ * @returns 展示用时间字符串
+ */
 export function formatLogDatetime(
   log: { datetime?: string | null; timestamp?: string | null },
   precision: 'second' | 'millisecond',

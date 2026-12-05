@@ -14,10 +14,35 @@ dist-ssr
 .DS_Store
 *.local
 
-# Markdown 与指定日志文件（不进入构建上下文；未整体排除非 Markdown 文档资产）
+# Markdown 与日志（不进入构建上下文；未整体排除非 Markdown 文档资产）
 *.md
 *.log
+*.log.gz
 npm-debug.log*
+
+# 本地运行产物、报告与隔离验证材料（含私钥/证书，禁止进入镜像层）
+logs
+reports
+test-results
+.screenshots
+.runtime
+
+# AI 工具私有目录（规则见 AGENTS.md 第 0 章 0.3）
+.trae
+.workbuddy
+.zcode
+.qoder
+.codex
+.claude
+.agents
+.ai
+.freebuff
+
+# 本地环境文件：保留 .env.production（构建期需要 OAuth2 客户端 ID，无秘密）
+.env
+.env.development
+.env.local
+.env.*.local
 
 # Podman build metadata
 Containerfile
