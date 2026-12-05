@@ -16,6 +16,7 @@
 | `plan-sess_a93e3581-aae0-46b7-a3fe-a0d1a170c94d.md` | 会话计划（Context 式结构） | 2026-11-15 |
 | `plan-sess_ff349f12-96e3-4edc-90b3-2622563bec49.md` | 注释规范审计与补全方案 | 2026-09-27 |
 | `plan-session_37d8390611e8ecb96be629f56696f761.md` | 会话计划（Context 式结构） | 2026-10-30 |
+| `plan-sess_4d9fc5fb-eff6-4756-afc5-1f93b0a50cf2.md` | 交付就绪整改计划（治理登记/事实纠错/门禁/1.3.0 基线） | 2026-12-05 |
 
 ## 使用约定
 

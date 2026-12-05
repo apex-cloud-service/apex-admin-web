@@ -1,6 +1,6 @@
 # Apex Admin Web 部署使用指南（迁移后·前后端分离）
 
-> 版本：1.2.0 ｜ 适用：dev / it / prod 全环境
+> 版本：1.3.0 ｜ 适用：dev / it / prod 全环境
 > 本文档面向 **前端独立工程**（`apex-admin-web`，Vue 3 + Vite）的构建与部署，记录前端与后端 [Apex Scaffold](https://github.com/your-org/apex-scaffold)（Spring Boot 3 WebFlux）分离后的部署形态。
 
 ---
@@ -384,7 +384,7 @@ cd /path/to/apex-admin-web
 ./scripts/build/build-image.sh
 
 # 指定版本标签 / 后端网关 / 禁用缓存
-./scripts/build/build-image.sh --tag v1.2.0
+./scripts/build/build-image.sh --tag v1.3.0
 ./scripts/build/build-image.sh --api-base-url https://api.example.com
 ./scripts/build/build-image.sh --no-cache
 

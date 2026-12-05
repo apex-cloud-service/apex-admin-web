@@ -1,0 +1,143 @@
+# 交付就绪整改执行记录（2026-12-05）
+
+## 1. 范围
+
+- **任务**：按项目管理与交付标准复核全仓文档、脚本、配置，修正缺失项与不符合项；建立 1.3.0 发布基线。
+- **基准**：`AGENTS.md` 第 0 章、`docs/specs/project-governance.md`、`docs/delivery/` 八件套、`docs/README.md` 索引规则。
+- **基线**：`dev` 分支 · 代码提交 `d8e7f7b` · 版本 `1.3.0`（本批提交为其后继）。
+- **不在范围**：`src/` 业务代码、`e2e/` 用例、后端仓 `apex-scaffold`、ESLint/Prettier 引入。
+
+## 2. 改动清单
+
+### 2.1 治理登记与事实纠错
+
+| 文件 | 改动 |
+| --- | --- |
+| `AGENTS.md` | 0.2 增 `docs/delivery/` 标准子目录与 `MEMORY-CARD.md` 门面例外；0.7 自检命令补齐 6 脚本 + 自测；0.10 勘误表增版本 1.3.0、Node engines、Containerfile Node 22 三行；API 契约覆盖口径修正 |
+| `docs/specs/project-governance.md` | 升 v1.4：§3.1 登记 delivery；§7.5 根目录例外；§3.5/§9.3 图表 36→39；§8 补 `check-memory-sync.sh` 与 `governance-selftest.sh` |
+| `docs/specs/2026-11-29-...md`、`docs/plans/2026-11-29-...md` | FE-034 状态改为「部分实施（W1/W2/W5 已合入，W3/W4/W6 未执行）」 |
+| `docs/specs/README.md`、`docs/plans/README.md`、`docs/README.md` | FE-034 状态同步 |
+| `docs/records/README.md` | FE-032「尚未关闭」→ 已完成；FE-033「执行中」→ 已完成（`a79e202`） |
+| `docs/diagrams/_legacy/README.md` | 36 对 → 39 对 |
+| `scripts/governance/README.md` | verify-docs 检查项编号补全；27→39；新增 selftest 与变更口径章节 |
+| `docs/plans/2026-11-16-directory-normalization-plan.md` | 顶部加时点说明（27 对为当时值） |
+| `CONTRIBUTING.md` | `main`→`dev`（远端默认 `master`）；`npm run test`→`npx vitest run`；Node engines；报告白名单补 e2e |
+| `docs/api/README.md` | 页脚日期 2026-12-05 |
+| `docs/reference/ai-knowledge/01-current-state.md` | 版本/Node/工作树/6→9 spec 校正 |
+| `MEMORY-CARD.md` | 版本 1.3.0、Node engines、AGENTS 核对日、工作树状态、契约覆盖口径 |
+
+### 2.2 交付文档与索引
+
+| 文件 | 改动 |
+| --- | --- |
+| `docs/delivery/requirements-traceability.md` | 第 8/10 行「无契约测试」更正为 `platform.test.ts`；§2.1 改为「31 文件 / 同名 30 / 直接触达 38 / utils 覆盖 2」 |
+| `docs/delivery/deliverables.md` | `.env.production` 移出交付模板；治理脚本 6+自测；基线 `d8e7f7b`/1.3.0；新增打包脚本与版本说明；§5 内部包/客户包边界 |
+| `docs/delivery/quality-plan.md` | CI 三 job；门禁 #9 六脚本+自测；Node 环境矩阵 |
+| `docs/delivery/acceptance-plan.md` | A5 六脚本；基线/版本 |
+| `docs/delivery/handover-checklist.md` | 六脚本；源码包脚本；客户包边界；未验证项补安全联系方式与镜像构建 |
+| `docs/delivery/change-control.md` | `.env` 规则；发布步骤补 tag 与 SHA256；版本 1.3.0 |
+| `docs/delivery/risk-register.md` | 新增 R-11 CI 单测门禁、R-12 版本/tag 落后、R-13 历史记录测试口令 |
+| `docs/delivery/delivery-scope.md` | 移除内部 SSH 远端信息；版本/Node 校正 |
+| `docs/delivery/README.md` | 版本 v1.1；新增版本说明入口 |
+| `docs/delivery/release-notes-1.3.0.md` | 新增：范围/变更/验证/限制/升级/产物/签署 |
+| `docs/README.md` | 删除游离条目；治理自检命令补全；新增「治理目录全量索引」（records/specs/plans/reviews 补登） |
+| `scripts/integration/README.md` | 补 `browser-business-smoke.mjs`、`prepare-authorization.sh`、`podman-verify-authorized.yml`、`auth-tls.conf` |
+| `reports/README.md` | `npm run coverage`→`npm run test:coverage` |
+| `.gitattributes` | `Dockerfile`/`.dockerignore`→`Containerfile`/`.containerignore`，`.env.development`→`.env.example` |
+
+### 2.3 工程门禁与发布
+
+| 文件 | 改动 |
+| --- | --- |
+| `.github/workflows/ci.yml` | 新增 `test` job（`npm ci` + `npx vitest run`）；顶层 `permissions: contents: read` 与 `concurrency` |
+| `.containerignore` | 排除 `.runtime`、`logs`、`reports`、`test-results`、`.screenshots`、AI 私有目录、本地 `.env`（保留 `.env.production`）、`*.log.gz` |
+| `.gitignore` | AI 私有目录块补 `.freebuff/` |
+| `package.json` / `package-lock.json` | 版本 1.3.0；`engines.node` 对齐 Vitest 5；删除无效 `allowScripts` |
+| `scripts/dev/apex-preflight.sh` | 治理自检扩至 6 脚本（默认 WARN，`--strict` 才 FAIL） |
+| `scripts/build/package-release.sh` | 新增：`git archive` 源码包 + SHA-256 + `.env` 白名单校验 |
+| `scripts/build/README.md`、`scripts/README.md` | 登记打包脚本 |
+| `CHANGELOG.md` | `Unreleased` 归入 `[1.3.0] — 2026-12`，补本批条目 |
+| `SECURITY.md` | 支持版本 1.3.x |
+| `docs/guides/deployment.md` | 版本 1.3.0、镜像 tag 示例 |
+| `docs/architecture/overview.md` | 版本 1.3.0、CI 三 job |
+| `docs/reference/testing.md` | CI 三 job 口径 |
+| `docs/reference/ai-knowledge/04-change-memory.md` | 追加 #160–#162 |
+
+## 3. 验证证据
+
+```bash
+tail -n 700 AGENTS.md | shasum -a 256
+npx vue-tsc --noEmit
+npx vitest run
+npm run build
+npm run check:registry
+npm run check:comments
+bash scripts/governance/verify-docs.sh --strict
+bash scripts/governance/check-doc-refs.sh --strict
+bash scripts/governance/check-doc-layout.sh --strict
+bash scripts/governance/check-diagram-assets.sh --strict
+bash scripts/governance/audit-frontend-rules.sh --strict
+bash scripts/governance/check-memory-sync.sh --strict --worktree
+bash scripts/governance/__tests__/governance-selftest.sh
+bash scripts/dev/apex-preflight.sh --fast
+bash scripts/build/package-release.sh --version 1.3.0 --out /tmp/apex-release-check
+```
+
+结果：见本记录 §7（实施完成后回填）。
+
+## 4. 影响面
+
+- 仅文档、治理/构建脚本、CI、`package.json`/lock、忽略规则与版本号；`src/`、`e2e/` 业务用例零改动。
+- 版本号从 1.2.0 升至 1.3.0，镜像 tag 与源码包命名随之变化；`CHANGELOG` 归档为 `[1.3.0]`。
+- CI 增加单测 job，后续提交若单测失败将阻断；E2E 仍本地执行。
+
+## 5. 回滚
+
+- 文档与脚本改动按批次 `git revert <sha>`；版本回滚需同时回退 `package.json`、`package-lock.json`、`CHANGELOG.md`、`SECURITY.md` 与交付文档版本字段。
+- 删除本地 tag：`git tag -d v1.3.0`（如已推送需 `git push origin :refs/tags/v1.3.0`，属发布动作需业主确认）。
+- 回滚后跑治理六脚本与 `governance-selftest.sh`，并在本记录追加回滚原因。
+
+## 6. 未验证项
+
+| 项 | 原因 | 后续 |
+| --- | --- | --- |
+| E2E 复跑 | 本批无 `src/` 改动；并行冷启动历史 flaky | 发布前本地 `npm run test:e2e` |
+| 镜像构建与运行 | 环境无 Podman 或未授权 | 目标环境 `build-image.sh --tag v1.3.0` + `verify:deploy` |
+| 真实后端联调 | 需部署方授权材料 | 按部署指南 §10 冒烟 |
+| 客户包实际外发 | 需业主填写 `SECURITY.md` 联系方式 | 交付时执行 |
+
+## 7. 执行结果（已回填）
+
+| 项 | 结果 |
+| --- | --- |
+| 附录 A 哈希 | `9e9f3cda9cd00e8eab7aff3da8eadb95fe998cb12d75931939f6328862611aa3`（700 行不变） |
+| `npx vue-tsc --noEmit` | 0 error |
+| `npx vitest run` | 71 文件 / 610 用例全绿（36.58s） |
+| `npm run build` | 成功（54.31s） |
+| `npm run check:registry` | 通过（51 项 / 65 视图） |
+| `npm run check:comments` | 通过（231 文件；顺带补齐 `formatLogDatetime`/`ALL_PERMISSIONS` 两条导出注释） |
+| 治理六脚本 `--strict` | `verify-docs` 0 项；`check-doc-refs` 0 项；`check-doc-layout` 0 项；`check-diagram-assets` 61 张全配对；`audit-frontend-rules` 无阻断；`check-memory-sync --worktree` 0 项 |
+| `governance-selftest.sh` | 通过 33 / 失败 0 |
+| `apex-preflight.sh`（全量） | `OK=20 WARN=1 FAIL=0`（WARN 为工作区未提交改动） |
+| 源码包 | `apex-admin-web-1.3.0.tar.gz` 6.1M，SHA256 `0de9e1ee22105d350719d3801e3a1986185f396ecdb561da5bc0d01e14362adb`，包内 `.env` 仅 `.env.example` |
+| tag | `v1.3.0`（本地 annotated，未推送） |
+
+### 7.1 过程中发现并修复的两个既有缺陷
+
+1. **附录 A 冻结区被 `b9ae085` 改动**：该提交把附录 A 内两行（`docs/guides/auth-tenant-adaptation.md` → `docs/reviews/…`、测试计数 68/592 → 71/610）就地修改，导致 `tail -n 700` 哈希由 `9e9f3cda…` 变为 `53746a4b…`，与预检硬闸不一致。本批从 `a79e202`（哈希正确）恢复附录 A 原文，改为在第 0 章 0.10 勘误表承载相应事实。
+2. **台账 #161 表格竖线未转义**：`engines` 值 `^22.12 || ^24 || >=26` 中的 `||` 被解析为列分隔符，`check-memory-sync` 报「未填写完整登记字段」；已改为 `^22.12 / ^24 / >=26` 表达。
+
+## 8. 交接包（待主控补登）
+
+- 任务号 / 建议状态：建议新立 `FE-036`（【P1】交付-交付就绪整改与 1.3.0 发布基线），待主控入卡；本记录执行时任务大盘未改动（执行体不写大盘）。
+- 执行基线：`dev` @ `d8e7f7b`；最终提交见本记录关联提交。
+- 写入范围核对：`docs/`、根门面、`scripts/`、`.github/`、`.containerignore`、`.gitignore`、`package.json`、`package-lock.json`；范围外 `src/`、`e2e/` 零改动。
+- 改动清单：见 §2。
+- 验证证据：见 §3/§7。
+- 风险与回滚：见 §4/§5/§6。
+- 下一步建议：主控入卡并指定独立 R5 复核；复核通过后关闭并把 1.3.0 tag 推送纳入发布动作。
+- 过程发现：附录 A 冻结区在 `b9ae085` 被就地修改（违反冻结约束），本批已从 `a79e202` 恢复；建议主控在 CI/预检之外补充「附录 A 被改即阻断」的说明或评审检查项。
+
+---
+
+**关联台账**：`docs/reference/ai-knowledge/04-change-memory.md#160`–`#162`

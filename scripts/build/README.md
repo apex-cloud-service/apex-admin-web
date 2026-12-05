@@ -11,12 +11,24 @@
 
 ```bash
 bash scripts/build/build-image.sh                          # apex-admin-web:latest
-bash scripts/build/build-image.sh --tag v1.2.0             # 指定标签
+bash scripts/build/build-image.sh --tag v1.3.0             # 指定标签
 bash scripts/build/build-image.sh --api-base-url https://api.example.com
 bash scripts/build/build-image.sh --no-cache               # 禁用构建缓存
 ```
 
 `--api-base-url` 优先级高于 `.env.production` 的 `VITE_API_BASE_URL`；两者都缺省时留空（同域部署走相对路径）。
+
+## 源码交付包：`package-release.sh`
+
+```bash
+bash scripts/build/package-release.sh --version 1.3.0
+bash scripts/build/package-release.sh --version 1.3.0 --out /tmp/release
+```
+
+- 用 `git archive` 生成 `apex-admin-web-<版本>.tar.gz`，只含受版本控制的文件（自动排除 `node_modules/`、`dist/`、本地 `.env`）。
+- 同目录输出 `<包名>.sha256`；脚本会断言包内 `.env*` 仅 `.env.example`、且无构建/报告目录。
+- `--version` 必须与 `package.json` `version` 一致，否则退出码 2。
+- 退出码：`0` 成功；`1` 包内容校验失败；`2` 参数/版本/仓库错误。
 
 ## 退出码
 

@@ -1,7 +1,7 @@
 # FE-034 前端模板化分波次实施计划
 
 > 关联规格：[../specs/2026-11-29-frontend-template-driven-architecture.md](../specs/2026-11-29-frontend-template-driven-architecture.md)
-> 状态：**待业主确认**，未执行。与 FE-029 / FE-030 / BE-073 的边界见规格 §影响面。
+> 状态：**部分实施**（W1/W2/W5 已落地并合入 `dev`/`test`/`master`；W3/W4/W6 未执行）。与 FE-029 / FE-030 / BE-073 的边界见规格 §影响面。
 
 ## 原则
 

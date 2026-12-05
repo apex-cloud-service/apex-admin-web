@@ -17,9 +17,9 @@
 *.md text eol=lf
 
 # ===== 无扩展名文本配置文件 =====
-Dockerfile text eol=lf
-.dockerignore text eol=lf
-.env.development text eol=lf
+Containerfile text eol=lf
+.containerignore text eol=lf
+.env.example text eol=lf
 .env.production text eol=lf
 
 # ===== 二进制 / 静态资源（不入库做换行处理）=====

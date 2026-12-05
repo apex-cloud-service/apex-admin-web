@@ -8,7 +8,7 @@
 
 已登记记录：
 
-- [FE-032 评审遗留逻辑修复](./2026-11-25-logic-remediation.md) — 始于 2026-11-25，2026-11-26 继续核验，尚未关闭。
+- [FE-032 评审遗留逻辑修复](./2026-11-25-logic-remediation.md) — 已完成（2026-11-26，独立 R5 最终 APPROVE；任务状态以 `docs/tasks/project-tasks.md` 为准）。
 - [2026-11-16 文档治理与目录重构](./2026-11-16-docs-governance.md)
 - [2026-11-19 前后端联调执行记录](./2026-11-19-fullstack-integration.md)
 - [2026-11-23 API 契约追踪矩阵](./2026-11-23-api-contract-matrix.md)（静态生成证据）
@@ -32,6 +32,7 @@
 | 2026-11-16 | [2026-11-16-github-remote-onboarding.md](./2026-11-16-github-remote-onboarding.md) | GitHub 远端接入（唯一正文在后端仓；本仓为副本） |
 | 2026-11-16 | [2026-11-16-governance-alignment-remediation.md](./2026-11-16-governance-alignment-remediation.md) | BE-020 / FE-015 治理评审整改（唯一正文在后端仓；本仓为副本） |
 | 2026-11-16 | [2026-11-16-orphan-views.md](./2026-11-16-orphan-views.md) | FE-004 孤儿页面盘点与处置（原 `docs/notes/`，2026-11-28 归位） |
-| 2026-11-28 | [2026-11-28-docs-reorg-and-diagram-rebuild.md](./2026-11-28-docs-reorg-and-diagram-rebuild.md) | FE-033 文档/脚本/配置目录重组、文档对照代码评审与图表重制（执行中） |
+| 2026-11-28 | [2026-11-28-docs-reorg-and-diagram-rebuild.md](./2026-11-28-docs-reorg-and-diagram-rebuild.md) | FE-033 文档/脚本/配置目录重组、文档对照代码评审与图表重制（已完成，提交 `a79e202`） |
 | 2026-12-03 | [2026-12-03-docs-layout-compliance-audit.md](./2026-12-03-docs-layout-compliance-audit.md) | 目录归位合规审计执行记录：2 文件受控归位（guides→reviews/reference）+ 全部活引用更新 + 配置一致性零偏差 |
 | 2026-12-04 | [2026-12-04-delivery-docs-backfill.md](./2026-12-04-delivery-docs-backfill.md) | 按交付规范补齐 `docs/delivery/` 八件套 + 客户交付类文件（行为准则/安全策略/PR 与 Issue 模板），同步治理白名单与索引台账；`src/` 零改动 |
+| 2026-12-05 | [2026-12-05-delivery-readiness-remediation.md](./2026-12-05-delivery-readiness-remediation.md) | 交付就绪整改：治理登记 delivery、FE-034/图表/契约覆盖口径纠错、交付文档事实修正、CI 单测门禁、构建上下文加固、1.3.0 版本与源码打包脚本 |

@@ -1,7 +1,5 @@
 # Apex Admin Web 文档中心
 
-- [FE-035 日期时间改造记录](records/2026-12-01-fe035-datetime-contract.md) — 变更、验证与发布边界。
-
 欢迎来到 Apex Scaffold 管理后台前端项目的文档中心。本文档提供完整的开发指南、功能说明和参考资料。
 
 ## 📚 文档导航
@@ -41,9 +39,9 @@
 - [统一权限认证与多租户适配评审](reviews/auth-tenant-adaptation.md) — 后端统一权限认证/多租户评审结论与前端适配说明（2026-12-03 自 guides 归位）。
 - [2026-11-23 FE-030 Wave A 回归证据审计](records/2026-11-23-fe030-wave-a-test-report.md) — 区分历史产物与 2026-11-24 带日志复验及独立复核结论。
 
-### 架构扩展方案（待确认）
+### 架构扩展方案（部分实施）
 
-- [2026-11-29 前端模板化与可扩展架构规格](specs/2026-11-29-frontend-template-driven-architecture.md) — FE-034，**待业主确认**；20 个标准 CRUD 页 schema 化、`types/index.ts`（1770 行/124 接口）分域、94 个内联权限码集中、`VIEW_REGISTRY`（51 条）生成化；与 FE-030 包体/图标/发布范围不重叠。
+- [2026-11-29 前端模板化与可扩展架构规格](specs/2026-11-29-frontend-template-driven-architecture.md) — FE-034，**部分实施**：W1/W2/W5 已合入 `dev`/`test`/`master`，W3/W4/W6 未执行；20 个标准 CRUD 页 schema 化、`types/index.ts`（1770 行/124 接口）分域、94 个内联权限码集中、`VIEW_REGISTRY`（51 条）生成化；与 FE-030 包体/图标/发布范围不重叠。
 - [2026-11-29 前端模板化分波次计划](plans/2026-11-29-frontend-template-driven-architecture.md) — W1 只加不改 → W2 渲染器+3 页试点 → W3 批量迁移 → W4 类型 → W5 权限/路由 → W6 测试；每波独立回滚。
 
 ### 注释评审与交接
@@ -301,9 +299,49 @@ apex-admin-web/
 ### 治理自检
 
 ```bash
-bash scripts/governance/verify-docs.sh        # 目录、索引、任务大盘、私有目录边界
-bash scripts/governance/audit-frontend-rules.sh   # 前端红线扫描（默认警告模式）
+bash scripts/governance/verify-docs.sh --strict            # 目录、索引、任务大盘、私有目录边界、断链、图表、目录结构
+bash scripts/governance/check-doc-refs.sh --strict         # 活文档私有路径与断链
+bash scripts/governance/check-doc-layout.sh --strict       # 目录结构与同层登记
+bash scripts/governance/check-diagram-assets.sh --strict   # 图表配对
+bash scripts/governance/audit-frontend-rules.sh --strict   # 前端红线扫描
+bash scripts/governance/check-memory-sync.sh --strict --worktree  # 记忆台账
+bash scripts/governance/__tests__/governance-selftest.sh          # 治理脚本自测
 ```
 
 脚本用法与判据见 [scripts/governance/README.md](../scripts/governance/README.md)；配合 `.githooks/pre-commit`（`git config core.hooksPath .githooks`）在提交前自动提示。
-- [2026-12-01 跨仓 datetime 改造与 V92 收敛执行计划](./plans/2026-12-01-cross-repo-datetime-rollout.md) — 前后端联合改造的执行计划与验证边界。
+
+### 治理目录全量索引（补充登记）
+
+> `docs/README.md` 为文档中心入口；下列治理目录文件除各自目录 README 外，也在此统一登记，避免「只建文件不登记」。
+
+**specs / plans**
+
+- [2026-11-26 FE-032 上传与重试契约](specs/2026-11-26-fe032-upload-and-retry.md) — 上传链路与请求重试收窄方案（已实施）
+- [2026-11-16 目录规范化计划](plans/2026-11-16-directory-normalization-plan.md) — reports 分层与 docs README 体系（已执行）
+- [2026-11-16 dev 分支一致性整改计划](plans/2026-11-16-dev-alignment-remediation-plan.md) — B1/B2/B3/B5/B6 批次（待业主确认）
+- [2026-11-28 文档目录重组与图表重制计划](plans/2026-11-28-docs-reorg-and-diagram-rebuild-plan.md) — FE-033（已完成）
+- [2026-12-01 跨仓 datetime 改造与 V92 收敛执行计划](plans/2026-12-01-cross-repo-datetime-rollout.md) — 前后端联合改造的执行计划与验证边界
+
+**records**
+
+- [2026-11-16 文档治理与目录重构](records/2026-11-16-docs-governance.md) — 治理基线建立
+- [2026-11-16 目录规范化](records/2026-11-16-directory-normalization.md) — FE-025
+- [2026-11-16 FE-001~FE-007 执行记录](records/2026-11-16-fe-tasks-batch.md) — 首批任务
+- [2026-11-16 图表资产体检](records/2026-11-16-chart-assets.md) — FE-007
+- [2026-11-16 孤儿页面盘点](records/2026-11-16-orphan-views.md) — FE-004
+- [2026-11-16 GitHub 远端接入](records/2026-11-16-github-remote-onboarding.md) — 唯一正文在后端仓
+- [2026-11-16 治理评审整改](records/2026-11-16-governance-alignment-remediation.md) — FE-015
+- [2026-11-17 联调契约修复](records/2026-11-17-integration-contract-repair.md) — FE-026
+- [2026-11-18 注释质量审计](records/2026-11-18-comment-quality-audit.md) — FE-027/FE-028
+- [2026-11-28 文档重组与图表重制](records/2026-11-28-docs-reorg-and-diagram-rebuild.md) — FE-033（已完成）
+- [2026-12-01 FE-035 日期时间改造](records/2026-12-01-fe035-datetime-contract.md) — 变更、验证与发布边界
+- [2026-12-03 目录归位合规审计](records/2026-12-03-docs-layout-compliance-audit.md) — 受控归位留痕
+- [2026-12-04 交付文档补齐](records/2026-12-04-delivery-docs-backfill.md) — 交付八件套与客户交付文件
+- [2026-12-05 交付就绪整改](records/2026-12-05-delivery-readiness-remediation.md) — 治理登记、事实纠错、门禁与 1.3.0 基线
+
+**reviews**
+
+- [2026-11-16 文档去重审计](reviews/2026-11-16-doc-dedup-audit.md) — FE-001
+- [2026-11-16 dev 分支治理审计](reviews/2026-11-16-dev-branch-governance-audit.md) — 两仓一致性
+- [2026-11-18 FE-026~028 复核](reviews/2026-11-18-fe026-028-review.md) — R5 独立复核
+- [2026-12-03 目录归位合规审计结论](reviews/2026-12-03-layout-compliance-audit-review.md) — 2 处偏差归位

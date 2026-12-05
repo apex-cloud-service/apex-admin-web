@@ -1,9 +1,9 @@
 # 记忆卡 · apex-admin-web（管理后台前端）
 
 > **用法**：接手前端或需要改页面时先读本卡（约 3 分钟），细节按文末指针进入 `AGENTS.md` 与 `docs/`。
-> **基线**：2026-12-04 实测（`package.json` + 源码 + `git log`）· 版本 1.2.0 · `dev` 分支，工作树交付文档批次未提交（台账 #159）
-> **仓库基线**：默认工作分支 **`dev`**（长期分支 `master`/`dev`/`test`，`main` 已删除）· 远端 `origin` = `git@github.com:apex-cloud-service/apex-admin-web.git`（固定 SSH 443）· 许可 **MIT**（`package.json` 已声明）
-> **权威优先级**：执行代码与类型定义 > `AGENTS.md`（核对日 2026-11-10）> `docs/` > 本卡。文档与实现冲突时以代码为准并回改文档。
+> **基线**：2026-12-05 实测（`package.json` + 源码 + `git log`）· 版本 1.3.0 · `dev` 分支，交付文档已随 `d8e7f7b` 入库（本批提交为其后继）
+> **仓库基线**：默认工作分支 **`dev`**（长期分支 `master`/`dev`/`test`，`main` 已删除）· 远端 `origin` 见 `delivery-scope.md`（交付渠道提供）· 许可 **MIT**（`package.json` 已声明）
+> **权威优先级**：执行代码与类型定义 > `AGENTS.md`（附录 A 核对日 2026-11-13，差异见第 0.10 节勘误表）> `docs/` > 本卡。文档与实现冲突时以代码为准并回改文档。
 
 ## 1. 一句话
 
@@ -11,7 +11,7 @@ Apex Scaffold 的管理后台（前后端分离独立工程），消费 `apex-sc
 
 ## 2. 技术栈与命令
 
-- Vue 3.5 / Vite 6 / TypeScript ~5.7 / Vue Router 4 / Pinia 2 / Element Plus 2（**unplugin-vue-components 深路径按需引入**，11-08 起）/ Axios / ECharts 5（`utils/echarts.ts` 按需注册）/ CropperJS，Node `>=18`。
+- Vue 3.5 / Vite 6 / TypeScript ~5.7 / Vue Router 4 / Pinia 2 / Element Plus 2（**unplugin-vue-components 深路径按需引入**，11-08 起）/ Axios / ECharts 5（`utils/echarts.ts` 按需注册）/ CropperJS，Node `^22.12 / ^24 / >=26`（Vitest 5 要求；镜像 Node 22，CI Node 24）。
 - 页面统一 `<script setup lang="ts">`；路径别名 `@` → `src/`。
 
 | 命令 | 用途 |
@@ -40,9 +40,9 @@ src/
 └── test/         Vitest 全局准备
 ```
 
-业务目录：`dashboard` `system` `monitor` `data` `office` `workflow` `integration` `iot` `knowledge` `oauth2` `profile` `public` `login` `demo` `error`。单元测试文件 **71 个**（31 个 `src/api/*.test.ts` 契约测试，覆盖 40 个 API 模块中的 31 个；另 40 个 `*.spec.ts` 单测：`utils/__tests__` 18、`components/__tests__` 6 + `components/pro/__tests__` 1（ProTable）、`composables/__tests__` 6、`stores/__tests__` 4、`router`/`directives` 各 1、`constants/__tests__` 1（权限常量）、`views/knowledge` 2）；**2026-12-03 实测 610 用例全绿**。另有 Playwright E2E **9 个 spec / 21 条用例**（`npm run test:e2e`，接口层打桩）、CI（`.github/workflows/ci.yml`：治理 + 构建门禁）、Lighthouse（`test:perf`）与 autocannon 压测（`test:stress`）。
+业务目录：`dashboard` `system` `monitor` `data` `office` `workflow` `integration` `iot` `knowledge` `oauth2` `profile` `public` `login` `demo` `error`。单元测试文件 **71 个**（31 个 `src/api/*.test.ts` 契约测试文件：同名覆盖 30 个模块，`platform.test.ts` 跨模块触达 8 个模块；另 40 个 `*.spec.ts` 单测：`utils/__tests__` 18、`components/__tests__` 6 + `components/pro/__tests__` 1（ProTable）、`composables/__tests__` 6、`stores/__tests__` 4、`router`/`directives` 各 1、`constants/__tests__` 1（权限常量）、`views/knowledge` 2）；**2026-12-03 实测 610 用例全绿**。另有 Playwright E2E **9 个 spec / 21 条用例**（`npm run test:e2e`，接口层打桩）、CI（`.github/workflows/ci.yml`：治理 + 构建 + 单测三个 job）、Lighthouse（`test:perf`）与 autocannon 压测（`test:stress`）。
 
-文档与图表：`docs/` 共 14 个一级目录（含 `diagrams/`、`delivery/`）；图表资产 **39 对 `.mmd`+`.svg`**（34 现行 + 5 历史证据），旧件 22 对在 `docs/diagrams/_legacy/`（勿引用）；`docs/` 文件总数 251（md 129）。交付管理八件套见 `docs/delivery/`；脚本 9 个子目录，总索引 `scripts/README.md`。
+文档与图表：`docs/` 共 14 个一级目录（含 `diagrams/`、`delivery/`）；图表资产 **39 对 `.mmd`+`.svg`**（34 现行 + 5 历史证据），旧件 22 对在 `docs/diagrams/_legacy/`（勿引用）；`docs/` 文件总数 254（md 132）。交付管理八件套 + 版本发布说明见 `docs/delivery/`；脚本 9 个子目录，总索引 `scripts/README.md`。
 
 ## 4. 契约前缀（后端改路径必查这里）
 

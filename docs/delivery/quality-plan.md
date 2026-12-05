@@ -2,7 +2,7 @@
 
 > **版本**：v1.0
 > **核对日期**：2026-12-04
-> **代码基线**：`dev` 分支 · 提交 `b9ae085` · 版本 `1.2.0`
+> **代码基线**：`dev` 分支 · 代码提交 `d8e7f7b` · 版本 `1.3.0`（本批交付提交为其后继）
 > **维护者**：Apex Admin Web Team
 
 本文档定义判定「前端交付是否合格」的门禁、范围与证据要求。命令与覆盖率口径的完整说明见 [测试指南](../reference/testing.md)，报告落点见 [reports/README.md](../../reports/README.md)。
@@ -21,7 +21,7 @@
 | 6 | 性能基线 | `npm run test:perf` | 产出 Lighthouse 报告，分数不劣化到需登记的阈值以下 | `reports/lighthouse/report.report.json` |
 | 7 | 压力基线 | `npm run test:stress` | 产出 autocannon 结果供对照 | `reports/stress/stress-results.json` |
 | 8 | 依赖安全 | `bash scripts/security/security-scan.sh`；`npm run audit` | 无高危可利用漏洞；有例外须登记风险 | `reports/audit/audit.html` |
-| 9 | 文档治理 | `verify-docs.sh --strict`、`check-doc-refs.sh --strict`、`check-doc-layout.sh --strict`、`check-diagram-assets.sh --strict` | 均为 0 项 | 命令输出 |
+| 9 | 文档治理 | `verify-docs.sh --strict`、`check-doc-refs.sh --strict`、`check-doc-layout.sh --strict`、`check-diagram-assets.sh --strict`；`check-memory-sync.sh --strict --worktree`；`governance-selftest.sh` | 均为 0 项 / 自测通过 | 命令输出 |
 | 10 | 前端红线 | `bash scripts/governance/audit-frontend-rules.sh --strict` | 无越权 Axios、无绕过 `auth.ts`、无新增 `any` | 命令输出 |
 | 11 | 注释规范 | `npm run check:comments` | 全绿 | 命令输出 |
 
@@ -29,12 +29,13 @@
 
 ## 2. CI 结构与触发
 
-`.github/workflows/ci.yml` 两个 job：
+`.github/workflows/ci.yml` 三个 job：
 
 | Job | 内容 | 说明 |
 | --- | --- | --- |
 | `docs-and-rules` | 文档治理自检、断链检查、红线扫描、治理脚本自测、记忆台账校验（按提交范围） | 全部以 `--strict` 运行，命中即失败 |
 | `build` | `npm ci` → `npm run check:registry` → `npm run build` | Node 24（Vitest 5 要求） |
+| `test` | `npm ci` → `npx vitest run` | 单测门禁；E2E 仍为本地执行（并行冷启动 flakiness + Chromium 依赖，未纳入 CI） |
 
 触发：`push` 到 `master` / `test` / `dev`；`pull_request` 到 `master` / `test`；支持手动 `workflow_dispatch`。
 
@@ -59,7 +60,7 @@
 
 | 环境 | 节点版本 | 用途 | 说明 |
 | --- | --- | --- | --- |
-| 本地开发 | Node `>=18` | `npm run dev`、单测 | 代理目标 `VITE_API_PROXY_TARGET` |
+| 本地开发 | Node `^22.12` / `^24` / `>=26` | `npm run dev`、单测 | 代理目标 `VITE_API_PROXY_TARGET`；Vitest 5 要求 |
 | CI | Node 24 | 门禁全量 | 与本地 Node 版本差异须以 CI 结果为准 |
 | 镜像构建 | Node 22（`Containerfile`） | 生产构建 | 只跑 `npm ci` + `npm run build` |
 | 运行 | Nginx 1.27-alpine | 静态站点 + 反代 | 安全头、20m 请求体、SSE/WS |
@@ -75,4 +76,4 @@
 
 ---
 
-**最后更新**：2026-12-04
+**最后更新**：2026-12-05

@@ -7,7 +7,7 @@
 
 | 目录 | 职责 | 入口/如何被调用 | 详见 |
 | --- | --- | --- | --- |
-| `build/` | 前端镜像构建（Podman + `Containerfile`）、VIEW_REGISTRY 一致性校验 | 手动/CI | [build/README.md](./build/README.md) |
+| `build/` | 前端镜像构建（Podman + `Containerfile`）、源码交付包、VIEW_REGISTRY 一致性校验 | 手动/CI | [build/README.md](./build/README.md) |
 | `database/` | 菜单 SQL 手动补充（**非后端 Flyway 正式种子**） | 手动执行 | [database/README.md](./database/README.md) |
 | `dev/` | 开工/提交前一键预检 | 手动执行 | [dev/README.md](./dev/README.md) |
 | `governance/` | 文档治理与前端红线静态自检 + 自测 | CI（`--strict`）、`.githooks/*`、手动 | [governance/README.md](./governance/README.md) |
@@ -29,7 +29,8 @@
 | 检查变更台账是否同步 | `governance/check-memory-sync.sh` | `bash scripts/governance/check-memory-sync.sh` |
 | 扫描前端红线（越权 Axios / 绕过 auth.ts / `: any` / script setup） | `governance/audit-frontend-rules.sh` | `bash scripts/governance/audit-frontend-rules.sh` |
 | 检查注释规范 | `quality/check-comments.mjs` | `npm run check:comments` |
-| 构建前端镜像 | `build/build-image.sh` | `bash scripts/build/build-image.sh --tag v1.2.0` |
+| 构建前端镜像 | `build/build-image.sh` | `bash scripts/build/build-image.sh --tag v1.3.0` |
+| 生成源码交付包（含 SHA-256） | `build/package-release.sh` | `bash scripts/build/package-release.sh --version 1.3.0` |
 | 校验路由注册表 | `build/gen-view-registry.mjs` | `npm run check:registry` |
 | 静态审计前端 API 与后端路由 | `integration/api-route-audit.mjs` | `node scripts/integration/api-route-audit.mjs` |
 | 起 Podman Compose 联调冒烟 | `integration/podman-verify.sh` | `bash scripts/integration/podman-verify.sh` |

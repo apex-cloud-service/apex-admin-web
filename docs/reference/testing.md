@@ -15,7 +15,7 @@
 | 性能/压测 | `npm run test:perf`（Lighthouse desktop，构建产物基线口径）、`npm run test:stress`（autocannon 静态服务两档并发）；业务接口压测属后端/网关范畴 |
 | 覆盖率 | v8 provider（`@vitest/coverage-v8`），报告 text/json/html/lcov（`npm run test:coverage`） |
 | 报告产物 | `npm run test:report` 输出 JUnit XML + JSON 到 `reports/unit/`、覆盖率（text/html/lcov + `coverage-summary.json` 摘要）到 `reports/coverage/`；脚本末尾调用 `scripts/quality/normalize-test-report.mjs` 归一化路径与主机名；机器可读结果（含 `e2e-results.xml`）入库，HTML/lcov/lighthouse/stress 生成物不入库 |
-| CI | 已配置 [.github/workflows/ci.yml](../../.github/workflows/ci.yml)：`docs-and-rules`（治理脚本 + 台账校验）与 `build`（vue-tsc + vite build + check:registry）两个 job，Node 24；单测与 E2E 仍为本地执行，未纳入 CI |
+| CI | 已配置 [.github/workflows/ci.yml](../../.github/workflows/ci.yml)：`docs-and-rules`（治理脚本 + 台账校验）、`build`（vue-tsc + vite build + check:registry）与 `test`（`npx vitest run`）三个 job，Node 24；单测已入 CI，E2E 仍为本地执行，未纳入 CI |
 
 ## 2. 常用命令
 

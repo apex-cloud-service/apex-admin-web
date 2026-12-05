@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | `unit/` | Vitest 单测结果：`test-results.xml`（JUnit）、`test-results.json` | `npm run test:report` | **是**（两个文件都在白名单） |
 | `e2e/` | Playwright 结果：`e2e-results.xml`（JUnit）；失败截图/录像/追踪在 Playwright 的 `test-results/` 下 | `npx playwright test --reporter=list`（junit 由 `playwright.config.ts` 输出） | **是**（`e2e-results.xml`） |
-| `coverage/` | Vite/Vitest 覆盖率：`coverage-summary.json`（汇总）、`index.html`、`lcov.info`、`lcov-report/` | `npm run test:report` / `npm run coverage` | 仅 `coverage-summary.json` |
+| `coverage/` | Vite/Vitest 覆盖率：`coverage-summary.json`（汇总）、`index.html`、`lcov.info`、`lcov-report/` | `npm run test:report` / `npm run test:coverage` | 仅 `coverage-summary.json` |
 | `lighthouse/` | 性能基线：`report.report.html`、`report.report.json` | `npm run test:perf` | 否（可重建） |
 | `stress/` | 压测结果：`stress-results.json` | `npm run test:stress` | 否（可重建） |
 | `audit/` | 依赖安全审计：`audit.html` | `npm run audit` | 否（可重建） |

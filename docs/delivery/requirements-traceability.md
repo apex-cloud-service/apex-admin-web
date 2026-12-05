@@ -2,7 +2,7 @@
 
 > **版本**：v1.0
 > **核对日期**：2026-12-04
-> **代码基线**：`dev` 分支 · 提交 `b9ae085` · 版本 `1.2.0`
+> **代码基线**：`dev` 分支 · 代码提交 `d8e7f7b` · 版本 `1.3.0`（本批交付提交为其后继）
 > **维护者**：Apex Admin Web Team
 
 本文档建立「功能条目 → 页面 → 接口封装 → 验证证据」的对应关系。需求来源为 [README.md](../../README.md) 功能清单、[CHANGELOG.md](../../CHANGELOG.md) 与 `docs/specs/` 下的方案正文；本仓无独立需求管理系统，追踪矩阵以代码与测试为事实源。
@@ -20,9 +20,9 @@
 | 5 | 认证配置、SSO、会话、登录尝试、数据脱敏、IP 访问控制、认证审计 | `system/{auth,sso,security,masking}` | `auth-config.ts`、`sso.ts`、`masking.ts`、`ip-access-control.ts`、`auth-audit.ts` | `sso.test.ts`、`masking.test.ts`、`ip-access-control.test.ts`、`auth-audit.test.ts`；E2E `auth-oauth2-retired.spec.ts`（OAuth2 页签迁移口径） |
 | 6 | 监控中心：登录日志 / 操作审计 / API 调用日志 / 在线用户 / 运维健康 / 在线会话 | `monitor/` | `log.ts`、`monitor.ts`、`operations.ts`、`session.ts` | `log.test.ts`、`monitor.test.ts`、`operations.test.ts`；E2E `log-datetime.spec.ts` |
 | 7 | 数据管理：文档 / 图表 CRUD 与文件分享 | `data/{document,chart,file-share}` | `document.ts`、`chart.ts`、`file-share.ts` | `document.test.ts`、`chart.test.ts`、`file-share.test.ts` |
-| 8 | 办公平台：站内信（WS）、消息模板、统一通知、绑定审批、组织同步、会议室、审批、日历、文档 | `office/` | `message.ts`、`notify.ts`、`office-platform.ts`、`office-approval.ts`、`office-calendar.ts`、`office-document.ts`、`office-sync-wizard.ts`、`meeting-room.ts` | `message.test.ts`、`notify` 无契约测试（见 §2）、`office-*.test.ts`、`meeting-room.test.ts`；E2E `office-approval.spec.ts` |
+| 8 | 办公平台：站内信（WS）、消息模板、统一通知、绑定审批、组织同步、会议室、审批、日历、文档 | `office/` | `message.ts`、`notify.ts`、`office-platform.ts`、`office-approval.ts`、`office-calendar.ts`、`office-document.ts`、`office-sync-wizard.ts`、`meeting-room.ts` | `message.test.ts`、`platform.test.ts`（统一通知分组）、`office-*.test.ts`、`meeting-room.test.ts`；E2E `office-approval.spec.ts` |
 | 9 | 工作流：实例监控、待办办理、流程定义、发起流程 | `workflow/{monitor,definition}` | `workflow.ts` | `workflow.test.ts`；E2E `workflow.spec.ts` |
-| 10 | 集成中心与物联网：连接器/凭据、设备、设备规则 | `integration/connector.vue`、`iot/` | `integration.ts`、`iot.ts` | 无契约测试（见 §2） |
+| 10 | 集成中心与物联网：连接器/凭据、设备、设备规则 | `integration/connector.vue`、`iot/` | `integration.ts`、`iot.ts` | `platform.test.ts`（集成中心/物联网分组）；无同名 `integration.test.ts`/`iot.test.ts` |
 | 11 | 代码生成器：数据源、表扫描、配置、异步生成任务 | `system/generator/` | `generator.ts` | `generator.test.ts` |
 | 12 | 个人中心：当前用户信息与权限明细 | `profile/` | `user.ts`、`auth.ts` | `user.test.ts` |
 | 13 | 知识库：空间、文档、检索、问答（SSE） | `knowledge/{space,document,search,chat}` | `knowledge.ts` | `knowledge.test.ts`；E2E `pro-page.spec.ts`（知识空间分页与搜索） |
@@ -32,7 +32,7 @@
 
 ## 2. 证据口径与缺口
 
-1. **契约测试覆盖**：`src/api/` 共 40 个模块，其中 31 个有同名 `*.test.ts`（共 31 个契约测试文件）。未覆盖模块：`auth-config`、`capability`、`integration`、`iot`、`notify`、`oauth2`、`open-app`、`overview`、`session`、`tenant-package`（`platform.test.ts` 为跨模块契约测试，不计入同名覆盖）。
+1. **契约测试覆盖**：`src/api/` 共 40 个模块，`src/api/*.test.ts` 共 31 个文件。其中 `platform.test.ts` 为跨模块契约用例（覆盖租户套餐、能力、开放应用、集成中心、IoT、统一通知、在线会话、跨域概览 8 个模块），因此**同名契约测试覆盖 30 个模块**，`src/api/*.test.ts` **直接触达 38 个模块**；剩余 `auth-config`、`oauth2` 由 `src/utils/__tests__/auth-config.spec.ts`、`oauth2.spec.ts` 覆盖。无任何直接用例的模块为 0。
 2. **页面级测试**：`src/**/__tests__/` 覆盖 utils、components、composables、stores、router、directives、constants 与知识库页面；页面级断言以 E2E 为主。
 3. **E2E 边界**：9 个 spec / 21 条用例全部为**接口层打桩**，不等于真实后端全链路；真实网关与第三方平台属不可复跑项，见 [风险登记册](./risk-register.md) R-03、R-04。
 4. **不得据表推断未验证项**：矩阵只表示「代码路径存在 + 有对应测试文件」，不代表对应功能已在目标环境验收；验收口径见 [验收方案](./acceptance-plan.md)。
@@ -51,4 +51,4 @@
 
 ---
 
-**最后更新**：2026-12-04
+**最后更新**：2026-12-05

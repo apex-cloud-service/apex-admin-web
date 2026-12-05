@@ -1,20 +1,20 @@
-# 01 · 前端现状（2026-12-02）
+# 01 · 前端现状（2026-12-05）
 
-> 采集：2026-12-02（FE-034/FE-035），`package.json` + `src/` 实测 + `git log`。数字会漂移，结论比数字寿命长。
+> 采集：2026-12-05（交付就绪整改批次），`package.json` + `src/` 实测 + `git log`。数字会漂移，结论比数字寿命长。
 
 ## 1. 技术与规模
 
 | 维度 | 实测值 |
 | --- | --- |
-| 版本 / 运行时 | `1.2.0`；Node `>=18`（实际还须满足依赖 engines） |
+| 版本 / 运行时 | `1.3.0`；Node `^22.12 / ^24 / >=26`（Vitest 5 锁定依赖的 engines 要求） |
 | 主栈 | Vue 3.5 · Vite 6 · TypeScript ~5.7 · Vue Router 4 · Pinia 2 · Element Plus 2 · Axios · ECharts 5 · CropperJS 1 |
 | 页面 | `src/views` 下 **65 个 `.vue`**，15 个业务目录（11-16 删除 0 引用遗留页 `office/components/PlatformSelector.vue`；11-18 `62855d2` 删除 0 引用 `workflow/components/TaskActions.vue`） |
-| 接口层 | `src/api` **40 个业务文件**（另有 31 个 `*.test.ts` 契约测试），无统一 `index.ts` |
+| 接口层 | `src/api` **40 个业务文件**（另有 31 个 `*.test.ts` 契约测试文件），无统一 `index.ts` |
 | 状态 | `src/stores` 4 个：`user` / `permission` / `app` / `office` |
 | 复用 | `src/composables` 7 个（`useCrud` / `useTableConfig` / `useFormDraft` / `useBreakpoint` / `useAgenda` 等）+ `src/components`（分页、全局搜索、空态、上传） |
-| 测试 | 单元 **71 个**：`src/api/` 31 个 `*.test.ts` 契约测试（**40 个模块中 31 个**有直接用例）+ 40 个 `*.spec.ts`；另有 **9 个** Playwright E2E spec / 21 用例（`e2e/`，接口层打桩）；**2026-12-03 实测 71 文件 / 610 用例全绿** |
-| 文档 | `docs/` 下 **129 个 Markdown** + 图表资产 **39 对** `.mmd`/`.svg`（根下 39 对，`_legacy/` 另 22 对；14 个一级目录，含 `diagrams/`、`delivery/` 与治理六目录；文件合计 251） |
-| 工作树 | **交付文档批次未提交**（2026-12-04 在改：`docs/delivery/` 八件套 + 根门面 + `.github` 模板 + 索引台账）；代码基线提交 `b9ae085` |
+| 测试 | 单元 **71 个**：`src/api/` 31 个 `*.test.ts` 契约测试文件（同名覆盖 30 个模块，`platform.test.ts` 跨模块触达 8 个模块）+ 40 个 `*.spec.ts`；另有 **9 个** Playwright E2E spec / 21 用例（`e2e/`，接口层打桩）；**2026-12-03 实测 71 文件 / 610 用例全绿** |
+| 文档 | `docs/` 下 **132 个 Markdown**（文件合计 254）+ 图表资产 **39 对** `.mmd`/`.svg`（根下 39 对，`_legacy/` 另 22 对；14 个一级目录，含 `diagrams/`、`delivery/` 与治理六目录） |
+| 工作树 | 交付文档批次已随 `d8e7f7b` 入库；本次核对时工作树干净。代码基线 `d8e7f7b`（本批提交为其后继） |
 
 ## 2. 启动与验证
 
@@ -27,7 +27,7 @@ npx vitest run         # 单次测试
 ```
 
 - **无** `npm run lint`、**无**独立 typecheck 脚本 —— 汇报中不得出现不存在的命令。
-- 覆盖率无阈值；Playwright 已配置（`playwright.config.ts`，6 个 spec，`npm run test:e2e`，接口层打桩）。
+- 覆盖率无阈值；Playwright 已配置（`playwright.config.ts`，9 个 spec / 21 用例，`npm run test:e2e`，接口层打桩）。
 - 开发代理覆盖 `/api`、`/admin-api` 与 OAuth2 授权/令牌路径，`/api` 已开 `ws: true`。
 
 ## 3. 构建与部署

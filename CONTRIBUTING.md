@@ -3,7 +3,7 @@
 ## 1. 开发环境
 
 ```bash
-npm install        # Node >= 18
+npm install        # Node ^22.12 / ^24 / >=26（Vitest 5 要求）
 npm run dev        # http://localhost:5173，代理 /api /admin-api /auth/v1|v2 /integration/v1 /oauth2 → VITE_API_PROXY_TARGET（默认 127.0.0.1:8080）
 ```
 
@@ -11,7 +11,7 @@ npm run dev        # http://localhost:5173，代理 /api /admin-api /auth/v1|v2 
 
 ## 2. 分支与提交
 
-- 分支：`main` 为默认分支；功能开发建议 `feat/{module}-{topic}`、修复 `fix/{topic}`；
+- 分支：`dev` 为默认工作分支（日常开发与文档治理都在此提交）；远端默认分支为 `master`。功能开发建议 `feat/{module}-{topic}`、修复 `fix/{topic}`；
 - 提交信息：Conventional Commits（`feat:` `fix:` `docs:` `chore:` `refactor:` `build:`），中英文皆可，正文说明"为什么"；
 - 提交前自查清单见 [AGENTS.md](AGENTS.md) §10。
 
@@ -19,7 +19,7 @@ npm run dev        # http://localhost:5173，代理 /api /admin-api /auth/v1|v2 
 
 ```bash
 npm run build      # vue-tsc --noEmit 严格类型检查 + 生产构建，任一失败即不通过
-npm run test       # Vitest 单元测试
+npx vitest run     # Vitest 单次运行（`npm run test` 为 watch 模式，不是门禁）
 ```
 
 类型红线：禁止 `any`、禁止 `Promise<any>` 返回、严格模式（`strict` + `noUnusedLocals` + `noUnusedParameters`）。
@@ -57,9 +57,9 @@ npm run test       # Vitest 单元测试
 
 ## 7. 提交内容边界
 
-- 不提交：`dist/`、`node_modules/`、本地环境文件（`.env.local`）、`*.bak` 备份文件；
-- `reports/` 仅提交机器可读结果：`test-results.xml`、`test-results.json`、`coverage/coverage-summary.json`；
-  这三份由 `npm run test:report` 生成后经 `scripts/quality/normalize-test-report.mjs` 归一化（绝对路径转仓库相对路径、主机名置为 localhost），提交前不要手工改回；
+- 不提交：`dist/`、`node_modules/`、本地环境文件（`.env`、`.env.development`、`.env.local`）、`*.bak` 备份文件；
+- `reports/` 仅提交机器可读结果：`unit/test-results.xml`、`unit/test-results.json`、`coverage/coverage-summary.json`、`e2e/e2e-results.xml`；
+  这四份由 `npm run test:report` / `npm run test:e2e` 生成后经 `scripts/quality/normalize-test-report.mjs` 归一化（绝对路径转仓库相对路径、主机名置为 localhost），提交前不要手工改回；
   HTML、lcov 与 `coverage-final.json` 等生成物不入库（见 `.gitignore`），需要时本地重建；
 - 依赖变更需同时提交 `package.json` + `package-lock.json`；
 - 涉及密钥/密码的配置一律不进仓库（`VITE_*` 变量会进入前端产物，见 AGENTS.md §1）。

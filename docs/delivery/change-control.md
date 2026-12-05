@@ -2,7 +2,7 @@
 
 > **版本**：v1.0
 > **核对日期**：2026-12-04
-> **代码基线**：`dev` 分支 · 提交 `b9ae085` · 版本 `1.2.0`
+> **代码基线**：`dev` 分支 · 代码提交 `d8e7f7b` · 版本 `1.3.0`（本批交付提交为其后继）
 > **维护者**：Apex Admin Web Team
 
 本文档定义版本、分支、配置与契约的受控变更方式。完整治理条文见 [项目治理规范](../specs/project-governance.md) §5，本文档只保留交付相关口径。
@@ -13,10 +13,11 @@
 
 | 项 | 约定 |
 | --- | --- |
-| 版本号 | SemVer；当前 `1.2.0`（`package.json`） |
+| 版本号 | SemVer；当前 `1.3.0`（`package.json`） |
 | 日志格式 | [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，见 [CHANGELOG.md](../../CHANGELOG.md) |
 | 日常记录 | 改动随手写 `Unreleased` 的 `Added` / `Changed` / `Fixed` |
-| 发版 | 把 `Unreleased` 归入 `[版本号] — YYYY-MM`；镜像 tag 与版本一致 |
+| 发版 | 把 `Unreleased` 归入 `[版本号] — YYYY-MM`；镜像 tag 与版本一致；构建产物经 `package-release.sh` 生成源码包 + SHA-256 |
+| 版本标签 | 发版后在 `dev` 打 annotated tag `v<版本>`；`master`/`test` 按 ff-only 合入后同步 tag |
 | 破坏性变更 | 在日志标注影响面与迁移要求；契约变更须先出方案 |
 
 ---
@@ -71,7 +72,7 @@
 配置纪律：
 
 1. 新增变量须同步 `.env.example`、`src/env.d.ts` 与运行时读取三方一致，并更新 [部署使用指南](../guides/deployment.md) §5。
-2. 只提交 `.env.example` / `.env.production` 模板；`.env`、`.env.development`、`.env.local` 不入库。
+2. 只提交 `.env.example`；`.env`、`.env.development`、`.env.production`、`.env.local` 均为本地生成文件，不入库、不随源码包（镜像构建读取本机 `.env.production`，无秘密）。
 3. `VITE_*` 会进入浏览器，**禁止**放客户端密钥、数据库口令、私钥。
 
 ---
@@ -82,8 +83,10 @@
 
 1. 确认版本号与 `CHANGELOG.md` 一致。
 2. `npm ci` → `npm run build` → `./scripts/build/build-image.sh --tag v<版本>`。
-3. 部署后执行 `BASE_URL=https://<站点> npm run verify:deploy`（C1–C13）。
-4. 按 [部署使用指南](../guides/deployment.md) §10 冒烟清单逐项确认。
+3. `./scripts/build/package-release.sh --version <版本>` 生成源码包与 SHA-256。
+4. 打 annotated tag `v<版本>`；按分支模型合入 `test`/`master` 后同步推送 tag。
+5. 部署后执行 `BASE_URL=https://<站点> npm run verify:deploy`（C1–C13）。
+6. 按 [部署使用指南](../guides/deployment.md) §10 冒烟清单逐项确认。
 
 ### 回滚
 
@@ -107,4 +110,4 @@
 
 ---
 
-**最后更新**：2026-12-04
+**最后更新**：2026-12-05

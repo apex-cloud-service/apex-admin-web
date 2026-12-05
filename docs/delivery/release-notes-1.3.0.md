@@ -1,0 +1,111 @@
+# 版本发布说明 1.3.0
+
+> **版本**：1.3.0
+> **发布日期**：2026-12-05
+> **代码基线**：`dev` 分支 · 代码提交 `d8e7f7b` · 本交付提交为其后继
+> **发布方式**：静态站点（Nginx 托管 `dist/`）或容器镜像 `apex-admin-web:v1.3.0`
+> **维护者**：Apex Admin Web Team
+
+本文档记录 1.3.0 的交付范围、主要变更、验证证据、已知限制与升级说明，作为 [交付物清单](./deliverables.md) 的版本附件。
+
+---
+
+## 1. 版本范围
+
+| 项 | 内容 |
+| --- | --- |
+| 工程 | `apex-admin-web`（Vue 3 前端，前后端分离独立工程） |
+| 版本 | `1.3.0`（`package.json`） |
+| 对比基线 | `1.2.0`（2026-09） |
+| 交付形态 | 源码包 `apex-admin-web-1.3.0.tar.gz` + 镜像 `apex-admin-web:v1.3.0` |
+| 后端依赖 | `apex-scaffold` 契约前缀见 [交付范围与基线](./delivery-scope.md) §4 |
+
+---
+
+## 2. 主要变更（自 1.2.0 起）
+
+### 2.1 功能与契约
+
+- 办公平台集成（飞书/钉钉/企业微信）：绑定审批、组织同步、会议室、审批、日历、文档页面与 API 分层。
+- 租户台账、租户套餐、能力目录与用量、开放平台应用、集成中心与 IoT 设备/规则。
+- 统一通知模板与投递留痕、在线会话管理、MFA/IP 访问控制、认证审计、密码找回。
+- 知识库空间/文档/检索/SSE 问答；数据总览 D5 聚合与「我的事项」五域聚合。
+- FE-034 页面模板化：schema 渲染器（`ProSearch`/`ProTable`/`ProForm`/`ProPage`）、`useCrudPage`、权限码常量表、`VIEW_REGISTRY` 一致性守卫（W1/W2/W5 已合入）。
+- FE-035 日期时间响应兼容迁移（新增 `datetime` 字段，兼容旧消费者）。
+
+### 2.2 工程与治理
+
+- 文档治理：`docs/` 14 个一级目录、39 对图表资产、治理六脚本 + 自测；`docs/delivery/` 交付管理八件套。
+- CI：治理门禁（文档/断链/红线/台账/自测）+ 构建（`vue-tsc` + `vite build` + `check:registry`）+ 单测（`vitest`）。
+- 构建安全：`.containerignore` 排除本地私钥、日志与报告目录；`engines` 与 Vitest 5 对齐。
+- 发布资产：新增 `scripts/build/package-release.sh`（源码包 + SHA-256）与本版本说明。
+
+### 2.3 修复
+
+- 代码生成器模块与后端 `GeneratorAdminRouter` 端点对齐（生成、历史、数据源连通性测试）。
+- 办公平台授权回调路由 `/office/callback` 注册为 public 静态路由。
+- 上传组件与登录页类型问题；FE-032 系列上传/重试/脱敏/脚本缺陷修复。
+
+---
+
+## 3. 验证证据
+
+| 项 | 命令 | 结果 |
+| --- | --- | --- |
+| 类型检查 | `npx vue-tsc --noEmit` | 0 error（实施时执行） |
+| 单元/组件测试 | `npx vitest run` | 71 文件 / 610 用例全绿（2026-12-03 基线；本批无 `src/` 改动） |
+| 生产构建 | `npm run build` | 成功（实施时执行） |
+| 路由注册表 | `npm run check:registry` | 通过 |
+| E2E（本地） | `npm run test:e2e` | 9 spec / 21 用例（接口层打桩；本批未复跑，登记为未验证项） |
+| 文档治理 | 6 个治理脚本 `--strict` + `governance-selftest.sh` | 0 项 / 通过（实施时执行） |
+| 附录 A 冻结区 | `tail -n 700 AGENTS.md \| shasum -a 256` | `9e9f3cda…1aa3` 不变 |
+| 源码包 | `scripts/build/package-release.sh --version 1.3.0` | 包内仅 `.env.example`，SHA-256 已生成 |
+| 镜像 | `build-image.sh --tag v1.3.0` | 未执行（环境无 Podman 或未授权），登记为未验证项 |
+
+---
+
+## 4. 已知限制与未验证项
+
+1. **E2E 为接口层打桩**：不覆盖真实网关、租户隔离、第三方平台 OAuth、生产 Nginx 反代；上线边界以 `npm run verify:deploy`（C1–C13）为准。
+2. **镜像构建未在本批执行**：`Containerfile` 多阶段构建需 Podman 环境；交付前须在目标环境执行并记录镜像摘要。
+3. **真实后端联调**：FE-029 部分受保护链路（office/workflow/file/integration/知识库）需部署方授权材料，历史执行记录见 `docs/records/`（内部包）。
+4. **安全联系方式**：`SECURITY.md` 联系邮箱与备用渠道为占位，客户交付前由业主填写。
+5. **覆盖率**：默认口径行 81.16%，全量口径行 20.83%；无强制阈值，见 [质量与验证计划](./quality-plan.md) §3。
+
+---
+
+## 5. 升级说明
+
+1. **后端前置**：确认 `apex-scaffold` 已滚动到支持 `/api/v2`、`/integration/v1`、`/auth/v1|v2` 的版本，并执行对应 Flyway 迁移（V85–V92 等，以目标后端版本为准）。
+2. **构建**：`npm ci` → `npm run build`；构建期变量 `VITE_API_BASE_URL`、`VITE_OAUTH2_CLIENT_ID` 按环境注入。
+3. **镜像**：`./scripts/build/build-image.sh --tag v1.3.0`；运行期 `API_PROXY_PASS` 指向网关。
+4. **配置**：复制 `.env.example` 生成本地 `.env.production`（不入库）；`VITE_AUTH_TENANT_ENABLED` 仅多租户部署启用。
+5. **回滚**：静态站点还原上一版 `dist/`；容器回退上一镜像 tag；配置回滚 `container/nginx.conf` 或环境变量后重建。
+
+---
+
+## 6. 交付产物与校验
+
+| 产物 | 路径/标识 | 校验 |
+| --- | --- | --- |
+| 源码包 | `apex-admin-web-1.3.0.tar.gz` | 同目录 `.sha256` |
+| 镜像 | `apex-admin-web:v1.3.0` | 镜像摘要（交付时记录） |
+| 版本标签 | Git annotated tag `v1.3.0` | `git tag -l 'v1.3.0'` |
+| 文档包 | 见 [交付物清单](./deliverables.md) §5（内部包/客户包边界） | 文档治理脚本 0 项 |
+
+---
+
+## 7. 签署
+
+| 角色 | 姓名 | 结论 | 日期 |
+| --- | --- | --- | --- |
+| 产品/需求方 |  |  |  |
+| 前端负责人 |  |  |  |
+| 测试负责人 |  |  |  |
+| 运维/部署负责人 |  |  |  |
+
+> 签署人由业主在交付时填写；本表只提供格式，不预填姓名或结论。
+
+---
+
+**最后更新**：2026-12-05

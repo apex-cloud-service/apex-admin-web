@@ -2,7 +2,7 @@
 
 > **版本**：v1.0
 > **核对日期**：2026-12-04
-> **代码基线**：`dev` 分支 · 提交 `b9ae085` · 版本 `1.2.0`
+> **代码基线**：`dev` 分支 · 代码提交 `d8e7f7b` · 版本 `1.3.0`（本批交付提交为其后继）
 > **维护者**：Apex Admin Web Team
 
 本文档列出一次前端交付应包含的产物、生成方式与校验方法。**产物必须能从仓库基线重新生成**，只存在于本地的文件不计入交付物。
@@ -41,14 +41,14 @@ npm run build               # vue-tsc --noEmit + vite build → dist/
 ### 2.2 容器镜像
 
 ```bash
-./scripts/build/build-image.sh --tag v1.2.0
-# 等价：podman build -f Containerfile --build-arg VITE_API_BASE_URL= -t apex-admin-web:v1.2.0 .
+./scripts/build/build-image.sh --tag v1.3.0
+# 等价：podman build -f Containerfile --build-arg VITE_API_BASE_URL= -t apex-admin-web:v1.3.0 .
 ```
 
 | 产物 | 说明 | 校验 |
 | --- | --- | --- |
-| 镜像 `apex-admin-web:<tag>` | 多阶段构建；运行阶段仅含 Nginx + `dist/` | `podman run -p 8080:80 apex-admin-web:v1.2.0`，访问 `/` 返回 200 |
-| 镜像标签 | 与 `package.json` `version` 一致（`v1.2.0`） | 交付时显式传 `--tag` |
+| 镜像 `apex-admin-web:<tag>` | 多阶段构建；运行阶段仅含 Nginx + `dist/` | `podman run -p 8080:80 apex-admin-web:v1.3.0`，访问 `/` 返回 200 |
+| 镜像标签 | 与 `package.json` `version` 一致（`v1.3.0`） | 交付时显式传 `--tag` |
 
 > 构建期注入 `VITE_API_BASE_URL`（同域部署留空）；运行期 `API_PROXY_PASS` 默认 `http://apex-gateway:8080`，由 `container-entrypoint.sh` 用 `envsubst` 渲染模板。
 
@@ -61,9 +61,10 @@ npm run build               # vue-tsc --noEmit + vite build → dist/
 | Nginx 配置模板 | `container/nginx.conf` | 静态站点 + 反向代理（安全头、20m 请求体、SSE/WS、consent 分流） |
 | 容器入口 | `container/container-entrypoint.sh` | 渲染 `API_PROXY_PASS` 后启动 Nginx |
 | 镜像定义 | `Containerfile`、`.containerignore` | 构建/排除规则 |
-| 环境变量模板 | `.env.example`、`.env.production` | 变量名与默认值参考（不含真实凭据） |
+| 环境变量模板 | `.env.example` | 唯一入库模板；`.env.production`/`.env.development` 为本地生成文件，不入库、不随源码包 |
 | 上线后自检 | `scripts/verify/post-deploy-check.sh` | C1–C13 自动化核验（`npm run verify:deploy`） |
 | 镜像构建脚本 | `scripts/build/build-image.sh` | 参数化 `--tag` / `--api-base-url` / `--no-cache` |
+| 源码打包脚本 | `scripts/build/package-release.sh` | `git archive` 生成源码包 + SHA-256 校验 |
 | 安全扫描 | `scripts/security/security-scan.sh` | `npm audit` + 过期依赖 + 可选 Snyk |
 
 ---
@@ -88,7 +89,7 @@ npm run build               # vue-tsc --noEmit + vite build → dist/
 | 类别 | 文档 | 交付必要性 |
 | --- | --- | --- |
 | 入口 | [README.md](../../README.md)、[文档中心](../README.md) | 必需 |
-| 交付管理 | 本目录八件套 | 必需（内部与客户交接共用） |
+| 交付管理 | 本目录八件套 + [版本发布说明 1.3.0](./release-notes-1.3.0.md) | 必需（内部与客户交接共用） |
 | 部署 | [部署使用指南](../guides/deployment.md) | 必需 |
 | 接口 | [API 接口目录](../api/README.md) | 必需 |
 | 架构 | [总体架构](../architecture/overview.md)、[认证与路由](../architecture/auth-and-routing.md) | 必需 |
@@ -96,6 +97,11 @@ npm run build               # vue-tsc --noEmit + vite build → dist/
 | 测试与参考 | [测试指南](../reference/testing.md)、[工具库参考](../reference/toolkit.md) | 必需 |
 | 合规 | `CODE_OF_CONDUCT.md`、`SECURITY.md`、`CONTRIBUTING.md`、`LICENSE` | 必需（对外） |
 | 变更日志 | [CHANGELOG.md](../../CHANGELOG.md) | 必需 |
+
+> **交付包边界（2026-12-05）**：
+> - **内部交付包**：`docs/` 全量（含 tasks/records/reviews/archived 内部留痕）+ 根门面 + 源码/镜像。
+> - **客户交付包**：上述「文档包」清单 + `docs/delivery/` 全部；**不包含** `docs/tasks/`、`docs/records/`、`docs/reviews/`、`docs/archived/`（内部任务、执行留痕与历史评审，其中可能含本地测试口令等内部信息）。
+> - 客户包内 `SECURITY.md` 的联系方式须由业主填写后再交付（当前为占位）。
 
 ---
 
@@ -110,7 +116,7 @@ npm run build               # vue-tsc --noEmit + vite build → dist/
 | 3 | 路由注册表一致 | `npm run check:registry` | 通过 / 不通过 |
 | 4 | 单测 | `npx vitest run` 全绿 | 通过 / 不通过 |
 | 5 | E2E | `npm run test:e2e` 全绿 | 通过 / 不通过 |
-| 6 | 治理自检 | 五个治理脚本 `--strict` 均 0 项 | 通过 / 不通过 |
+| 6 | 治理自检 | 六个治理脚本 `--strict` 均 0 项 + `governance-selftest.sh` 通过 | 通过 / 不通过 |
 | 7 | 静态产物完整 | `dist/index.html` + 带哈希资源存在 | 通过 / 不通过 |
 | 8 | 镜像可运行 | 启动后 `GET /` 200、安全头存在 | 通过 / 不通过 |
 | 9 | 无环境凭据 | 交付包内无 `.env`（仅 `.env.example`）、无 `node_modules/`、无 `dist/` 之外的构建残渣 | 通过 / 不通过 |
@@ -122,11 +128,13 @@ npm run build               # vue-tsc --noEmit + vite build → dist/
 
 | 项 | 约定 |
 | --- | --- |
-| 源码包 | `apex-admin-web-<版本>.tar.gz`（`git archive` 生成，排除 `node_modules/`、`dist/`） |
-| 镜像 | `apex-admin-web:<tag>`，`tag` 与 `package.json` `version` 一致 |
+| 源码包 | `apex-admin-web-<版本>.tar.gz`（`scripts/build/package-release.sh` 用 `git archive` 生成，只含受控文件） |
+| 镜像 | `apex-admin-web:<tag>`，`tag` 与 `package.json` `version` 一致（`v1.3.0`） |
+| 版本标签 | Git annotated tag `v<版本>`（与 `package.json` 版本一致） |
 | 校验文件 | `<产物名>.sha256`，与产物同渠道分发 |
 | 版本日志 | `CHANGELOG.md` 按 Keep a Changelog；发版时把 `Unreleased` 归入版本段 |
+| 版本说明 | `docs/delivery/release-notes-<版本>.md`（范围、验证、已知限制、升级说明） |
 
 ---
 
-**最后更新**：2026-12-04
+**最后更新**：2026-12-05

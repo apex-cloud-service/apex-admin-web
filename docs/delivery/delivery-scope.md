@@ -2,7 +2,7 @@
 
 > **版本**：v1.0
 > **核对日期**：2026-12-04
-> **代码基线**：`dev` 分支 · 提交 `b9ae085` · 版本 `1.2.0`
+> **代码基线**：`dev` 分支 · 代码提交 `d8e7f7b` · 版本 `1.3.0`（本批交付提交为其后继）
 > **维护者**：Apex Admin Web Team
 
 本文档界定一次前端交付的边界：交付主体、包含的目录与能力、技术基线、依赖的后端契约、以及明确不在范围内的部分。
@@ -14,10 +14,10 @@
 | 项 | 值 | 证据 |
 | --- | --- | --- |
 | 工程 | `apex-admin-web`（Vue 3 前端，前后端分离独立工程） | `package.json` `name` |
-| 版本 | `1.2.0` | `package.json` `version` |
+| 版本 | `1.3.0` | `package.json` `version`、`CHANGELOG.md` |
 | 许可 | MIT | `LICENSE`、`package.json` `license` |
-| 默认分支 | `dev`（长期分支 `master` / `dev` / `test`，`main` 已删除） | `git branch -a`、治理规范 §5.3 |
-| 远端 | `origin` = `git@github.com:apex-cloud-service/apex-admin-web.git`（SSH 固定 443） | `git remote -v`、`git config core.sshCommand` |
+| 默认分支 | `dev`（长期分支 `master` / `dev` / `test`，`main` 已删除；远端默认分支 `master`） | 治理规范 §5.3 |
+| 远端 | 仓库地址与访问方式由交付渠道提供 | 交付时由业主确认 |
 | 运行形态 | 静态站点（Nginx 托管 `dist/`）或容器镜像 `apex-admin-web:<tag>` | `Containerfile`、`container/nginx.conf` |
 
 ---
@@ -42,7 +42,7 @@
 
 | 项 | 版本 / 约束 | 证据 |
 | --- | --- | --- |
-| 运行时 | Node `>=18`；CI 使用 Node 24；镜像构建使用 Node 22 | `package.json` `engines`、`.github/workflows/ci.yml`、`Containerfile` |
+| 运行时 | Node `^22.12` / `^24` / `>=26`（Vitest 5 要求）；CI 使用 Node 24；镜像构建使用 Node 22 | `package.json` `engines`、`.github/workflows/ci.yml`、`Containerfile` |
 | 框架 | Vue 3.5 + Vite 6 + TypeScript ~5.7 | `package.json` |
 | 状态与路由 | Pinia 2 + Vue Router 4（菜单驱动动态路由 + `VIEW_REGISTRY`） | `src/router/`、`MEMORY-CARD.md` §2 |
 | UI 与图表 | Element Plus 2（按需引入）+ ECharts 5（按需注册） | `vite.config.ts`、`src/utils/echarts.ts` |
@@ -93,4 +93,4 @@
 
 ---
 
-**最后更新**：2026-12-04
+**最后更新**：2026-12-05

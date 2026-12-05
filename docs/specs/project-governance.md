@@ -2,18 +2,18 @@
 
 | 项 | 值 |
 | --- | --- |
-| 文档版本 | v1.3（2026-11-28 受控归位与图表重制版） |
-| 生效日期 | 2026-11-28 |
+| 文档版本 | v1.4（2026-12-05 交付登记与口径校正版） |
+| 生效日期 | 2026-12-05 |
 | 适用范围 | apex-admin-web 全部目录、全部参与者（人 + 任意 AI 智能体） |
 | 权威关系 | 本文件与 `AGENTS.md` 第 0 章同源：`AGENTS.md` 为入口索引，本文件为可独立阅读的完整正文；技术事实以 `AGENTS.md` 附录 A 与代码为准 |
 | 维护人 | 主控智能体（默认 Trae）；变更需在 `docs/records/` 留痕 |
 
-**v1.3 相对 v1.2 的修订点**（2026-11-28，FE-033）：
+**v1.4 相对 v1.3 的修订点**（2026-12-05）：
 
-1. §3.2 由「既有目录不搬迁」改为「受控归位」：允许**逐文件**把错分类文档迁到职责目录，条件是同批更新全部引用、断链归零、并在 `docs/records/` 留迁移清单。
-2. §3.5 由「禁止覆盖重绘」改为「允许重制 + 原文件归档」：旧图整体移入 `docs/diagrams/_legacy/` 并成对保留，新版同名重生成。
-3. §3.5 与 §9.5 修正「本仓无独立 SVG/MMD」的过期陈述（实际根下 36 对 + `_legacy/` 22 对）。
-4. §8 补 `scripts/` 各子目录 README 要求与 `scripts/README.md` 总索引。
+1. §3.1 登记 `docs/delivery/` 为交付管理专用目录（与治理六目录并存，不替代）。
+2. §7.5 根目录洁净补 `MEMORY-CARD.md` 门面例外（只写结论与指针）。
+3. §3.5 与 §9.3 图表数量由「36 对」校正为「39 对」（34 现行 + 5 历史证据；含 FE-034 规格/计划 3 对）。
+4. §8 工具表补 `check-memory-sync.sh` 与 `__tests__/governance-selftest.sh`。
 
 ---
 
@@ -109,6 +109,8 @@
 | `docs/reviews/` | 方案评审、代码评审结论 | `docs/reviews/README.md` |
 | `docs/notes/` | 调研、对接备忘、风险纪要 | `docs/notes/README.md` |
 
+> **交付管理目录（2026-12-05 登记）**：`docs/delivery/` 是交付管理专用目录，承载交付范围、交付物、需求追踪、质量验证、风险、变更控制、验收、交接与版本说明；与治理六目录并存、不替代，范围变更先改 `docs/delivery/delivery-scope.md` 再同步索引与记录。
+
 ### 3.2 既有目录与受控归位
 
 `docs/api`、`docs/architecture`、`docs/features`、`docs/guides`、`docs/reference`、`docs/archived` **目录名与位置保持不变**（目录名被治理脚本与 CI 硬编码，重命名收益为零且断链风险最高）。新产出按职责归位，属于既有分类的**放回既有分类**。
@@ -148,7 +150,7 @@
    - `_legacy/` 在 `docs/diagrams/README.md` 登记来源、迁移日期与「历史件，勿引用」标注；
    - 重制后在 `docs/records/` 列出「图名 / 变更要点 / 依据的源码位置」。
 4. **禁止**：只为目录整齐而移动图表文件（会打断既有引用）；禁止删除任何历史图。
-5. **本仓现状**：`docs/diagrams/` 根下现共 **36 对** = 22 对重制 + 9 对本次新增（分片上传/知识库 SSE/站内信 WS/工作流发起待办/租户套餐能力/通知 SSE/权限三层/上传通道/状态机总览）+ 5 对 `archived-*` 历史证据图（刻意不重制）；被重制的 22 对旧版存于 `docs/diagrams/_legacy/`；`AGENTS.md` §3–§7 与 `README.md` 的「架构概览」仍保留内嵌 Mermaid 编码块，其抽取件与正文引用同步维护。
+5. **本仓现状**：`docs/diagrams/` 根下现共 **39 对** = 22 对重制 + 9 对本次新增（分片上传/知识库 SSE/站内信 WS/工作流发起待办/租户套餐能力/通知 SSE/权限三层/上传通道/状态机总览）+ 3 对 FE-034 规格/计划图 + 5 对 `archived-*` 历史证据图（刻意不重制）；被重制的 22 对旧版存于 `docs/diagrams/_legacy/`；`AGENTS.md` §3–§7 与 `README.md` 的「架构概览」仍保留内嵌 Mermaid 编码块，其抽取件与正文引用同步维护。
 6. 新增图必须同时提交 `.mmd` 与 `.svg`；`scripts/governance/check-diagram-assets.sh` 校验配对（`_legacy/` 同样要求成对，但单独统计）。
 
 ### 3.6 历史归档的旧路径与断链（豁免口径）
@@ -383,7 +385,7 @@ git branch test master && git push -u origin test
 | 同层文档必登记 | 目录内每个 `.md` 必须在**同目录 `README.md`** 出现其文件名（防「只建文件不登记」），由 `check-doc-layout.sh` 第 7 项机器校验 |
 | 一个主题一个家 | 架构 → `docs/architecture/`；接口 → `docs/api/`；功能 → `docs/features/`；操作 → `docs/guides/`；测试命令 → `docs/reference/testing.md`；图表源 → `docs/diagrams/` |
 | 测试报告分层 | `reports/{e2e,unit,coverage,lighthouse,stress,audit}/`，文件名固定；只有机器可读汇总件入库（见 `reports/README.md`） |
-| 根目录洁净 | 根目录只放门面/许可文档；业务 Markdown 一律进 `docs/` |
+| 根目录洁净 | 根目录只放门面/许可文档与 `MEMORY-CARD.md`（一页式导航卡，只写结论与指针，不承载业务正文）；业务 Markdown 一律进 `docs/` |
 | 机器校验 | `scripts/governance/check-doc-layout.sh`（`verify-docs.sh` 第 10 项）：一级目录 README、总览覆盖、根目录散落、reports 分层、**scripts 子目录 README、同层文档登记覆盖** |
 
 
@@ -398,6 +400,8 @@ git branch test master && git push -u origin test
 | `scripts/governance/check-doc-refs.sh` | 活文档私有路径残留 + Markdown 断链（含白名单豁免） | `bash scripts/governance/check-doc-refs.sh [--strict]` |
 | `scripts/governance/check-diagram-assets.sh` | 图表资产配对：`docs/**/*.mmd` 必须有同名 `.svg` | `bash scripts/governance/check-diagram-assets.sh [--strict]` |
 | `scripts/governance/check-doc-layout.sh` | 目录结构：docs 一级目录 README、总览覆盖、根目录散落、reports 分层 | `bash scripts/governance/check-doc-layout.sh [--strict]` |
+| `scripts/governance/check-memory-sync.sh` | 记忆台账同步：工作区/提交范围是否追加条目、提交信息是否带 `memory:` 标记 | `bash scripts/governance/check-memory-sync.sh [--strict] [--worktree\|--range A..B]` |
+| `scripts/governance/__tests__/governance-selftest.sh` | 治理脚本自测（33 条断言，CI 与提交前可跑） | `bash scripts/governance/__tests__/governance-selftest.sh` |
 | `.githooks/pre-commit` | 治理范围改动时跑自检 + 图表删除告警 + 大文件提醒 | `git config core.hooksPath .githooks` |
 
 脚本说明见 `scripts/governance/README.md`；`--strict` 才产生非零退出码，默认只警告。
@@ -436,14 +440,14 @@ git branch test master && git push -u origin test
 | FE-005 `: any` 清理 | 待规划，按模块分批 |
 | FE-014 规范正文入仓（v1.1） | 已完成（2026-11-16） |
 | FE-015 治理评审整改（死指针 1 处 / 断链 3 条 / 规范 §9 范围 / 离线归档条款） | 已完成（2026-11-16，见 `docs/records/2026-11-16-governance-alignment-remediation.md`） |
-| 图表基线 | 根下 36 对 `.mmd`+`.svg`（31 现行 + 5 历史证据），`_legacy/` 另存 22 对旧版；「本仓无独立 SVG/MMD」为 2026-11-16 时点陈述，已失效 |
+| 图表基线 | 根下 39 对 `.mmd`+`.svg`（34 现行 + 5 历史证据），`_legacy/` 另存 22 对旧版；「本仓无独立 SVG/MMD」为 2026-11-16 时点陈述，已失效 |
 | 插件（OpenAPI/GitHub 等） | 待用户授权后安装，非治理必需 |
 
 ### 9.4 现状口径（2026-12-03 实测）
 
 | 项 | 结果 | 命令 |
 | --- | --- | --- |
-| `docs/` 文件总数 | 251（md 129 / svg 61 / mmd 61） | `find docs -type f \| wc -l` |
+| `docs/` 文件总数 | 254（md 132 / svg 61 / mmd 61） | `find docs -type f \| wc -l` |
 | 图表资产 | 根下 39 对（34 现行 + 5 历史证据）+ `_legacy/` 22 对旧版 | `bash scripts/governance/check-diagram-assets.sh` |
 | 断链 / 私有路径残留 | 0 | `bash scripts/governance/check-doc-refs.sh` |
 | 目录结构 | 14 个一级目录 README 齐全且被总览覆盖 | `bash scripts/governance/check-doc-layout.sh` |

@@ -2,7 +2,7 @@
 
 > **版本**：v1.0
 > **核对日期**：2026-12-04
-> **代码基线**：`dev` 分支 · 提交 `b9ae085` · 版本 `1.2.0`
+> **代码基线**：`dev` 分支 · 代码提交 `d8e7f7b` · 版本 `1.3.0`（本批交付提交为其后继）
 > **维护者**：Apex Admin Web Team
 
 本文档定义交付验收项、判定标准、证据要求与准出条件。部署操作细节见 [部署使用指南](../guides/deployment.md)，自动化核验脚本为 `scripts/verify/post-deploy-check.sh`。
@@ -17,7 +17,7 @@
 | A2 | 路由注册表 | `npm run check:registry` 通过 | 命令输出 | 是 |
 | A3 | 单元/组件测试 | `npx vitest run` 全绿 | `reports/unit/test-results.xml` | 是 |
 | A4 | 端到端测试 | `npm run test:e2e` 全绿 | `reports/e2e/e2e-results.xml` | 是 |
-| A5 | 文档治理 | 5 个治理脚本 `--strict` 均 0 项；`governance-selftest.sh` 通过 | 命令输出 | 是 |
+| A5 | 文档治理 | 6 个治理脚本 `--strict` 均 0 项（含 `check-memory-sync.sh`）；`governance-selftest.sh` 通过 | 命令输出 | 是 |
 | A6 | 前端红线 | `audit-frontend-rules.sh --strict` 无阻断（无新增 `any`、无越权 Axios、无绕过 `auth.ts`） | 命令输出 | 是 |
 | A7 | 静态站点可访问 | `GET /` 返回 `index.html`；带哈希资源 200 且 `Cache-Control: public, max-age=2592000, immutable` | `npm run verify:deploy` C1/C3 | 是 |
 | A8 | 安全响应头 | 首页响应含 `X-Content-Type-Options: nosniff`、`X-Frame-Options: SAMEORIGIN` | `npm run verify:deploy` C2 | 是 |
@@ -94,4 +94,4 @@ bash scripts/governance/audit-frontend-rules.sh --strict
 
 ---
 
-**最后更新**：2026-12-04
+**最后更新**：2026-12-05

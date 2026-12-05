@@ -2,7 +2,7 @@
 
 > **版本**：v1.0
 > **核对日期**：2026-12-04
-> **代码基线**：`dev` 分支 · 提交 `b9ae085` · 版本 `1.2.0`
+> **代码基线**：`dev` 分支 · 代码提交 `d8e7f7b` · 版本 `1.3.0`（本批交付提交为其后继）
 > **维护者**：Apex Admin Web Team
 
 用于交付前、交付中、交付后的逐项核对。**任一项未勾选须写明原因并进入 [风险登记册](./risk-register.md)。**
@@ -12,14 +12,14 @@
 ## 1. 交付前（仓库侧）
 
 - [ ] 代码已冻结在约定基线（分支 + 提交哈希），工作区无未登记改动
-- [ ] `package.json` 版本与 `CHANGELOG.md` 一致（当前 `1.2.0`）
+- [ ] `package.json` 版本与 `CHANGELOG.md` 一致（当前 `1.3.0`）
 - [ ] `npm ci` 通过，`package-lock.json` 与 `package.json` 同步
 - [ ] `npm run build` 0 error，`dist/` 产物完整
 - [ ] `npm run check:registry` 通过
 - [ ] `npx vitest run` 全绿（基线 71 文件 / 610 用例）
 - [ ] `npm run test:e2e` 全绿（基线 9 spec / 21 用例）
 - [ ] `reports/unit`、`reports/coverage`、`reports/e2e` 汇总件已重新生成
-- [ ] 5 个治理脚本 `--strict` 均 0 项
+- [ ] 6 个治理脚本 `--strict` 均 0 项 + `governance-selftest.sh` 通过
 - [ ] `bash scripts/governance/audit-frontend-rules.sh --strict` 无阻断
 - [ ] 依赖安全扫描完成（`npm run audit`），漏洞已登记
 - [ ] [交付物清单](./deliverables.md) §6 十项完整性校验全部通过
@@ -32,12 +32,14 @@
 
 ## 2. 交付中（交付包侧）
 
-- [ ] 源码包：`apex-admin-web-<版本>.tar.gz`（`git archive` 生成，不含 `node_modules/`、`dist/`）
+- [ ] 源码包：`apex-admin-web-<版本>.tar.gz`（`scripts/build/package-release.sh` 生成，不含 `node_modules/`、`dist/`）
 - [ ] 镜像：`apex-admin-web:<版本>` 已推送或提供离线包
 - [ ] 校验和：源码包与镜像的 SHA-256 随渠道提供
-- [ ] 文档包：`docs/` 全量 + 根门面文件（`README.md`、`CHANGELOG.md`、`CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、`SECURITY.md`、`LICENSE`）
-- [ ] 部署资产：`Containerfile`、`container/nginx.conf`、`container/container-entrypoint.sh`、`.env.example`
+- [ ] 文档包：内部包 `docs/` 全量；客户包按 [交付物清单](./deliverables.md) §5 清单（**不含** tasks/records/reviews/archived）
+- [ ] 文档包：根门面文件（`README.md`、`CHANGELOG.md`、`CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、`SECURITY.md`、`LICENSE`）
+- [ ] 部署资产：`Containerfile`、`container/nginx.conf`、`container/container-entrypoint.sh`、`.env.example`（`.env.production` 本地生成，不随包）
 - [ ] 环境变量清单：`VITE_API_BASE_URL`、`VITE_OAUTH2_CLIENT_ID`、`VITE_AUTH_TENANT_ENABLED`、`API_PROXY_PASS` 取值说明
+- [ ] 版本说明：[release-notes-1.3.0.md](./release-notes-1.3.0.md) 已核对
 - [ ] 后端契约版本与网关前缀清单已随交付说明给出
 - [ ] 验收证据：门禁输出、测试报告、部署后自检结果
 - [ ] 未验证项清单已随交付说明给出
@@ -67,6 +69,8 @@
 | 真实后端全链路联调 | E2E 为接口层打桩 | 联调环境按部署指南 §10 冒烟 |  |
 | 第三方平台 OAuth 登录 | 需真实平台凭据 | 业主提供凭据后回归 |  |
 | 生产 Nginx/网关配置 | 由运维掌握 | 运维侧配置评审 + 部署后自检 |  |
+| 安全联系方式 | `SECURITY.md` 联系邮箱/备用渠道为占位 | 业主填写后随客户包交付 |  |
+| 镜像构建与运行 | 本批未执行 Podman 构建（环境无 Podman 或未授权） | 有 Podman 环境执行 `build-image.sh` + `verify:deploy` |  |
 
 ---
 
@@ -82,4 +86,4 @@
 
 ---
 
-**最后更新**：2026-12-04
+**最后更新**：2026-12-05

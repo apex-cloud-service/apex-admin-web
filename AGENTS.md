@@ -14,7 +14,7 @@
 
 ### 0.2 文档收口：唯一存放位置 `docs/`
 
-1. 所有业务文档（需求、方案、计划、评审、变更记录、调研笔记、知识库）**只能**存放在 `docs/` 下。
+1. 所有业务文档（需求、方案、计划、评审、变更记录、调研笔记、知识库）**只能**存放在 `docs/` 下。根目录只允许门面/许可类文件（`README.md`、`AGENTS.md`、`CHANGELOG.md`、`CONTRIBUTING.md`、`SECURITY.md`、`CODE_OF_CONDUCT.md`、`LICENSE`）以及一页式导航卡 `MEMORY-CARD.md`（只写结论与指针，不承载业务正文）。
 2. 标准子目录（本次新建，与既有目录并存，不替代、不搬迁既有文档）：
 
    | 目录 | 用途 | 唯一入口 |
@@ -25,6 +25,9 @@
    | `docs/records/` | 变更记录、改造留痕、缺陷复盘 | `docs/records/README.md` |
    | `docs/reviews/` | 方案评审、代码评审、检查清单结果 | `docs/reviews/README.md` |
    | `docs/notes/` | 调研、第三方对接、风险纪要、临时结论 | `docs/notes/README.md` |
+   | `docs/delivery/` | 交付管理：范围/交付物/需求追踪/质量验证/风险/变更控制/验收/交接/版本说明 | `docs/delivery/README.md` |
+
+   > `docs/delivery/` 是交付管理专用目录（2026-12-05 登记），与治理六目录并存、不替代；交付范围变更先改 `docs/delivery/delivery-scope.md`，再同步索引与记录。
 
 3. 既有目录（`docs/api`、`docs/architecture`、`docs/features`、`docs/guides`、`docs/reference`、`docs/archived`）**目录名与位置保持不变**（目录名被治理脚本与 CI 硬编码）；新产出按上表归位，属于既有分类的按既有分类存放。
    - **受控归位**（2026-11-28 v1.3）：允许把**单个**错分类文档迁到职责目录，须同时满足五项——迁移理由写进 `docs/records/` 清单（原路径 → 新路径 → 理由）、同批改完全部引用、`check-doc-refs.sh --strict` 归 0、改名后旧名不复用（必要时留 `MIGRATED.md` 指针）、禁止「为整齐而批量移动整个目录」。详见 `docs/specs/project-governance.md` §3.2。
@@ -92,10 +95,14 @@
 ### 0.7 文档与任务的自检命令
 
 ```bash
-bash scripts/governance/verify-docs.sh            # 目录/索引/任务大盘/私有目录边界/图表配对/断链自检
-bash scripts/governance/audit-frontend-rules.sh   # 前端红线静态扫描（默认只警告）
-bash scripts/governance/check-doc-layout.sh       # 目录结构：一级目录 README、总览覆盖、根目录散落、
-                                                  #   reports 分层、scripts 子目录 README、同层文档登记覆盖
+bash scripts/governance/verify-docs.sh --strict        # 目录/索引/任务大盘/私有目录边界/断链/图表/目录结构
+bash scripts/governance/check-doc-refs.sh --strict     # 活文档私有路径残留 + Markdown 断链
+bash scripts/governance/check-doc-layout.sh --strict   # 一级目录 README、总览覆盖、根目录散落、reports 分层、
+                                                       #   scripts 子目录 README、同层文档登记覆盖
+bash scripts/governance/check-diagram-assets.sh --strict  # .mmd ↔ 同名 .svg 配对
+bash scripts/governance/audit-frontend-rules.sh --strict  # 前端红线静态扫描
+bash scripts/governance/check-memory-sync.sh --strict --worktree  # 记忆台账与工作区同步
+bash scripts/governance/__tests__/governance-selftest.sh          # 治理脚本自测
 ```
 
 自检不通过时先修复，再进入下一步；`--strict` 模式才产生非零退出码（默认只警告）。
@@ -123,11 +130,14 @@ bash scripts/governance/check-doc-layout.sh       # 目录结构：一级目录 
 
 | 附录 A 位置 | 原文写法 | 当前事实 | 取证 |
 | --- | --- | --- | --- |
+| §1 项目版本 | 项目版本为 `1.2.0` | **`1.3.0`**（2026-12-05 发布） | `package.json` `version`；`CHANGELOG.md` |
+| §1 运行时声明 | 声明 Node `>=18` | 声明 `^22.12.0 \|\| ^24.0.0 \|\| >=26.0.0`（Vitest 5 锁定依赖的 engines 要求） | `package.json` `engines`；`node_modules/vitest/package.json` |
 | §1 阅读导航「部署」行 | `Dockerfile`、`docker/nginx.conf` | `Containerfile`、`container/nginx.conf`、`container/container-entrypoint.sh`（镜像构建用 Podman） | 仓库根实文件；第 0.9 节 |
+| §3.3 构建描述 | Docker 使用 Node 18 Alpine 构建 | `Containerfile` 使用 `node:22-alpine` 构建 + `nginx:1.27-alpine` 运行 | `Containerfile`；第 0.9 节 |
 | §4.1 密码登录时序图 | 无 MFA 分支，登录直接返回 `accessToken` | `mfaRequired=true` 时后端不签发令牌，须用 `challengeToken` 调 `POST /auth/v1/mfa/verify` 换取正式令牌（挑战一次性消费） | `src/stores/user.ts` `login()`/`verifyMfaChallenge()`；`src/api/auth.ts` `login()`/`verifyMfaChallenge()` |
 | §9「截至 2026-11-15，共 66 个测试文件、486 个用例；E2E 3 文件 6 用例」 | 66 文件 / 486 用例；E2E 3 文件 | **71 个测试文件（31 `*.test.ts` + 40 `*.spec.ts`）/ 610 用例全绿；E2E 9 个 spec / 21 条用例** | `npx vitest run` → `Test Files 71 passed / Tests 610 passed`（2026-12-03）；`find e2e -name '*.spec.ts' \| wc -l` → 9 |
-| §9「39 个 API 模块全部有契约测试」 | 39 个模块全部有 | `src/api/` 共 **40 个**模块，其中 **31 个**有直接契约用例（`src/api/*.test.ts`）；`SsoProvider` 等 9 个模块仅由工具/组件层间接覆盖 | `ls src/api/*.ts` / `ls src/api/*.test.ts` |
-| §9 覆盖率段「63 个页面组件无组件级用例」「API/工具/组件层已全部有直接用例」 | 63 个页面；三层全覆盖 | `src/views/**` 实为 **65 个** `.vue`；API 层 31/40 有直接用例 | `find src/views -name '*.vue' \| wc -l` |
+| §9「39 个 API 模块全部有契约测试」 | 39 个模块全部有 | `src/api/` 共 **40 个**模块；`src/api/*.test.ts` 共 **31 个文件**，其中 `platform.test.ts` 为跨模块契约用例——同名契约测试覆盖 **30 个**模块，`src/api/*.test.ts` 直接触达 **38 个**模块；`auth-config`/`oauth2` 由 `src/utils/__tests__/` 契约测试覆盖 | `ls src/api/*.ts` / `ls src/api/*.test.ts`；`src/api/platform.test.ts` 导入清单 |
+| §9 覆盖率段「63 个页面组件无组件级用例」「API/工具/组件层已全部有直接用例」 | 63 个页面；三层全覆盖 | `src/views/**` 实为 **65 个** `.vue`；API 层见上一行口径（38/40 由 `src/api/*.test.ts` 直接触达，其余 2 个由工具层覆盖） | `find src/views -name '*.vue' \| wc -l` |
 | §9.2 引用段「`: any` 51 处（FE-005）」 | 51 处 | **0 处**（FE-005 三批已清零；`audit-frontend-rules.sh` 第 3 项实测；唯一命中是 CSS `overflow-wrap: anywhere` 的关键字误报） | `bash scripts/governance/audit-frontend-rules.sh` |
 
 > 校验方法：`tail -n 700 AGENTS.md | shasum -a 256` 应等于 `9e9f3cda9cd00e8eab7aff3da8eadb95fe998cb12d75931939f6328862611aa3`。若不一致，说明附录 A 被误改，须先恢复再改本表。
@@ -151,7 +161,7 @@ bash scripts/governance/check-doc-layout.sh       # 目录结构：一级目录 
 - 新增菜单驱动页面必须同步 `src/router/dynamic.ts` 的 `VIEW_REGISTRY` 与后端菜单 `component` 字段；文件存在不等于路由已注册。后端菜单/权限种子脚本位于 `apex-system/src/main/resources/db/migration/{mysql,postgresql}/`（菜单 `path` 约定：目录用绝对路径如 `/platform`，子菜单用相对段如 `tenant`，由前端 `resolvePath` 与 Vue Router 共同拼接）；本仓库 `scripts/database/menu-init.sql` 仅是数据库配置页的手动菜单补充，不是后端正式种子。
 - 普通列表通常用 `page/size` 和 `list/total`；工作流实例列表用 `pageNum/pageSize` 和 `records/total`，工作流待办任务用 `pageNum/pageSize` 但响应为 `PageResponse`，页面读 `list/total`。以具体 API 类型为准，不能全局替换。
 - 会话读写使用 `src/utils/auth.ts`，不可自行引入 `access_token` 等存储键。
-- 租户作用域由后端从令牌解析；前端仅在登录响应返回 `tenantId` 时记录（`apex.admin.tenant-id`）并附带 `X-Tenant-Id` 请求头，详见 `docs/reviews/auth-tenant-adaptation.md`。平台运维侧的租户台账已提供 HTTP 端点 `/api/v2/platform/tenants`（前端封装了分页/创建/生命周期/配额，详情端点未在前端封装与使用），管理页见 `views/system/tenant/`；但**业务侧仍无租户切换器**，登录态绑定单一租户。后端开启 `apex.features.auth-center-permission` 时权限改由认证中心统一授权（带 ≤30s 短期缓存），前端权限码消费方式不变。
+- 租户作用域由后端从令牌解析；前端仅在登录响应返回 `tenantId` 时记录（`apex.admin.tenant-id`）并附带 `X-Tenant-Id` 请求头，详见 `docs/guides/auth-tenant-adaptation.md`。平台运维侧的租户台账已提供 HTTP 端点 `/api/v2/platform/tenants`（前端封装了分页/创建/生命周期/配额，详情端点未在前端封装与使用），管理页见 `views/system/tenant/`；但**业务侧仍无租户切换器**，登录态绑定单一租户。后端开启 `apex.features.auth-center-permission` 时权限改由认证中心统一授权（带 ≤30s 短期缓存），前端权限码消费方式不变。
 - 菜单展示、按钮展示和后端接口鉴权是三个不同层次。前端隐藏元素不能替代后端权限校验。
 - 不在浏览器配置中保存客户端密钥、数据库密码等秘密；`VITE_*` 会进入前端产物。
 - 优先复用现有组件、类型和工具；不把未接入的工具描述成全局机制。
@@ -755,9 +765,9 @@ flowchart TD
 
 当前 package.json 没有 lint 或独立 typecheck 脚本；类型检查使用上述 vue-tsc 或 build 命令。不得记录不存在的 `npm run lint`。Vitest 使用 happy-dom 和 `src/test/setup.ts`（`e2e/` 目录已排除，归 Playwright 执行），覆盖率配置没有阈值。E2E 为打桩集成测试：`playwright.config.ts` 起真实浏览器（chromium）与 Vite 开发服务，覆盖未登录跳转、表单登录、退出清理、动态菜单渲染与 401 单飞刷新重放等核心链路；其 mock 的是 HTTP 接口层，不覆盖真实后端联调、OAuth 跳转与 Nginx 反代验证（后者用 `verify:deploy`）。
 
-截至 2026-12-03，共 71 个测试文件、610 个用例（`npx vitest run` 全绿：31 个 `*.test.ts` 契约测试 + 40 个 `*.spec.ts` 单测）；E2E 9 个 spec / 21 条用例（`npx playwright test` 全绿，接口层打桩；覆盖登录/退出、动态菜单、401 单飞刷新、工作流、租户、办公审批、OAuth2 旧页签下线、日志 datetime 契约与模版化 ProTable 页面；登录/刷新打桩已对齐统一认证端点 `/auth/v1/login`、`/auth/v1/refresh` 与裸响应契约）。历史基线见 [测试报告（2026-11-05）](docs/archived/project-reports/test-report-2026-11-05.md)、[测试报告（2026-11-13）](docs/archived/project-reports/test-report-2026-11-13.md)与 [测试报告（2026-12-03）](docs/archived/project-reports/test-report-2026-12-03.md)。`src/api/` 40 个模块中 31 个有直接契约测试，断言函数以正确的 HTTP 方法/路径调用请求层并透传关键参数（如乐观锁 `version`、绑定分页 platform/status、租户分页 pageNum/pageSize）；工具层覆盖请求刷新（认证端点排除、单次重放、并发单飞、重放错误保留、授权类 403 提示引导）、OAuth2 PKCE/state、认证配置 API、SSE 通知流、`api-base` 地址拼接、套餐父链补全与载荷构造、脱敏/XSS/存储/校验规则/错误处理/请求缓存/WS 连接管理/ECharts 主题与性能工具、`v-permission` 指令、权限常量、`useCrud`/`useCrudPage`/`useTableConfig`/`useAgenda`/`useFormDraft`/`useBreakpoint`、user/app/permission/office Store、动态路由菜单转换和 `Pagination`/`FileUpload`/`EmptyState`/`FileUploadEnhanced`/`GlobalSearch`/`NotificationCenter`/`ProTable` 组件测试。
+截至 2026-11-15，共 66 个测试文件、486 个用例（`npx vitest run` 全绿）；E2E 3 文件 6 用例（`npx playwright test` 全绿，接口层打桩；登录/刷新打桩已对齐统一认证端点 `/auth/v1/login`、`/auth/v1/refresh` 与裸响应契约）。历史基线见 [测试报告（2026-11-05）](docs/archived/project-reports/test-report-2026-11-05.md)与 [测试报告（2026-11-13）](docs/archived/project-reports/test-report-2026-11-13.md)。39 个 API 模块全部有契约测试，断言函数以正确的 HTTP 方法/路径调用请求层并透传关键参数（如乐观锁 `version`、绑定分页 platform/status、租户分页 pageNum/pageSize）；工具层覆盖请求刷新（认证端点排除、单次重放、并发单飞、重放错误保留、授权类 403 提示引导）、OAuth2 PKCE/state、认证配置 API、SSE 通知流、`api-base` 地址拼接、套餐父链补全与载荷构造、脱敏/XSS/存储/校验规则/错误处理/请求缓存/WS 连接管理/ECharts 主题、`v-permission` 指令、`useCrud`/`useTableConfig`/`useAgenda`/`useFormDraft`/`useBreakpoint`、user/app/permission/office Store、动态路由菜单转换和 `Pagination`/`FileUpload`/`EmptyState`/`FileUploadEnhanced`/`GlobalSearch`/`NotificationCenter` 组件测试。
 
-覆盖率存在两个口径：默认配置不设 `coverage.include`，只统计被用例加载的模块（2026-12-03 行覆盖 81.16%）；强制 `--coverage.include='src/**/*.{ts,vue}'` 的全量口径差异全部来自页面组件——65 个视图中仅 knowledge 聊天/文档 2 页有组件级用例，其余 63 个页面暂无（API/工具/组件层已全部有直接用例）。引用覆盖率须注明口径，不得以默认口径宣称整体覆盖水平。DOM 模拟测试与接口层打桩的 E2E 均不能替代真实后端联调、真实浏览器的 OAuth 跳转、剪贴板、Canvas、上传和 Nginx 反代验证（上线边界用 `verify:deploy`）。
+覆盖率存在两个口径：默认配置不设 `coverage.include`，只统计被用例加载的模块（2026-11-13 行覆盖 77.35%）；强制 `--coverage.include='src/**/*.{ts,vue}'` 的全量口径行覆盖为 15.58%，差异全部来自 63 个页面组件无组件级用例（API/工具/组件层已全部有直接用例）。引用覆盖率须注明口径，不得以默认口径宣称整体覆盖水平。DOM 模拟测试与接口层打桩的 E2E 均不能替代真实后端联调、真实浏览器的 OAuth 跳转、剪贴板、Canvas、上传和 Nginx 反代验证（上线边界用 `verify:deploy`）。
 
 `VITE_API_PROXY_TARGET` 用于开发代理；`VITE_API_BASE_URL` 用于 Axios baseURL；OAuth2 客户端相关变量参照 `.env.example` 和 `env.d.ts`。不输出真实环境文件中的密钥，不把构建期与运行期配置混为一谈。
 

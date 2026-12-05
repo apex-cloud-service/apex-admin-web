@@ -17,10 +17,12 @@ bash scripts/governance/verify-docs.sh --strict   # 有问题 exit 1（可接 CI
 | 1 | 六标准目录与索引 | `docs/{tasks,specs,plans,records,reviews,notes}` 及各自 `README.md` 存在 |
 | 2 | 任务大盘口径 | `docs/tasks/project-tasks.md` 含 `P0–P3`、`待规划`、`FE-` |
 | 3 | 治理规范 | `AGENTS.md` 含第 0 章；`docs/README.md` 含治理索引 |
-| 4 | 私有目录边界 | `.workbuddy/knowledge`、`.zcode/plans` 等不得存放 >12 行业务正文（`MIGRATED.md` 除外） |
-| 5 | 文档规模快照 | 输出 `docs` 文件数与 md/svg/mmd 数量（图表为 `.mmd` + 同名 `.svg`，见 `docs/diagrams/`） |
+| 4 | 私有目录边界 | `.workbuddy/knowledge`、`.zcode/plans` 等不得存放 >10 行业务正文（`MIGRATED.md` 与指针文件除外） |
+| 5 | 文档规模快照 | 输出 `docs` 文件数与 md/svg/mmd 数量 |
 | 6 | 迁入索引可达 | `docs/reference/ai-knowledge/README.md`、`docs/archived/ai-sessions/zcode-plans/README.md` 存在 |
-| 9 | 图表资产配对 | 调 `check-diagram-assets.sh`；`.mmd` 必须有同名 `.svg`（27/27） |
+| 8 | 活文档断链 | 调 `check-doc-refs.sh`；私有路径残留与相对链接断链必须为 0 |
+| 9 | 图表资产配对 | 调 `check-diagram-assets.sh`；`.mmd` 必须有同名 `.svg`（根下 39 对） |
+| 10 | 目录结构 | 调 `check-doc-layout.sh`；一级目录 README、总览覆盖、根目录散落、reports 分层、scripts 子目录 README、同层文档登记 |
 
 ## 2. audit-frontend-rules.sh — 前端红线扫描
 
@@ -108,7 +110,7 @@ for f in docs/diagrams/*.mmd; do
 done
 ```
 
-> 命名规则、27 张清单与两个已踩过的语法坑（边标签 `|`、节点标签 `${}`/`/` 开头）见 `docs/diagrams/README.md`。
+> 命名规则、39 对清单与两个已踩过的语法坑（边标签 `|`、节点标签 `${}`/`/` 开头）见 `docs/diagrams/README.md`。
 
 ## 8. `check-doc-layout.sh`（目录结构规范化自检，2026-11-16 新增）
 
@@ -126,3 +128,17 @@ done
 bash scripts/governance/check-doc-layout.sh            # 明细
 bash scripts/governance/check-doc-layout.sh --strict   # CI
 ```
+
+## 9. `__tests__/governance-selftest.sh`（治理脚本自测）
+
+| 项 | 说明 |
+| --- | --- |
+| 目的 | 验证治理脚本本身能识别违规、放行合规样例，防止「脚本静默失效」 |
+| 用法 | `bash scripts/governance/__tests__/governance-selftest.sh` |
+| 输出 | 逐条 `[OK]/[FAIL]` 与总数；全部通过 exit 0，任一失败 exit 1 |
+| 接入 | `.github/workflows/ci.yml` 的 `docs-and-rules` job |
+| 约定 | 自测只读运行，不修改仓库文件；新增检查项时补对应正反样例 |
+
+## 10. 变更口径
+
+治理脚本的行为（新增/修改检查项、退出码、输出格式）属受控变更：必须同步本 README、`docs/specs/project-governance.md` §8 与 `.github/workflows/ci.yml`，并在 `docs/records/` 留痕。

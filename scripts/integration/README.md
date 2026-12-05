@@ -15,6 +15,10 @@
 | `browser-auth-smoke.mjs --system-reads` | 验证用户分页（`page/size`）、部门树和参数列表的真实 GET、响应结构和页面表格；只在已确认 tmpfs 的空库中检查管理员角色绑定并补齐 `ALL` 数据范围夹具，失败时仅输出预定义分类；不触及持久化数据 | `VERIFY_BROWSER_MODE=--system-reads bash scripts/integration/podman-verify.sh` |
 | `browser-auth-smoke.mjs --monitor-reads` | 登录后打开监控大盘，验证概览、系统资源、中间件、治理、业务五个接口响应及目标路由挂载；只读，不启动 office/workflow/file/integration 服务 | `VERIFY_BROWSER_MODE=--monitor-reads bash scripts/integration/podman-verify.sh` |
 | `browser-auth-smoke.mjs --integration-reads` | 独立验证连接器列表真实 GET 与分页响应；启动完整业务依赖并等待集成服务管理端口就绪 | `VERIFY_BROWSER_MODE=--integration-reads bash scripts/integration/podman-verify.sh` |
+| `browser-business-smoke.mjs` | 业务冒烟实现模块（被 `browser-auth-smoke.mjs --business` 调用）：工作台聚合、通知 SSE、站内信 WS、刷新与字典读写 | 由 `browser-auth-smoke.mjs --business` 间接触发 |
+| `prepare-authorization.sh` | 生成隔离栈授权材料：栈内签发 reader token、自签 CA 与 TLS 证书、导出 truststore、生成 `authorization.yml` | `bash scripts/integration/prepare-authorization.sh`（仅隔离环境） |
+| `podman-verify-authorized.yml` | 授权覆盖编排（TLS 代理服务 + 统一授权环境变量） | 由 `podman-verify.sh` 在设置 `VERIFY_AUTHORIZATION_CONFIG_DIR` 时选用 |
+| `auth-tls.conf` | 隔离栈内 TLS 终结配置（仅内网、仅 GET） | 由 `podman-verify-authorized.yml` 的 TLS 代理服务挂载 |
 
 直接运行探测或浏览器脚本不会启动、停止或清理服务。使用 `podman-verify.sh` 时，入口会先取得进程间锁，再拒绝复用已有的 `apex-fe029-verify` 资源，避免两个验收脚本并发清理同一项目；随后验证 Chromium 能创建空白页，再启动数据库。确认 MySQL 数据目录为 tmpfs 且 system 库为空后才启动迁移。退出时仅清理专属容器和网络，不删除卷。
 
