@@ -62,16 +62,16 @@
 | 文档治理 | 6 个治理脚本 `--strict` + `governance-selftest.sh` | 0 项 / 33 passed（2026-12-05 执行） |
 | 附录 A 冻结区 | `tail -n 700 AGENTS.md \| shasum -a 256` | `9e9f3cda…1aa3` 不变 |
 | 源码包 | `scripts/build/package-release.sh --version 1.3.0` | 包内仅 `.env.example`，SHA-256 已生成 |
-| 镜像 | `build-image.sh --tag v1.3.0` | 未执行（环境无 Podman 或未授权），登记为未验证项 |
+| 镜像 | `build-image.sh --tag v1.3.0` | 构建成功（53.9 MB）；容器实测 `GET /` 200、安全头齐全、SPA 深链回退 200、静态资源 `immutable` 长缓存（2026-12-05） |
 
 ---
 
 ## 4. 已知限制与未验证项
 
 1. **E2E 为接口层打桩**：不覆盖真实网关、租户隔离、第三方平台 OAuth、生产 Nginx 反代；上线边界以 `npm run verify:deploy`（C1–C13）为准。
-2. **镜像构建未在本批执行**：`Containerfile` 多阶段构建需 Podman 环境；交付前须在目标环境执行并记录镜像摘要。
+2. **镜像运行前置**：Nginx 启动时解析 upstream，独立运行（非 Compose）必须显式传 `-e API_PROXY_PASS=http://<可达网关>:8080`，否则因 `apex-gateway` 不可解析而 `[emerg]` 退出（本批实测）。
 3. **真实后端联调**：FE-029 部分受保护链路（office/workflow/file/integration/知识库）需部署方授权材料，历史执行记录见 `docs/records/`（内部包）。
-4. **安全联系方式**：`SECURITY.md` 联系邮箱与备用渠道为占位，客户交付前由业主填写。
+4. **镜像签名/推送**：本批仅本地构建并验证，未推送镜像库、未做签名；交付时按渠道补充。
 5. **覆盖率**：默认口径行 81.16%，全量口径行 20.83%；无强制阈值，见 [质量与验证计划](./quality-plan.md) §3。
 
 ---
@@ -80,7 +80,7 @@
 
 1. **后端前置**：确认 `apex-scaffold` 已滚动到支持 `/api/v2`、`/integration/v1`、`/auth/v1|v2` 的版本，并执行对应 Flyway 迁移（V85–V92 等，以目标后端版本为准）。
 2. **构建**：`npm ci` → `npm run build`；构建期变量 `VITE_API_BASE_URL`、`VITE_OAUTH2_CLIENT_ID` 按环境注入。
-3. **镜像**：`./scripts/build/build-image.sh --tag v1.3.0`；运行期 `API_PROXY_PASS` 指向网关。
+3. **镜像**：`./scripts/build/build-image.sh --tag v1.3.0`；运行期 `API_PROXY_PASS` 必须指向可达网关（独立运行时显式传 `-e API_PROXY_PASS=...`）。
 4. **配置**：复制 `.env.example` 生成本地 `.env.production`（不入库）；`VITE_AUTH_TENANT_ENABLED` 仅多租户部署启用。
 5. **回滚**：静态站点还原上一版 `dist/`；容器回退上一镜像 tag；配置回滚 `container/nginx.conf` 或环境变量后重建。
 
@@ -91,7 +91,7 @@
 | 产物 | 路径/标识 | 校验 |
 | --- | --- | --- |
 | 源码包 | `apex-admin-web-1.3.0.tar.gz`（6.5M） | SHA-256 `9c138b1939057d53ac34f413facbda3664a33ba9eebfe809b4a17a756db1216b`（基于 tag `v1.3.0` 生成；重新打包须重新计算） |
-| 镜像 | `apex-admin-web:v1.3.0` | 镜像摘要（交付时记录） |
+| 镜像 | `apex-admin-web:v1.3.0` | 镜像 ID `883dac6f003f45386cdeb125e73991e5b3a9830bf750b5bc986bd5a259f2e1f1`；RepoDigest `sha256:09c866c24c84cde19d8f967ce5473786a54933336b0adee33f1dfe45798dd1d4`（本地构建，未推送仓库） |
 | 版本标签 | Git annotated tag `v1.3.0` | `git tag -l 'v1.3.0'` |
 | 文档包 | 见 [交付物清单](./deliverables.md) §5（内部包/客户包边界） | 文档治理脚本 0 项 |
 

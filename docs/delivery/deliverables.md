@@ -47,10 +47,11 @@ npm run build               # vue-tsc --noEmit + vite build → dist/
 
 | 产物 | 说明 | 校验 |
 | --- | --- | --- |
-| 镜像 `apex-admin-web:<tag>` | 多阶段构建；运行阶段仅含 Nginx + `dist/` | `podman run -p 8080:80 apex-admin-web:v1.3.0`，访问 `/` 返回 200 |
+| 镜像 `apex-admin-web:<tag>` | 多阶段构建；运行阶段仅含 Nginx + `dist/` | `podman run -e API_PROXY_PASS=http://<网关>:8080 -p 8080:80 apex-admin-web:v1.3.0`，访问 `/` 返回 200 |
 | 镜像标签 | 与 `package.json` `version` 一致（`v1.3.0`） | 交付时显式传 `--tag` |
 
 > 构建期注入 `VITE_API_BASE_URL`（同域部署留空）；运行期 `API_PROXY_PASS` 默认 `http://apex-gateway:8080`，由 `container-entrypoint.sh` 用 `envsubst` 渲染模板。
+> **独立运行注意**：Nginx 在启动时解析 upstream，若 `apex-gateway` 不可解析会直接 `[emerg] host not found` 退出（本批实测）。单容器验证或非 Compose 部署必须显式传 `-e API_PROXY_PASS=http://<可达网关>:8080`。
 
 ---
 

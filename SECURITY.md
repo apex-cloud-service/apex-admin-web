@@ -11,10 +11,12 @@
 
 **请勿通过公开 Issue 披露安全漏洞。**
 
-上报渠道（交付时由业主填写实际联系方式）：
+上报渠道（与后端仓一致，使用 GitHub 私有漏洞报告）：
 
-- 安全邮箱：`<!-- 交付时由业主填写 -->`
-- 备用渠道：`<!-- 交付时由业主填写 -->`
+- 首选：<https://github.com/apex-cloud-service/apex-admin-web/security/advisories/new>
+- 备用：如无法访问 GitHub，请通过交付渠道约定的维护者联系方式上报（由业主在交付合同中提供）
+
+> 仓库页面 Security → Report a vulnerability 即该私密通道；报告在 Advisory 公开前仅维护者可见。
 
 上报内容请包含：
 

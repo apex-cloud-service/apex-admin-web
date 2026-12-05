@@ -34,7 +34,7 @@
 | `docs/delivery/deliverables.md` | `.env.production` 移出交付模板；治理脚本 6+自测；基线 `d8e7f7b`/1.3.0；新增打包脚本与版本说明；§5 内部包/客户包边界 |
 | `docs/delivery/quality-plan.md` | CI 三 job；门禁 #9 六脚本+自测；Node 环境矩阵 |
 | `docs/delivery/acceptance-plan.md` | A5 六脚本；基线/版本 |
-| `docs/delivery/handover-checklist.md` | 六脚本；源码包脚本；客户包边界；未验证项补安全联系方式与镜像构建 |
+| `docs/delivery/handover-checklist.md` | 六脚本；源码包脚本；客户包边界；未验证项改镜像推送/签名（安全联系方式已闭环） |
 | `docs/delivery/change-control.md` | `.env` 规则；发布步骤补 tag 与 SHA256；版本 1.3.0 |
 | `docs/delivery/risk-register.md` | 新增 R-11 CI 单测门禁、R-12 版本/tag 落后、R-13 历史记录测试口令 |
 | `docs/delivery/delivery-scope.md` | 移除内部 SSH 远端信息；版本/Node 校正 |
@@ -101,10 +101,10 @@ bash scripts/build/package-release.sh --version 1.3.0 --out /tmp/apex-release-ch
 
 | 项 | 原因 | 后续 |
 | --- | --- | --- |
-| E2E 复跑 | 本批无 `src/` 改动；并行冷启动历史 flaky | 发布前本地 `npm run test:e2e` |
-| 镜像构建与运行 | 环境无 Podman 或未授权 | 目标环境 `build-image.sh --tag v1.3.0` + `verify:deploy` |
+| E2E 复跑 | 本批无 `src/` 业务改动；并行冷启动历史 flaky | 发布前本地 `npm run test:e2e` |
+| 镜像推送与签名 | 本批仅本地构建并验证，未推送镜像库、未做签名 | 交付渠道补充推送与签名 |
 | 真实后端联调 | 需部署方授权材料 | 按部署指南 §10 冒烟 |
-| 客户包实际外发 | 需业主填写 `SECURITY.md` 联系方式 | 交付时执行 |
+| 客户包实际外发 | 客户包边界已定（排除 records/reviews/tasks/archived） | 交付时执行 |
 
 ## 7. 执行结果（已回填）
 
@@ -120,12 +120,20 @@ bash scripts/build/package-release.sh --version 1.3.0 --out /tmp/apex-release-ch
 | `governance-selftest.sh` | 通过 33 / 失败 0 |
 | `apex-preflight.sh`（全量） | `OK=20 WARN=1 FAIL=0`（WARN 为工作区未提交改动） |
 | 源码包 | `apex-admin-web-1.3.0.tar.gz` 6.5M，SHA256 `9c138b1939057d53ac34f413facbda3664a33ba9eebfe809b4a17a756db1216b`（基于 HEAD `3038a70` 生成），包内 `.env` 仅 `.env.example` |
-| tag | `v1.3.0`（本地 annotated，未推送） |
+| 镜像 | `localhost/apex-admin-web:v1.3.0` 53.9 MB，镜像 ID `883dac6f003f…f2e1f1`，RepoDigest `sha256:09c866c2…8dd1d4` |
+| 容器运行验证 | 显式 `API_PROXY_PASS` 后 `GET /` 200、`X-Content-Type-Options`/`X-Frame-Options` 齐全、`/platform/tenant` 深链回退 200、`/js/*.js` 返回 `max-age=2592000, immutable` |
+| tag | `v1.3.0`（已推送 origin） |
 
 ### 7.1 过程中发现并修复的两个既有缺陷
 
 1. **附录 A 冻结区被 `b9ae085` 改动**：该提交把附录 A 内两行（`docs/guides/auth-tenant-adaptation.md` → `docs/reviews/…`、测试计数 68/592 → 71/610）就地修改，导致 `tail -n 700` 哈希由 `9e9f3cda…` 变为 `53746a4b…`，与预检硬闸不一致。本批从 `a79e202`（哈希正确）恢复附录 A 原文，改为在第 0 章 0.10 勘误表承载相应事实。
 2. **台账 #161 表格竖线未转义**：`engines` 值 `^22.12 || ^24 || >=26` 中的 `||` 被解析为列分隔符，`check-memory-sync` 报「未填写完整登记字段」；已改为 `^22.12 / ^24 / >=26` 表达。
+
+### 7.2 2026-12-05 追加：镜像构建与安全联系闭环
+
+1. **镜像已构建并验证**：`podman build` 成功（53.9 MB，ID `883dac6f…`）。首次 `podman run` 直接失败——Nginx 启动期解析默认 upstream `apex-gateway` 报 `[emerg] host not found`；显式 `-e API_PROXY_PASS=http://127.0.0.1:8080` 后容器正常。该缺陷已写入 `deliverables.md` 独立运行注意与 `release-notes` 升级说明（此前文档写「`podman run -p 8080:80` 即可」，属错误指引）。
+2. **安全联系方式已闭环**：`SECURITY.md` 的「交付时由业主填写」占位改为 GitHub 私有漏洞报告 `https://github.com/apex-cloud-service/apex-admin-web/security/advisories/new`（与后端仓 `SECURITY.md` 口径一致），并保留「无法访问 GitHub 时走交付渠道」备用说明，不再依赖未填写的邮箱。
+3. **任务大盘已按业主直派补登**：新增 `FE-036`（待复核）；`FE-029`/`FE-030`/`FE-034` 按实际证据置「搁置」；`FE-035` 保持「待复核」（已随 1.3.0 发布，真实网关联调与正式 R5 未完成）。
 
 ## 8. 交接包（待主控补登）
 
