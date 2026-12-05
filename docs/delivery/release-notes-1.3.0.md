@@ -88,7 +88,7 @@
 
 | 产物 | 路径/标识 | 校验 |
 | --- | --- | --- |
-| 源码包 | `apex-admin-web-1.3.0.tar.gz` | 同目录 `.sha256` |
+| 源码包 | `apex-admin-web-1.3.0.tar.gz`（6.5M） | SHA-256 `9c138b1939057d53ac34f413facbda3664a33ba9eebfe809b4a17a756db1216b`（基于 tag `v1.3.0` 生成；重新打包须重新计算） |
 | 镜像 | `apex-admin-web:v1.3.0` | 镜像摘要（交付时记录） |
 | 版本标签 | Git annotated tag `v1.3.0` | `git tag -l 'v1.3.0'` |
 | 文档包 | 见 [交付物清单](./deliverables.md) §5（内部包/客户包边界） | 文档治理脚本 0 项 |

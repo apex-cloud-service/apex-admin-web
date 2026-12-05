@@ -119,7 +119,7 @@ bash scripts/build/package-release.sh --version 1.3.0 --out /tmp/apex-release-ch
 | 治理六脚本 `--strict` | `verify-docs` 0 项；`check-doc-refs` 0 项；`check-doc-layout` 0 项；`check-diagram-assets` 61 张全配对；`audit-frontend-rules` 无阻断；`check-memory-sync --worktree` 0 项 |
 | `governance-selftest.sh` | 通过 33 / 失败 0 |
 | `apex-preflight.sh`（全量） | `OK=20 WARN=1 FAIL=0`（WARN 为工作区未提交改动） |
-| 源码包 | `apex-admin-web-1.3.0.tar.gz` 6.1M，SHA256 `0de9e1ee22105d350719d3801e3a1986185f396ecdb561da5bc0d01e14362adb`，包内 `.env` 仅 `.env.example` |
+| 源码包 | `apex-admin-web-1.3.0.tar.gz` 6.5M，SHA256 `9c138b1939057d53ac34f413facbda3664a33ba9eebfe809b4a17a756db1216b`（基于 HEAD `3038a70` 生成），包内 `.env` 仅 `.env.example` |
 | tag | `v1.3.0`（本地 annotated，未推送） |
 
 ### 7.1 过程中发现并修复的两个既有缺陷
