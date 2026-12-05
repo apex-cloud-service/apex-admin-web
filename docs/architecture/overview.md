@@ -1,6 +1,6 @@
 # 总体架构
 
-> 适用版本：1.2.0（[package.json](../../package.json)）。本文与代码实现保持对齐，若发现偏差以代码为准并请回改本文。
+> 适用版本：1.3.0（[package.json](../../package.json)）。本文与代码实现保持对齐，若发现偏差以代码为准并请回改本文。
 
 ## 1. 技术栈
 
@@ -87,7 +87,7 @@
 | 类型检查 | `vue-tsc --noEmit`（build 前置） | tsconfig `strict` + `noUnusedLocals` + `noUnusedParameters` |
 | 单元测试 | `npm run test`（Vitest + happy-dom） | 71 个测试文件 / 610 用例全绿（2026-12-03 实测）：40 个 API 模块中 31 个有契约用例，utils/stores/composables/通用组件全覆盖，详见 [测试指南](../reference/testing.md) |
 | E2E | `npm run test:e2e`（Playwright + chromium） | `e2e/` 9 个 spec / 21 条用例，打桩集成测试（未登录跳转/登录/退出/动态菜单/401 刷新/工作流/租户/办公审批/OAuth2 旧页签下线/日志 datetime/模版化 ProTable 页面），后端接口在用例内 `page.route` 打桩 |
-| CI | `.github/workflows/ci.yml` | 两 job：`docs-and-rules`（治理脚本 + 台账校验）与 `build`（vue-tsc + vite build + check:registry），Node 24；单测与 E2E 本地执行 |
+| CI | `.github/workflows/ci.yml` | 三 job：`docs-and-rules`（治理脚本 + 台账校验）、`build`（vue-tsc + vite build + check:registry）、`test`（vitest），Node 24；单测已入 CI，E2E 本地执行 |
 | 产物分析 | `npm run analyze` | rollup-plugin-visualizer |
 | 性能测试 | `npm run test:perf`（Lighthouse desktop） | 构建产物静态基线口径，报告输出 `./reports/lighthouse`（`scripts/performance/lighthouse-test.sh` 为其底层脚本） |
 | 压力测试 | `npm run test:stress`（autocannon） | 静态服务两档并发承载基线，报告输出 `./reports/stress`；业务接口压测属后端/网关范畴 |
@@ -95,7 +95,7 @@
 | 上线验证 | `npm run verify:deploy` | `scripts/verify/post-deploy-check.sh`（C1–C13 检查项，需 `BASE_URL`） |
 | API 契约 | `npm run generate:api` | openapi-generator-cli（typescript-axios）；当前 `src/api/*.ts` 为手写封装，生成目录不参与运行时 |
 
-> 仓库当前**未配置** ESLint/Prettier/Husky；代码风格靠 [AGENTS.md](../../AGENTS.md) 约定与 `.editorconfig` 约束。CI 已配置：`.github/workflows/ci.yml` 含两个 job——`docs-and-rules`（治理脚本全部 `--strict` + 治理自测 + 记忆台账范围校验）与 `build`（Node 24 + `npm ci` + `npm run build`）。
+> 仓库当前**未配置** ESLint/Prettier/Husky；代码风格靠 [AGENTS.md](../../AGENTS.md) 约定与 `.editorconfig` 约束。CI 已配置：`.github/workflows/ci.yml` 含三个 job——`docs-and-rules`（治理脚本全部 `--strict` + 治理自测 + 记忆台账范围校验）、`build`（Node 24 + `npm ci` + `npm run build`）与 `test`（`npm ci` + `npx vitest run`）；E2E 仍本地执行。
 
 ## 8. 关联文档
 
