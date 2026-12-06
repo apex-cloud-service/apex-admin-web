@@ -143,7 +143,19 @@ bash scripts/build/package-release.sh --version 1.3.0 --out /tmp/apex-release-ch
    - 同模块路径构造函数（`listPath(type)`）原被丢弃，现解析工厂返回模板；
    - 三元路径段（`${enabled ? 'enable' : 'disable'}`）原整条判为待复核，现按字面量分支展开候选路径匹配。
    修复前 `NO_STATIC_HTTP_CALL=10`、`DYNAMIC_ROUTE_REVIEW=3`；修复后为 6 条纯工具函数（PKCE、sessionStorage 校验、时间格式化）归入 `NO_HTTP_BY_DESIGN`，其余全部可匹配后端路由索引。
-4. **镜像推送/签名/验签闭环**：本地 registry（`127.0.0.1:5001`）推送成功；`cosign sign` 按 registry manifest digest `sha256:df6844e8…d96956` 签名；`cosign verify` 通过（公钥 SHA-256 `7d1c13c2…b9b6f`）。新增 `scripts/build/sign-image.sh` 固化流程（拒绝按 tag 签名）。**限制**：未接透明日志，验签走 `--insecure-ignore-tlog`，只能证明签名与公钥匹配。
+4. **镜像推送/签名/验签闭环**：本地 registry（`127.0.0.1:5001`）推送成功；`cosign sign` 按 registry manifest digest `sha256:df6844e8…d96956` 签名，**已写入 Rekor 透明日志**（条目索引 `108e9186…09bb`），`cosign verify` 严格校验通过（含透明日志包含性证明；公钥 SHA-256 `7d1c13c2…b9b6f`）。新增 `scripts/build/sign-image.sh` 固化流程（拒绝按 tag 签名，默认启用 tlog，`--no-tlog` 为显式降级）。
+   - **GHCR 推送被拒**：`gh` 当前 token 权限为 `repo/gist/read:org`，缺 `write:packages`；正式仓库推送须由交付方提供具备包写权限的凭据后执行。
+
+### 7.4 2026-12-06 追加：真实后端联调脚本缺陷修复与 --monitor-reads 通过
+
+1. **`podman-verify.sh` 在 `set -u` 下崩溃**：`--monitor-reads` 等不提供授权材料的模式执行时报 `line 171: config_dir: unbound variable`。根因是读取 `verify-keys.env` 的条件直接引用 `$config_dir`，而该变量仅在设置 `VERIFY_AUTHORIZATION_CONFIG_DIR` 的分支内赋值。已改为 `[[ -n ${config_dir:-} && -f ... ]]`。**此前该路径的真实联调能力实际不可用**，与文档「`--monitor-reads` 只读、无需授权材料」的描述不符。
+2. **`--monitor-reads` 真实后端联调通过**（隔离栈，JAR 直接挂载，tmpfs MySQL）：
+   - 镜像/环境：`eclipse-temurin:21-jre`、`playwright:v1.63.0-noble`、`rocketmq:5.3.1` 均为本地已有镜像，无需联网；
+   - 迁移：`apex_auth` **23 成功 / 0 失败**，`apex_system` **92 成功 / 0 失败**；
+   - 认证链：验证码、登录、身份、角色、权限、菜单全部 HTTP 200 / `code 0`（菜单 283ms）；
+   - 监控域：`/admin-api/v1/monitor/{overview,system,middleware,governance,business}` 五接口 HTTP 200 / `code 0`；
+   - 页面断言：`Monitor dashboard route and five API sections rendered` → **passed**。
+3. **仍未覆盖的域**：office / workflow / file / integration / 知识库 需部署方授权材料（reader token、可信 CA、共享身份命名空间），属外部前置，本仓无法自造。
 
 ## 8. 交接包（待主控补登）
 

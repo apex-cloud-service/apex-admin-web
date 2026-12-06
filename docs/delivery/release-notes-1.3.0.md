@@ -59,6 +59,7 @@
 | 生产构建 | `npm run build` | 成功（54.31s，2026-12-05） |
 | 路由注册表 | `npm run check:registry` | 通过（51 项 / 65 视图） |
 | E2E（本地） | `npm run test:e2e` | **21/21 通过**（9 spec，接口层打桩；2026-12-05 复跑） |
+| 真实后端联调 | `VERIFY_BROWSER_MODE=--monitor-reads bash scripts/integration/podman-verify.sh` | **通过**：auth 迁移 23/0、system 迁移 92/0；登录/身份/角色/权限/菜单 200/code 0；monitor overview/system/middleware/governance/business 五接口 200/code 0；页面渲染断言 passed（2026-12-06） |
 | 文档治理 | 6 个治理脚本 `--strict` + `governance-selftest.sh` | 0 项 / 33 passed（2026-12-05 执行） |
 | 附录 A 冻结区 | `tail -n 700 AGENTS.md \| shasum -a 256` | `9e9f3cda…1aa3` 不变 |
 | 源码包 | `scripts/build/package-release.sh --version 1.3.0` | 包内仅 `.env.example`，SHA-256 已生成 |
@@ -70,8 +71,8 @@
 
 1. **E2E 为接口层打桩**：不覆盖真实网关、租户隔离、第三方平台 OAuth、生产 Nginx 反代；上线边界以 `npm run verify:deploy`（C1–C13）为准。
 2. **镜像运行前置**：Nginx 启动时解析 upstream，独立运行（非 Compose）必须显式传 `-e API_PROXY_PASS=http://<可达网关>:8080`，否则因 `apex-gateway` 不可解析而 `[emerg]` 退出（本批实测）。
-3. **真实后端联调**：FE-029 部分受保护链路（office/workflow/file/integration/知识库）需部署方授权材料，历史执行记录见 `docs/records/`（内部包）。
-4. **镜像推送**：本批在本地 registry（`127.0.0.1:5001`）完成推送、签名与验签闭环；**尚未推送到正式镜像仓库**，交付渠道须重新推送并同步记录新 digest 与签名。
+3. **真实后端联调**：`--monitor-reads` 已在真实后端隔离栈通过（登录/身份/角色/权限/菜单 + monitor 五接口全部 HTTP 200、code 0，页面渲染断言通过，2026-12-06）。FE-029 其余受保护链路（office/workflow/file/integration/知识库）仍需部署方授权材料。
+4. **镜像推送**：本地 registry（`127.0.0.1:5001`）已完成推送→签名→透明日志→严格验签闭环；**GHCR 推送被拒**（当前 `gh` token 仅 `repo/gist/read:org`，缺 `write:packages`），正式仓库推送须由交付方提供具备包写权限的凭据后执行。
 5. **覆盖率**：默认口径行 81.16%，全量口径行 20.83%；无强制阈值，见 [质量与验证计划](./quality-plan.md) §3。
 
 ---
@@ -92,7 +93,7 @@
 | --- | --- | --- |
 | 源码包 | `apex-admin-web-1.3.0.tar.gz`（6.5M） | SHA-256 `9c138b1939057d53ac34f413facbda3664a33ba9eebfe809b4a17a756db1216b`（基于 tag `v1.3.0` 生成；重新打包须重新计算） |
 | 镜像 | `apex-admin-web:v1.3.0` | 镜像 ID `883dac6f003f45386cdeb125e73991e5b3a9830bf750b5bc986bd5a259f2e1f1`；本地 RepoDigest `sha256:09c866c24c84cde19d8f967ce5473786a54933336b0adee33f1dfe45798dd1d4` |
-| 镜像签名 | `scripts/build/sign-image.sh`（cosign v3.1.6） | 按 registry manifest digest `sha256:df6844e88c5d4294d8107ee7a1cdf2fbc355306213ee877dedc1fc10e0d96956` 签名；验签通过（公钥 `cosign.pub` SHA-256 `7d1c13c2…b9b6f`）。**未接透明日志**，仅证明签名与公钥匹配 |
+| 镜像签名 | `scripts/build/sign-image.sh`（cosign v3.1.6） | 按 registry manifest digest `sha256:df6844e88c5d4294d8107ee7a1cdf2fbc355306213ee877dedc1fc10e0d96956` 签名；**已写入 Rekor 透明日志**（条目索引 `108e9186e8c5677a05f409e0b7da24deac885dc30443e841b95eb99beb09b47f28523dc06cc909bb`），严格验签通过（公钥 SHA-256 `7d1c13c2…b9b6f`） |
 | 版本标签 | Git annotated tag `v1.3.0` | `git tag -l 'v1.3.0'` |
 | 文档包 | 见 [交付物清单](./deliverables.md) §5（内部包/客户包边界） | 文档治理脚本 0 项 |
 

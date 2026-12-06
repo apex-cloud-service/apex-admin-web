@@ -168,7 +168,8 @@ VERIFY_RSA_PUBLIC=$(printf '%s\n' "$rsa" | openssl pkey -pubout -outform DER | o
 unset rsa
 # 授权材料自带固化密钥（prepare-authorization.sh 签发 reader token 所用），优先采用，
 # 保证 token 签名与验证栈 JWKS 一致；否则栈随机密钥会让 auth-service 拒绝该 token。
-if [[ -f "$config_dir/verify-keys.env" ]]; then
+# config_dir 仅在设置 VERIFY_AUTHORIZATION_CONFIG_DIR 时才定义，set -u 下必须用默认值兜底。
+if [[ -n ${config_dir:-} && -f "$config_dir/verify-keys.env" ]]; then
   set -a
   source "$config_dir/verify-keys.env"
   set +a
