@@ -157,6 +157,26 @@ bash scripts/build/package-release.sh --version 1.3.0 --out /tmp/apex-release-ch
    - 页面断言：`Monitor dashboard route and five API sections rendered` → **passed**。
 3. **仍未覆盖的域**：office / workflow / file / integration / 知识库 需部署方授权材料（reader token、可信 CA、共享身份命名空间），属外部前置，本仓无法自造。
 
+### 7.5 2026-12-06 追加：受保护域联调（--integration-reads）执行结论
+
+**已打通并证实的部分**：
+
+1. **授权材料可在隔离栈内自主生成**：`prepare-authorization.sh` 用 auth-service 真实登录签发 reader token、单套自签 CA 贯穿 TLS 与 truststore、生成 `authorization.yml` 与 `verify-keys.env`，产物仅落 `.runtime/`（已被 `.gitignore` 排除）。
+2. **reader token 与 JWKS 完全对齐**：token `kid=key-cc03e9e7…` 命中 auth-service JWKS；`GET /auth/v1/authorization/users/1001` 直连返回 `code 0` 且含完整 permissions 列表。
+3. **认证链与页面渲染通过**：`[connector]` 阶段验证码/登录/身份/角色/权限/菜单全部 HTTP 200 / `code 0`（菜单 789ms）；`Browser login, identity, roles, permissions and menu rendering passed`。
+4. **五个受保护服务全部启动就绪**：office 8084、workflow 8093、file 8085、integration 8094+8097、knowledge 8100 均 `port ready`；`auth-tls` TLS 代理就绪；`Isolated auth-center domain permissions fixture confirmed (integration/iot/office/workflow/kb)`。
+
+**未通过的部分与根因**：
+
+- `GET /integration/v1/connectors` 返回 **HTTP 503 / `code 3007`**（网关熔断降级，`apex-gateway TimeoutException`）。
+- 这是**已知的本地环境限制**，非本次改动引入：`docs/records/2026-11-17-integration-contract-repair.md` 记录「网关熔断 TimeLimiter 默认 1s 需放宽」，`2026-11-19-fullstack-integration.md` 多次记录同一 `503/3007` 现象。本地以 12 个 JVM 容器 + 单机 Podman 运行时，网关 `TimeLimiter` 在冷启动/高负载下先把请求降级，早于业务 Handler 返回。
+- **结论**：受保护域的"授权材料通路"已实证可用（token 有效、快照可读、权限齐全、页面可达）；业务接口断言受本地网关超时配置限制，**不宣称验证通过**。
+
+**过程中修复的两个真实缺陷**：
+
+1. **联调栈挂载了缺依赖的构建产物**：`apex-system-service/target/*.jar` 缺 21 个依赖条目（含 `com.alibaba.csp.sentinel`），启动即 `ClassNotFoundException` 崩溃；同版本 `dist/apex-scaffold-1.3.1-standard/` 分发包条目完整。改用 dist 产物后 system 正常启动。
+2. **JAR 挂载路径层级**：`podman-verify.yml` 引用 `${BACKEND_ROOT}/apex-services-bom/<module>/target/*.jar`，若 `BACKEND_ROOT` 未保留 `apex-services-bom/` 层级，Podman 会把不存在的宿主机路径创建为空目录挂载，容器内 `cp` 报 `omitting directory`。已在操作侧按正确层级准备，并在本节记录该约束。
+
 ## 8. 交接包（待主控补登）
 
 - 任务号 / 建议状态：建议新立 `FE-036`（【P1】交付-交付就绪整改与 1.3.0 发布基线），待主控入卡；本记录执行时任务大盘未改动（执行体不写大盘）。
