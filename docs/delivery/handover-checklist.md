@@ -69,7 +69,7 @@
 | 真实后端全链路联调 | E2E 为接口层打桩 | 联调环境按部署指南 §10 冒烟 |  |
 | 第三方平台 OAuth 登录 | 需真实平台凭据 | 业主提供凭据后回归 |  |
 | 生产 Nginx/网关配置 | 由运维掌握 | 运维侧配置评审 + 部署后自检 |  |
-| 镜像推送与签名 | 本地 registry 已完成「推送 → 按 digest 签名 → Rekor 透明日志 → 严格验签 → 离线 OCI 归档 + SHA-256」闭环（ID `883dac6f…`，manifest digest `sha256:df6844e8…`）；GHCR 推送因凭据缺 `write:packages` 未完成 | 交付渠道用包写权限凭据推送正式仓库，记录新 digest 并重新签名 |  |
+| 镜像推送与签名 | 本地 registry 已完成「推送 → 按 digest 签名 → Rekor 透明日志 → 严格验签 → 离线 OCI 归档 + SHA-256」闭环（ID `883dac6f…`，manifest digest `sha256:df6844e8…`）；**GHCR 正式推送已完成**（2026-12-06，Actions 内置 `GITHUB_TOKEN`，`ghcr.io/apex-cloud-service/apex-admin-web:v1.3.0`，manifest list `sha256:19155eb9…`） | 正式仓库镜像按 GHCR digest 签名验签；已推送版本可复用 Actions 工作流 |  |
 
 ---
 

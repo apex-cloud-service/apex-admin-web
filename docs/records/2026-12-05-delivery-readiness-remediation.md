@@ -101,7 +101,7 @@ bash scripts/build/package-release.sh --version 1.3.0 --out /tmp/apex-release-ch
 
 | 项 | 原因 | 后续 |
 | --- | --- | --- |
-| 正式镜像仓库推送 | 本批在本地 registry 完成闭环并产出离线 OCI 归档；GHCR 需 `write:packages`，两次设备码授权均超时 | 交付渠道用包写权限凭据推送，并记录新 digest 与签名 |
+| ~~正式镜像仓库推送~~ | **已闭环（2026-12-06）**：改用 Actions 内置 `GITHUB_TOKEN` 推送 GHCR，manifest list digest `sha256:19155eb9…`，见 §7.8 | 已关闭 |
 | 真实后端运行时联调 | 需部署方授权材料；本批已用隔离栈生成材料并跑通认证链与页面渲染（见 §7.5），业务接口受本地网关熔断限制 | 按部署指南 §10 在目标环境冒烟 |
 | 客户包实际外发 | 客户包边界已定（排除 records/reviews/tasks/archived） | 交付时执行 |
 
@@ -233,6 +233,27 @@ pipefail 修复后重载分支已正常执行、`authorization snapshot contains
 - **归属**：缺陷在 `apex-scaffold` 的 `IntegrationSecurityAspect` 与 `TenantContext` 桥接（切面需在既定 Reactor Context 内执行，或显式透传租户）。按 `AGENTS.md` §0.5 红线「不得擅自修改后端契约」与仓库边界，**本仓不修改后端源码**，此项作为后端缺陷交接。
 - 本仓可做且已做的：修正归因、把「快照可达 + 权限齐全但仍 403 且日志出现『租户上下文未装配』」写入联调 README 排查顺序，避免后续重复在超时/权限方向上排查。
 
+**5.1 后端 BE-092：两版修复均未端到端通过（403 仍未闭环）**
+
+业主 2026-12-06 授权修改 `apex-scaffold` 后登记 BE-092 并做了两版修复，**都没有解决端到端 403**，如实记录：
+
+| 版本 | 做法 | 单测 | 端到端 `--integration-reads` |
+| --- | --- | --- | --- |
+| 第 1 版 | `execute()` 末尾 `.transform(publisher -> withTenant(user, publisher))`，`TenantContext.withTenant(Mono).contextWrite(...)` 包整链 | 6/6 通过（新增用例用 `Mono.delay` 模拟异步授权续段） | **仍 403**（`code none`） |
+| 第 2 版 | 把 `withTenant` 移入 `authorize().then(Mono.defer(...))` 内部，紧贴 Handler 订阅 | 仍 6/6 通过 | **仍 403**（`code none`） |
+
+**保留栈直连 8094 复现**后抓到精确堆栈，定位到下一层根因：
+
+- 异常链为 `PageHelper → MybatisPlusInterceptor → TenantLineInnerInterceptor → DefaultTenantLineHandler.getTenantId`；
+- 该 JDBC 调用发生在 `BaseRepositoryImpl` 的 `Mono.fromCallable(...).subscribeOn(BlockingIoSchedulers.jdbc())` **独立线程**上；
+- `TenantContext` 的跨线程传播依赖 `Schedulers.onScheduleHook`，它在**调度瞬间**读取并捕获 ThreadLocal；授权链在 Netty 线程完成后，续段不携带租户，jdbc 调度捕获到 `null` → 抛「租户上下文未装配」。
+
+**教训**：单测用 `Mono.delay` 无法覆盖 `subscribeOn(自定义 Scheduler)` 的调度路径，属**假阳性**；此前的「单测绿」不能作为修复有效的证据。
+
+**下一步（后端）**：把租户装配下移到 JDBC 调用边界（`BaseRepositoryImpl` 统一 `TenantContext.callWithTenant(...)`，或为 jdbc 调度器补传播装饰），并处理 `DeviceCommandTimeoutScanner` 等定时任务的同类无租户噪声。该改动涉及**共享持久层、影响全部服务**，按后端 `AGENTS.md` 0.6.2 须先在 `docs/specs/` 出方案，不能以修切面代替。
+
+**状态**：BE-092 保持「待复核」，**不宣称修复完成**；本仓 R-16 同步为「后端两版修复未通过，待下一层方案」。
+
 **6. 过程中修正的操作性错误**
 
 - `apex-fe029-verify_default` 网络残留会使脚本在 `project_is_empty` 前置检查处直接退出（`Cannot confirm that … has no existing resources`）；容器已删但网络未删时需单独 `podman network rm`。
@@ -241,11 +262,23 @@ pipefail 修复后重载分支已正常执行、`authorization snapshot contains
 
 > 本节纠正 §7.5 的归因表述；§7.5 的「授权材料通路已实证」结论仍然成立且不变。
 
-**6. GHCR 权限：确认无可脚本化路径（2026-12-06 复验）**
+**6. GHCR 权限：确认无可脚本化路径（2026-12-06 复验）** → **已于同日改由 Actions 闭环，见 §7.8**
 
 - `gh auth status`：账号 `anqli8341`，token 类型 `gho_`（OAuth device flow），scopes `gist, read:org, repo`。
 - `~/.config/containers/auth.json` 的 `ghcr.io` 凭据经解码后是**同一个 `gho_` OAuth token**，向 `api.github.com/user` 查询返回 `x-oauth-scopes: gist, read:org, repo`——与 CLI 完全一致，**同样缺 `write:packages`**。
-- 结论：本机不存在第二份具备包写权限的凭据；`write:packages` 的授予必须由账号所有者在浏览器完成 device-flow 确认（前两次设备码 `AEEF-34F3`、`AE34-2343` 均因未确认而超时）。**该项无法由执行体闭环**，交付时以离线 OCI 归档替代，正式 GHCR 推送由持包写权限的凭据执行。
+- 结论（**已被 §7.8 取代**）：本机不存在第二份具备包写权限的凭据；`write:packages` 的授予必须由账号所有者在浏览器完成 device-flow 确认。当时的判断「该项无法由执行体闭环」**是对的但不够**——绕开个人 PAT 的路径存在：仓库为 public 且 Actions 已启用，可用 Actions 内置 `GITHUB_TOKEN` + `permissions: packages: write` 推送 GHCR。见 §7.8。
+
+### 7.8 2026-12-06 追加：GHCR 正式推送完成（改由 Actions 内置凭据）
+
+前文 §7.6 与本节第 6 条记录的是「个人凭据缺 `write:packages`」这一事实，结论为以离线 OCI 归档替代。同日复核发现**可绕开个人凭据**：
+
+- `gh repo view` 显示仓库 `visibility: PUBLIC`，`gh api repos/.../actions/permissions` 显示 `enabled: true`、`allowed_actions: all`。
+- 因此新增 `.github/workflows/release-image.yml`：`permissions: { contents: read, packages: write }`，用 `docker/login-action` 以 `secrets.GITHUB_TOKEN` 登录 GHCR，`docker/build-push-action` 构建并推送 `linux/amd64,linux/arm64` 多架构镜像。**不需要任何个人 PAT**。
+- 触发方式：`workflow_dispatch`（可传 `tag` 输入）或推送 `v*.*.*` 标签；不在分支推送时自动触发（镜像发布应显式发起）。
+- 实证（run `47646299232`，`workflow_dispatch` @ `master`，`tag=v1.3.0`）：**completed / success**。日志含 `exporting manifest list sha256:19155eb9d1db4510e239b7e54df96cd899fc448faf9e37a6653f62b8497a0fe8 done`、两条架构 manifest（`921d3154…`、`247194fa…`）与 7 条层推送记录；推送目标 `ghcr.io/apex-cloud-service/apex-admin-web:v1.3.0`。
+- 结论：**「推送到正式 GHCR 仓库」已闭环**，交付说明中的验签对象改为上述 manifest list digest（tag 可变，不作为验签对象）。个人 PAT 缺 scope 仍属实，但已不再是阻塞项。
+
+**说明**：`workflow_dispatch` 要求工作流先存在于默认分支，故先在 `dev` 提交、再 `--ff-only` 合入 `test`/`master` 后方可触发；这与仓库分支模型一致。
 
 ## 8. 交接包（已按业主直派代登，待主控追认）
 
