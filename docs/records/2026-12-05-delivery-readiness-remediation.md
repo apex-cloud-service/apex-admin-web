@@ -101,8 +101,8 @@ bash scripts/build/package-release.sh --version 1.3.0 --out /tmp/apex-release-ch
 
 | 项 | 原因 | 后续 |
 | --- | --- | --- |
-| 正式镜像仓库推送 | 本批在本地 registry（`127.0.0.1:5001`）完成推送/签名/验签闭环，无正式仓库凭据 | 交付渠道推送并记录新 digest 与签名 |
-| 真实后端运行时联调 | 需部署方授权材料（reader token / 可信 CA / 共享身份命名空间）；本批以静态审计替代（见 §7.3） | 按部署指南 §10 冒烟 |
+| 正式镜像仓库推送 | 本批在本地 registry 完成闭环并产出离线 OCI 归档；GHCR 需 `write:packages`，两次设备码授权均超时 | 交付渠道用包写权限凭据推送，并记录新 digest 与签名 |
+| 真实后端运行时联调 | 需部署方授权材料；本批已用隔离栈生成材料并跑通认证链与页面渲染（见 §7.5），业务接口受本地网关熔断限制 | 按部署指南 §10 在目标环境冒烟 |
 | 客户包实际外发 | 客户包边界已定（排除 records/reviews/tasks/archived） | 交付时执行 |
 
 ## 7. 执行结果（已回填）
@@ -176,6 +176,21 @@ bash scripts/build/package-release.sh --version 1.3.0 --out /tmp/apex-release-ch
 
 1. **联调栈挂载了缺依赖的构建产物**：`apex-system-service/target/*.jar` 缺 21 个依赖条目（含 `com.alibaba.csp.sentinel`），启动即 `ClassNotFoundException` 崩溃；同版本 `dist/apex-scaffold-1.3.1-standard/` 分发包条目完整。改用 dist 产物后 system 正常启动。
 2. **JAR 挂载路径层级**：`podman-verify.yml` 引用 `${BACKEND_ROOT}/apex-services-bom/<module>/target/*.jar`，若 `BACKEND_ROOT` 未保留 `apex-services-bom/` 层级，Podman 会把不存在的宿主机路径创建为空目录挂载，容器内 `cp` 报 `omitting directory`。已在操作侧按正确层级准备，并在本节记录该约束。
+
+### 7.6 2026-12-06 追加：镜像离线交付闭环（GHCR 权限不可得时的替代路径）
+
+GHCR 推送连续两次因 `write:packages` 未授权失败（设备码 `AEEF-34F3`、`AE34-2343` 均在浏览器确认前超时，`gh` 报 `context deadline exceeded`，token 权限仍为 `gist/read:org/repo`）。该步骤必须由账号所有者在浏览器完成，无法自动化。
+
+在不依赖仓库写权限的前提下补齐交付物：
+
+| 项 | 值 |
+| --- | --- |
+| 离线归档 | `apex-admin-web-1.3.0-oci.tar`（22M，`podman save --format oci-archive`） |
+| 归档 SHA-256 | `dd7e6a0d69dbdcac53eb9820bdc381d3c610aba82926f0f3ae1d61c65e7c4a1e` |
+| 归档内 manifest digest | `sha256:df6844e88c5d4294d8107ee7a1cdf2fbc355306213ee877dedc1fc10e0d96956` |
+| 与签名对象一致性 | **一致**——归档可直接离线导入，再对同一 digest 执行 `cosign verify`（含 Rekor 包含性证明） |
+
+结论：镜像的「构建 → 推送本地 registry → 按 digest 签名 → 透明日志 → 严格验签 → 离线归档 + 校验和」链路已完整闭环；仅「推送到正式 GHCR 仓库」因权限缺失未完成，且已有可交付的离线替代物。
 
 ## 8. 交接包（待主控补登）
 

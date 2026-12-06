@@ -72,7 +72,7 @@
 1. **E2E 为接口层打桩**：不覆盖真实网关、租户隔离、第三方平台 OAuth、生产 Nginx 反代；上线边界以 `npm run verify:deploy`（C1–C13）为准。
 2. **镜像运行前置**：Nginx 启动时解析 upstream，独立运行（非 Compose）必须显式传 `-e API_PROXY_PASS=http://<可达网关>:8080`，否则因 `apex-gateway` 不可解析而 `[emerg]` 退出（本批实测）。
 3. **真实后端联调**：`--monitor-reads` 已在真实后端隔离栈通过（登录/身份/角色/权限/菜单 + monitor 五接口全部 HTTP 200、code 0，页面渲染断言通过，2026-12-06）。FE-029 其余受保护链路（office/workflow/file/integration/知识库）仍需部署方授权材料。
-4. **镜像推送**：本地 registry（`127.0.0.1:5001`）已完成推送→签名→透明日志→严格验签闭环；**GHCR 推送被拒**（当前 `gh` token 仅 `repo/gist/read:org`，缺 `write:packages`），正式仓库推送须由交付方提供具备包写权限的凭据后执行。
+4. **镜像推送**：本地 registry（`127.0.0.1:5001`）已完成推送→签名→透明日志→严格验签闭环，并产出**离线 OCI 归档 + SHA-256**（`apex-admin-web-1.3.0-oci.tar`，manifest digest 与签名对象一致）；**GHCR 推送被拒**（`gh` token 缺 `write:packages`；两次设备码授权均超时未确认），正式仓库推送须由具备包写权限的凭据完成。
 5. **覆盖率**：默认口径行 81.16%，全量口径行 20.83%；无强制阈值，见 [质量与验证计划](./quality-plan.md) §3。
 
 ---
@@ -94,6 +94,7 @@
 | 源码包 | `apex-admin-web-1.3.0.tar.gz`（6.5M） | SHA-256 `9c138b1939057d53ac34f413facbda3664a33ba9eebfe809b4a17a756db1216b`（基于 tag `v1.3.0` 生成；重新打包须重新计算） |
 | 镜像 | `apex-admin-web:v1.3.0` | 镜像 ID `883dac6f003f45386cdeb125e73991e5b3a9830bf750b5bc986bd5a259f2e1f1`；本地 RepoDigest `sha256:09c866c24c84cde19d8f967ce5473786a54933336b0adee33f1dfe45798dd1d4` |
 | 镜像签名 | `scripts/build/sign-image.sh`（cosign v3.1.6） | 按 registry manifest digest `sha256:df6844e88c5d4294d8107ee7a1cdf2fbc355306213ee877dedc1fc10e0d96956` 签名；**已写入 Rekor 透明日志**（条目索引 `108e9186e8c5677a05f409e0b7da24deac885dc30443e841b95eb99beb09b47f28523dc06cc909bb`），严格验签通过（公钥 SHA-256 `7d1c13c2…b9b6f`） |
+| 离线镜像归档 | `podman save --format oci-archive` | `apex-admin-web-1.3.0-oci.tar`（22M）；SHA-256 `dd7e6a0d69dbdcac53eb9820bdc381d3c610aba82926f0f3ae1d61c65e7c4a1e`；归档 `index.json` 中 manifest digest 与上面**签名对象一致**（`sha256:df6844e8…d96956`），可离线导入后直接验签 |
 | 版本标签 | Git annotated tag `v1.3.0` | `git tag -l 'v1.3.0'` |
 | 文档包 | 见 [交付物清单](./deliverables.md) §5（内部包/客户包边界） | 文档治理脚本 0 项 |
 
