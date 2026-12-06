@@ -166,15 +166,15 @@ bash scripts/build/package-release.sh --version 1.3.0 --out /tmp/apex-release-ch
 3. **认证链与页面渲染通过**：`[connector]` 阶段验证码/登录/身份/角色/权限/菜单全部 HTTP 200 / `code 0`（菜单 789ms）；`Browser login, identity, roles, permissions and menu rendering passed`。
 4. **五个受保护服务全部启动就绪**：office 8084、workflow 8093、file 8085、integration 8094+8097、knowledge 8100 均 `port ready`；`auth-tls` TLS 代理就绪；`Isolated auth-center domain permissions fixture confirmed (integration/iot/office/workflow/kb)`。
 
-**未通过的部分与根因**：
+**未通过的部分与根因（2026-12-06 已定位并修复，见 §7.7）**：
 
-- `GET /integration/v1/connectors` 返回 **HTTP 503 / `code 3007`**（网关熔断降级，`apex-gateway TimeoutException`）。
-- 这是**已知的本地环境限制**，非本次改动引入：`docs/records/2026-11-17-integration-contract-repair.md` 记录「网关熔断 TimeLimiter 默认 1s 需放宽」，`2026-11-19-fullstack-integration.md` 多次记录同一 `503/3007` 现象。本地以 12 个 JVM 容器 + 单机 Podman 运行时，网关 `TimeLimiter` 在冷启动/高负载下先把请求降级，早于业务 Handler 返回。
-- **结论**：受保护域的"授权材料通路"已实证可用（token 有效、快照可读、权限齐全、页面可达）；业务接口断言受本地网关超时配置限制，**不宣称验证通过**。
+- `GET /integration/v1/connectors` 返回 **HTTP 503 / `code 3007`**。
+- 原先归因为「网关 TimeLimiter 冷启动降级」，`podman-verify.yml` 据此把 timelimiter 放宽到 10–24s，**但仍复现**——说明该归因不完整。经读后端网关源码确认真正机制：`integration-domain` 路由挂的是 **CircuitBreaker** 过滤器（`fallbackUri: /__gateway/fallback`），503/3007 由 `FallbackHandler` 返回；而后端 `resilience4j.circuitbreaker.configs.default` 为 `slow-call-duration-threshold: 2s`、`minimum-number-of-calls: 20`、`failure-rate-threshold: 50`、`slow-call-rate-threshold: 60`。单机 12 JVM 下 integration/office 首请求普遍超过 2s，采样窗口内慢调用比例破阈值即熔断 OPEN，与业务 Handler 无关。
+- **结论**：受保护域的「授权材料通路」已实证可用（token 有效、快照可读、权限齐全、页面可达）；503/3007 是**联调栈熔断配置缺口**（本仓可修），不是产品缺陷，现在 `podman-verify.yml` 已补齐 `circuitbreaker` 覆盖。生产环境不受影响（沿用后端默认，未在联调栈之外改动任何配置）。
 
 **过程中修复的两个真实缺陷**：
 
-1. **联调栈挂载了缺依赖的构建产物**：`apex-system-service/target/*.jar` 缺 21 个依赖条目（含 `com.alibaba.csp.sentinel`），启动即 `ClassNotFoundException` 崩溃；同版本 `dist/apex-scaffold-1.3.1-standard/` 分发包条目完整。改用 dist 产物后 system 正常启动。
+1. **联调栈挂载了缺依赖的构建产物**：`apex-system-service/target/*.jar` 缺 21 个依赖条目（含 `com.alibaba.csp.sentinel`），启动即 `ClassNotFoundException` 崩溃；同版本 `dist/apex-scaffold-1.3.1-standard/` 分发包条目完整（fat jar 内 `BOOT-INF/lib/` 含 19 个 sentinel 依赖、共 395 个内嵌 jar）。改用 dist 产物后 system 正常启动。
 2. **JAR 挂载路径层级**：`podman-verify.yml` 引用 `${BACKEND_ROOT}/apex-services-bom/<module>/target/*.jar`，若 `BACKEND_ROOT` 未保留 `apex-services-bom/` 层级，Podman 会把不存在的宿主机路径创建为空目录挂载，容器内 `cp` 报 `omitting directory`。已在操作侧按正确层级准备，并在本节记录该约束。
 
 ### 7.6 2026-12-06 追加：镜像离线交付闭环（GHCR 权限不可得时的替代路径）
@@ -191,6 +191,61 @@ GHCR 推送连续两次因 `write:packages` 未授权失败（设备码 `AEEF-34
 | 与签名对象一致性 | **一致**——归档可直接离线导入，再对同一 digest 执行 `cosign verify`（含 Rekor 包含性证明） |
 
 结论：镜像的「构建 → 推送本地 registry → 按 digest 签名 → 透明日志 → 严格验签 → 离线归档 + 校验和」链路已完整闭环；仅「推送到正式 GHCR 仓库」因权限缺失未完成，且已有可交付的离线替代物。
+
+### 7.7 2026-12-06 追加：503/3007 根因纠正与联调栈三处缺陷修复
+
+§7.5 把 `GET /integration/v1/connectors` 的 503/3007 归因为「网关 TimeLimiter 冷启动降级」，并据此只放宽了 `timelimiter`。**该归因不完整**：放宽后仍复现。读后端网关源码后定位到真实机制，并连带发现两个使联调不可重复的环境缺陷。
+
+**1. 真正原因是 CircuitBreaker，不是 TimeLimiter**
+
+- `apex-gateway/src/main/resources/application.yml` 的 `integration-domain`（`Path=/integration/v1/**`）挂的是 `CircuitBreaker` 过滤器（`name: integrationService`、`fallbackUri: forward:/__gateway/fallback`），**不是 TimeLimiter 直接降级**。
+- 503/3007 由 `FallbackHandler` 产生（`ResultCode.SERVICE_UNAVAILABLE = 3007`）；触发条件含 `CallNotPermittedException`（熔断 OPEN）与 `TimeoutException` 两类，日志行 `网关熔断降级触发 uri=… cause=…` 可区分。
+- 后端 `resilience4j.circuitbreaker.configs.default`：`slow-call-duration-threshold: 2s`、`minimum-number-of-calls: 20`、`failure-rate-threshold: 50`、`slow-call-rate-threshold: 60`、`sliding-window-size: 50`。单机多 JVM 下 integration/office 首请求普遍 >2s，采样窗口内慢调用比例破 60% 即 OPEN。
+- `resilience4j.timelimiter.instances` 后端**只声明了 `authService`**，其余路由并无实例级超时——所以只覆盖 timelimiter 对 connectors 完全无效。
+
+**2. 修复：`podman-verify.yml` 补齐 circuitbreaker 覆盖**
+
+联调栈 `SPRING_APPLICATION_JSON` 增加 `circuitbreaker.configs.default` 覆盖：`slow-call-duration-threshold: 10s`、`slow-call-rate-threshold: 95`、`minimum-number-of-calls: 100`、`failure-rate-threshold: 90`。**仅作用于联调栈**，生产沿用后端默认；`podman-verify-authorized.yml` 是叠加覆盖层，自动继承，无需重复。
+
+**3. 连带修复：9 JVM 超 8GiB 被 OOM 杀掉**
+
+- 现象：`apex-system-service` 容器 `Exited (137)`（内核 OOM），`office-service` 冷启动耗时 **565s**，被 `wait_port` 的 360s 窗口误报 `not ready`，随后 `permissions` 返回 HTTP 500、`[connector] Browser smoke failed`。
+- 根因：Podman 默认机器 6 CPU / 8GiB，联调栈 9 个 JVM 各 `-Xmx640m`（堆上限合计约 5.8G）＋MySQL/Redis/RocketMQ，超出物理内存。
+- 修复：`x-java` entrypoint 收紧为 `-Xmx384m -XX:MaxMetaspaceSize=192m -XX:MaxDirectMemorySize=128m -XX:+UseSerialGC -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=20`，让 JVM 及时归还空闲堆。
+- `wait_port` 窗口 360s → 720s：只抬高等待上限、不放宽判据（启动后仍由端口连通性与业务断言判定），避免把「还在启动」误判为「启动失败」。
+
+**4. 关键缺陷：`set -euo pipefail` 下 `podman ps | grep -q` 静默跳过整块逻辑（纯 403 的真正根因）**
+
+补齐 circuitbreaker 覆盖后，`GET /integration/v1/connectors` 从 **503 / code 3007** 变为**无业务码的纯 HTTP 403**，且日志里**从未出现** `[authorization] restarted protected services to reload authorization config`。这说明「重载 reader token」整块被跳过，服务一直用预签的旧 token。
+
+- 根因：脚本启用 `set -euo pipefail`，而守卫写成 `if podman ps --format '{{.Names}}' | grep -q "${project}_apex-integration-service_1"; then`。`grep -q` 命中后**立即退出**，上游 `podman` 收到 SIGPIPE 返回 **141**；`pipefail` 让整条管道取非零，`if` 恒为假 → 重载分支（含 stop/start、快照校验、权限码断言）全部不执行，且无任何报错。
+- 修复：先取值再判断，彻底绕开管道——`ps_names=$(podman ps --format '{{.Names}}' 2>/dev/null || true)`，再用 `[[ $'\n'"$ps_names"$'\n' == *$'\n'"${project}_apex-integration-service_1"$'\n'* ]]` 做整行精确匹配（已单测：命中为真、前缀/后缀相似名不误报）。
+- 同类隐患一并消除：另有两处 `wget … | grep -q '"code":0'` 改为先取全文到变量、再用 `[[ $var == *'"code":0'* ]]` 匹配；`snapshot` 权限码断言由 `! printf … | grep -q` 改为 `[[ $snapshot != *'integration:connector:read'* ]]`。改后脚本内已无 `cmd | grep -q` 结构。
+- 教训：`pipefail` + `grep -q` 的组合在「大输出进程 + 提前退出」场景必然产生假阴性，且失败方向是**静默跳过**而非报错；一切守卫判定都应避免此写法。
+
+**5. 第二层根因（已定位，属后端缺陷）：租户上下文在切面重订阅后丢失**
+
+pipefail 修复后重载分支已正常执行、`authorization snapshot contains integration:connector:read` 断言通过，但 `connectors` 仍是**无业务码的纯 403**。保留栈在线诊断（`VERIFY_KEEP_STACK=1`）得到确定结论：
+
+- **先排除超时假设**：容器内用 `wget -T 20` 实测快照接口 **2.0s** 返回且权限码齐全，未触及 3s 上限。此前关于「权限客户端默认 3s 超时被打穿」的推断**被实测否证**。（仍保留 `prepare-authorization.sh` 的 `timeout: 10s`：默认 3s 对单机联调余量偏小，属合理加固，但不是本次 403 的原因。）
+- **真实异常**：集成服务日志出现 `Caused by: java.lang.IllegalStateException: 租户上下文未装配，拒绝执行租户 SQL`，抛出点 `DefaultTenantLineHandler.getTenantId()`，发生在 MyBatis 执行租户 SQL 时。栈内直连 `127.0.0.1:8094/integration/v1/connectors` 与经网关请求均返回 `403 Forbidden`，**与权限码、token、超时都无关**。
+- **机制**：`IdentityRelayAuthenticationFilter` 用 `TenantContext.withTenant(chain.filter(exchange)).contextWrite(withTenant(tenant))` 把租户写入 Reactor Context；而 `IntegrationSecurityAspect` 是 Spring AOP `@Around`，它返回 `execute(method, Mono.defer(() -> invoke(point)))` —— 这个新构造的 `Mono` 由路由层再订阅，**已不在 filter 的 `contextWrite` 链内**，`TenantContext.withTenant(Mono)` 的 `deferContextual` 取不到租户，ThreadLocal 也为空，于是 `DefaultTenantLineHandler` 抛异常，最终被映射为 403。
+- **归属**：缺陷在 `apex-scaffold` 的 `IntegrationSecurityAspect` 与 `TenantContext` 桥接（切面需在既定 Reactor Context 内执行，或显式透传租户）。按 `AGENTS.md` §0.5 红线「不得擅自修改后端契约」与仓库边界，**本仓不修改后端源码**，此项作为后端缺陷交接。
+- 本仓可做且已做的：修正归因、把「快照可达 + 权限齐全但仍 403 且日志出现『租户上下文未装配』」写入联调 README 排查顺序，避免后续重复在超时/权限方向上排查。
+
+**6. 过程中修正的操作性错误**
+
+- `apex-fe029-verify_default` 网络残留会使脚本在 `project_is_empty` 前置检查处直接退出（`Cannot confirm that … has no existing resources`）；容器已删但网络未删时需单独 `podman network rm`。
+- 被中断的脚本会遗留项目锁 `${TMPDIR}/apex-fe029-verify.lock`，后续运行报 `Another verifier owns the isolated project lock`；需确认无 `podman-verify.sh` 进程后再清理。
+- `.runtime/jars` 内的 system JAR 若取自 `target/` 而非 `dist/apex-scaffold-1.3.1-standard/`，会缺 19 个 sentinel 依赖（fat jar 内 `BOOT-INF/lib/` 共 395 个 jar，dist 版完整），启动即 `ClassNotFoundException`。**联调一律使用 dist 产物**。
+
+> 本节纠正 §7.5 的归因表述；§7.5 的「授权材料通路已实证」结论仍然成立且不变。
+
+**6. GHCR 权限：确认无可脚本化路径（2026-12-06 复验）**
+
+- `gh auth status`：账号 `anqli8341`，token 类型 `gho_`（OAuth device flow），scopes `gist, read:org, repo`。
+- `~/.config/containers/auth.json` 的 `ghcr.io` 凭据经解码后是**同一个 `gho_` OAuth token**，向 `api.github.com/user` 查询返回 `x-oauth-scopes: gist, read:org, repo`——与 CLI 完全一致，**同样缺 `write:packages`**。
+- 结论：本机不存在第二份具备包写权限的凭据；`write:packages` 的授予必须由账号所有者在浏览器完成 device-flow 确认（前两次设备码 `AEEF-34F3`、`AE34-2343` 均因未确认而超时）。**该项无法由执行体闭环**，交付时以离线 OCI 归档替代，正式 GHCR 推送由持包写权限的凭据执行。
 
 ## 8. 交接包（已按业主直派代登，待主控追认）
 

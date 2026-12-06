@@ -1,7 +1,13 @@
 x-java: &java
   image: docker.io/library/eclipse-temurin:21-jre
   pull_policy: never
-  entrypoint: ["sh", "-ec", "cp /input.jar /tmp/apex.jar; exec java -XX:ActiveProcessorCount=2 -Xmx640m -jar /tmp/apex.jar"]
+  # 单机联调栈要同时跑 9 个 JVM + MySQL/Redis/RocketMQ，而默认 Podman 机器只有 8GiB。
+  # 原 -Xmx640m 时 9 个 JVM 的堆上限合计约 5.8G，加上元空间、直接内存与外部组件，
+  # 容器会被内核 OOM 杀掉（实测 system-service exit=137），office 冷启动也因资源争抢
+  # 拉长到 565s、超过就绪等待窗口被误判 not ready。
+  # 收紧：堆 384m + 元空间 192m + 直接内存 128m 封顶，并要求 JVM 及时归还空闲堆，
+  # 使整栈常驻可控。仅作用于联调栈，不影响生产镜像与部署。
+  entrypoint: ["sh", "-ec", "cp /input.jar /tmp/apex.jar; exec java -XX:ActiveProcessorCount=2 -Xmx384m -XX:MaxMetaspaceSize=192m -XX:MaxDirectMemorySize=128m -XX:+UseSerialGC -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=20 -jar /tmp/apex.jar"]
 x-env: &env
   SPRING_PROFILES_ACTIVE: dev
   NACOS_CONFIG_ENABLED: "false"
@@ -181,7 +187,18 @@ services:
       ROUTE_FILE_URI: http://apex-file-service:8085
       ROUTE_INTEGRATION_URI: http://apex-integration-service:8094
       ROUTE_KNOWLEDGE_URI: http://apex-knowledge-service:8100
-      SPRING_APPLICATION_JSON: '{"resilience4j":{"timelimiter":{"instances":{"authService":{"timeout-duration":"24s"},"systemService":{"timeout-duration":"14s"},"officeService":{"timeout-duration":"10s"},"workflowService":{"timeout-duration":"12s"},"fileService":{"timeout-duration":"12s"},"integrationService":{"timeout-duration":"12s"},"knowledgeService":{"timeout-duration":"12s"}}}}}'
+      # 单机联调栈的熔断降级覆盖（生产不适用，生产沿用后端默认）：
+      # 1) timelimiter：后端仅 authService 声明 10s 实例超时，其余路由走默认，冷启动首请求易触发；
+      # 2) circuitbreaker：后端 default 为 slow-call-duration-threshold 2s、
+      #    minimum-number-of-calls 20、failure-rate 50%。单机 12 JVM 下 integration/office
+      #    等首请求普遍 >2s，采样窗口内慢调用比例破阈值即熔断 OPEN，
+      #    由 FallbackHandler 返回 HTTP 503 / code 3007——这是网关闭合保护，
+      #    不是业务 Handler 故障。联调栈据此放宽，避免环境噪声被误判为产品缺陷。
+      # 3) integration-service 的受保护接口每次都要经 HTTPS 向授权中心取一次权限快照，
+      #    单机高负载下该往返可达 10s 量级；timelimiter 若只给 12s 会被网关 TimeoutException
+      #    截断（日志 `connector exception type: unavailable` + `apex-gateway TimeoutException`），
+      #    前端仍看到 503/3007。故把 integrationService 提到 30s，仍小于前端 32s 等待窗口。
+      SPRING_APPLICATION_JSON: '{"resilience4j":{"timelimiter":{"instances":{"authService":{"timeout-duration":"24s"},"systemService":{"timeout-duration":"14s"},"officeService":{"timeout-duration":"20s"},"workflowService":{"timeout-duration":"20s"},"fileService":{"timeout-duration":"20s"},"integrationService":{"timeout-duration":"30s"},"knowledgeService":{"timeout-duration":"20s"}}},"circuitbreaker":{"configs":{"default":{"slow-call-duration-threshold":"10s","slow-call-rate-threshold":95,"minimum-number-of-calls":100,"failure-rate-threshold":90}}}}}'
   apex-admin-web:
     image: ${VERIFY_FRONTEND_IMAGE}
     pull_policy: never

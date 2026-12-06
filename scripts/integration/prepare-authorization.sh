@@ -147,6 +147,11 @@ READER_USER_ID=$(exec_in mysql env \
 [[ -n ${READER_USER_ID:-} ]] || die "未找到可用 reader 账号：$READER_USERNAME / $TENANT"
 
 # ---------- 4. authorization.yml ----------
+# 显式设置 timeout：*PermissionProperties 的默认值是 3s，单机多 JVM 联调时余量偏小，
+# 客户端超时会被 onErrorMap 统一转成 AccessDeniedException，表现为无业务码的纯 403，
+# 与真正的授权失败难以区分。客户端上限 30s，这里取 10s。
+# 注意：这**不是** connectors 403 的已知原因（实测快照 2s 返回）；该 403 见执行记录
+# 「租户上下文未装配」，属后端切面缺陷。
 say '生成 authorization.yml'
 cat > "$OUT_DIR/authorization.yml" <<YAML
 # 隔离验证用授权材料（本地生成；禁止入库、禁止用于生产）
@@ -157,6 +162,7 @@ office:
     authorization:
       shared-user-namespace: true
       base-url: https://$PROXY_HOST:$PROXY_PORT
+      timeout: 10s
       reader-tokens:
         "$TENANT": "$READER_TOKEN"
 
@@ -165,6 +171,7 @@ integration:
     authorization:
       shared-user-namespace: true
       base-url: https://$PROXY_HOST:$PROXY_PORT
+      timeout: 10s
       reader-tokens:
         "$TENANT": "$READER_TOKEN"
 
@@ -173,6 +180,7 @@ workflow:
     authorization:
       shared-user-namespace: true
       base-url: https://$PROXY_HOST:$PROXY_PORT
+      timeout: 10s
       reader-tokens:
         "$TENANT": "$READER_TOKEN"
 
@@ -182,6 +190,7 @@ apex:
       authorization:
         shared-user-namespace: true
         base-url: https://$PROXY_HOST:$PROXY_PORT
+        timeout: 10s
         reader-tokens:
           "$TENANT": "$READER_TOKEN"
 YAML

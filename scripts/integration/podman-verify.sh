@@ -204,7 +204,11 @@ diagnose() {
   podman logs "$container" 2>&1 | awk '/Successfully applied/{m++} /Started .* in /{s++} /APPLICATION FAILED TO START/{f++} /Caused by:/ {for(i=1;i<NF;i++) if ($i=="by:" && $(i+1) ~ /^[A-Za-z0-9_.$]+:$/) ex=$(i+1)} END {print "migration_events=" m+0, "started=" s+0, "failed=" f+0, "exception=" ex}'
 }
 wait_port() {
-  local service=$1 port=$2 end=$((SECONDS + 360))
+  # 单机 9 JVM 联调时冷启动远慢于生产：实测 office-service 在资源争抢下需 565s
+  # （仅 Flyway 校验 + JWKS 首拉就占去大半）。原 360s 窗口会把「还在启动」误判为
+  # 「启动失败」并中断后续断言。放宽到 720s 只抬高等待上限，不放宽任何判据——
+  # 启动后仍由端口连通性与业务断言判定成败。
+  local service=$1 port=$2 end=$((SECONDS + 720))
   while ((SECONDS < end)); do
     if exec_in "$service" timeout 4 bash -c 'exec 3<>/dev/tcp/127.0.0.1/$1' bash "$port" 2>/dev/null; then
       printf '%s port %s ready\n' "$service" "$port"
@@ -445,15 +449,27 @@ text = re.sub(r'("default":\s*")eyJ[^"]+(")', lambda m: m.group(1) + token + m.g
 open(path, 'w').write(text)
 PY
   say_reader_token "reader token issued inside this stack and written into authorization.yml (tenant default)"
-  # 这些服务在启动时读取过一次旧材料（可能只有占位 token），写入新 token 后必须重启才生效
-  if podman ps --format '{{.Names}}' | grep -q "${project}_apex-integration-service_1"; then
-    "${compose[@]}" restart apex-office-service apex-workflow-service apex-file-service apex-integration-service apex-knowledge-service >/dev/null
+  # 这些服务在启动时读取过一次旧材料（可能只有占位 token），写入新 token 后必须重启才生效。
+  # 不用 podman-compose restart：它按默认 10s 停等 JVM，慢关停时 Podman 报
+  # 「given PID did not die within timeout」并 SIGKILL（容器 exit=137 且 oom=false），
+  # 随后 wait_port 会把这台"已退出"的容器判为 not ready。改成显式 stop -t 0 + start，
+  # 关停不再等待、启动全新进入，语义等价且不受慢关停影响。
+  #
+  # 注意：不要写成 `podman ps ... | grep -q`。本脚本启用了 `set -o pipefail`，而 `grep -q`
+  # 命中后会立即退出，上游 podman 收到 SIGPIPE 返回 141，pipefail 使整条管道判为非零，
+  # 于是 if 恒为假、整个「重载 reader token」分支被静默跳过——服务继续用预签的旧 token，
+  # 受保护接口返回纯 403（不是 3007）。改为把输出先落到变量再判断，规避 SIGPIPE。
+  ps_names=$(podman ps --format '{{.Names}}' 2>/dev/null || true)
+  if [[ $'\n'"$ps_names"$'\n' == *$'\n'"${project}_apex-integration-service_1"$'\n'* ]]; then
+    protected_services=(apex-office-service apex-workflow-service apex-file-service apex-integration-service apex-knowledge-service)
+    podman stop -t 0 "${protected_services[@]/#/${project}_}" >/dev/null 2>&1 || true
+    podman start "${protected_services[@]/#/${project}_}" >/dev/null 2>&1 || true
     say_reader_token "restarted protected services to reload authorization config"
 # 重启窗口内网关到下游的连接可能已失败计数（熔断/连接池），立即请求会拿到 503。
     # 等每个服务端口重新监听后，再经网关探一条无鉴权路由，直到返回 HTTP 200 与 code=0。
     # 注意：不能探 /api/v2/overview 之类受保护路由——无令牌必然 401，等待条件永不成立。
     # 注意：端口必须写各服务自身监听端口（8084/8093/8085/8094），8080 是网关；
-    # 写成 8080 会让每个服务白等满 wait_port 的 360s 超时。
+    # 写成 8080 会让每个服务白等满 wait_port 的超时（当前 720s）。
     for pair in apex-office-service:8084 apex-workflow-service:8093 apex-file-service:8085 apex-integration-service:8094 apex-knowledge-service:8100; do
       wait_port "${pair%:*}" "${pair#*:}" || true
     done
@@ -463,15 +479,43 @@ PY
     deadline=$((SECONDS + 300))
     reader_token_in_config=$(sed -n 's/.*"default": "\([^"]*\)".*/\1/p' "$config_dir/authorization.yml" | head -1)
     [[ -n $reader_token_in_config ]] || { printf 'reader token missing from authorization config\n' >&2; exit 1; }
-    until exec_in apex-integration-service wget --no-check-certificate -q -O- \
+    # 同上：避免 `wget | grep -q` 在 pipefail 下的 SIGPIPE 假阴性，先取全文再匹配。
+    snapshot_probe=''
+    until
+      snapshot_probe=$(exec_in apex-integration-service wget --no-check-certificate -q -O- \
         --header="Authorization: Bearer $reader_token_in_config" \
-        "https://apex-auth-tls:8443/auth/v1/authorization/users/${READER_ID}" 2>/dev/null | grep -q '"code":0'; do
+        "https://apex-auth-tls:8443/auth/v1/authorization/users/${READER_ID}" 2>/dev/null || true)
+      [[ $snapshot_probe == *'"code":0'* ]]
+    do
       ((SECONDS < deadline)) || { printf 'authorization snapshot not reachable from integration-service after restart\n' >&2; exit 1; }
       sleep 3
     done
     say_reader_token "integration-service authorization snapshot reachable after restart"
+    # 快照可达 ≠ 权限齐全。集成服务的 IntegrationPermissionClient 会按登录用户 id 查快照，
+    # 并要求快照 permissions 精确包含 @RequirePermission 标注的码（如 integration:connector:read）；
+    # 缺码即 403，前端只看到「连接器列表 403」，与「授权材料缺失」表现相同但根因不同。
+    # 此处显式断言关键权限码在快照内，缺失时打印实际权限数量与集成域权限，便于一次定位。
+    snapshot=$snapshot_probe
+    if [[ $snapshot != *'integration:connector:read'* ]]; then
+      printf 'authorization snapshot lacks integration:connector:read (reader=%s)\n' "$READER_ID" >&2
+      printf '%s' "$snapshot" | python3 -c 'import json,sys
+try:
+    d=json.load(sys.stdin).get("data") or {}
+    p=d.get("permissions") or []
+    print("snapshot userId=%s tenantId=%s permissions=%d" % (d.get("userId"), d.get("tenantId"), len(p)), file=sys.stderr)
+    print("integration/* codes: %s" % [c for c in p if str(c).startswith("integration:")], file=sys.stderr)
+except Exception as e:
+    print("snapshot unparsable: %r" % e, file=sys.stderr)' || true
+      printf 'Hint: 权限码在 apex_auth.auth_permission 且授予 role 1；检查 fixture 是否落地\n' >&2
+      exit 1
+    fi
+    say_reader_token "authorization snapshot contains integration:connector:read"
     deadline=$((SECONDS + 120))
-    until exec_in apex-admin-web wget -q -T 8 -O - 'http://apex-gateway:8080/api/v1/auth/captcha' 2>/dev/null | grep -q '"code":0'; do
+    captcha_probe=''
+    until
+      captcha_probe=$(exec_in apex-admin-web wget -q -T 8 -O- 'http://apex-gateway:8080/api/v1/auth/captcha' 2>/dev/null || true)
+      [[ $captcha_probe == *'"code":0'* ]]
+    do
       ((SECONDS < deadline)) || { printf 'gateway did not recover after protected-service restart\n' >&2; exit 1; }
       sleep 3
     done

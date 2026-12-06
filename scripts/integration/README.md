@@ -57,3 +57,24 @@ bash scripts/integration/podman-verify.sh --frontend-test
 3. 按真实租户 ID 精确映射的 **reader token**（默认空映射）。
 
 未设置 `VERIFY_AUTHORIZATION_CONFIG_DIR` 时，`podman-verify.sh` 会在启动栈之前直接失败并打印上述缺失项，避免跑完整栈才看到 403。这不是脚本缺陷，而是最小权限设计；占位或伪造凭据不属于验证手段。
+
+### 网关闭合保护与 503/3007
+
+`--integration-reads` 若在授权材料齐备的情况下仍返回 **HTTP 503 / `code 3007`**，先区分两种原因：
+
+- **业务侧 403**：授权材料缺失，见上一节（此时不会走到网关）。
+- **网关闭合保护**：`apex-gateway` 的 `integration-domain` 等路由挂 `CircuitBreaker` 过滤器（`fallbackUri: /__gateway/fallback`），503/3007 由 `FallbackHandler` 返回。后端默认 `slow-call-duration-threshold: 2s`、`minimum-number-of-calls: 20`、`failure-rate-threshold: 50`、`slow-call-rate-threshold: 60`；单机 12 JVM 下首请求普遍超过 2s，采样窗口内慢调用比例破阈值即熔断 OPEN。
+
+`podman-verify.yml` 已对**联调栈**放宽（`slow-call-duration-threshold: 10s`、`minimum-number-of-calls: 100`、`failure-rate-threshold: 90`、`slow-call-rate-threshold: 95`），与 `timelimiter` 覆盖一并生效。生产环境沿用后端默认，不受影响。若仍见 3007，应按网关日志 `网关熔断降级触发 uri=… cause=…` 确认 `cause` 是 `TimeoutException`（下游真的慢）还是 `CallNotPermittedException`（熔断器仍 OPEN）。
+
+### 纯 403（无业务码）的排查顺序
+
+`connectors` 返回 **HTTP 403 且无 `code`** 时，与上面的 3007 是两回事——它是集成服务 `IntegrationPermissionClient` 的拒绝。按以下顺序核查：
+
+1. **reader token 是否已重载**：日志应出现 `[authorization] restarted protected services to reload authorization config`、`authorization snapshot contains integration:connector:read`。**若这两行缺失，说明重载块根本没执行**，服务仍在用预签的旧 token。
+2. **脚本自身的 `pipefail` 陷阱**（历史真实缺陷）：`set -euo pipefail` 下写 `podman ps … | grep -q …`，`grep -q` 命中即退出会让上游收到 SIGPIPE（141），pipefail 使整条管道判为失败，`if` 恒假且**静默跳过**整块逻辑。已改为「先取值到变量，再字符串整行匹配」。新增守卫判定时不得再使用 `cmd | grep -q` 形式。
+3. **快照是否含权限码**：断言块会打印 `snapshot userId=… tenantId=… permissions=N` 与 `integration/* codes`；若 `permissions=0`，检查 `apex_auth.auth_permission` 与 `auth_role_permission` 的 fixture 是否落地、role 1 是否 `enabled=1`。
+4. **登录用户 id 与 reader id 是否一致**：快照查询须用**登录用户自己的 userId**，返回的 `userId`/`tenantId` 必须与请求方精确相等，否则同样拒绝。
+5. **租户上下文是否装配**（2026-12-06 实测的最终原因）：若上面四项都通过——重载分支执行了、快照含权限码、快照 2s 内返回——却仍是纯 403，则查集成服务日志是否出现 `Caused by: java.lang.IllegalStateException: 租户上下文未装配，拒绝执行租户 SQL`（抛出点 `DefaultTenantLineHandler.getTenantId`）。这是 `apex-scaffold` 的 `IntegrationSecurityAspect` 在 `@Around` 内重建 `Mono` 后脱离 `IdentityRelayAuthenticationFilter` 的 `contextWrite` 链，导致 `TenantContext` 取不到租户。**属后端缺陷，不在本仓修改范围**，需后端在切面内保留/透传 Reactor Context。
+6. **在线诊断**：`VERIFY_KEEP_STACK=1` 运行可在脚本退出后保留容器与网络（不删卷），便于直接 `podman logs <project>_apex-integration-service_1` 或用 `podman exec` 复现请求。**该开关仅供诊断，正式验证不得开启**，否则残留资源会影响下一次隔离运行（下次运行前按上一节清理容器与网络）。
+

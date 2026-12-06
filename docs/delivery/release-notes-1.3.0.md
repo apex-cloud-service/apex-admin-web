@@ -71,7 +71,7 @@
 
 1. **E2E 为接口层打桩**：不覆盖真实网关、租户隔离、第三方平台 OAuth、生产 Nginx 反代；上线边界以 `npm run verify:deploy`（C1–C13）为准。
 2. **镜像运行前置**：Nginx 启动时解析 upstream，独立运行（非 Compose）必须显式传 `-e API_PROXY_PASS=http://<可达网关>:8080`，否则因 `apex-gateway` 不可解析而 `[emerg]` 退出（本批实测）。
-3. **真实后端联调**：`--monitor-reads` 已在真实后端隔离栈通过（登录/身份/角色/权限/菜单 + monitor 五接口全部 HTTP 200、code 0，页面渲染断言通过，2026-12-06）。FE-029 其余受保护链路（office/workflow/file/integration/知识库）仍需部署方授权材料。
+3. **真实后端联调**：`--monitor-reads` 已在真实后端隔离栈通过（登录/身份/角色/权限/菜单 + monitor 五接口全部 HTTP 200、code 0，页面渲染断言通过，2026-12-06）。`--integration-reads` 的授权材料通路（reader token、JWKS、权限快照含 `integration:connector:read`、页面渲染）亦已实证通过；`GET /integration/v1/connectors` 的 503/`code 3007` 已定位为**联调栈熔断配置缺口**并在 `podman-verify.yml` 修复，其后的纯 403 已定位为**后端切面缺陷**（`IntegrationSecurityAspect` 重建 `Mono` 后脱离租户上下文，日志为「租户上下文未装配，拒绝执行租户 SQL」），按仓库边界不在本仓修改。详见[执行记录 §7.7](../records/2026-12-05-delivery-readiness-remediation.md)。生产环境沿用后端默认配置，不受影响。
 4. **镜像推送**：本地 registry（`127.0.0.1:5001`）已完成推送→签名→透明日志→严格验签闭环，并产出**离线 OCI 归档 + SHA-256**（`apex-admin-web-1.3.0-oci.tar`，manifest digest 与签名对象一致）；**GHCR 推送被拒**（`gh` token 缺 `write:packages`；两次设备码授权均超时未确认），正式仓库推送须由具备包写权限的凭据完成。
 5. **覆盖率**：默认口径行 81.16%，全量口径行 20.83%；无强制阈值，见 [质量与验证计划](./quality-plan.md) §3。
 

@@ -37,6 +37,8 @@
 | R-11 | CI 原先只有治理与构建两个 job，单测依赖本地执行 | 未跑单测的提交可能进入分支 | 2026-12-05 新增 `test` job（`npx vitest run`）；E2E 仍本地执行并在质量计划登记理由 | 缓解中 |
 | R-12 | 版本号与 tag 长期停留在 `1.2.0`，落后于实际交付内容 | 交付物版本语义不清、镜像 tag 与源码不匹配 | 2026-12-05 升 `1.3.0`、CHANGELOG 归档、打 annotated tag `v1.3.0` | 关闭（2026-12-05） |
 | R-13 | 历史记录（`docs/records/`、台账）含本地隔离环境测试口令（非生产凭据） | 客户交付若包含内部留痕会暴露测试信息 | 客户交付包按 [交付物清单](./deliverables.md) §5 边界排除 `docs/records/`、`docs/reviews/`、`docs/tasks/`、`docs/archived/`；内部包不外发 | 缓解中 |
+| R-14 | 联调栈在单机 6C/8GiB 上跑 9 个 JVM 会超内存：`system-service` 被 OOM 杀（exit 137）、`office-service` 冷启动达 565s，进而 `permissions` 500 与业务断言失败，易被误判为产品缺陷 | 误判产品有缺陷、反复排查浪费时间 | 联调栈堆收紧至 `-Xmx384m` 并限元空间/直接内存、等价类串行 GC；`wait_port` 窗口 360→720s；JAR 一律用 `dist/` 完整产物；网关 `circuitbreaker` 覆盖放宽慢调用阈值。详见[执行记录 §7.7](../records/2026-12-05-delivery-readiness-remediation.md) | 缓解中 |
+| R-15 | 网关闭合保护（`CircuitBreaker` + `FallbackHandler`）会把下游慢响应当成 503/3007 返回，前端只能看到「服务不可用」，与业务 403/500 难以区分 | 排障时误判为业务接口故障或权限问题 | 网关日志 `网关熔断降级触发 uri=… cause=…` 区分 `CallNotPermittedException`（熔断 OPEN）与 `TimeoutException`（下游真慢）；前端 `showError` 对 403 追加能力运营引导（3007 不追加）；联调 README 增诊断小节 | 缓解中 |
 
 ---
 
