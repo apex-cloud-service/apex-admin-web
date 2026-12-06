@@ -33,7 +33,7 @@
 
 | Job | 内容 | 说明 |
 | --- | --- | --- |
-| `docs-and-rules` | 文档治理自检、断链检查、红线扫描、治理脚本自测、记忆台账校验（按提交范围） | 全部以 `--strict` 运行，命中即失败 |
+| `docs-and-rules` | 文档治理自检、断链检查、红线扫描、治理脚本自测、记忆台账校验（按提交范围） | 全部以 `--strict` 运行，命中即失败；CI 覆盖 `verify-docs` / `check-doc-refs` / `audit-frontend-rules` / `selftest` / `check-memory-sync`，`check-doc-layout` 与 `check-diagram-assets` 由本地/交付前门禁（`apex-preflight.sh` 与验收 A5）承担 |
 | `build` | `npm ci` → `npm run check:registry` → `npm run build` | Node 24（Vitest 5 要求） |
 | `test` | `npm ci` → `npx vitest run` | 单测门禁；E2E 仍为本地执行（并行冷启动 flakiness + Chromium 依赖，未纳入 CI） |
 
@@ -46,9 +46,9 @@
 | 项 | 值 | 证据 |
 | --- | --- | --- |
 | 单元/组件测试 | 71 文件 / 610 用例全绿 | `reports/unit/test-results.json`、`npx vitest run`（2026-12-05 复跑） |
-| E2E | 9 spec / 21 用例（接口层打桩；本批未复跑） | `e2e/`、`reports/e2e/e2e-results.xml` |
+| E2E | 9 spec / 21 用例（接口层打桩；2026-12-05 复跑 21/21） | `e2e/`、`reports/e2e/e2e-results.xml` |
 | 覆盖率（默认 `src` 口径） | 行 81.16% | `reports/coverage/coverage-summary.json` |
-| 覆盖率（全量口径） | 行 20.83% | 同上（全量统计含未测分支） |
+| 覆盖率（全量口径） | 行 20.83% | [测试指南](../reference/testing.md) §覆盖率；[测试报告（2026-12-03）](../archived/project-reports/test-report-2026-12-03.md)（`coverage-summary.json` 为默认口径，不含全量统计） |
 | 构建 | `npm run build` 成功（约 54.3s，2026-12-05 实测） | 本批执行记录 |
 | 治理自检 | 6 个脚本 0 项 + `governance-selftest.sh` 33/0 | `docs/specs/project-governance.md` §9.4；`docs/records/2026-12-05-delivery-readiness-remediation.md` §7 |
 

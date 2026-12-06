@@ -119,7 +119,7 @@ bash scripts/build/package-release.sh --version 1.3.0 --out /tmp/apex-release-ch
 | `governance-selftest.sh` | 通过 33 / 失败 0 |
 | `apex-preflight.sh`（全量） | `OK=20 WARN=1 FAIL=0`（WARN 为工作区未提交改动） |
 | 源码包 | `apex-admin-web-1.3.0.tar.gz` 6.5M，SHA256 `9c138b1939057d53ac34f413facbda3664a33ba9eebfe809b4a17a756db1216b`（基于 HEAD `3038a70` 生成），包内 `.env` 仅 `.env.example` |
-| 镜像 | `localhost/apex-admin-web:v1.3.0` 53.9 MB，镜像 ID `883dac6f003f…f2e1f1`，RepoDigest `sha256:09c866c2…8dd1d4` |
+| 镜像 | `localhost/apex-admin-web:v1.3.0` 53.9 MB，镜像 ID `883dac6f003f…f2e1f1`，registry manifest digest `sha256:df6844e8…d96956`（签名、验签与离线归档均以此为准；早期记录的本地 `RepoDigest sha256:09c866c2…` 为 podman 本地存储摘要，registry 中不可解析、实测 404，经 R5 复核后更正，见 §9） |
 | 容器运行验证 | 显式 `API_PROXY_PASS` 后 `GET /` 200、`X-Content-Type-Options`/`X-Frame-Options` 齐全、`/platform/tenant` 深链回退 200、`/js/*.js` 返回 `max-age=2592000, immutable` |
 | tag | `v1.3.0`（已推送 origin） |
 
@@ -192,11 +192,11 @@ GHCR 推送连续两次因 `write:packages` 未授权失败（设备码 `AEEF-34
 
 结论：镜像的「构建 → 推送本地 registry → 按 digest 签名 → 透明日志 → 严格验签 → 离线归档 + 校验和」链路已完整闭环；仅「推送到正式 GHCR 仓库」因权限缺失未完成，且已有可交付的离线替代物。
 
-## 8. 交接包（待主控补登）
+## 8. 交接包（已按业主直派代登，待主控追认）
 
-- 任务号 / 建议状态：建议新立 `FE-036`（【P1】交付-交付就绪整改与 1.3.0 发布基线），待主控入卡；本记录执行时任务大盘未改动（执行体不写大盘）。
+- 任务号 / 建议状态：`FE-036`（【P1】交付-交付就绪整改与 1.3.0 发布基线）。业主于 2026-12-05 在 ZCode 会话内明确要求补登大盘并核对状态，执行体据此代登（新增 FE-036「待复核」；FE-029/FE-030/FE-034 置「搁置」；FE-035 保持「待复核」）。按治理 0.3.10/0.3.11 属**业主直派例外**，**待主控复核时追认或调整**，复核结论见 §9。
 - 执行基线：`dev` @ `d8e7f7b`；最终提交见本记录关联提交。
-- 写入范围核对：`docs/`、根门面、`scripts/`、`.github/`、`.containerignore`、`.gitignore`、`package.json`、`package-lock.json`；范围外 `src/`、`e2e/` 零改动。
+- 写入范围核对：`docs/`、根门面、`scripts/`、`.github/`、`.containerignore`、`.gitignore`、`package.json`、`package-lock.json`；范围外 `e2e/` 零改动；`src/` 仅 `api/log.ts`、`constants/permissions.ts` 两处导出注释补充（无逻辑变更，见 §7/台账 #161）。
 - 改动清单：见 §2。
 - 验证证据：见 §3/§7。
 - 风险与回滚：见 §4/§5/§6。

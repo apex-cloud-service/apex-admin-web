@@ -447,7 +447,7 @@ git branch test master && git push -u origin test
 
 | 项 | 结果 | 命令 |
 | --- | --- | --- |
-| `docs/` 文件总数 | 254（md 132 / svg 61 / mmd 61） | `find docs -type f \| wc -l` |
+| `docs/` 文件总数 | 255（md 133 / svg 61 / mmd 61） | `find docs -type f \| wc -l` |
 | 图表资产 | 根下 39 对（34 现行 + 5 历史证据）+ `_legacy/` 22 对旧版 | `bash scripts/governance/check-diagram-assets.sh` |
 | 断链 / 私有路径残留 | 0 | `bash scripts/governance/check-doc-refs.sh` |
 | 目录结构 | 14 个一级目录 README 齐全且被总览覆盖 | `bash scripts/governance/check-doc-layout.sh` |

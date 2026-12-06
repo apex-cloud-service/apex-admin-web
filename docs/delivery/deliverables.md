@@ -65,6 +65,7 @@ npm run build               # vue-tsc --noEmit + vite build → dist/
 | 环境变量模板 | `.env.example` | 唯一入库模板；`.env.production`/`.env.development` 为本地生成文件，不入库、不随源码包 |
 | 上线后自检 | `scripts/verify/post-deploy-check.sh` | C1–C13 自动化核验（`npm run verify:deploy`） |
 | 镜像构建脚本 | `scripts/build/build-image.sh` | 参数化 `--tag` / `--api-base-url` / `--no-cache` |
+| 镜像签名脚本 | `scripts/build/sign-image.sh` | 按 digest 签名/验签，默认 Rekor 透明日志，`--no-tlog` 显式降级（tag 后新增，随 HEAD/文档包交付） |
 | 源码打包脚本 | `scripts/build/package-release.sh` | `git archive` 生成源码包 + SHA-256 校验 |
 | 安全扫描 | `scripts/security/security-scan.sh` | `npm audit` + 过期依赖 + 可选 Snyk |
 
@@ -102,7 +103,7 @@ npm run build               # vue-tsc --noEmit + vite build → dist/
 > **交付包边界（2026-12-05）**：
 > - **内部交付包**：`docs/` 全量（含 tasks/records/reviews/archived 内部留痕）+ 根门面 + 源码/镜像。
 > - **客户交付包**：上述「文档包」清单 + `docs/delivery/` 全部；**不包含** `docs/tasks/`、`docs/records/`、`docs/reviews/`、`docs/archived/`（内部任务、执行留痕与历史评审，其中可能含本地测试口令等内部信息）。
-> - 客户包内 `SECURITY.md` 的联系方式须由业主填写后再交付（当前为占位）。
+> - 客户包内 `SECURITY.md` 已启用 GitHub 私有漏洞报告（`/security/advisories/new`），并保留「无法访问 GitHub 时走交付渠道」的备用说明，不再依赖未填写的邮箱占位。
 
 ---
 

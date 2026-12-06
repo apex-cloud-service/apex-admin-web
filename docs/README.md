@@ -22,6 +22,7 @@
 - [变更与配置控制](delivery/change-control.md) — 分支、提交、契约、环境变量、发布与回滚
 - [验收方案](delivery/acceptance-plan.md) — 验收项、准出条件、不可复跑项处理
 - [交付交接清单](delivery/handover-checklist.md) — 交付前/中/后逐项核对与签署
+- [版本发布说明 1.3.0](delivery/release-notes-1.3.0.md) — 范围、变更、验证证据、已知限制、升级与产物校验
 
 ### 本次联调
 
@@ -233,7 +234,7 @@ apex-admin-web/
 
 ---
 
-**最后更新**: 2026-12-04（新增交付文档集 `docs/delivery/` 八件套与根门面文件；图表 39 对、E2E 9 spec / 21 用例、单测 71 文件 / 610 用例口径不变）
+**最后更新**: 2026-12-06（补登 `delivery/release-notes-1.3.0.md` 与 `records/2026-12-05-api-route-audit.md`；同步 R5 复核后的 digest 与状态口径）
 **维护者**: Apex Admin Web Team
 
 ---
@@ -338,6 +339,7 @@ bash scripts/governance/__tests__/governance-selftest.sh          # 治理脚本
 - [2026-12-03 目录归位合规审计](records/2026-12-03-docs-layout-compliance-audit.md) — 受控归位留痕
 - [2026-12-04 交付文档补齐](records/2026-12-04-delivery-docs-backfill.md) — 交付八件套与客户交付文件
 - [2026-12-05 交付就绪整改](records/2026-12-05-delivery-readiness-remediation.md) — 治理登记、事实纠错、门禁与 1.3.0 基线
+- [2026-12-05 API 路由契约审计](records/2026-12-05-api-route-audit.md) — 348 个导出函数 → 路由索引全量比对（185 静态 + 157 动态 + 6 无 HTTP）
 
 **reviews**
 

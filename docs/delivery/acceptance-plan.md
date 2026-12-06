@@ -54,6 +54,8 @@ bash scripts/governance/check-doc-refs.sh --strict
 bash scripts/governance/check-doc-layout.sh --strict
 bash scripts/governance/check-diagram-assets.sh --strict
 bash scripts/governance/audit-frontend-rules.sh --strict
+bash scripts/governance/check-memory-sync.sh --strict --worktree
+bash scripts/governance/__tests__/governance-selftest.sh
 ```
 
 ---

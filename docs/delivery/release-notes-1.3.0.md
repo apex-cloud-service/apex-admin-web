@@ -6,7 +6,7 @@
 > **发布方式**：静态站点（Nginx 托管 `dist/`）或容器镜像 `apex-admin-web:v1.3.0`
 > **维护者**：Apex Admin Web Team
 
-> **tag 位置说明**：`v1.3.0` 指向 `3038a70`（发布基线提交）；其后 `3f398c7`（回填校验和）与 `2c2f75e`（清理残留旧口径）为**发布后文档回填**，不改变 `src/`、`package.json`、CI 与构建产物，故不重新打 tag。
+> **tag 位置说明**：`v1.3.0` 指向 `3038a70`（发布基线提交）。tag 之后共 8 个提交：`3f398c7`（回填校验和）、`2c2f75e`（清理旧口径）、`2e441ae`（澄清 tag 位置）、`9c980c6`（镜像验证与安全联系）、`d89efdc`/`795906c`（联调与离线交付结论）为**发布后文档与门面回填**；`a879ada`/`b4df0b9` 为**交付工具脚本修正**（契约审计、联调脚本）。全部不改变 `src/` 逻辑、`package.json` 版本与构建产物，故不重新打 tag。本文档与交付工具随仓库 HEAD（或文档包）提供，tag 源码包只含发布基线时点文件。
 
 本文档记录 1.3.0 的交付范围、主要变更、验证证据、已知限制与升级说明，作为 [交付物清单](./deliverables.md) 的版本附件。
 
@@ -91,12 +91,14 @@
 
 | 产物 | 路径/标识 | 校验 |
 | --- | --- | --- |
-| 源码包 | `apex-admin-web-1.3.0.tar.gz`（6.5M） | SHA-256 `9c138b1939057d53ac34f413facbda3664a33ba9eebfe809b4a17a756db1216b`（基于 tag `v1.3.0` 生成；重新打包须重新计算） |
-| 镜像 | `apex-admin-web:v1.3.0` | 镜像 ID `883dac6f003f45386cdeb125e73991e5b3a9830bf750b5bc986bd5a259f2e1f1`；本地 RepoDigest `sha256:09c866c24c84cde19d8f967ce5473786a54933336b0adee33f1dfe45798dd1d4` |
-| 镜像签名 | `scripts/build/sign-image.sh`（cosign v3.1.6） | 按 registry manifest digest `sha256:df6844e88c5d4294d8107ee7a1cdf2fbc355306213ee877dedc1fc10e0d96956` 签名；**已写入 Rekor 透明日志**（条目索引 `108e9186e8c5677a05f409e0b7da24deac885dc30443e841b95eb99beb09b47f28523dc06cc909bb`），严格验签通过（公钥 SHA-256 `7d1c13c2…b9b6f`） |
+| 源码包 | `apex-admin-web-1.3.0.tar.gz`（6.5M） | SHA-256 `9c138b1939057d53ac34f413facbda3664a33ba9eebfe809b4a17a756db1216b`（基于 tag `v1.3.0` 生成，只含发布基线时点文件；重新打包须重新计算） |
+| 镜像 | `apex-admin-web:v1.3.0` | 镜像 ID `883dac6f003f45386cdeb125e73991e5b3a9830bf750b5bc986bd5a259f2e1f1`；registry manifest digest `sha256:df6844e88c5d4294d8107ee7a1cdf2fbc355306213ee877dedc1fc10e0d96956`（签名、验签与离线归档共同引用；`podman images --digests` 显示的 `sha256:09c866c2…` 为本地存储摘要，registry 中不可解析、实测 404，**不作为交付引用**） |
+| 镜像签名 | `scripts/build/sign-image.sh`（cosign v3.1.6；随仓库 HEAD/文档包提供，不在 tag 源码包内） | 按 registry manifest digest `sha256:df6844e88c5d4294d8107ee7a1cdf2fbc355306213ee877dedc1fc10e0d96956` 签名；**已写入 Rekor 透明日志**（条目索引 `108e9186e8c5677a05f409e0b7da24deac885dc30443e841b95eb99beb09b47f28523dc06cc909bb`），严格验签通过（公钥 SHA-256 `7d1c13c2…b9b6f`） |
 | 离线镜像归档 | `podman save --format oci-archive` | `apex-admin-web-1.3.0-oci.tar`（22M）；SHA-256 `dd7e6a0d69dbdcac53eb9820bdc381d3c610aba82926f0f3ae1d61c65e7c4a1e`；归档 `index.json` 中 manifest digest 与上面**签名对象一致**（`sha256:df6844e8…d96956`），可离线导入后直接验签 |
 | 版本标签 | Git annotated tag `v1.3.0` | `git tag -l 'v1.3.0'` |
 | 文档包 | 见 [交付物清单](./deliverables.md) §5（内部包/客户包边界） | 文档治理脚本 0 项 |
+
+> **源码包与交付工具边界**：源码包按 tag `v1.3.0` 生成，只含发布基线时点的源码与文档；tag 后新增的本文档、`scripts/build/sign-image.sh`、契约审计与联调脚本修正随仓库 HEAD（或文档包）提供，不重复打入源码包。验签脚本与公钥随文档包交付即可，不影响 tag 源码包的可构建性。
 
 ---
 
