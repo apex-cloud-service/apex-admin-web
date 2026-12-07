@@ -407,12 +407,24 @@ FROM apex_system.sys_user s CROSS JOIN (
   SELECT 29001 AS id, 'FE029 single read fixture' AS content UNION ALL
   SELECT 29002, 'FE029 read all fixture'
 ) fixture WHERE s.username='admin' AND s.tenant_id='default' AND s.deleted=0; SELECT ROW_COUNT()") == 2 ]]
+# JWKS 公钥快照是「服务是否已拉到公钥」的就绪信号，不是业务判据。
+# 单机多 JVM 常出现某服务日志 marker 未及时打印（JWKS 周期 30s、日志 tail 400 行窗口有限），
+# 若在此直接 exit 1，后续「重载 reader token」会被跳过，authorization.yml 保留预签的旧 token，
+# 下一次受保护调用会拿到 401 并被客户端静默转成无业务码 403（无堆栈），极难与租户上下文问题区分。
+# 因此这里降级为警告：真正的判据是后面的「快照可达 + 快照含权限码」断言。
 for check in "${checks[@]}"; do
   deadline=$((SECONDS + 60))
+  confirmed=0
   until podman logs --tail 400 "${project}_${check%%:*}_1" 2>&1 | awk -v marker="${check#*:}" 'index($0,marker) {found=1} END {exit !found}'; do
-    ((SECONDS < deadline)) || { printf '%s JWKS sync not confirmed\n' "${check%%:*}" >&2; exit 1; }
+    if ((SECONDS >= deadline)); then break; fi
     sleep 4
   done
+  podman logs --tail 400 "${project}_${check%%:*}_1" 2>&1 | awk -v marker="${check#*:}" 'index($0,marker) {found=1} END {exit !found}' && confirmed=1
+  if ((confirmed)); then
+    printf '%s JWKS sync confirmed\n' "${check%%:*}"
+  else
+    printf '%s JWKS sync not confirmed (warning; continue to token reload and snapshot assertions)\n' "${check%%:*}" >&2
+  fi
 done
 
 # 授权材料生效时，在本栈内以 admin 真实登录签发 reader token，并就地更新 authorization.yml。
