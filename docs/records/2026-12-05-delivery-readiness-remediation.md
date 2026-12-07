@@ -248,33 +248,48 @@ pipefail 修复后重载分支已正常执行、`authorization snapshot contains
 | 5 | 重启未真正生效 | **成立** | `podman stop/start` 拼容器名漏 `_1` 后缀 → `no such container` → 被 `|| true` 吞掉，服务从未重启 |
 | 6 | 给两端加诊断日志 | **命中** | 出站 `authHeaderPresent=true length=680`（token 已带）；auth 侧 `error=BusinessException detail=401:Token无效` |
 
-**最终定论（真实根因）**
+**最终定论（2026-12-07 经独立 R5 复核更正）**
 
-`TokenServiceImpl.verifiedToken()` 中：
+> **更正声明**：本节先前把根因定为「`TokenServiceImpl` 的 `contextWrite` 位于查询链末端导致租户为空」。独立 R5 用修复前后**真实生产类**做 A/B 对照后否证了该结论，此处按复核结果重写。
 
-```java
-tokenRepository.findByJti(jti)                        // ← 需要租户上下文
-    ...
-    .contextWrite(TenantContext.withTenant(tenantId)) // ← 写在链末端
+R5 的关键证据：把 `28e10fbc`（修复前）与 `37016d3b`（修复后）的真实 `TokenServiceImpl` 源码分别编译并驱动 `validateToken()`，两版在 `findByJti` 处**都能读到租户**：
+
+```
+########## PRE-FIX (28e10fbc) ##########
+  findByJti saw tenant = tenant-alpha
+  outcome            = OK userId=42
+########## POST-FIX (37016d3b) ##########
+  findByJti saw tenant = tenant-alpha
+  outcome            = OK userId=42
 ```
 
-Reactor 的 `contextWrite` **只对下游生效**，因此 `findByJti` 订阅时上下文仍为空；它内部走 `JdbcTenantScope.call(null, …)`，该工具遇空租户直接 `Mono.error(BusinessException(FORBIDDEN))`。异常再被 `AuthCenterConfig` 的 `.onErrorMap(error -> BadCredentialsException("Unauthorized"))` 统一吞成 401 —— 一个**有效 token 被判无效**，与权限码、超时、网关闭合都无关。
+原因：Reactor 的 `contextWrite` 让上下文对**上游**操作符可见，而 `findByJti` 正是 `contextWrite` 的上游——原代码本来就能读到租户。我此前把方向说反了；且那版修复里的 `Mono.deferContextual(inner -> …)` 的 `inner` **从未被使用**，属纯冗余。
 
-**修复**
+**决定性实验**：把 `TokenServiceImpl` 回退至 `28e10fbc` 并重建 `apex-auth-service`，前端联调**仍然通过**：
 
-```java
-Mono.deferContextual(inner -> tokenRepository.findByJti(jti) /* … */ .transformDeferred(TenantContext::withTenant))
-    .contextWrite(TenantContext.withTenant(tenantId));
+```
+GET /integration/v1/connectors (code 0): HTTP 200
+Connector list: passed
+EXIT=0
 ```
 
-让查询链整体处在已写入租户的上下文内。
+（日志 `apex-admin-web/.runtime/logs/revert-test.log`）——证明后端该改动**不是** 403 的必要项。
 
-**配套的两处联调前置（本仓）**
+**真实归因（本仓三处联调前置）**
 
-1. `podman-verify.yml` 补 `AUTH_CENTER_AUTHORIZATION_READER_USER_ID: "1001"`（该配置默认空串，授权端点恒 401）。
-2. `podman-verify.sh` 的重启命令补容器名 `_1` 后缀、去掉 `|| true` 静默容错、新增 `StartedAt` 前后比对，确保「重启」真实发生。
+| 提交 | 内容 | 作用 |
+| --- | --- | --- |
+| `5d232f6` | JWKS 检查由「失败即退出」降级为警告 | 避免旧 reader token 残留 |
+| `25ee66b` | `podman-verify.yml` 补 `AUTH_CENTER_AUTHORIZATION_READER_USER_ID: "1001"` | 该配置默认空串 → 授权端点恒 401 |
+| `46960c4` | `podman-verify.sh` 重启命令补容器名 `_1` 后缀、去静默容错、加 `StartedAt` 比对 | 此前 `stop/start` 全 `no such container`，服务从未重启，一直用预签失效 token |
 
-**验收证据（2026-12-07）**
+其中 **`46960c4` 是最终闭环点**（与 R5 的时间线判断一致：后端 `37016d3b` 在 11:31，晚于本仓三处修复）。
+
+**另更正一处错误码混淆**：`JdbcTenantScope` 抛的是 `FORBIDDEN(403)`，不可能被记成 `401:Token无效`（后者只来自 `TokenServiceImpl:219` 的验签失败）。这说明先前台账把两类不同异常混为一谈。
+
+**后端本批的实际价值（降级认定）**：可观测性加固——`AuthCenterConfig` 按 403/401 分流日志、`IntegrationPermissionClient` 的拒绝原因日志与出站诊断开关（默认关闭）。`TokenServiceImpl` 的冗余改动已回退。详见后端 [R5 复核记录](https://github.com/apex-cloud-service/apex-scaffold/blob/dev/docs/reviews/2026-12-07-be092-r5-review.md)。
+
+**验收证据（2026-12-07，最终闭环轮）**
 
 ```
 [authorization] restarted protected services to reload authorization config
@@ -285,30 +300,7 @@ Connector list: passed
 EXIT=0
 ```
 
-**独立复核**（保留栈直连）：connectors 返回 `{"code":0,…,"total":0}`；集成服务「授权快照查询失败」0 条；auth 侧「bearer 认证失败」0 条。
-
-**关于先前「租户上下文未装配」的记录**：该异常真实存在，但来源是 `DeviceCommandTimeoutScanner` 等**定时任务**（无请求上下文），每 30 秒刷一次，与请求失败无关。此前的定位把这条噪声当成了请求失败的证据。
-
-**6. 过程中修正的操作性错误**
-
-业主 2026-12-06 授权修改 `apex-scaffold` 后登记 BE-092 并做了两版修复，**都没有解决端到端 403**，如实记录：
-
-| 版本 | 做法 | 单测 | 端到端 `--integration-reads` |
-| --- | --- | --- | --- |
-| 第 1 版 | `execute()` 末尾 `.transform(publisher -> withTenant(user, publisher))`，`TenantContext.withTenant(Mono).contextWrite(...)` 包整链 | 6/6 通过（新增用例用 `Mono.delay` 模拟异步授权续段） | **仍 403**（`code none`） |
-| 第 2 版 | 把 `withTenant` 移入 `authorize().then(Mono.defer(...))` 内部，紧贴 Handler 订阅 | 仍 6/6 通过 | **仍 403**（`code none`） |
-
-**保留栈直连 8094 复现**后抓到精确堆栈，定位到下一层根因：
-
-- 异常链为 `PageHelper → MybatisPlusInterceptor → TenantLineInnerInterceptor → DefaultTenantLineHandler.getTenantId`；
-- 该 JDBC 调用发生在 `BaseRepositoryImpl` 的 `Mono.fromCallable(...).subscribeOn(BlockingIoSchedulers.jdbc())` **独立线程**上；
-- `TenantContext` 的跨线程传播依赖 `Schedulers.onScheduleHook`，它在**调度瞬间**读取并捕获 ThreadLocal；授权链在 Netty 线程完成后，续段不携带租户，jdbc 调度捕获到 `null` → 抛「租户上下文未装配」。
-
-**教训**：单测用 `Mono.delay` 无法覆盖 `subscribeOn(自定义 Scheduler)` 的调度路径，属**假阳性**；此前的「单测绿」不能作为修复有效的证据。
-
-**下一步（后端）**：把租户装配下移到 JDBC 调用边界（`BaseRepositoryImpl` 统一 `TenantContext.callWithTenant(...)`，或为 jdbc 调度器补传播装饰），并处理 `DeviceCommandTimeoutScanner` 等定时任务的同类无租户噪声。该改动涉及**共享持久层、影响全部服务**，按后端 `AGENTS.md` 0.6.2 须先在 `docs/specs/` 出方案，不能以修切面代替。
-
-**状态**：BE-092 保持「待复核」，**不宣称修复完成**；本仓 R-16 同步为「后端两版修复未通过，待下一层方案」。
+**关于先前「租户上下文未装配」的记录**：该异常真实存在，但来源是 `DeviceCommandTimeoutScanner` 等**定时任务**（无请求上下文），每 30 秒刷一次，与请求失败无关。此前两度把这条噪声当成请求失败的证据。
 
 **6. 过程中修正的操作性错误**
 
