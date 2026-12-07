@@ -82,6 +82,14 @@ services:
       <<: *env
       DB_NAME: apex_auth
       AUTH_CENTER_LOGIN_TENANT: default
+      # 授权快照端点（GET /auth/v1/authorization/users/{id}）要求调用者身份
+      # **精确等于** auth-center.authorization-reader-user-id，而该配置默认是空串
+      # （application.yml: ${AUTH_CENTER_AUTHORIZATION_READER_USER_ID:}）。
+      # 空串永不等于任何 reader 账号 id，因此端点恒返回 401；
+      # 前端集成服务再经 onErrorMap 静默转成无业务码 403，表现为 connectors 恒不可用。
+      # 这里显式指向隔离栈内的 admin（auth_user.id=1001），与 prepare-authorization.sh
+      # 用 admin 签发 reader token、写入 authorization.yml 的 authorization-reader-user-id 保持一致。
+      AUTH_CENTER_AUTHORIZATION_READER_USER_ID: "1001"
       SPRING_APPLICATION_JSON: '{"auth-center":{"login-tenant":"default","login":{"default-tenant":"default"}}}'
       SPRING_DATASOURCE_URL: &auth jdbc:mysql://mysql:3306/apex_auth?allowPublicKeyRetrieval=true&useSSL=false
       SPRING_R2DBC_URL: r2dbc:mysql://mysql:3306/apex_auth?sslMode=DISABLED&allowPublicKeyRetrieval=true
