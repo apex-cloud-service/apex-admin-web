@@ -233,7 +233,63 @@ pipefail 修复后重载分支已正常执行、`authorization snapshot contains
 - **归属**：缺陷在 `apex-scaffold` 的 `IntegrationSecurityAspect` 与 `TenantContext` 桥接（切面需在既定 Reactor Context 内执行，或显式透传租户）。按 `AGENTS.md` §0.5 红线「不得擅自修改后端契约」与仓库边界，**本仓不修改后端源码**，此项作为后端缺陷交接。
 - 本仓可做且已做的：修正归因、把「快照可达 + 权限齐全但仍 403 且日志出现『租户上下文未装配』」写入联调 README 排查顺序，避免后续重复在超时/权限方向上排查。
 
-**5.1 后端 BE-092：两版修复均未端到端通过（403 仍未闭环）**
+**5.1 后端 BE-092：403 已定位真因并闭环（2026-12-07 更新）**
+
+> 本节保留排查过程，结论以本小节末的「最终定论」为准；先前「租户上下文未装配」的定位**与实际链路不符**。
+
+**排查路径（每一步都在缩小范围）**
+
+| 轮次 | 假设 | 结论 | 证据 |
+| --- | --- | --- | --- |
+| 1 | 切面重订阅丢租户（`transform` 包整链 / `authorize` 后紧贴 Handler） | 单测 6/6 绿但端到端仍 403 | 两版补丁均未改变 403 |
+| 2 | 权限客户端 3s 超时 | **否证** | 容器内实测快照 2.0s 返回 |
+| 3 | reader token 过期 | 部分成立 | 某轮 `exp` 确实早于当前，但补有效 token 后仍 403 |
+| 4 | `AUTH_CENTER_AUTHORIZATION_READER_USER_ID` 未设 | 补齐后仍 403 | 但这是**必要前置**，已保留修复 |
+| 5 | 重启未真正生效 | **成立** | `podman stop/start` 拼容器名漏 `_1` 后缀 → `no such container` → 被 `|| true` 吞掉，服务从未重启 |
+| 6 | 给两端加诊断日志 | **命中** | 出站 `authHeaderPresent=true length=680`（token 已带）；auth 侧 `error=BusinessException detail=401:Token无效` |
+
+**最终定论（真实根因）**
+
+`TokenServiceImpl.verifiedToken()` 中：
+
+```java
+tokenRepository.findByJti(jti)                        // ← 需要租户上下文
+    ...
+    .contextWrite(TenantContext.withTenant(tenantId)) // ← 写在链末端
+```
+
+Reactor 的 `contextWrite` **只对下游生效**，因此 `findByJti` 订阅时上下文仍为空；它内部走 `JdbcTenantScope.call(null, …)`，该工具遇空租户直接 `Mono.error(BusinessException(FORBIDDEN))`。异常再被 `AuthCenterConfig` 的 `.onErrorMap(error -> BadCredentialsException("Unauthorized"))` 统一吞成 401 —— 一个**有效 token 被判无效**，与权限码、超时、网关闭合都无关。
+
+**修复**
+
+```java
+Mono.deferContextual(inner -> tokenRepository.findByJti(jti) /* … */ .transformDeferred(TenantContext::withTenant))
+    .contextWrite(TenantContext.withTenant(tenantId));
+```
+
+让查询链整体处在已写入租户的上下文内。
+
+**配套的两处联调前置（本仓）**
+
+1. `podman-verify.yml` 补 `AUTH_CENTER_AUTHORIZATION_READER_USER_ID: "1001"`（该配置默认空串，授权端点恒 401）。
+2. `podman-verify.sh` 的重启命令补容器名 `_1` 后缀、去掉 `|| true` 静默容错、新增 `StartedAt` 前后比对，确保「重启」真实发生。
+
+**验收证据（2026-12-07）**
+
+```
+[authorization] restarted protected services to reload authorization config
+[authorization] authorization snapshot contains integration:connector:read
+GET /integration/v1/connectors (code 0): HTTP 200
+Connector list: passed
+[connector] Browser login, identity, roles, permissions and menu rendering passed
+EXIT=0
+```
+
+**独立复核**（保留栈直连）：connectors 返回 `{"code":0,…,"total":0}`；集成服务「授权快照查询失败」0 条；auth 侧「bearer 认证失败」0 条。
+
+**关于先前「租户上下文未装配」的记录**：该异常真实存在，但来源是 `DeviceCommandTimeoutScanner` 等**定时任务**（无请求上下文），每 30 秒刷一次，与请求失败无关。此前的定位把这条噪声当成了请求失败的证据。
+
+**6. 过程中修正的操作性错误**
 
 业主 2026-12-06 授权修改 `apex-scaffold` 后登记 BE-092 并做了两版修复，**都没有解决端到端 403**，如实记录：
 

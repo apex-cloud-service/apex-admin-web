@@ -473,9 +473,30 @@ PY
   # 受保护接口返回纯 403（不是 3007）。改为把输出先落到变量再判断，规避 SIGPIPE。
   ps_names=$(podman ps --format '{{.Names}}' 2>/dev/null || true)
   if [[ $'\n'"$ps_names"$'\n' == *$'\n'"${project}_apex-integration-service_1"$'\n'* ]]; then
+    # 容器名带 podman-compose 的序号后缀 `_1`（与 exec_in 的 "${project}_${1}_1" 一致）。
+    # 此前只拼了 "${project}_${service}"，少了 `_1`，于是 podman stop/start 全部报
+    # "no such container"，又被 `|| true` 吞掉——服务实际从未重启，继续用预签的旧 token；
+    # 该 token 的签名密钥已随栈重建失效，auth 侧表现为「Token无效」401，
+    # 集成服务再经 onErrorMap 转成无业务码 403。修复后同时校验 StartedAt 确实变化。
     protected_services=(apex-office-service apex-workflow-service apex-file-service apex-integration-service apex-knowledge-service)
-    podman stop -t 0 "${protected_services[@]/#/${project}_}" >/dev/null 2>&1 || true
-    podman start "${protected_services[@]/#/${project}_}" >/dev/null 2>&1 || true
+    protected_ids=()
+    for svc in "${protected_services[@]}"; do
+      protected_ids+=("${project}_${svc}_1")
+    done
+    started_before=$(podman inspect --format '{{.State.StartedAt}}' "${protected_ids[0]}" 2>/dev/null || true)
+    podman stop -t 0 "${protected_ids[@]}" >/dev/null || {
+      printf 'failed to stop protected services to reload authorization config\n' >&2
+      exit 1
+    }
+    podman start "${protected_ids[@]}" >/dev/null || {
+      printf 'failed to start protected services after authorization reload\n' >&2
+      exit 1
+    }
+    started_after=$(podman inspect --format '{{.State.StartedAt}}' "${protected_ids[0]}" 2>/dev/null || true)
+    [[ -n $started_after && $started_before != "$started_after" ]] || {
+      printf 'protected services did not restart (StartedAt unchanged); reader token would stay stale\n' >&2
+      exit 1
+    }
     say_reader_token "restarted protected services to reload authorization config"
 # 重启窗口内网关到下游的连接可能已失败计数（熔断/连接池），立即请求会拿到 503。
     # 等每个服务端口重新监听后，再经网关探一条无鉴权路由，直到返回 HTTP 200 与 code=0。
