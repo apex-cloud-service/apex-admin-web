@@ -21,8 +21,10 @@ bash scripts/governance/verify-docs.sh --strict   # 有问题 exit 1（可接 CI
 | 5 | 文档规模快照 | 输出 `docs` 文件数与 md/svg/mmd 数量 |
 | 6 | 迁入索引可达 | `docs/reference/ai-knowledge/README.md`、`docs/archived/ai-sessions/zcode-plans/README.md` 存在 |
 | 8 | 活文档断链 | 调 `check-doc-refs.sh`；私有路径残留与相对链接断链必须为 0 |
-| 9 | 图表资产配对 | 调 `check-diagram-assets.sh`；`.mmd` 必须有同名 `.svg`（根下 39 对） |
+| 9 | 图表资产配对 | 调 `check-diagram-assets.sh`；`.mmd` 必须有同名 `.svg`（根下 48 对） |
 | 10 | 目录结构 | 调 `check-doc-layout.sh`；一级目录 README、总览覆盖、根目录散落、reports 分层、scripts 子目录 README、同层文档登记 |
+
+> 架构基线（`check-arch-baseline.sh`：读 `config/architecture-baseline.json` 校验六上下文四层落位、interfaces 位置、`interfaces-enabled` 开关有效性、迁移脚本数、ArchUnit 守卫文件）**不在 verify-docs 内**，由 `.github/workflows/ci.yml` 的 `arch-baseline` job 单独执行。其后端部分依赖同级目录 `../apex-scaffold`，该路径不存在时输出 `[SKIP]` 并仍 exit 0，保证前端仓独立 CI 可运行。
 
 ## 2. audit-frontend-rules.sh — 前端红线扫描
 
@@ -139,6 +141,20 @@ bash scripts/governance/check-doc-layout.sh --strict   # CI
 | 接入 | `.github/workflows/ci.yml` 的 `docs-and-rules` job |
 | 约定 | 自测只读运行，不修改仓库文件；新增检查项时补对应正反样例 |
 
-## 10. 变更口径
+## 10. `check-arch-baseline.sh`（架构基线校验，2026-12-14 新增）
+
+| 项 | 说明 |
+| --- | --- |
+| 目的 | 把「当前认定为正确的架构形态」声明为数据（`config/architecture-baseline.json`），使形态变化成为一次**显式配置改动**，而非隐式漂移 |
+| 判据 | ① 基线文件存在且为合法 JSON；② schema 渲染器文件 / 消费者页面 / 样例齐全；③ 页面总数与 `el-table-column` 计数漂移告警；④ 六上下文组件模块与 `layersPresent` 四层目录；⑤ `interfacesPlacement` 与目录实际位置一致（`find -maxdepth 2`，同时覆盖包根与子域）；⑥ `effective=false` 的 `interfaces-enabled` 开关确实未被实现；⑦ ArchUnit 守卫文件齐全 |
+| 用法 | `bash scripts/governance/check-arch-baseline.sh`（警告）/ `--strict`（CI，有缺口 exit 1） |
+| 后端依赖 | 读 `backend.repoPath`（默认 `../apex-scaffold`）。**路径不存在时第 3–5 项整体 SKIP 并仍 exit 0**，SKIP 会打印原因，不会被误读为「后端校验通过」 |
+| 自测 | `bash scripts/governance/__tests__/arch-baseline-selftest.sh`（临时目录合成仓库，10 项正反用例） |
+| 断链检查器自测 | `bash scripts/governance/__tests__/doc-refs-selftest.sh`（7 项；含「未跟踪文件断链」专项回归——`check-doc-refs.py` 早期只扫已跟踪文件，会漏报新增文档的断链） |
+| API 生成器自测 | `bash scripts/governance/__tests__/gen-api-selftest.sh`（8 项；含「嵌套泛型漏检」「驼峰子串误匹配」两个真 bug 的回归——见 `scripts/build/gen-api-from-routes.mjs` 头注） |
+| 接入 | `.github/workflows/ci.yml` 的 `arch-baseline` job |
+| 变更约束 | 改基线 = 改架构预期，必须先走 `docs/specs/` 方案评审；**不允许为通过校验而放宽** |
+
+## 11. 变更口径
 
 治理脚本的行为（新增/修改检查项、退出码、输出格式）属受控变更：必须同步本 README、`docs/specs/project-governance.md` §8 与 `.github/workflows/ci.yml`，并在 `docs/records/` 留痕。

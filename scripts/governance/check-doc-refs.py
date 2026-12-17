@@ -26,11 +26,28 @@ MISSING_MARK = "原文未入库"
 
 
 def git_md_files(root: Path):
-    out = subprocess.run(
-        ["git", "-c", "core.quotepath=false", "ls-files", "*.md"],
+    """返回待检查的 Markdown 文件清单。
+
+    必须同时包含**已跟踪**与**未跟踪（未忽略）**文件：
+    早期实现只取 `git ls-files`，导致本轮新增文档（尚未 `git add`）完全不在
+    扫描范围内——specs 里 `plans/xxx.md` 这类漏写 `../` 的真实断链因此被漏报。
+    该缺陷在 2026-12-14 的评审文档落地过程中被人工发现。
+
+    仍排除被 `.gitignore` 忽略的文件（如工具私有目录）。
+
+    Returns:
+        相对仓库根的文件路径列表（去重、排序）。
+    """
+    quoted = ["-c", "core.quotepath=false"]
+    tracked = subprocess.run(
+        ["git", *quoted, "ls-files", "*.md"],
         cwd=root, capture_output=True, text=True,
-    ).stdout
-    return [f for f in out.splitlines() if f]
+    ).stdout.splitlines()
+    untracked = subprocess.run(
+        ["git", *quoted, "ls-files", "--others", "--exclude-standard", "*.md"],
+        cwd=root, capture_output=True, text=True,
+    ).stdout.splitlines()
+    return sorted({f for f in (tracked + untracked) if f})
 
 
 def load_allowlist(root: Path):

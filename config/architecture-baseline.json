@@ -1,0 +1,385 @@
+{
+  "$comment": "中台/DDD 架构治理基线（单一事实源）。校验脚本 scripts/governance/check-arch-baseline.sh；评审正文 docs/specs/2026-12-14-middle-platform-ddd-template-review.md。",
+  "schemaVersion": 1,
+  "baselineDate": "2026-12-14",
+  "owner": "ZCode（业主 2026-12-14 直派）",
+  "scope": "本文件声明「当前认定为正确的形态」。形态变化 = 一次显式配置改动，必须走 docs/specs 方案评审后再改本文件，不允许为通过校验而放宽。",
+  "backend": {
+    "$comment": "后端仓路径默认为同级目录 apex-scaffold。路径不存在时脚本输出 SKIP 而非失败，保证前端仓独立 CI 可运行。",
+    "repoPath": "../apex-scaffold",
+    "layers": [
+      "domain",
+      "application",
+      "infrastructure",
+      "interfaces"
+    ],
+    "contexts": [
+      {
+        "id": "system",
+        "componentModule": "apex-components-parent/apex-system",
+        "packagePrefix": "com/apex/scaffold",
+        "layersPresent": [
+          "domain",
+          "application",
+          "infrastructure",
+          "interfaces"
+        ],
+        "interfacesPlacement": "component",
+        "$interfacesPlacement": "component = 协议层在业务库内；service = 协议层在运行模块内",
+        "runModules": [
+          "apex-system-service"
+        ],
+        "defaultPort": 8082,
+        "database": "apex_system",
+        "migrationScripts": 92,
+        "migrationPath": "apex-components-parent/apex-system/src/main/resources/db/migration/mysql"
+      },
+      {
+        "id": "auth",
+        "componentModule": "apex-components-parent/apex-auth",
+        "packagePrefix": "com/apex/scaffold/auth",
+        "layersPresent": [
+          "domain",
+          "application",
+          "infrastructure"
+        ],
+        "interfacesPlacement": "component",
+        "runModules": [
+          "apex-auth-service"
+        ],
+        "defaultPort": 8081,
+        "database": "apex_auth",
+        "migrationScripts": 23,
+        "migrationPath": "apex-services-bom/apex-auth-service/src/main/resources/db/migration/mysql"
+      },
+      {
+        "id": "workflow",
+        "componentModule": "apex-components-parent/apex-workflow",
+        "packagePrefix": "com/apex/scaffold/workflow",
+        "layersPresent": [
+          "domain",
+          "application",
+          "infrastructure"
+        ],
+        "interfacesPlacement": "component",
+        "runModules": [
+          "apex-workflow-service"
+        ],
+        "defaultPort": 8093,
+        "database": "apex_workflow",
+        "migrationScripts": 6,
+        "migrationPath": "apex-services-bom/apex-workflow-service/src/main/resources/db/migration/mysql"
+      },
+      {
+        "id": "file",
+        "componentModule": "apex-components-parent/apex-file",
+        "packagePrefix": "com/apex/scaffold/file",
+        "layersPresent": [
+          "domain",
+          "application",
+          "infrastructure"
+        ],
+        "interfacesPlacement": "component",
+        "runModules": [
+          "apex-file-service"
+        ],
+        "defaultPort": 8085,
+        "database": "apex_file",
+        "migrationScripts": 7,
+        "migrationPath": "apex-services-bom/apex-file-service/src/main/resources/db/migration/mysql"
+      },
+      {
+        "id": "office",
+        "componentModule": "apex-components-parent/apex-office",
+        "packagePrefix": "com/apex/scaffold/office",
+        "layersPresent": [
+          "domain",
+          "application",
+          "infrastructure"
+        ],
+        "interfacesPlacement": "component",
+        "runModules": [
+          "apex-office-service"
+        ],
+        "defaultPort": 8084,
+        "database": "apex_office",
+        "migrationScripts": 12,
+        "migrationPath": "apex-services-bom/apex-office-service/src/main/resources/db/migration/mysql"
+      },
+      {
+        "id": "integration",
+        "componentModule": "apex-components-parent/apex-integration",
+        "packagePrefix": "com/apex/scaffold/integration",
+        "layersPresent": [
+          "domain",
+          "application",
+          "infrastructure",
+          "interfaces"
+        ],
+        "interfacesPlacement": "component",
+        "subdomains": [
+          "connector",
+          "device"
+        ],
+        "runModules": [
+          "apex-integration-service"
+        ],
+        "defaultPort": 8094,
+        "database": "apex_integration",
+        "migrationScripts": 4,
+        "migrationPath": "apex-components-parent/apex-integration/src/main/resources/db/migration/mysql"
+      }
+    ],
+    "nonContextRunModules": [
+      {
+        "id": "apex-gateway",
+        "defaultPort": 8080,
+        "database": "apex_gateway",
+        "purpose": "薄适配层：路由/验签/限流/灰度/访问日志，无业务聚合"
+      },
+      {
+        "id": "apex-aggregation-service",
+        "defaultPort": 8098,
+        "database": null,
+        "purpose": "只读查询聚合侧车：/api/v2/todo，无数据库"
+      },
+      {
+        "id": "apex-job-service",
+        "defaultPort": 8095,
+        "database": null,
+        "purpose": "任务代理，无独立库"
+      },
+      {
+        "id": "apex-masking-service",
+        "defaultPort": 8096,
+        "database": null,
+        "purpose": "数据脱敏，无独立库"
+      },
+      {
+        "id": "apex-knowledge-service",
+        "defaultPort": 8100,
+        "database": "apex_knowledge",
+        "purpose": "可选上下文：知识库"
+      }
+    ],
+    "$nonContextRunModules": "这些运行模块不属于 system/auth/workflow/file/office/integration 六上下文，单独登记避免被上下文校验误判",
+    "interfacesEnabledSwitches": [
+      {
+        "module": "apex-auth",
+        "switch": "apex.component.auth.interfaces-enabled",
+        "configClass": "apex-components-parent/apex-auth/src/main/java/com/apex/scaffold/auth/autoconfigure/AuthComponentAutoConfiguration.java",
+        "effective": true,
+        "$effective": "true = 开关已真实接线：interfaces 配置类 @ComponentScan(\"com.apex.scaffold.auth.interfaces\") 且受 interfaces-enabled 条件控制（2026-12-16 死开关真实化）"
+      },
+      {
+        "module": "apex-workflow",
+        "switch": "apex.component.workflow.interfaces-enabled",
+        "configClass": "apex-components-parent/apex-workflow/src/main/java/com/apex/scaffold/workflow/autoconfigure/WorkflowComponentAutoConfiguration.java",
+        "effective": true
+      },
+      {
+        "module": "apex-file",
+        "switch": "apex.component.file.interfaces-enabled",
+        "configClass": "apex-components-parent/apex-file/src/main/java/com/apex/scaffold/file/autoconfigure/FileComponentAutoConfiguration.java",
+        "effective": true
+      },
+      {
+        "module": "apex-office",
+        "switch": "apex.component.office.interfaces-enabled",
+        "configClass": "apex-components-parent/apex-office/src/main/java/com/apex/scaffold/office/autoconfigure/OfficeComponentAutoConfiguration.java",
+        "effective": true
+      }
+    ],
+    "$interfacesEnabledSwitches": "interfaces-enabled 子开关已真实化（2026-12-16）：四个业务库的 interfaces 配置类 @ComponentScan 各自 interfaces 包并受开关条件控制；四个运行模块 scanBasePackages 不再包含业务库根包（改由组件自动配置装配），因此开关 false 时协议层 Router 确实不装配（各服务有 *InterfacesSwitchContextTest 验证）。effective=false 仍表示死配置，check-arch-baseline.sh 会拦截。",
+    "archUnitGuards": [
+      "apex-components-parent/apex-system/src/test/java/com/apex/scaffold/arch/LayeringArchTest.java",
+      "apex-components-parent/apex-system/src/test/java/com/apex/scaffold/arch/ContextBoundaryArchTest.java",
+      "apex-components-parent/apex-system/src/test/java/com/apex/scaffold/arch/NoAutowiredArchTest.java",
+      "apex-shared-parent/apex-infrastructure-persistence/src/test/java/com/apex/scaffold/arch/TenantIsolationArchTest.java",
+      "apex-shared-parent/apex-infrastructure-persistence/src/test/java/com/apex/scaffold/arch/TimeFieldArchTest.java",
+      "apex-services-bom/apex-gateway/src/test/java/com/apex/scaffold/gateway/GatewayArchTest.java",
+      "apex-business-parent/apex-knowledge/src/test/java/com/apex/scaffold/knowledge/arch/KnowledgeLayeringArchTest.java"
+    ]
+  },
+  "frontend": {
+    "$comment": "前端模板化进度基线。schemaConsumers = 生产页面中实际使用 ProPage 的数量；新增时须同步本文件。",
+    "pagesTotal": 65,
+    "pagesLines": 24985,
+    "schemaRenderer": {
+      "files": [
+        "src/components/pro/ProPage.vue",
+        "src/components/pro/ProTable.vue",
+        "src/components/pro/ProForm.vue",
+        "src/components/pro/ProSearch.vue",
+        "src/components/pro/schema.ts"
+      ],
+      "consumers": [
+        "src/views/system/config/index.vue",
+        "src/views/system/job/query.vue",
+        "src/views/knowledge/space/index.vue",
+        "src/views/monitor/loginlog/index.vue",
+        "src/views/monitor/audit/index.vue",
+        "src/views/monitor/api-call-log/index.vue",
+        "src/views/monitor/online/index.vue",
+        "src/views/iot/device-rule.vue",
+        "src/views/data/document/index.vue"
+      ],
+      "consumerCount": 9,
+      "samples": [
+        "src/components/pro/samples/tenant-lifecycle.schema.ts",
+        "src/components/pro/samples/login-log.schema.ts"
+      ],
+      "$samples": "样例 A=可写页 + 生命周期状态机行操作（对应 views/system/tenant）；样例 B=只读页 + page/size 分页换算（对应 views/monitor/loginlog）。两者互补界定 schema 表达边界。原计划的「字典项」样例改用登录日志：字典数据接口返回裸数组不分页，无法演示 mapPageParams。"
+    },
+    "boilerplate": {
+      "elTableColumn": 530,
+      "elDialog": 72,
+      "inlineFormRules": 42,
+      "elMessageBoxConfirm": 51,
+      "$comment": "system/job/query 迁移后实测（原始基线 586/74/44/53）。该页是只读页，故仅 el-table-column 下降（538→530），FormRules/confirm 不动符合预期。"
+    },
+    "types": {
+      "indexLines": 377,
+      "indexInterfaces": 23,
+      "domainFiles": [
+        "common.ts",
+        "monitor.ts",
+        "file.ts",
+        "message.ts",
+        "office-org.ts",
+        "database.ts",
+        "masking.ts",
+        "tenant.ts",
+        "mfa.ts",
+        "operations.ts",
+        "tenant-package.ts",
+        "open-app.ts",
+        "integration.ts",
+        "notify.ts",
+        "session.ts",
+        "overview.ts",
+        "workflow.ts"
+      ],
+      "knownDtoConflicts": [],
+      "resolvedConflicts": {
+        "ApprovalRecord": "workflow 侧改名 WorkflowTaskApprovalRecord（approverId:number / result:APPROVED|REJECTED），office 侧保留 ApprovalRecord（approverId:string / action:APPROVE|REJECT）",
+        "OnlineUser": "auth-config 侧改名 AuthConfigSessionUser（/auth/config/sessions，id/username 必填无 phone），types 侧保留 OnlineUser（/online-users，全可选含 phone）"
+      },
+      "$comment": "W5 拆分后：index.ts 1776→377 行（124→43 接口），43 个核心类型 + 16 个分域文件再导出；重复导出 0。原 124 接口拆到各域文件后，index.ts 只保留基础/认证/用户/角色/菜单/部门/字典/日志/文档/图表等核心类型。",
+      "$indexInterfaces": "export interface 声明数 23；另有 export type * 再导出 17 行（合计 40 行 export 声明）"
+    },
+    "viewRegistryEntries": 51,
+    "permissionConstantsFile": "src/constants/permissions.ts",
+    "resolvedGaps": {
+      "$comment": "2026-12-14 已修复的渲染器缺口。若回退这些修复，请从本节点移除并同步 docs/records。",
+      "schemaToolbarConsumed": "ProPage 现按 props.toolbar > schema.toolbar > 内置默认 三级取值；早期只读 props.toolbar，schema.toolbar 声明不生效",
+      "treeSelectImplemented": "ProForm 已实现 tree-select 分支（el-tree-select + check-strictly）；早期会静默回落到 el-input",
+      "jsonValidatorImplemented": "FieldRule.validator='json' 内置语义校验器（useCrudPage VALIDATORS 注册表）；未注册的名字输出 warn 而非静默放行",
+      "defaultPageSizeConfigurable": "PageSchema.defaultPageSize 可声明首屏每页条数；早期硬编码 20，导致 device-rule（原为 10）首屏条数退化",
+      "mapPageParamsOrderDocumented": "api.page 收到的是 mapPageParams 换名后的参数（useCrudPage fetchList 先换名再合并搜索条件）；已在 loginlog 与样例 B 修正并按测试锁定",
+      "customFieldRegistry": "custom-fields.ts 注册表 + control:'custom' + customRender；未注册渲染可见 el-alert 而非静默回落",
+      "nullableNumberControl": "control:'nullable-number' 表达配额三态（空=不限，min 默认 1 不接受 0）；blankForm 初始化为 undefined",
+      "fileUploadControl": "control:'file-upload' 复用 FileUpload，成功后把 url 写回字段",
+      "docRefsUntrackedGap": "check-doc-refs.py 早期只扫 git ls-files，新增未 add 的文档断链被漏报（假通过）；已并入 --others --exclude-standard 并补 doc-refs-selftest.sh 7 项回归",
+      "e2eRaceInProPageSpec": "pro-page.spec.ts 知识空间搜索用例在 poll 命中后断言 urls 末项，首屏请求仍在飞行时并发下偶发失败；已改为按含 keyword 的请求定位",
+      "tableColumnUnit": "TableColumn.unit 支持 '123ms' 这类带单位展示（空值渲染 '-' 而非 '--ms'，0 是合法值）",
+      "proTableExposed": "ProTable 显式暴露 actionsForRow/statusLabel/statusTagType/unitText，供等价性测试断言（此前仅暴露 actionVisible，测试靠 vm 隐式访问）",
+      "rowActionVisibleWhenFunction": "RowAction.visibleWhen 支持纯函数形态（按行数据任意判定，如「仅当 fileUrl 存在时显示下载」），不再只能选 'always'/'status-on'/'status-off' 三值",
+      "apiRouteCoverageGenerator": "gen-api-from-routes.mjs 已能给出 469 行/486 端点的覆盖缺口与可编译骨架；自测 8 项锁定两个真 bug 的回归",
+      "adr002InterfacesUnified": "后端五域 interfaces 已按 ADR-002 方案乙统一迁入业务库（2026-12-15），backend.contexts[*].interfacesPlacement 全部为 component；运行模块不再保留 <域>service/interfaces。interfaces-enabled 死开关已于 2026-12-16 真实化（auth/workflow/file/office 四域 effective=true，见 backend.interfacesEnabledSwitches）。"
+    },
+    "testBaseline": {
+      "testFiles": 80,
+      "testCases": 720,
+      "e2eSpecs": 9,
+      "e2eCases": 24,
+      "$comment": "2026-12-16 R5 整改后实测（单元 80 文件/720 用例；E2E 9 spec/24 用例）"
+    },
+    "engineDecision": {
+      "decision": "not-adopted",
+      "candidate": "@form-create/element-ui@3.3.6",
+      "reason": "只做表单不做表格：覆盖 428 处 el-form-item，不覆盖 573 处 el-table-column / 44 页；tree-select 退化为 el-tree 语义不等价",
+      "bundleDeltaGzipKb": 55.96,
+      "dependenciesAdded": [],
+      "$comment": "W0 Spike 实测结论，详见 docs/notes/2026-12-14-lowcode-engine-spike-scope.md"
+    },
+    "migratedPages": {
+      "w3": [
+        "monitor/loginlog",
+        "iot/device-rule"
+      ],
+      "w4": [
+        "monitor/audit",
+        "monitor/api-call-log",
+        "monitor/online",
+        "data/document",
+        "system/job/query"
+      ],
+      "retained": [
+        "system/dict（主从联动）",
+        "monitor/dashboard（图表大盘）",
+        "monitor/operations（5 页签）",
+        "monitor/runtime-log（行内展开+弹窗）",
+        "monitor/session（多标签）"
+      ],
+      "$comment": "migrated = 已套用 ProPage；retained = 按可表达性判据保留手写"
+    },
+    "retainedPages": {
+      "pages": [
+        "system/dict：主从联动（数据列表在抽屉内按类型二次加载）",
+        "system/tenant-package：3 个「全量」开关 + 菜单树 + 父链补全 + 能力目录动态选项",
+        "system/open-app：page 从 0 开始且无 total + 一次性密钥展示 + 多选可创建",
+        "system/capability：2 页签 + 双表 + 用量下拉依赖目录数据",
+        "system/masking：规则只读 + 批量试算双区",
+        "system/generator / sso / security / auth：向导、多协议、多页签",
+        "office/bindings：平台必选才能查询 + 路由参数预填 + 手写分页 + 乐观锁审批",
+        "office/organization / approval / message / calendar / document",
+        "data/file-share：2 页签 + 必须输入 fileId 才查 + token 仅显一次",
+        "knowledge/document / chat",
+        "monitor/dashboard / operations / runtime-log / session / business-log"
+      ],
+      "$comment": "按可表达性判据保留手写：向导、多页签、主从联动、图表大盘、必须前置条件才能查询等结构性交互超出渲染器单列表模型"
+    },
+    "apiGenerator": {
+      "script": "scripts/build/gen-api-from-routes.mjs",
+      "source": "../apex-scaffold/docs/03-api/API_ROUTES.md",
+      "backendRouteRows": 469,
+      "backendEndpoints": 486,
+      "frontendEncapsulated": 311,
+      "gaps": 175,
+      "coverage": "64.0%",
+      "rejectedSource": "OpenAPI（仅 78 路径 / 101 操作，289 个 null 方法键，覆盖不足 22%）",
+      "bugsFoundDuringBuild": [
+        "嵌套泛型漏检：get<PageResponse<T>>('/x') 被 /<[^>]*>/ 在第一个 > 截断，全部分页接口被误报未封装（覆盖率 56.4%→修复后 64.0%）",
+        "驼峰子串误匹配：sendAccountDeletionCode 含 account 的 count，被 /count/ 误判为查询类；改为先拆驼峰词再按词匹配"
+      ],
+      "$comment": "W6 生成器：读 API_ROUTES.md 的 469 行（388 system + 81 auth）对比 src/api 静态扫描，输出缺口与可编译骨架。缺口 175 主要来自 /oauth2、/internal、/mfa 等非管理后台端点（前端本就不该封装）与部分未接线的后端能力。"
+    }
+  },
+  "governance": {
+    "docRoots": [
+      "specs",
+      "plans",
+      "records",
+      "reviews",
+      "notes"
+    ],
+    "diagramPairRequired": true,
+    "memoryLedger": "docs/reference/ai-knowledge/04-change-memory.md",
+    "strictScripts": [
+      "scripts/governance/verify-docs.sh",
+      "scripts/governance/check-doc-refs.sh",
+      "scripts/governance/check-doc-layout.sh",
+      "scripts/governance/check-diagram-assets.sh",
+      "scripts/governance/audit-frontend-rules.sh",
+      "scripts/governance/check-arch-baseline.sh",
+      "scripts/governance/check-memory-sync.sh"
+    ]
+  },
+  "deferred": {
+    "$comment": "已识别但不属于本轮交付的项。保留在此避免遗漏，也不让它们阻塞本轮。",
+    "lowcodeEngine": "W0 Spike 已实测（2026-12-14）：@form-create/element-ui@3.3.6 兼容 EP2 但只做表单不做表格（覆盖面错配），裁决不引入；见 docs/notes/2026-12-14-lowcode-engine-spike-scope.md 与 docs/specs/2026-12-14-middle-platform-ddd-template-review.md §5",
+    "interfacesPlacementDecision": "ADR-002 已裁决并落地：方案乙（协议层统一进业务库），后端 W1 完成 178 文件迁移（2026-12-15），interfaces-enabled 死开关已于 2026-12-16 真实化；见 apex-scaffold docs/records/2026-12-15-adr002-interface-placement-migration.md 与 2026-12-16-w2-generator-rewrite.md",
+    "aggregateEnrichment": "仅 TenantEntity / TenantQuota / ApprovalProcess 已具行为；其余按贫血模型维持"
+  }
+}

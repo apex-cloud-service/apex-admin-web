@@ -58,6 +58,40 @@ jobs:
           fi
           bash scripts/governance/check-memory-sync.sh --strict --range "$RANGE"
 
+  arch-baseline:
+    name: 架构基线校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 基线声明 config/architecture-baseline.json 是「当前认定为正确的形态」。
+      # 形态变化必须先走 docs/specs 方案评审再改基线，不允许为通过校验而放宽。
+      # 后端仓（../apex-scaffold）在 CI 不存在，脚本会对后端项输出 SKIP 并仍 exit 0；
+      # SKIP 会在日志里打印原因，不会被误读成「后端校验通过」。
+      - name: 架构基线（四层落位 / interfaces 位置 / 死配置）
+        run: bash scripts/governance/check-arch-baseline.sh --strict
+
+      - name: 基线校验脚本自测（临时目录夹具）
+        run: bash scripts/governance/__tests__/arch-baseline-selftest.sh
+
+      - name: 断链检查器自测（未跟踪文件回归）
+        run: bash scripts/governance/__tests__/doc-refs-selftest.sh
+
+      - name: API 生成器自测（嵌套泛型 / 驼峰词边界回归）
+        run: bash scripts/governance/__tests__/gen-api-selftest.sh
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      # 校验 schema 样例与基线声明一致，并确认样例引用的权限码都真实存在。
+      - name: schema 样例一致性
+        run: node scripts/build/gen-schema-sample.mjs --check
+
   build:
     name: 构建（vue-tsc + vite）
     runs-on: ubuntu-latest
