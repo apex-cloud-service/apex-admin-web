@@ -1,0 +1,49 @@
+sequenceDiagram
+    autonumber
+    actor U as 用户
+    participant P as 页面 index.vue
+    participant PP as ProPage 组装器
+    participant UC as useCrudPage 状态与流程
+    participant R as ProTable / ProForm / ProSearch
+    participant API as src/api 模块
+    participant REQ as utils/request.ts
+
+    U->>P: 打开菜单路由
+    P->>PP: 传入 schema（列/搜索/表单/API 适配器）
+    PP->>UC: 构造状态（loading / pageNum / pageSize / dialog）
+    UC->>API: schema.api.page(params)
+    Note over UC,API: 渲染器内部固定 pageNum/pageSize；<br/>后端要 page/size 时经 mapPageParams 换算
+    API->>REQ: get/post（带 Bearer 与租户头）
+    REQ-->>API: 解包后的 data
+    API-->>UC: list / total
+    UC-->>PP: 列表与总数
+    PP->>R: 列定义 + 行操作 + statusMap
+    R-->>U: 渲染表格（status 走 el-tag / datetime 走格式化）
+
+    U->>R: 点击「新增」
+    R->>PP: toolbar create
+    PP->>UC: openCreate()
+    UC-->>R: dialog.visible = true，form 置空
+    R-->>U: 渲染表单（控件由 form.control 决定）
+    U->>R: 填写并提交
+    R->>PP: submit
+    PP->>R: ProForm.validate()
+    alt 校验失败
+        R-->>U: 就地提示，不发请求
+    else 校验通过
+        PP->>UC: submit()
+        UC->>API: schema.api.create(payload)
+        API->>REQ: post
+        REQ-->>API: 成功
+        API-->>UC: 成功
+        UC->>API: schema.api.page(params) 重新拉取
+        UC-->>U: 成功提示 + 列表刷新
+    end
+
+    U->>R: 点击行操作（下拉生命周期）
+    R->>R: actionsForRow 按 status 过滤候选
+    R->>PP: emit action(key, row)
+    PP->>UC: 内置 edit / delete / toggle 直接处理
+    PP-->>U: 其余动作交给页面 toolbar / row-action 监听
+
+    Note over R: 权限：v-permission 在不满足时移除 DOM；<br/>权限列表为空时 fail-open（前端非安全边界，<br/>真实鉴权由后端 @RequirePermission 保证）

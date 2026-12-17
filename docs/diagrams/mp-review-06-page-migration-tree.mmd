@@ -1,0 +1,32 @@
+flowchart TD
+    ROOT["65 个页面逐页判定"] --> Q1{"含 el-table 列表？"}
+    Q1 -->|"否（约 17 页）"| KEEP1["保留手写<br/>承载体：图表 / 表单 / 详情页"]
+    Q1 -->|"是（46 页）"| Q2{"有标准增删改？"}
+
+    Q2 -->|"否：只读列表"| A1["直接套用 schema<br/>收益最高：全样板零特化<br/>样例：登录日志 / 审计日志"]
+    Q2 -->|"是"| Q3{"表单字段是否全部落在<br/>8 种内置控件内？"}
+
+    Q3 -->|"是"| Q4{"有复杂交互？<br/>向导 / 多标签 / 双列表联动 / 图表"}
+    Q3 -->|"否：需上传 / 富文本 / 级联树"| B1["混合模式<br/>schema + field-<prop> slot<br/>保留自定义控件"]
+
+    Q4 -->|"否"| A2["直接套用 schema<br/>样例：system/config · knowledge/space<br/>已生产验证 2 页"]
+    Q4 -->|"是"| KEEP2["保留手写<br/>generator 向导（1122 行）<br/>sso 多协议（814 行）<br/>monitor 大盘（1144 行）<br/>workflow 监控（多标签）"]
+
+    B1 --> Q5{"状态机行操作？<br/>如租户生命周期 6 动作"}
+    A2 --> Q5
+    Q5 -->|"是"| C1["schema 表达下拉 items + visibleWhen<br/>样例 A 已验证 6 动作全覆盖"]
+    Q5 -->|"否"| C2["普通行按钮<br/>edit / toggle / delete"]
+
+    C1 --> LIMIT["schema 当前无法表达的两处（须如实记录）"]
+    C2 --> LIMIT
+    LIMIT --> L1["① 配额子表单（null = 不限，三态输入）"]
+    LIMIT --> L2["② 生命周期动作须携带 expectedVersion 乐观锁<br/>需页面侧 toolbar / row-action 监听补齐"]
+    L1 --> TODO["W3 增补项：扩展 FieldControl<br/>或为 ProForm 提供可注册的子表单渲染器"]
+    L2 --> TODO
+
+    A1 --> COUNT["可套用合计：只读列表 + 标准 CRUD + 混合模式"]
+    A2 --> COUNT
+    B1 --> COUNT
+    COUNT --> FINAL["评审结论：按域整域切换，<br/>复杂页明确列入「保留手写」清单，<br/>不以行数替代可维护性判断"]
+    KEEP1 --> FINAL
+    KEEP2 --> FINAL

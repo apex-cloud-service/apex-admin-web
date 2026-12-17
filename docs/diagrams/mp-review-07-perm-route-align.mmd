@@ -1,0 +1,43 @@
+sequenceDiagram
+    autonumber
+    participant ADM as 管理员
+    participant SEED as 后端菜单种子<br/>V86 等迁移脚本
+    participant MENU as GET /admin-api/v1/menus
+    participant DYN as router/dynamic.ts
+    participant REG as VIEW_REGISTRY 51 条
+    participant PAGE as 页面组件
+    participant DIR as v-permission 指令
+    participant STORE as permission Store
+    participant BE as 后端 @RequirePermission
+
+    Note over SEED,BE: 三方对齐的单一事实源：权限码字符串必须完全一致
+    SEED->>SEED: 写入 component + perms<br/>如 system/tenant/index + tenant:read
+
+    ADM->>MENU: 登录后首次导航
+    MENU-->>DYN: 菜单树（menuType 0/1/2）
+    DYN->>DYN: menuType=0 目录递归<br/>menuType=2 按钮不生成路由<br/>menuType=1 查注册表
+    DYN->>REG: 按 component 字符串查 loader
+    alt 注册表命中
+        REG-->>DYN: 返回 import 函数
+        DYN->>PAGE: 注册路由并挂载
+    else 注册表未命中
+        Note over DYN: 跳过该节点，页面 404<br/>「文件存在不等于路由已注册」
+    end
+
+    PAGE->>DIR: 渲染按钮时读 v-permission 权限码
+    DIR->>STORE: hasPermission(code)
+    alt 权限列表非空且不含该码
+        DIR->>DIR: 移除 DOM 节点
+    else 权限列表为空
+        Note over DIR: 当前实现直接放行（fail-open）<br/>AdminLayout 会显示「未获得权限码」警告
+    end
+
+    ADM->>BE: 实际调用接口
+    BE->>BE: @RequirePermission 精确匹配<br/>用户 → 角色 → 权限 RBAC
+    alt 后端拒绝
+        BE-->>ADM: 403（前端隐藏不能替代后端校验）
+    else 后端放行
+        BE-->>ADM: 正常响应
+    end
+
+    Note over SEED,BE: 本轮门禁：gen-schema-sample.mjs --check<br/>确认 schema 引用的权限码都在 PERMISSIONS 登记；<br/>PERMISSIONS 的值必须与后端种子逐字一致

@@ -22,7 +22,7 @@ Apex Scaffold 的管理后台（前后端分离独立工程），消费 `apex-sc
 | `npm run build` | 类型检查 + 生产构建（`dist/`） |
 | `npx vitest run` | 单次测试（happy-dom，无覆盖率阈值） |
 
-> **没有** `npm run lint`，也没有 typecheck 脚本 —— 不得在汇报里写不存在的命令。Playwright 已配置（`playwright.config.ts`）并有 **9 spec / 21 用例**，但全部为接口层打桩，不能宣称具备真实后端全链路覆盖。
+> **没有** `npm run lint`，也没有 typecheck 脚本 —— 不得在汇报里写不存在的命令。Playwright 已配置（`playwright.config.ts`）并有 **9 spec / 24 用例**，但全部为接口层打桩，不能宣称具备真实后端全链路覆盖。
 
 ## 3. 工程结构
 
@@ -40,9 +40,9 @@ src/
 └── test/         Vitest 全局准备
 ```
 
-业务目录：`dashboard` `system` `monitor` `data` `office` `workflow` `integration` `iot` `knowledge` `oauth2` `profile` `public` `login` `demo` `error`。单元测试文件 **71 个**（31 个 `src/api/*.test.ts` 契约测试文件：同名覆盖 30 个模块，`platform.test.ts` 跨模块触达 8 个模块；另 40 个 `*.spec.ts` 单测：`utils/__tests__` 18、`components/__tests__` 6 + `components/pro/__tests__` 1（ProTable）、`composables/__tests__` 6、`stores/__tests__` 4、`router`/`directives` 各 1、`constants/__tests__` 1（权限常量）、`views/knowledge` 2）；**2026-12-03 实测 610 用例全绿**。另有 Playwright E2E **9 个 spec / 21 条用例**（`npm run test:e2e`，接口层打桩）、CI（`.github/workflows/ci.yml`：治理 + 构建 + 单测三个 job）、Lighthouse（`test:perf`）与 autocannon 压测（`test:stress`）。
+业务目录：`dashboard` `system` `monitor` `data` `office` `workflow` `integration` `iot` `knowledge` `oauth2` `profile` `public` `login` `demo` `error`。单元测试文件 **80 个**（31 个 `src/api/*.test.ts` 契约测试文件 + 49 个 `*.spec.ts` 单测，含 `components/pro/__tests__` 4 文件、迁移页等价性测试 9 页与 `useCrudPage`/`Pagination` 回归）；**2026-12-16 实测 720 用例全绿**。另有 Playwright E2E **9 个 spec / 24 条用例**（`npm run test:e2e`，接口层打桩）、CI（`.github/workflows/ci.yml`：治理 + 构建 + 单测三个 job）、Lighthouse（`test:perf`）与 autocannon 压测（`test:stress`）。
 
-文档与图表：`docs/` 共 14 个一级目录（含 `diagrams/`、`delivery/`）；图表资产 **39 对 `.mmd`+`.svg`**（34 现行 + 5 历史证据），旧件 22 对在 `docs/diagrams/_legacy/`（勿引用）；`docs/` 文件总数 255（md 133）。交付管理八件套 + 版本发布说明见 `docs/delivery/`；脚本 9 个子目录，总索引 `scripts/README.md`。
+文档与图表：`docs/` 共 14 个一级目录（含 `diagrams/`、`delivery/`）；图表资产 **48 对 `.mmd`+`.svg`**（43 现行 + 5 历史证据），旧件 22 对在 `docs/diagrams/_legacy/`（勿引用）；`docs/` 文件总数 255（md 133）。交付管理八件套 + 版本发布说明见 `docs/delivery/`；脚本 9 个子目录，总索引 `scripts/README.md`。
 
 ## 4. 契约前缀（后端改路径必查这里）
 

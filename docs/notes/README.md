@@ -13,6 +13,7 @@
 
 | 日期 | 文件 | 说明 |
 | --- | --- | --- |
+| 2026-12-14 | [2026-12-14-lowcode-engine-spike-scope.md](./2026-12-14-lowcode-engine-spike-scope.md) | 低代码引擎 Spike 实测记录与 5 项判据（已执行，裁决不引入 @form-create/element-ui；含包体增量与覆盖面数据） |
 | — | （暂无） | 2026-11-28 归位：原 3 篇分别迁入 `docs/records/`（2 篇执行记录）与 `docs/reviews/`（1 篇审计结论） |
 
 ### 已迁出（2026-11-28，FE-033 受控归位）

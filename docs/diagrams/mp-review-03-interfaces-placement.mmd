@@ -1,0 +1,29 @@
+flowchart LR
+    subgraph BEFORE["现状：两类落位并存"]
+        direction TB
+        B1["system<br/>组件内 interfaces<br/>31 Router + 54 Handler"]
+        B2["integration<br/>子域内 interfaces<br/>connector/ · device/"]
+        B3["auth / workflow / file / office<br/>运行模块内 interfaces<br/>apex-*-service/interfaces/router"]
+        B4["knowledge<br/>运行模块内 interfaces"]
+        B5["后果一：新增模块无唯一姿势"]
+        B6["后果二：interfaces-enabled 成死配置<br/>auth / workflow / file 三处空实现"]
+        B7["后果三：apex-boot-all 组合部署<br/>需为两类落位写不同适配"]
+        B1 --> B5
+        B3 --> B5
+        B5 --> B6
+        B5 --> B7
+    end
+
+    subgraph AFTER["ADR-002 裁决后的唯一姿势"]
+        direction TB
+        C1["协议层落位规则唯一化<br/>ComponentScan / 装配路径收敛为一条"]
+        C2["interfaces-enabled 二选一处置<br/>补齐实现使其生效 或 删除开关并同步文档"]
+        C3["apex-boot-all 单一适配<br/>按域装配不再区分两类"]
+        C4["ArchUnit 守卫扩展<br/>新增落位一致性断言"]
+        C1 --> C2 --> C3 --> C4
+    end
+
+    BEFORE -->|"W1 逐域搬迁<br/>每域独立 commit 可单域 revert"| AFTER
+
+    NOTE["裁决前置：必须先在 docs/specs 登记 ADR-002<br/>本图不代表已裁决，仅说明两条候选路径"]
+    AFTER -.-> NOTE

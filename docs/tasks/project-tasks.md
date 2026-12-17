@@ -9,6 +9,7 @@
 
 | ID | 优先级 | 任务 | 状态 | 负责 | 验收标准 | 关联 |
 | --- | --- | --- | --- | --- | --- | --- |
+| FE-037 | P2 | 【P2】前端-中台/DDD 模板化重构（FE-034 续作：schema 化/类型拆分/生成器/治理基线） | 已完成（2026-12-16 独立 R5 复验 `APPROVE_WITH_NITS` 无必须修项、NITS 已处理；业主 2026-12-16 直派代登并确认关闭，主控复核可调整） | R0/执行：ZCode（业主 2026-12-14 直派 + 2026-12-16 授权代登）；独立 R5：未参与执行的独立上下文两轮只读复核（首轮 REQUEST_CHANGES 9 项必改已整改 → 复验 **APPROVE_WITH_NITS**）；执行体不自审自放 | 按 [评审方案](../specs/2026-12-14-middle-platform-ddd-template-review.md) 与 [执行计划](../plans/2026-12-14-middle-platform-ddd-template-plan.md) W0–W6：W0 引擎 Spike 裁决不引入（ProPage 扩建）；W3 能力补齐（tree-select/nullable-number/file-upload/custom 注册表/json 校验/defaultPageSize/unit/visibleWhen 函数）；W4 迁移 9 页 schema 并锁定行为等价；W5 类型拆 16 文件 + 两组 DTO 重名消解 + 零丢失（vue-tsc）；W6 `gen-api-from-routes.mjs` 缺口识别（469 行/486 端点/64.0%）；治理基线 `config/architecture-baseline.json` + `check-arch-baseline.sh` + 3 个 selftest + CI `arch-baseline` job；9 对图表 `mp-review-01..09`。R5 整改：document toggleStatus/tags/loadDetail/默认值/分页 pageSize/基线数字/台账表格/名义测试等 9 项已修；`vue-tsc` exit 0、`vitest run` 80 文件/720 用例、`build` exit 0、`playwright test` 24 passed、治理六脚本 `--strict` exit 0 | [执行记录](../records/2026-12-14-middle-platform-review-delivery.md)（§1–§21）；[R5 复核记录](../reviews/2026-12-16-middle-platform-r5-review.md)；[ADR-002](../specs/2026-12-14-adr-002-interfaces-placement.md)；[低代码引擎 Spike](../notes/2026-12-14-lowcode-engine-spike-scope.md)；后端联动 BE-112 |
 | FE-036 | P1 | 【P1】交付-交付就绪整改与 1.3.0 发布基线 | 已完成 | R0/执行：ZCode（业主 2026-12-05 直派）；独立 R5：2026-12-06 两轮复核，第 2 轮 APPROVE_WITH_NITS（绑定 `a87a061`）；大盘代登待主控追认 | 治理登记 `docs/delivery/`、交付事实与状态口径纠错、CI 单测门禁、构建上下文加固、1.3.0 版本/CHANGELOG/tag 与源码包 SHA-256；独立 R5 复核通过且关闭前 nits 已补齐（执行记录 §9） | [执行记录](../records/2026-12-05-delivery-readiness-remediation.md) §9；[版本说明](../delivery/release-notes-1.3.0.md)；tag `v1.3.0` |
 | FE-035 | P1 | 【P1】接口-日期时间响应兼容迁移 | 待复核 | R0/唯一主写：ZCode；R3 规格 APPROVE；R5 静态通过（未出正式 APPROVE）；已随 1.3.0 发布；真实网关联调未验收 | 新旧响应兼容，单测、构建、E2E 和网关联调；与 FE-034、FE-029 的集成串行 | [规格与基线](../specs/2026-12-01-fe035-datetime-contract.md)；BE-078；`zcode/FE-035-datetime`；仅改日志 API/页面、类型、日期契约测试与文档；集成租约 `WAITING` |
 | FE-029 | P1 | 【P1】联调-全量前后端功能核对与 Podman 联调基线 | 搁置 | R0/执行：Codex（2026-11-23 接管）；2026-12-05 核对：受部署方授权材料阻塞，本仓无法推进；1.3.0 基线已冻结 | R3 方案评审 `integration_plan_review`：最终结论 APPROVE（2026-11-18，确认移除不存在的 integration profile、显式唯一 Compose 入口及拓扑边界）；逐项核对全部 `src/api/` 导出函数与后端路由；Podman Compose 真实验证登录/鉴权/核心读写链路并逐项记录未验证项；修复前端契约问题并关联 BE-043；同步文档、配置、脚本、测试与报告；类型、单测、构建、E2E、治理检查通过；R5 独立复核通过后关闭。未完成的受保护接口/reader、知识库配置及 R5 驳回项仍留在 FE-029，不转入 FE-030 | [方案](../specs/2026-11-18-fullstack-integration.md)；旧基线 `f03bb6883a0f05be9cb4fda836062db55f6e4460`；接管基线 `aec9c444dc113ce7b64f78c0956304b54d304727`；BE-043；FE-026 历史基线 |
@@ -19,6 +20,18 @@
 
 （2026-11-16：本轮 7 张卡 `FE-001`~`FE-007` 已全部完成并移入 §2；新增任务须先立卡再动手。）
 （2026-11-18：`FE-026`/`FE-027`/`FE-028` 经 R5 角色卡独立复核通过（APPROVE / APPROVE / APPROVE_WITH_NITS，见 [评审报告](../reviews/2026-11-18-fe026-028-review.md)）移入 §2；FE-029 新登记，待方案评审。）
+
+### FE-037 执行租约（2026-12-16 业主直派代登并确认关闭，主控复核可调整）
+
+- **R0 / 执行者**：ZCode（业主 2026-12-14 直派评审与执行 + 2026-12-16 授权代登；单写者）。
+- **独立 R5**：未参与执行的独立上下文只读复核（角色卡 `docs/specs/ai-agents/r5-reviewer.md`）；首轮 `REQUEST_CHANGES`（必须修 9 项已逐项整改）→ 复验 **APPROVE_WITH_NITS**（无必须修项，NITS 已处理）；执行体不自审自放。
+- **执行基线**：前端 `dev @ 23c34b3`；后端 `dev @ 1e64c34f`（联动 BE-112）。
+- **写入范围**：`src/components/pro/**`、迁移页 `src/views/**`、`src/types/**`、`src/composables/useCrudPage.ts`、`src/components/Pagination.vue`、`src/constants/permissions.ts`、`scripts/build/gen-*.mjs`、`scripts/governance/**`、`config/architecture-baseline.json`、`.github/workflows/ci.yml`、`e2e/`、`docs/**`。
+- **禁止触碰**：认证/租户/令牌刷新语义、`vite.config.ts` 分包与图标策略（FE-030）、后端契约与迁移。
+- **验收命令**：`npx vue-tsc --noEmit`；`npx vitest run`；`npm run build`；`npm run test:e2e`；`npm run check:registry`；`node scripts/build/gen-schema-sample.mjs --check`；治理六脚本 `--strict`；`scripts/governance/__tests__/*-selftest.sh`。
+- **结果**：`vue-tsc` exit 0；`vitest run` 80 文件/720 用例；`build` exit 0（57.37s）；`playwright test` 24 passed；治理六脚本 `--strict` exit 0；selftest 12/7/8 项通过。
+- **交接物**：执行记录 §1–§21、R5 复核记录、9 对图表、基线、台账 #188–#208。
+- **关闭（2026-12-16）**：独立 R5 复验 `APPROVE_WITH_NITS`（无必须修项，NITS 已处理）；按业主直派代登置「已完成」；**业主 2026-12-16 在本会话确认关闭（追认）**，主控复核可调整。
 
 ### FE-029 执行租约
 

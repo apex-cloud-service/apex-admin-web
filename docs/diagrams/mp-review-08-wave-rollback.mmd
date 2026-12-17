@@ -1,0 +1,38 @@
+flowchart LR
+    W0["W0 门槛<br/>低代码引擎 Spike<br/>+ ADR-002 落位裁决"]
+    W1["W1 后端<br/>interfaces 落位统一<br/>逐域整体搬迁"]
+    W2["W2 后端<br/>generator 重写<br/>fragment → 正式文件"]
+    W3["W3 前端<br/>适配层 + 3 个试点页"]
+    W4["W4 前端<br/>按域整域切换"]
+    W5["W5 前端<br/>类型收敛 + DTO 冲突消解"]
+    W6["W6 贯通<br/>OpenAPI → schema 零手写"]
+
+    W0 --> W1 --> W2 --> W3 --> W4 --> W5 --> W6
+
+    W0 -.->|"Spike 两候选均淘汰"| ALT["回退分支：扩建 ProPage<br/>工期 +30%，结果仍达标<br/>已有 2 页生产验证"]
+    ALT -.-> W3
+
+    subgraph GATES["每波出口条件（缺一不得进下一波）"]
+        E1["后端：mvnd verify + 7 组 ArchUnit 全绿<br/>469 条路由逐条对拍零变化"]
+        E2["前端：vue-tsc 0 + vitest 610 用例不减<br/>+ build + E2E 断言不改即通过"]
+        E3["治理：7 个脚本 --strict 全绿<br/>+ check-arch-baseline.sh 基线同步"]
+        E4["独立 R5 复核：不得自审自放<br/>结论绑定待复核版本"]
+    end
+    W1 --> GATES
+    W3 --> GATES
+    W4 --> GATES
+
+    subgraph ROLLBACK["回滚路径（全部 git revert，禁止 reset --hard）"]
+        R1["W1：每域独立 commit<br/>单域 revert 即回到原落位"]
+        R2["W2：生成器独立模块<br/>停用即回退，不影响既有代码"]
+        R3["W3/W4：每页 / 每域一 commit<br/>revert 单个 commit，渲染器保留继续服务其他页"]
+        R4["W5：types/index.ts 保留再导出<br/>回滚切回原单文件，import 路径不变"]
+    end
+    W1 -.-> R1
+    W2 -.-> R2
+    W3 -.-> R3
+    W4 -.-> R3
+    W5 -.-> R4
+
+    RISK["已知风险：docs/delivery/risk-register.md R-14<br/>9-JVM 栈在 6C/8GiB 上 OOM<br/>→ 整域切换须「逐域 + 短窗口并行」<br/>本地验证走 apex-boot-all 单进程档"]
+    W4 -.-> RISK

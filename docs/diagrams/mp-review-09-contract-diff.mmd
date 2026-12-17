@@ -1,0 +1,54 @@
+sequenceDiagram
+    autonumber
+    participant DEV as 执行体
+    participant BASE as 改造前基线
+    participant NEW as 改造后版本
+    participant DIFF as 对拍器
+    participant GOV as 治理脚本
+    participant R5 as 独立复核
+
+    Note over BASE,NEW: 契约不变的验证前提：<br/>HTTP 路径 / DTO 形状 / 权限码 / 分页口径 / 认证语义 全部不变
+
+    DEV->>BASE: 在改造前版本采集快照
+    Note over BASE: 后端：469 条路由注册行 + OpenAPI 导出<br/>前端：迁移页 DOM 语义（列标题/按钮文案/校验提示）
+
+    DEV->>NEW: 实施改造（每域 / 每页独立 commit）
+
+    DEV->>DIFF: 逐条对拍
+    DIFF->>BASE: 读基线快照
+    DIFF->>NEW: 读改造后实现
+    alt 后端路由
+        DIFF->>DIFF: 比对方法 + 路径 + 注册行数
+        Note over DIFF: 任一新增/缺失/改名即失败<br/>「重构不得改变对外契约」
+    else 前端页面
+        DIFF->>DIFF: 比对同一打桩数据集下的 DOM 语义
+        Note over DIFF: 列顺序 / 按钮文案 / 校验提示文本一致<br/>不以行数减少替代行为等价
+    end
+
+    DIFF-->>DEV: 差异清单
+
+    DEV->>GOV: 运行全部门禁
+    GOV->>GOV: verify-docs.sh --strict
+    GOV->>GOV: check-doc-refs.sh --strict
+    GOV->>GOV: check-doc-layout.sh --strict
+    GOV->>GOV: check-diagram-assets.sh --strict
+    GOV->>GOV: check-arch-baseline.sh --strict
+    GOV->>GOV: audit-frontend-rules.sh --strict
+    GOV->>GOV: check-memory-sync.sh --strict
+    GOV-->>DEV: 结果
+
+    alt 任一失败
+        DEV->>DEV: 修复后重跑<br/>不得放宽校验 / 不得加 ts-ignore
+    else 全部通过
+        DEV->>R5: 提交交接包（含对拍证据 + 命令输出 + 未验证边界）
+        R5->>R5: 独立上下文复核，不得自审自放
+        alt REQUEST_CHANGES
+            R5-->>DEV: 必改项清单
+            DEV->>DEV: 修复并重新提交
+        else APPROVE / APPROVE_WITH_NITS
+            R5-->>DEV: 结论绑定待复核版本
+            DEV->>DEV: 关闭任务，台账登记
+        end
+    end
+
+    Note over DEV,R5: 未验证边界必须显式声明：<br/>真实网关联调 / 真实 K8s 部署 / 浏览器真实 OAuth 跳转<br/>不得以「历史环境已验证」代替当前结论

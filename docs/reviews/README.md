@@ -14,6 +14,8 @@
 
 | 日期 | 文档 | 说明 |
 | --- | --- | --- |
+| 2026-12-16 | [2026-12-16-middle-platform-r5-review.md](./2026-12-16-middle-platform-r5-review.md) | 中台/DDD 模板化重构独立 R5 复核（未参与执行的独立上下文）：首轮 **REQUEST_CHANGES**（9 项必改已整改）→ 复验 **APPROVE_WITH_NITS**（无必须修项，NITS 已处理） |
+| 2026-12-14 | [2026-12-14-middle-platform-ddd-template-review-record.md](./2026-12-14-middle-platform-ddd-template-review-record.md) | 中台/DDD 重构可行性评审：结论 **CONDITIONAL_APPROVE**——后端已是微服务中台+DDD 四层不需重建、靶点为 interfaces 落位/聚合贫血/生成器脱节；**独立 R5 未指派**，本记录不宣称复核通过 |
 | 2026-11-16 | [2026-11-16-doc-dedup-audit.md](./2026-11-16-doc-dedup-audit.md) | FE-001 文档去重收敛复核：段落级/行级均 0 重复（原 `docs/notes/`，2026-11-28 归位） |
 | 2026-11-16 | [2026-11-16-dev-branch-governance-audit.md](./2026-11-16-dev-branch-governance-audit.md) | 两仓 `dev` 分支治理一致性（前端基线 `d957e6f`）：有条件通过（P1 5 / P2 1） |
 | 2026-11-18 | [2026-11-18-fe026-028-review.md](./2026-11-18-fe026-028-review.md) | FE-026/027/028 三卡复核：APPROVE / APPROVE / APPROVE_WITH_NITS（R5 角色卡子代理独立复核） |

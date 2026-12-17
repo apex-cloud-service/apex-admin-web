@@ -8,6 +8,8 @@
 
 | 方案 | 状态 | 说明 |
 | --- | --- | --- |
+| [2026-12-14-adr-002-interfaces-placement.md](2026-12-14-adr-002-interfaces-placement.md) | **已执行（方案乙）** | 协议层统一落位裁决：推荐方案乙（进业务库）。决定性证据为 `apex-boot-all` 只依赖业务库不含运行模块，方案甲会使其失去全部 HTTP 端点 |
+| [2026-12-14-middle-platform-ddd-template-review.md](2026-12-14-middle-platform-ddd-template-review.md) | **已实施完成（2026-12-16）** | 中台/DDD 重构可行性评审：后端已是微服务中台+DDD 四层不需重建骨架；前端模板化已完成 W0 裁决（不引入引擎）与 W3–W4 迁移 |
 | [FE-035 日期时间响应兼容迁移](2026-12-01-fe035-datetime-contract.md) | 已通过规格评审 | 日志、会话和监控响应过渡 |
 | [2026-11-17-integration-contract-repair.md](2026-11-17-integration-contract-repair.md) | 已实施（FE-026） | 真实联调既有改动补记及后续日期/分页修复边界；非事前审批 |
 | [2026-11-18-fullstack-integration.md](2026-11-18-fullstack-integration.md) | 执行中（FE-029 / BE-043） | 全量 API 对照、Podman Compose 真实联调及前后端缺陷闭环 |

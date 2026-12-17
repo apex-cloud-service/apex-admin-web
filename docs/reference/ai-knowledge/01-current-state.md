@@ -13,7 +13,7 @@
 | 状态 | `src/stores` 4 个：`user` / `permission` / `app` / `office` |
 | 复用 | `src/composables` 7 个（`useCrud` / `useTableConfig` / `useFormDraft` / `useBreakpoint` / `useAgenda` 等）+ `src/components`（分页、全局搜索、空态、上传） |
 | 测试 | 单元 **71 个**：`src/api/` 31 个 `*.test.ts` 契约测试文件（同名覆盖 30 个模块，`platform.test.ts` 跨模块触达 8 个模块）+ 40 个 `*.spec.ts`；另有 **9 个** Playwright E2E spec / 21 用例（`e2e/`，接口层打桩）；**2026-12-03 实测 71 文件 / 610 用例全绿** |
-| 文档 | `docs/` 下 **133 个 Markdown**（文件合计 255）+ 图表资产 **39 对** `.mmd`/`.svg`（根下 39 对，`_legacy/` 另 22 对；14 个一级目录，含 `diagrams/`、`delivery/` 与治理六目录） |
+| 文档 | `docs/` 下 **133 个 Markdown**（文件合计 255）+ 图表资产 **48 对** `.mmd`/`.svg`（根下 48 对，`_legacy/` 另 22 对；14 个一级目录，含 `diagrams/`、`delivery/` 与治理六目录） |
 | 工作树 | 交付文档批次已随 `d8e7f7b` 入库；本次核对时工作树干净。代码基线 `d8e7f7b`（本批提交为其后继） |
 
 ## 2. 启动与验证

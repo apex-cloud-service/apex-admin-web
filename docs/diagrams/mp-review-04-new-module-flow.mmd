@@ -1,0 +1,46 @@
+flowchart TD
+    START["业务方提需求：新增一张业务表的管理功能"] --> CONF["填配置：表名 + 模块 + 字段清单<br/>（唯一手工步骤）"]
+
+    CONF --> GEN["apex-generator 生成"]
+
+    subgraph BEART["后端产物（13 模板，其中 2 项需从 fragment 升级为正式文件）"]
+        G1["domain/model/entity/XEntity.java"]
+        G2["domain/repository/XRepository.java<br/>端口，不含实现"]
+        G3["application/service/XService.java<br/>用例编排"]
+        G4["application/dto/module/XRequest.java<br/>application/dto/module/XDTO.java"]
+        G5["infrastructure/persistence/<br/>po / mapper / converter / repository"]
+        G6["interfaces/handler/module/XHandler.java<br/>落位按 ADR-002 统一"]
+        G7["interfaces/router/XRouter.java<br/>当前是待粘贴片段，须升级"]
+        G8["db/migration/Vn__create_x.sql<br/>当前是待粘贴片段，须升级"]
+        G9["generated/XServiceTest.java"]
+    end
+
+    GEN --> BEART
+
+    subgraph FEART["前端产物（4 模板全部重写）"]
+        H1["src/features/module/x/schema.ts<br/>列 / 搜索 / 表单 / 校验 / 权限码 / API 适配"]
+        H2["src/features/module/x/index.vue<br/>仅 3 行：ProPage + schema"]
+        H3["VIEW_REGISTRY 条目片段<br/>由 schema.key 推导"]
+        H4["permissions.ts 条目片段<br/>由引用的权限码推导"]
+    end
+
+    GEN --> FEART
+
+    BEART --> GATES
+    FEART --> GATES
+
+    subgraph GATES["自动门禁（任一不过不得合并）"]
+        T1["ArchUnit 7 组<br/>四层依赖 / 跨上下文 / 禁止 Autowired"]
+        T2["check-arch-baseline.sh --strict<br/>落位与基线一致"]
+        T3["gen-schema-sample.mjs --check<br/>样例与基线一致、权限码真实存在"]
+        T4["vue-tsc --noEmit<br/>schema 泛型契约成立"]
+        T5["vitest schema 契约用例<br/>列 / 表单 / 权限码 / 分页口径不丢"]
+        T6["gen-view-registry.mjs --strict<br/>注册表与视图文件一致"]
+        T7["check-service-data-ownership.sh<br/>一服务一库一迁移链"]
+    end
+
+    GATES -->|"全部通过"| DONE["合并：后端模块 + 前端 schema 页"]
+    GATES -->|"任一失败"| FIX["修复后重跑；不得放宽校验或加 ts-ignore"]
+    FIX --> GATES
+
+    DONE --> VERIFY["人工确认项（不可自动化）<br/>菜单 component 与后端种子一致<br/>按钮权限码与后端 @RequirePermission 一致"]

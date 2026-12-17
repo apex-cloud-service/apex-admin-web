@@ -1,0 +1,48 @@
+flowchart TB
+    subgraph L1["接入层（不变）"]
+        EB["浏览器 SPA<br/>Vue 3.5 + Vite 6 + Element Plus 2"]
+        GWY["网关 · 验签 / 限流 / 灰度<br/>18 条路由 · Nacos lb://"]
+        EB --> GWY
+    end
+
+    subgraph L2["协议层 interfaces（本轮要统一落位）"]
+        P1["方案甲：一律进运行模块<br/>apex-*-service/interfaces"]
+        P2["方案乙：一律进业务库<br/>apex-*/interfaces"]
+        PD["ADR-002 裁决点<br/>现状两类并存"]
+        P1 -.-> PD
+        P2 -.-> PD
+    end
+
+    subgraph L3["应用层 application（不变）"]
+        A1["用例编排 / 事务边界 / DTO 转换"]
+        A2["system 262 文件 · auth/workflow/file/office/integration 各自 application"]
+        A1 --> A2
+    end
+
+    subgraph L4["领域层 domain（择点充实，不全量重写）"]
+        D1["已具行为：TenantEntity 生命周期状态机<br/>TenantQuota 配额不变式 · ApprovalProcess"]
+        D2["维持贫血：其余实体（管理后台可接受）"]
+        D3["端口齐备：system 54 repository + 9 gateway<br/>跨域经 ACL 防腐，禁止直读对方库"]
+        D1 --> D3
+        D2 --> D3
+    end
+
+    subgraph L5["基础设施层 infrastructure（不变）"]
+        I1["MyBatis-Plus / Flyway / RocketMQ<br/>Redis / 对象存储 SPI / Seata（默认关）"]
+    end
+
+    subgraph FEZ["前端模板化闭环（新增能力）"]
+        F1["schema 单一事实源<br/>列 / 搜索 / 表单 / 校验 / 权限码 / API 适配"]
+        F2["渲染层<br/>ProPage 编排 + ProTable/ProForm/ProSearch"]
+        F3["生成器<br/>OpenAPI + 菜单种子 → schema"]
+        F4["复杂页保留手写<br/>generator 向导 / sso 多协议 / monitor 大盘"]
+        F3 --> F1 --> F2
+        F2 -.->|"能表达则套用"| F4
+    end
+
+    GWY --> L2
+    L2 --> L3
+    L3 --> L4
+    L4 --> L5
+    F2 -->|"统一经 utils/request.ts"| GWY
+    L5 -->|"契约不变：路径 / DTO / 权限码 / 分页"| F1

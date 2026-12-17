@@ -10,6 +10,7 @@
 
 | 日期 | 主题 | 状态 | 文件 |
 | --- | --- | --- | --- |
+| 2026-12-14 | 中台架构与模板化重构分波次计划（W0–W6，含 W0 引擎门槛与 ADR-002 裁决） | 已执行完成（2026-12-16） | [2026-12-14-middle-platform-ddd-template-plan.md](./2026-12-14-middle-platform-ddd-template-plan.md) |
 | 2026-11-29 | FE-034 前端模板化（schema+渲染器）与类型/权限/路由收敛分波次计划 | **部分实施**（W1/W2/W5 已落地；W3/W4/W6 未执行） | [2026-11-29-frontend-template-driven-architecture.md](./2026-11-29-frontend-template-driven-architecture.md) |
 | 2026-11-28 | 全仓文档/脚本/配置目录重组 + 图表全量重制 + 代码对照评审（FE-033） | 已完成（提交 `a79e202` 三支同指） | [2026-11-28-docs-reorg-and-diagram-rebuild-plan.md](./2026-11-28-docs-reorg-and-diagram-rebuild-plan.md) |
 | 2026-11-23 | FE-030 前端韧性、DDD 与发布能力分波次计划 | Wave A 审计及隔离复验 R5 `APPROVE_WITH_NITS`；未实施代码 | [2026-11-23-frontend-resilience-ddd-release.md](./2026-11-23-frontend-resilience-ddd-release.md) |

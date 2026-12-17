@@ -26,3 +26,20 @@
 ```
 
 主控只采纳完整交接包；R5 独立复核通过后才可置「已完成」。
+
+## 2026-12-16 接收的交接包（主控待补登）
+
+执行体（ZCode，业主直派例外 `AGENTS.md` §0.3.11）已回传中台/DDD 模板化重构（W0–W6 + 后端 W1 + interfaces-enabled 真实化）交接包，**执行体未写任务大盘**；主控请据下列材料补登任务卡并核对状态：
+
+| 材料 | 路径 |
+| --- | --- |
+| 执行记录（逐波证据/未跑项/后端联动） | `docs/records/2026-12-14-middle-platform-review-delivery.md`（§1–§21） |
+| 后端交接包（W1/W2/开关真实化） | `apex-scaffold/docs/records/2026-12-16-w2-generator-rewrite.md` §5（跨仓纯文本） |
+| 独立 R5 复核结论 | 前后端各一份同名文件：后端 `apex-scaffold/docs/reviews/2026-12-16-middle-platform-r5-review.md`、前端 `docs/reviews/2026-12-16-middle-platform-r5-review.md`；复验结论均为 **APPROVE_WITH_NITS**（无必须修项，NITS 已处理） |
+| 治理基线 | `config/architecture-baseline.json`（interfacesPlacement=component ×6；interfacesEnabledSwitches effective=true ×4） |
+| 前端最新验证 | `vue-tsc` exit 0；`vitest run` 80 文件/720 用例；`build` exit 0；`playwright test` 24 passed |
+| 后端最新验证 | 全仓 `mvnd -T4 -B verify` 45/45 SUCCESS（21:43 min）；`apex-boot-all` 17/17；独立进程/容器开关实测 |
+
+建议任务卡状态：**待复核**（执行体不得自审自放；独立 R5 首轮 `REQUEST_CHANGES` → 整改 → 复验 `APPROVE_WITH_NITS` 无必须修项，待主控确认后流转）。
+
+> 2026-12-16 续：上表交接包已由执行体按业主直派代登入 `project-tasks.md`（FE-037 / 后端 BE-112），并依据复验结论 **APPROVE_WITH_NITS**（无必须修项、NITS 已处理）置「已完成」；**业主 2026-12-16 在本会话确认关闭（追认）**，主控复核可调整；任务卡最终状态以 `project-tasks.md` 为准（见 `docs/reviews/2026-12-16-middle-platform-r5-review.md` §4.6）。

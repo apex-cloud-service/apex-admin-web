@@ -1,0 +1,45 @@
+flowchart TB
+    subgraph BE["后端 apex-scaffold（45 reactor / 3084 java / ~303k 行）"]
+        GW["网关 8080<br/>薄适配层：路由 / 验签 / 限流 / 灰度"]
+        subgraph CTX["六个限界上下文（一服务一库一 Flyway 链）"]
+            SYS["system 8082<br/>apex_system · 92 迁移"]
+            AUTH["auth 8081<br/>apex_auth · 23 迁移"]
+            WF["workflow 8093<br/>apex_workflow · 6 迁移"]
+            FILE["file 8085<br/>apex_file · 7 迁移"]
+            OFFICE["office 8084<br/>apex_office · 12 迁移"]
+            INT["integration 8094<br/>apex_integration · 4 迁移"]
+        end
+        AGG["aggregation 8098<br/>只读聚合侧车 · 无库"]
+        OTHER["job 8095 · masking 8096<br/>knowledge 8100（可选上下文）"]
+        GW --> SYS & AUTH & WF & FILE & OFFICE & INT
+        GW --> AGG
+    end
+
+    subgraph QUAL["已成立的质量守卫（实测）"]
+        Q1["ArchUnit 7 组<br/>Layering / ContextBoundary<br/>NoAutowired / TenantIsolation<br/>TimeField / Gateway / Knowledge"]
+        Q2["跨上下文 import = 0<br/>ContextBoundaryArchTest 实测"]
+        Q3["生产零 Feign / 零 RestTemplate<br/>仅 WebClient + /internal/v1 HMAC"]
+        Q4["check-service-data-ownership.sh<br/>一服务一库一迁移链机器校验"]
+    end
+    CTX -.-> Q1
+    CTX -.-> Q2
+    CTX -.-> Q3
+    CTX -.-> Q4
+
+    subgraph FE["前端 apex-admin-web（65 页 / 25402 行）"]
+        FE1["schema 渲染器已建成<br/>ProPage + ProTable + ProForm + ProSearch<br/>970 行 · 5 文件"]
+        FE2["生产消费者仅 2 页<br/>system/config · knowledge/space"]
+        FE3["待配置化样板<br/>586 el-table-column · 74 el-dialog<br/>44 处内联 FormRules · 53 处 confirm"]
+        FE4["四个 composable 生产消费者 = 0<br/>useCrud / useTableConfig<br/>useFormDraft / useBreakpoint"]
+        FE1 --> FE2
+        FE1 -.-> FE3
+        FE4 -.-> FE3
+    end
+
+    BE -->|"契约：接口 / 权限码 / 分页口径不变"| FE
+
+    M1["结论：后端已达微服务中台 + DDD 四层<br/>不应重构成新骨架"]
+    M2["结论：前端是真实洼地<br/>渲染器齐备但未推广"]
+    Q2 --> M1
+    FE2 --> M2
+    FE3 --> M2

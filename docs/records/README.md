@@ -18,6 +18,7 @@
 
 | 日期 | 文档 | 说明 |
 | --- | --- | --- |
+| 2026-12-14 | [2026-12-14-middle-platform-review-delivery.md](./2026-12-14-middle-platform-review-delivery.md) | 中台/DDD 评审配套交付：治理基线声明 + 校验脚本 + 2 个 schema 样例 + 15 项测试 + CI 门禁 + 9 对图表；含逐条命令、退出码与未跑项声明 |
 | 2026-11-18 | [2026-11-16-docs-governance.md](./2026-11-16-docs-governance.md) | 初始治理基线；追加多智能体协作规则 v1.2：写隔离、标准交接包、独立复核与冲突升级 |
 | 2026-11-16 | [2026-11-16-directory-normalization.md](./2026-11-16-directory-normalization.md) | 目录规范化：reports 分层 + 4 个 docs README + 总览表 + check-doc-layout.sh（FE-025） |
 | 2026-11-16 | [2026-11-16-fe-tasks-batch.md](./2026-11-16-fe-tasks-batch.md) | FE-001~FE-007 执行记录与测试报告（build 通过、E2E 12 passed） |

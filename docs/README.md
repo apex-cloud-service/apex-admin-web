@@ -55,7 +55,7 @@
 - [总体架构](architecture/overview.md) - 技术栈、分层架构、请求时序、部署架构、质量保障
 - [认证与路由架构](architecture/auth-and-routing.md) - 登录、令牌无感刷新、OAuth2/PKCE、动态路由全流程图
 - [领域模型与状态机图](architecture/domain-and-state-diagrams.md) - 核心领域模型类图、工作流实例/租户生命周期/办公绑定状态机、我的事项与数据总览聚合时序图
-- [图表资产（Mermaid 源 + SVG）](diagrams/README.md) - 39 对图的 `.mmd` 源与同名 `.svg`（34 现行 + 5 历史证据）、`_legacy/` 22 对旧版、重导出命令与语法注意点
+- [图表资产（Mermaid 源 + SVG）](diagrams/README.md) - 48 对图的 `.mmd` 源与同名 `.svg`（43 现行 + 5 历史证据）、`_legacy/` 22 对旧版、重导出命令与语法注意点
 
 ### API 文档
 
@@ -130,7 +130,7 @@ apex-admin-web/
 │   ├── features/               # 单功能实现说明（上传 / 数据库 / 文档图表）
 │   ├── guides/                 # 操作指南（部署 / 联调 / Mock / 分支保护）
 │   ├── reference/              # 参考手册（测试 / 工具包 / 注释风格）+ ai-knowledge/
-│   ├── diagrams/               # 图表资产：39 对 .mmd + .svg；_legacy/ 存 22 对历史件
+│   ├── diagrams/               # 图表资产：48 对 .mmd + .svg；_legacy/ 存 22 对历史件
 │   ├── tasks/                  # 任务大盘（唯一可信源）
 │   ├── specs/                  # 规范正文 + 技术方案 + AI 角色卡 R1–R5
 │   ├── plans/                  # 实施 / 迁移计划
@@ -272,7 +272,7 @@ apex-admin-web/
 | `docs/features/` | 单功能实现说明（上传、数据库配置、图表管理等） | 功能 | 是 | [README](features/README.md) |
 | `docs/guides/` | 操作指南（部署、联调、Mock、分支保护等） | 指南 | 是 | [README](guides/README.md) |
 | `docs/reference/` | 参考手册（测试命令、注释风格、工具包）+ `ai-knowledge/` | 参考（受控） | 是（`ai-knowledge/` 强制台账） | [README](reference/README.md) |
-| `docs/diagrams/` | 图表资产：`.mmd` 源 + 同名 `.svg`（根下 39 对 = 34 现行 + 5 历史证据；`_legacy/` 另存 22 对旧版） | 资产 | 是（必须成对） | [README](diagrams/README.md) |
+| `docs/diagrams/` | 图表资产：`.mmd` 源 + 同名 `.svg`（根下 48 对 = 43 现行 + 5 历史证据；`_legacy/` 另存 22 对旧版） | 资产 | 是（必须成对） | [README](diagrams/README.md) |
 | `docs/tasks/` | 任务大盘（唯一任务登记处） | 规范六目录 | 是（强制） | [README](tasks/README.md) |
 | `docs/specs/` | 规范正文与角色卡 | 规范六目录 | 是 | [README](specs/README.md) |
 | `docs/plans/` | 方案/计划 | 规范六目录 | 是 | [README](plans/README.md) |
@@ -317,6 +317,9 @@ bash scripts/governance/__tests__/governance-selftest.sh          # 治理脚本
 
 **specs / plans**
 
+- [2026-12-14 中台/DDD 模板化重构评审方案](specs/2026-12-14-middle-platform-ddd-template-review.md) — 后端已是微服务中台 + DDD 四层；缺口 A/B/C 与 W0–W6 路线（已实施完成）
+- [2026-12-14 ADR-002 协议层统一落位裁决](specs/2026-12-14-adr-002-interfaces-placement.md) — 方案乙（协议层进业务库）已执行
+- [2026-12-14 中台/DDD 模板化重构分波次计划](plans/2026-12-14-middle-platform-ddd-template-plan.md) — W0–W6 分波次计划（已执行完成）
 - [2026-11-26 FE-032 上传与重试契约](specs/2026-11-26-fe032-upload-and-retry.md) — 上传链路与请求重试收窄方案（已实施）
 - [2026-11-16 目录规范化计划](plans/2026-11-16-directory-normalization-plan.md) — reports 分层与 docs README 体系（已执行）
 - [2026-11-16 dev 分支一致性整改计划](plans/2026-11-16-dev-alignment-remediation-plan.md) — B1/B2/B3/B5/B6 批次（待业主确认）
@@ -340,6 +343,7 @@ bash scripts/governance/__tests__/governance-selftest.sh          # 治理脚本
 - [2026-12-04 交付文档补齐](records/2026-12-04-delivery-docs-backfill.md) — 交付八件套与客户交付文件
 - [2026-12-05 交付就绪整改](records/2026-12-05-delivery-readiness-remediation.md) — 治理登记、事实纠错、门禁与 1.3.0 基线
 - [2026-12-05 API 路由契约审计](records/2026-12-05-api-route-audit.md) — 348 个导出函数 → 路由索引全量比对（185 静态 + 157 动态 + 6 无 HTTP）
+- [2026-12-14 中台/DDD 模板化重构交付记录](records/2026-12-14-middle-platform-review-delivery.md) — W0–W6 逐波证据、未跑项与后端联动记录（含 §18/§19 续作）
 
 **reviews**
 
@@ -347,3 +351,4 @@ bash scripts/governance/__tests__/governance-selftest.sh          # 治理脚本
 - [2026-11-16 dev 分支治理审计](reviews/2026-11-16-dev-branch-governance-audit.md) — 两仓一致性
 - [2026-11-18 FE-026~028 复核](reviews/2026-11-18-fe026-028-review.md) — R5 独立复核
 - [2026-12-03 目录归位合规审计结论](reviews/2026-12-03-layout-compliance-audit-review.md) — 2 处偏差归位
+- [2026-12-14 中台/DDD 模板化重构评审记录](reviews/2026-12-14-middle-platform-ddd-template-review-record.md) — CONDITIONAL_APPROVE 结论与待指派独立 R5 说明
