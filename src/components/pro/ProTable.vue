@@ -28,6 +28,9 @@
         <template v-else-if="col.format === 'datetime'">
           {{ formatDateTime(row[col.prop]) }}
         </template>
+        <template v-else-if="col.unit">
+          {{ unitText(row[col.prop], col.unit) }}
+        </template>
         <template v-else>{{ row[col.prop] }}</template>
       </template>
     </el-table-column>
@@ -159,6 +162,8 @@ function statusTagType(value: unknown): 'success' | 'info' | 'warning' | 'danger
  */
 function actionVisible(act: RowAction, row: Record<string, unknown>): boolean {
   if (!act.visibleWhen || act.visibleWhen === 'always') return true
+  // 纯函数形态：按行数据任意判定（如「仅当 fileUrl 存在时显示下载」）
+  if (typeof act.visibleWhen === 'function') return act.visibleWhen(row)
   const isOn = row[props.statusProp] === props.statusOnValue
   return act.visibleWhen === 'status-on' ? isOn : !isOn
 }
@@ -196,5 +201,20 @@ function formatDateTime(value: unknown): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
 }
 
-defineExpose({ actionVisible })
+/**
+ * 带单位的数值展示。
+ *
+ * 空值（null/undefined/空串）渲染 `-` 而非 `--ms` 这类错值；
+ * 0 是合法值，必须渲染为 `0ms`（用 `value == null` 而非 `!value` 判断）。
+ *
+ * @param value 原始值
+ * @param unit 单位后缀
+ * @returns 展示文本
+ */
+function unitText(value: unknown, unit: string): string {
+  if (value === null || value === undefined || value === '') return '-'
+  return `${String(value)}${unit}`
+}
+
+defineExpose({ actionVisible, actionsForRow: actionsForRow, statusLabel: statusLabel, statusTagType: statusTagType, unitText: unitText })
 </script>

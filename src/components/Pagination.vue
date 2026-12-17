@@ -27,15 +27,35 @@ import { ref, watch } from 'vue'
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@/settings'
 
 /** 组件对外暴露属性 */
-const props = defineProps<{ total: number }>()
+const props = defineProps<{
+  /** 总数 */
+  total: number
+  /**
+   * 首屏每页条数（缺省 DEFAULT_PAGE_SIZE=20）。
+   * 页面 schema 声明 defaultPageSize（如 iot/device-rule 为 10）时必须传入，
+   * 否则首次翻页/改条数会用内部默认值覆盖页面声明（R5 复核发现的回归）。
+   */
+  initialPageSize?: number
+}>()
 
 /** 事件：change 分页参数变化 */
 const emit = defineEmits<{ (e: 'change', page: number, size: number): void }>()
 
 /** 当前页码 */
 const current = ref(1)
-/** 每页条数 */
-const pageSize = ref(DEFAULT_PAGE_SIZE)
+/** 每页条数（受 initialPageSize 控制） */
+const pageSize = ref(props.initialPageSize ?? DEFAULT_PAGE_SIZE)
+
+/** 外部声明的首屏条数变化时同步（路由/配置切换场景） */
+watch(
+  () => props.initialPageSize,
+  (next) => {
+    if (next && next !== pageSize.value) {
+      pageSize.value = next
+      current.value = 1
+    }
+  },
+)
 
 /** 总数变化时：若当前页超出范围则回退到最后一页 */
 watch(

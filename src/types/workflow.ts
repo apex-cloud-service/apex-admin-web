@@ -184,11 +184,24 @@ export interface WorkflowTask {
 // ========== 审批记录 ==========
 
 /**
- * 审批记录
- * 
- * 记录任务的审批历史
+ * 工作流任务审批记录
+ *
+ * 记录任务的审批历史（工作流域口径）。
+ *
+ * 命名说明（FE-034 W5）：原名 `ApprovalRecord` 与 `api/office-approval.ts` 的同名
+ * 类型**字段与枚举值都不同**，且分属两个后端契约：
+ * - 本类型（工作流域）：`approverId: number`、`result: 'APPROVED'|'REJECTED'`，
+ *   有 `id`/`taskId`/`createTime`；
+ * - office 域 `ApprovalRecord`：`approverId: string`、`action: 'APPROVE'|'REJECT'`，
+ *   有 `approveTime`，无 `id`/`taskId`。
+ *
+ * 改名后语义明确，消除同名不同形状的混用风险。
+ *
+ * **当前本类型在全仓无引用**（工作流实例详情页未展示审批历史），属预留契约。
+ * 保留是因为后端确有该记录结构；若后续确认后端不提供该端点，应连同
+ * `docs/api/` 说明一并移除，不要留成「定义了但永远不用」的死类型。
  */
-export interface ApprovalRecord {
+export interface WorkflowTaskApprovalRecord {
   /** 记录ID */
   id: number
   /** 任务ID */

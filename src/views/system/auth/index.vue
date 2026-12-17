@@ -451,7 +451,7 @@ import {
   type JwtConfig,
   type JwtTestResult,
   type Permission,
-  type OnlineUser,
+  type AuthConfigSessionUser,
   type SessionConfig,
   type LoginAttempt,
   type SecurityPolicy,
@@ -517,7 +517,7 @@ const permissionRules: FormRules = {
 }
 
 const onlineLoading = ref(false)
-const onlineUsers = ref<OnlineUser[]>([])
+const onlineUsers = ref<AuthConfigSessionUser[]>([])
 const onlineQuery = reactive<PageQuery>({ page: 1, size: 10 })
 const onlineTotal = ref(0)
 const selectedSessions = ref<string[]>([])
@@ -743,12 +743,12 @@ async function loadOnlineUsers() {
 }
 
 /** 记录勾选行的用户 ID，供按用户强退会话；不是 sessionId 会话唯一标识。 */
-function handleSelectionChange(val: OnlineUser[]) {
+function handleSelectionChange(val: AuthConfigSessionUser[]) {
   selectedSessions.value = val.map((v) => v.id)
 }
 
 /** 确认后强制单个用户下线并刷新列表 */
-async function handleForceLogout(row: OnlineUser) {
+async function handleForceLogout(row: AuthConfigSessionUser) {
   await ElMessageBox.confirm('确认强制该用户下线?', '提示', { type: 'warning' })
   try {
     await forceLogout(row.id)

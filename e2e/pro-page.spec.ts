@@ -158,13 +158,20 @@ test.describe('ProPage 渲染器 · 知识空间（分页 + 搜索）', () => {
     await page.goto('/knowledge/space')
     await page.getByPlaceholder('按名称模糊查询').fill('测试')
     await page.getByRole('button', { name: '查询' }).click()
+
+    // 竞态修正：原先 poll「任一 url 含 keyword」通过后就断言 urls 最后一项，
+    // 但首屏请求可能仍在下发途中，最后一项未必是搜索请求 → 并发下偶发失败。
+    // 改为直接 poll「存在一条含 keyword 的请求」，再对该条断言分页口径。
     await expect.poll(() => urls.some((u) => u.includes('keyword='))).toBe(true)
-    expect(urls[urls.length - 1]).toContain('page=1')
+    const searchUrl = urls.find((u) => u.includes('keyword=')) as string
+    expect(searchUrl).toContain('page=1')
 
     await page.getByRole('button', { name: '重置' }).click()
-    await expect.poll(() => urls.length).toBeGreaterThan(2)
-    // 重置后不应再带 keyword
-    expect(urls[urls.length - 1]).not.toContain('keyword=')
+    // 同理：等「出现一条不含 keyword 且发生在搜索之后」的请求，而不是只看长度。
+    await expect.poll(() => {
+      const idx = urls.findIndex((u) => u.includes('keyword='))
+      return urls.slice(idx + 1).some((u) => !u.includes('keyword='))
+    }).toBe(true)
   })
 
   test('空态展示 EmptyState', async ({ page }) => {
@@ -175,6 +182,150 @@ test.describe('ProPage 渲染器 · 知识空间（分页 + 搜索）', () => {
     await loginViaForm(page)
     await page.goto('/knowledge/space')
     await expect(page.getByText('暂无数据')).toBeVisible()
+  })
+})
+
+/**
+ * 登录日志页菜单夹具（W3 试点页 1：只读 + page/size）
+ */
+const MENUS_WITH_LOGINLOG = [
+  {
+    id: 2, parentId: 0, menuName: '系统监控', menuType: 0, path: '/monitor', icon: 'Monitor',
+    visible: 1, status: 1,
+    children: [
+      {
+        id: 21, parentId: 2, menuName: '登录日志', menuType: 1, path: 'loginlog',
+        component: 'monitor/loginlog/index', perms: 'monitor:loginlog:list', visible: 1, status: 1, children: [],
+      },
+    ],
+  },
+]
+
+/**
+ * 物联网规则页菜单夹具（W3 试点页 2：混合模式 + 自定义页大小 10）
+ */
+const MENUS_WITH_IOT_RULE = [
+  {
+    id: 4, parentId: 0, menuName: '物联网', menuType: 0, path: '/iot', icon: 'Cpu',
+    visible: 1, status: 1,
+    children: [
+      {
+        id: 41, parentId: 4, menuName: '规则管理', menuType: 1, path: 'device-rule',
+        component: 'iot/device-rule/index', perms: 'iot:rule:list', visible: 1, status: 1, children: [],
+      },
+    ],
+  },
+]
+
+test.describe('ProPage 渲染器 · 登录日志（只读 + page/size）', () => {
+  test('只读页不渲染新增按钮，首屏按 page/size 请求', async ({ page }) => {
+    let captured = ''
+    await mockBackend(page, { menus: MENUS_WITH_LOGINLOG })
+    await page.route(/\/admin-api\/v1\/login-logs(\?.*)?$/, (route) => {
+      captured = route.request().url()
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: ok({
+          list: [{ id: 1, username: 'admin', ip: '10.0.0.1', status: 0, message: '登录成功', loginTime: '2026-12-14 09:00:00' }],
+          total: 1,
+        }),
+      })
+    })
+
+    await loginViaForm(page)
+    await page.goto('/monitor/loginlog')
+    await expect(page.getByRole('cell', { name: 'admin' })).toBeVisible()
+    // 结果列按 status 渲染为标签
+    await expect(page.getByText('成功').first()).toBeVisible()
+
+    // 只读页：无「新增」死按钮（toolbar 已显式覆盖为仅刷新）
+    await expect(page.getByRole('button', { name: '新增' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: '刷新' })).toBeVisible()
+
+    // 后端口径为 page/size，不得出现 pageNum/pageSize
+    expect(captured).toContain('page=1')
+    expect(captured).toContain('size=20')
+    expect(captured).not.toContain('pageNum=')
+  })
+})
+
+test.describe('ProPage 渲染器 · 物联网规则（混合模式）', () => {
+  test('首屏按 pageNum/pageSize=1/10 请求，且状态标签按 enabled 渲染', async ({ page }) => {
+    let captured = ''
+    await mockBackend(page, { menus: MENUS_WITH_IOT_RULE })
+    await page.route(/\/integration\/v1\/iot\/rules(\?.*)?$/, (route) => {
+      captured = route.request().url()
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: ok({
+          list: [
+            { id: 1, ruleName: '温度告警', actionType: 'NOTIFY', conditionJson: '{"field":"t"}', enabled: true, updateTime: '2026-12-14 10:00:00' },
+          ],
+          total: 1,
+        }),
+      })
+    })
+
+    await loginViaForm(page)
+    await page.goto('/iot/device-rule')
+    await expect(page.getByRole('cell', { name: '温度告警' })).toBeVisible()
+    await expect(page.getByText('已启用').first()).toBeVisible()
+
+    // 本接口原生 pageNum/pageSize，且首屏条数为迁移前的 10
+    expect(captured).toContain('pageNum=1')
+    expect(captured).toContain('pageSize=10')
+    expect(captured).not.toContain('page=')
+  })
+})
+
+/**
+ * 操作审计页菜单夹具（W4 monitor 域迁移页）
+ */
+const MENUS_WITH_AUDIT = [
+  {
+    id: 5, parentId: 0, menuName: '系统监控', menuType: 0, path: '/monitor', icon: 'Monitor',
+    visible: 1, status: 1,
+    children: [
+      {
+        id: 51, parentId: 5, menuName: '操作日志', menuType: 1, path: 'audit',
+        component: 'monitor/audit/index', perms: 'monitor:audit:list', visible: 1, status: 1, children: [],
+      },
+    ],
+  },
+]
+
+test.describe('ProPage 渲染器 · 操作审计（只读 + 列 slot）', () => {
+  test('状态标签与耗时单位正确渲染，按 page/size 请求', async ({ page }) => {
+    let captured = ''
+    await mockBackend(page, { menus: MENUS_WITH_AUDIT })
+    await page.route(/\/admin-api\/v1\/audit-logs(\?.*)?$/, (route) => {
+      captured = route.request().url()
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: ok({
+          list: [{
+            id: 1, operatorName: 'admin', module: 'system', operationType: 'UPDATE',
+            description: '修改配置', requestUrl: '/api/v1/x', status: 'SUCCESS',
+            duration: 123, createTime: '2026-12-14 10:00:00',
+          }],
+          total: 1,
+        }),
+      })
+    })
+
+    await loginViaForm(page)
+    await page.goto('/monitor/audit')
+    await expect(page.getByRole('cell', { name: 'admin' })).toBeVisible()
+    await expect(page.getByText('成功').first()).toBeVisible()
+    // TableColumn.unit 渲染的耗时（迁移前是手写 `${duration}ms`）
+    await expect(page.getByText('123ms')).toBeVisible()
+
+    expect(captured).toContain('page=1')
+    expect(captured).toContain('size=20')
+    expect(captured).not.toContain('pageNum=')
   })
 })
 

@@ -54,7 +54,7 @@
     </ProTable>
 
     <!-- Pagination 自持页码状态，只接收 total；变化时回调 (page, size) -->
-    <Pagination v-if="isPaginated" :total="total" @change="handlePageChange" />
+    <Pagination v-if="isPaginated" :total="total" :initial-page-size="pageSize" @change="handlePageChange" />
 
     <ProForm
       v-model:visible="dialog.visible"
@@ -127,6 +127,7 @@ const {
   form,
   dialog,
   formRules,
+  pageSize,
   isPaginated,
   statusProp,
   statusOn,
@@ -141,14 +142,23 @@ const {
   toggleStatus,
 } = useCrudPage(props.schema as unknown as PageSchema<Record<string, unknown>, Record<string, unknown>>)
 
-/** 默认工具栏：新增 + 刷新 */
-const toolbar = computed(
-  () =>
-    props.toolbar ?? [
-      { key: 'create', label: '新增', type: 'success' as const, icon: 'Plus' },
-      { key: 'refresh', label: '刷新', type: 'primary' as const, icon: 'Refresh' },
-    ],
-)
+/**
+ * 工具栏按钮来源优先级：
+ *   1. props.toolbar —— 显式传入时以调用方为准（兼容既有页面的旧写法）
+ *   2. schema.toolbar —— 声明式来源（新写法，配置即页面）
+ *   3. 内置默认 —— 新增 + 刷新
+ *
+ * 修复说明：早期实现只读 props.toolbar，导致 schema.toolbar 声明了却完全不生效
+ * （按钮不渲染，也无任何报错），属「声明存在但未被消费」的静默缺陷。
+ */
+const toolbar = computed(() => {
+  if (props.toolbar) return props.toolbar
+  if (props.schema.toolbar?.length) return props.schema.toolbar
+  return [
+    { key: 'create', label: '新增', type: 'success' as const, icon: 'Plus' },
+    { key: 'refresh', label: '刷新', type: 'primary' as const, icon: 'Refresh' },
+  ]
+})
 
 /** 弹窗标题 */
 const dialogTitle = computed(() =>

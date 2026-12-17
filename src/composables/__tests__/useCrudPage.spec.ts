@@ -175,4 +175,34 @@ describe('useCrudPage', () => {
     expect(rules.name).toHaveLength(1)
     expect(rules.name[0]).toMatchObject({ required: true, message: '必填', trigger: 'blur' })
   })
+
+  it('blankForm 优先使用 field.defaultValue（select/switch 默认值不退化）', () => {
+    const page = useCrudPage(
+      makeSchema({
+        form: [
+          { prop: 'status', label: '状态', control: 'select', options: [{ value: 0, label: '草稿' }, { value: 1, label: '正常' }], defaultValue: 1 },
+          { prop: 'enabled', label: '启用', control: 'switch', activeValue: true, inactiveValue: false, defaultValue: true },
+          { prop: 'tags', label: '标签', control: 'tags', defaultValue: [] },
+        ],
+      }),
+    )
+    page.openCreate()
+    expect(page.form.status).toBe(1)
+    expect(page.form.enabled).toBe(true)
+    expect(Array.isArray(page.form.tags)).toBe(true)
+  })
+
+  it('openEdit 有 loadDetail 时先回填详情字段（列表缺字段不丢内容）', async () => {
+    const loadDetail = vi.fn().mockResolvedValue({ id: 1, content: 'DETAIL' })
+    const page = useCrudPage(
+      makeSchema({
+        form: [{ prop: 'title', label: '标题', control: 'input' }, { prop: 'content', label: '内容', control: 'textarea' }],
+        loadDetail,
+      }),
+    )
+    await page.openEdit({ id: 1, title: 'T' } as never)
+    expect(loadDetail).toHaveBeenCalledWith(1)
+    expect(page.form.content).toBe('DETAIL')
+    expect(page.form.title).toBe('T')
+  })
 })

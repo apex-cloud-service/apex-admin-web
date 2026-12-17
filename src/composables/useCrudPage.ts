@@ -17,6 +17,7 @@ import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import type { FormInstance } from 'element-plus'
 import { showError } from '@/utils/request'
+import { DEFAULT_PAGE_SIZE } from '@/settings'
 import type { PageSchema } from '@/components/pro/schema'
 
 /** 弹窗状态 */
@@ -24,6 +25,26 @@ interface DialogState {
   visible: boolean
   isEdit: boolean
   id: string | number
+}
+
+/**
+ * 内置语义校验器。
+ *
+ * key 与 `FieldRule.validator` 的枚举值一一对应；每个校验器接收原始值，
+ * 返回 true 表示通过。空值统一放行（是否必填由 `required` 规则负责），
+ * 避免「可选字段留空却被判为非法 JSON」。
+ */
+const VALIDATORS: Record<string, (value: unknown) => boolean> = {
+  json: (value) => {
+    const text = typeof value === 'string' ? value.trim() : ''
+    if (!text) return true
+    try {
+      JSON.parse(text)
+      return true
+    } catch {
+      return false
+    }
+  },
 }
 
 /**
@@ -48,8 +69,15 @@ export function useCrudPage<T, P>(schema: PageSchema<T, P>) {
   const total = ref(0)
   /** 当前页 */
   const pageNum = ref(1)
-  /** 每页条数 */
-  const pageSize = ref(20)
+  /**
+   * 每页条数。
+   *
+   * 取 `schema.defaultPageSize`，缺省回落到 `DEFAULT_PAGE_SIZE`(20)。
+   * 必须有这个钩子：各接口的既有默认值并不一致（`iot/device-rule` 为 10、
+   * `monitor/loginlog` 为 20），硬编码 20 会让迁移页首屏条数与迁移前不同，
+   * 属可观测的行为退化（W3 迁移时由 device-rule 的等价性测试发现）。
+   */
+  const pageSize = ref(schema.defaultPageSize ?? DEFAULT_PAGE_SIZE)
   /** 搜索条件 */
   const searchForm = reactive<Record<string, unknown>>({})
   /** 表单数据 */
@@ -75,6 +103,21 @@ export function useCrudPage<T, P>(schema: PageSchema<T, P>) {
         if (r.min !== undefined) base.min = r.min
         if (r.max !== undefined) base.max = r.max
         if (r.pattern) base.pattern = new RegExp(r.pattern)
+        if (r.validator) {
+          const check = VALIDATORS[r.validator]
+          if (!check) {
+            // fail-loud：未注册的校验器名不能静默放行（否则等于没校验）
+            console.warn(`[useCrudPage] 未知校验器「${r.validator}」，字段 ${field.prop} 该校验已被跳过`)
+          } else {
+            base.validator = (_rule: unknown, value: unknown, callback: (error?: Error) => void) => {
+              if (check(value)) {
+                callback()
+              } else {
+                callback(new Error(r.message ?? '格式不正确'))
+              }
+            }
+          }
+        }
         return base
       })
     }
@@ -142,9 +185,25 @@ export function useCrudPage<T, P>(schema: PageSchema<T, P>) {
   function blankForm(): Record<string, unknown> {
     const obj: Record<string, unknown> = {}
     for (const field of schema.form) {
+      if (field.defaultValue !== undefined) {
+        // 复制数组/对象初值，避免多次新建共享同一引用（如 tags: []）
+        obj[field.prop] =
+          field.defaultValue !== null && typeof field.defaultValue === 'object'
+            ? structuredClone(field.defaultValue)
+            : field.defaultValue
+        continue
+      }
       switch (field.control) {
         case 'number':
           obj[field.prop] = field.min ?? 0
+          break
+        case 'nullable-number':
+          // 三态数字：空 = 不限（null），不能按 0 初始化
+          obj[field.prop] = undefined
+          break
+        case 'tags':
+          // 多选标签默认空数组（不能落到 default 分支变成空字符串）
+          obj[field.prop] = []
           break
         case 'switch':
           obj[field.prop] = field.inactiveValue ?? false
@@ -171,14 +230,34 @@ export function useCrudPage<T, P>(schema: PageSchema<T, P>) {
 
   /**
    * 打开编辑弹窗。
+   *
+   * 若 schema 提供 `loadDetail`，先用详情接口回填（列表 DTO 可能缺 content 等字段），
+   * 失败时回退列表行数据，不阻塞弹窗打开。
+   *
    * @param row 行数据
    */
-  function openEdit(row: T): void {
+  async function openEdit(row: T): Promise<void> {
     dialog.isEdit = true
     dialog.id = idOf(row)
+    let source: unknown = row
+    if (schema.loadDetail) {
+      try {
+        const detail = await schema.loadDetail(idOf(row))
+        if (detail !== undefined && detail !== null) {
+          source = { ...(row as object), ...(detail as object) }
+        }
+      } catch (error) {
+        showError(error, schema.errorMessages?.load)
+      }
+    }
     for (const key of Object.keys(form)) delete form[key]
     for (const field of schema.form) {
-      form[field.prop] = read(row, field.prop)
+      const value = read(source as T, field.prop)
+      if (field.control === 'tags') {
+        form[field.prop] = Array.isArray(value) ? [...value] : []
+      } else {
+        form[field.prop] = value
+      }
     }
     dialog.visible = true
   }

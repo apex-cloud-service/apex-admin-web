@@ -88,9 +88,18 @@ export interface PermissionRole {
 }
 
 /**
- * 在线用户信息
+ * 在线用户信息（认证配置页的会话列表口径）
+ *
+ * 命名说明（FE-034 W5）：本类型与 `types/index.ts` 的 `OnlineUser` **字段不同、
+ * 端点也不同**，两者是独立契约，不是冗余：
+ * - 本类型：`GET /admin-api/v1/auth/config/sessions`（认证配置页会话管理），
+ *   `id`/`username` 必填，**无 `phone`**；
+ * - `types` 的 `OnlineUser`：`GET /admin-api/v1/online-users`（监控在线用户页），
+ *   全字段可选，含 `phone`。
+ *
+ * 原名与后者同名但形状不同，存在静默混用风险，故改为带端点语义的名字。
  */
-export interface OnlineUser {
+export interface AuthConfigSessionUser {
   id: string
   username: string
   nickName?: string
@@ -296,12 +305,12 @@ export function syncPermissions(): Promise<{ addedPermissions: string[]; removed
 }
 
 /**
- * 分页查询在线用户列表
+ * 分页查询在线用户列表（认证配置页口径）
  * @param query 分页查询参数
- * @returns 在线用户分页结果
+ * @returns 在线用户分页结果；与 `/admin-api/v1/online-users` 的 `OnlineUser` 形状不同
  */
-export function listOnlineUsers(query: PageQuery): Promise<PageResponse<OnlineUser>> {
-  return get<PageResponse<OnlineUser>>('/admin-api/v1/auth/config/sessions', query as unknown as Record<string, unknown>)
+export function listOnlineUsers(query: PageQuery): Promise<PageResponse<AuthConfigSessionUser>> {
+  return get<PageResponse<AuthConfigSessionUser>>('/admin-api/v1/auth/config/sessions', query as unknown as Record<string, unknown>)
 }
 
 /**

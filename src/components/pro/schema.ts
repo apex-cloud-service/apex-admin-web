@@ -18,11 +18,15 @@ export type FieldControl =
   | 'input'
   | 'textarea'
   | 'number'
+  | 'nullable-number'
   | 'select'
   | 'switch'
   | 'date'
   | 'datetime'
   | 'tree-select'
+  | 'file-upload'
+  | 'tags'
+  | 'custom'
 
 /** 下拉选项 */
 export interface FieldOption {
@@ -30,6 +34,8 @@ export interface FieldOption {
   value: string | number | boolean
   /** 展示文案 */
   label: string
+  /** 子选项（仅 tree-select 使用；select 忽略该字段） */
+  children?: FieldOption[]
 }
 
 /** 校验规则（与 Element Plus FormRules 的常见子集对齐，避免直接依赖其内部类型） */
@@ -46,6 +52,17 @@ export interface FieldRule {
   max?: number
   /** 正则（以字符串给出，便于配置外置） */
   pattern?: string
+  /**
+   * 内置语义校验器名。
+   *
+   * 用「具名枚举」而非直接传函数：schema 需可外置为数据（后续 W6 由生成器产出），
+   * 函数无法序列化。每新增一个校验器须同时在 `useCrudPage` 的 VALIDATORS 注册，
+   * 未注册的名字会被忽略并输出告警（fail-loud，不静默放行）。
+   *
+   * 当前支持：
+   * - `json`：值必须为合法 JSON 文本（空值不校验，由 required 负责）
+   */
+  validator?: 'json'
 }
 
 /** 单个表单字段 */
@@ -58,6 +75,15 @@ export interface FormField {
   control: FieldControl
   /** 占位提示 */
   placeholder?: string
+  /**
+   * 新建表单时的初始值。
+   *
+   * 不声明时按控件类型回退：number→min??0、nullable-number→undefined、
+   * switch→inactiveValue??false、select/tree-select→options[0]?.value??''。
+   * 页面需要与「选项首项」不同的默认值时显式声明（如文档状态默认 1 正常、
+   * 规则 enabled 默认 true）。
+   */
+  defaultValue?: unknown
   /** 校验规则 */
   rules?: FieldRule[]
   /** select/tree-select 的选项 */
@@ -65,6 +91,11 @@ export interface FormField {
   /** number 控件的取值范围 */
   min?: number
   max?: number
+  /**
+   * `file-upload` 控件的接受类型（透传给 `FileUpload` 组件的 accept）。
+   * 仅 `control: 'file-upload'` 生效。
+   */
+  accept?: string
   /** switch 的取值映射 */
   activeValue?: string | number | boolean
   inactiveValue?: string | number | boolean
@@ -72,6 +103,21 @@ export interface FormField {
   disabledOnEdit?: boolean
   /** 是否在表格中隐藏该字段（仅表单用） */
   formOnly?: boolean
+  /**
+   * tree-select 是否开启节点过滤。
+   * 仅 `control: 'tree-select'` 生效；默认关闭（与既有 el-tree-select 页面行为一致）。
+   */
+  filterable?: boolean
+  /**
+   * 自定义控件的注册键。
+   *
+   * 与 `control` 的关系：`control` 取值为 `'custom'` 时本字段必填，
+   * 渲染器按此键在 `CUSTOM_FIELDS` 注册表中查找对应组件。
+   * 用于渲染器内置控件表达不了的交互（如配额子表单、富文本、级联选择），
+   * 而无需给每个特化场景都在 `FieldControl` 上加枚举——
+   * 后者会让核心类型随业务页数量线性膨胀。
+   */
+  customRender?: string
 }
 
 /** 表格列 */
@@ -95,6 +141,14 @@ export interface TableColumn {
    * - `default`：原值直出
    */
   format?: 'default' | 'status' | 'datetime'
+  /**
+   * 数值单位后缀（如 `ms`、`MB`）。
+   *
+   * 值为 null/undefined 时渲染 `-`，否则渲染 `值+单位`。
+   * 用于「耗时 123ms」这类展示，避免每页为一个后缀写 slot。
+   * 仅 `format: 'default'` 时生效。
+   */
+  unit?: string
   /** 自定义 slot 名（在页面模板中以同名 slot 提供） */
   slot?: string
 }
@@ -156,7 +210,17 @@ export interface RowAction {
    * - `status-on`：行 status === onValue 时显示
    * - `status-off`：行 status !== onValue 时显示
    */
-  visibleWhen?: 'always' | 'status-on' | 'status-off'
+  /**
+   * 显示条件：
+   * - `'always'`：总是显示
+   * - `'status-on'`：行 status === onValue 时显示
+   * - `'status-off'`：行 status !== onValue 时显示
+   * - 纯函数：按行数据任意判定（如「仅当 fileUrl 存在时显示下载」）
+   *
+   * 纯函数的入参是行数据，返回 true 显示。用于固定枚举覆盖不到的条件，
+   * 避免为每类条件都在核心类型上加枚举值。
+   */
+  visibleWhen?: 'always' | 'status-on' | 'status-off' | ((row: Record<string, unknown>) => boolean)
   /**
    * 下拉菜单形态：设置后渲染为 el-dropdown，菜单项来自 items。
    * 与 `label` 配合：label 为触发按钮文字。
@@ -215,6 +279,14 @@ export interface PageSchema<T, P> {
   title: string
   /** 是否分页（false 时走 list，true 时走 page） */
   paginated?: boolean
+  /**
+   * 首屏每页条数。
+   *
+   * 缺省为 `DEFAULT_PAGE_SIZE`(20)。各接口既有默认值不一致
+   * （`iot/device-rule` 为 10、`monitor/loginlog` 为 20），
+   * 迁移时必须按原值声明，否则首屏条数变化属可观测的行为退化。
+   */
+  defaultPageSize?: number
   /** 表格列 */
   columns: TableColumn[]
   /** 搜索项（空数组则不渲染搜索区） */
@@ -242,6 +314,12 @@ export interface PageSchema<T, P> {
   }
   /** 删除确认文案 */
   deleteMessage?: (row: T) => string
+  /**
+   * 编辑前拉取详情回填（列表 DTO 可能缺 content 等字段的页面用）。
+   * @param id 行主键
+   * @returns 详情对象；返回 undefined/null 时回退用列表行回填
+   */
+  loadDetail?: (id: string | number) => Promise<Partial<T> | T | null | undefined>
   /**
    * 分页参数改名钩子。
    * 渲染器内部固定使用 pageNum/pageSize；若后端要求 page/size，
@@ -278,6 +356,8 @@ export interface RenderableSchema {
   key: string
   title: string
   paginated?: boolean
+  /** 首屏每页条数（缺省 DEFAULT_PAGE_SIZE） */
+  defaultPageSize?: number
   columns: TableColumn[]
   search?: SearchField[]
   form: FormField[]
@@ -296,6 +376,7 @@ export interface RenderableSchema {
   }
   messages?: { create?: string; update?: string; remove?: string; toggle?: string }
   mapPageParams?: (base: Record<string, unknown>) => Record<string, unknown>
+  loadDetail?: (id: string | number) => Promise<Record<string, unknown> | null | undefined>
   errorMessages?: { load?: string; create?: string; update?: string; remove?: string; toggle?: string }
   /**
    * deleteMessage 不纳入渲染契约：

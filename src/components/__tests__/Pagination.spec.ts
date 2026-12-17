@@ -73,6 +73,18 @@ describe('Pagination 组件', () => {
     expect(wrapper.emitted('change')?.[0]).toEqual([1, 50])
   })
 
+  it('initialPageSize 控制首屏与翻页/改条数回调（不回落内部默认 20）', () => {
+    const wrapper = mount(Pagination, {
+      props: { total: 100, initialPageSize: 10 },
+      global: { stubs: { 'el-pagination': ElPaginationStub } },
+    })
+    const stub = wrapper.findComponent(ElPaginationStub)
+    expect(stub.props('pageSize')).toBe(10)
+    const vm = stub.vm as unknown as { next: () => void }
+    vm.next()
+    expect(wrapper.emitted('change')?.[0]).toEqual([2, 10])
+  })
+
   it('total 变小导致当前页越界时回退到最后一页', async () => {
     const { wrapper, stub } = mountPagination(200)
     ;(stub.vm as unknown as { next: () => void }).next()

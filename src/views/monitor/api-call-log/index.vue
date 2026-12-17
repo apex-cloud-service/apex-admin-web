@@ -3,110 +3,39 @@
   ------------------------------------------------------------------
   对外 HTTP 调用日志（sys_api_call_log）分页查询：服务/方法/路径/响应码/
   状态/耗时/错误/TraceId 回溯，支撑第三方接口联调与排障。
+
+  FE-034 W4 迁移（monitor 域第 2 页，混合模式）：
+  - 搜索（4 项）/ 分页 / 状态映射 / 耗时单位 由 schema 表达；
+  - 两处渲染器无法表达的逻辑走列 slot：
+    · 错误列截断 40 字符（本页无详情弹窗，超出部分不可见——与迁移前一致）
+    · 调用时间取 `callTime || createTime || '-'`（后端两字段择一）
+  - 状态为整型 0-3 四态，statusMap 覆盖全部四态（0=成功 1=客户端错误
+    2=服务端错误 3=网络异常），与迁移前的 STATUS_OPTIONS/STATUS_TAG_MAP 一致。
+  - 行为等价性：列顺序/标题、筛选语义、默认每页 20、状态与耗时展示均不变。
 -->
 <template>
-  <el-card shadow="never">
-    <el-form inline class="search-form">
-      <el-form-item label="目标服务">
-        <el-input
-          v-model="query.serviceName"
-          placeholder="如 wechat"
-          clearable
-          style="width: 160px"
-          @keyup.enter="search"
-        />
-      </el-form-item>
-      <el-form-item label="状态">
-        <el-select
-          v-model="query.status"
-          placeholder="全部状态"
-          clearable
-          style="width: 150px"
-        >
-          <el-option
-            v-for="opt in STATUS_OPTIONS"
-            :key="opt.value"
-            :label="opt.label"
-            :value="opt.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="TraceId">
-        <el-input
-          v-model="query.traceId"
-          placeholder="链路ID（模糊）"
-          clearable
-          style="width: 200px"
-          @keyup.enter="search"
-        />
-      </el-form-item>
-      <el-form-item label="请求路径">
-        <el-input
-          v-model="query.path"
-          placeholder="路径（模糊）"
-          clearable
-          style="width: 180px"
-          @keyup.enter="search"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" :icon="Search" @click="search">查询</el-button>
-        <el-button :icon="Refresh" @click="reset">重置</el-button>
-      </el-form-item>
-    </el-form>
-
-    <el-table v-loading="loading" :data="list" border stripe>
-      <el-table-column prop="id" label="ID" width="80" />
-      <el-table-column prop="serviceName" label="服务" min-width="120" show-overflow-tooltip />
-      <el-table-column prop="method" label="方法" width="80" />
-      <el-table-column prop="path" label="路径" min-width="200" show-overflow-tooltip />
-      <el-table-column prop="responseStatus" label="响应码" width="90" />
-      <el-table-column label="状态" width="110">
-        <template #default="{ row }">
-          <el-tag :type="statusTagType(row.status)" size="small">
-            {{ statusLabel(row.status) }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="耗时" width="100">
-        <template #default="{ row }">
-          {{ row.executionTime != null ? `${row.executionTime}ms` : '-' }}
-        </template>
-      </el-table-column>
-      <!-- 错误信息列截断 40 字符展示（本页无详情弹窗，超出部分不可见） -->
-      <el-table-column label="错误" min-width="180" show-overflow-tooltip>
-        <template #default="{ row }">
-          {{ row.errorMsg ? row.errorMsg.slice(0, 40) : '-' }}
-        </template>
-      </el-table-column>
-      <el-table-column prop="traceId" label="TraceId" min-width="180" show-overflow-tooltip />
-      <el-table-column label="调用时间" width="170">
-        <template #default="{ row }">
-          {{ row.callTime || row.createTime || '-' }}
-        </template>
-      </el-table-column>
-    </el-table>
-
-    <div class="pagination-wrap">
-      <Pagination :total="total" @change="onPageChange" />
-    </div>
-  </el-card>
+  <ProPage :schema="renderSchema" :toolbar="toolbar">
+    <!-- 错误列：截断 40 字符（迁移前的 slice(0, 40)） -->
+    <template #col-error="{ row }">
+      {{ row.errorMsg ? String(row.errorMsg).slice(0, 40) : '-' }}
+    </template>
+    <!-- 调用时间：backend 可能只填 callTime 或 createTime，择一展示 -->
+    <template #col-callTime="{ row }">
+      {{ row.callTime || row.createTime || '-' }}
+    </template>
+  </ProPage>
 </template>
 
 <script setup lang="ts">
-/**
- * API 调用日志脚本
- * - 分页 + 筛选（serviceName/status/traceId/path）
- * - 状态 0=成功 1=客户端错误 2=服务端错误 3=网络异常
- */
-import { onMounted, reactive, ref } from 'vue'
-import { Refresh, Search } from '@element-plus/icons-vue'
-import Pagination from '@/components/Pagination.vue'
-import { showError } from '@/utils/request'
+import ProPage from '@/components/pro/ProPage.vue'
+import type { PageSchema, RenderableSchema, ToolbarAction } from '@/components/pro/schema'
 import { listApiCallLogs } from '@/api/monitor'
 import type { ApiCallLog } from '@/types'
 
-/** 调用状态选项（value 对应后端 status 字段） */
+/** 只读页无表单载荷 */
+type ApiCallLogForm = Record<string, never>
+
+/** 调用状态选项（value 对应后端 status 字段，整型 0-3） */
 const STATUS_OPTIONS = [
   { value: 0, label: '成功' },
   { value: 1, label: '客户端错误' },
@@ -114,7 +43,7 @@ const STATUS_OPTIONS = [
   { value: 3, label: '网络异常' },
 ] as const
 
-/** 状态 → el-tag 类型映射 */
+/** 状态 → el-tag 类型（与迁移前 STATUS_TAG_MAP 一致） */
 const STATUS_TAG_MAP: Record<number, 'success' | 'warning' | 'danger' | 'info'> = {
   0: 'success',
   1: 'warning',
@@ -122,88 +51,71 @@ const STATUS_TAG_MAP: Record<number, 'success' | 'warning' | 'danger' | 'info'> 
   3: 'info',
 }
 
-/** 状态 → 中文标签 */
-function statusLabel(status: number): string {
-  return STATUS_OPTIONS.find((opt) => opt.value === status)?.label ?? String(status)
+/** 工具栏：只读页仅刷新 */
+const toolbar: ToolbarAction[] = [{ key: 'refresh', label: '刷新', type: 'primary', icon: 'Refresh' }]
+
+/** 页面 schema */
+const schema: PageSchema<ApiCallLog, ApiCallLogForm> = {
+  key: 'monitor-api-call-log',
+  title: 'API 调用日志',
+  paginated: true,
+  statusProp: 'status',
+  statusOnValue: 0,
+  statusMap: STATUS_OPTIONS.map((opt) => ({
+    value: opt.value,
+    label: opt.label,
+    type: STATUS_TAG_MAP[opt.value] ?? 'info',
+  })),
+  columns: [
+    { prop: 'id', label: 'ID', width: 80 },
+    { prop: 'serviceName', label: '服务', minWidth: 120, showOverflowTooltip: true },
+    { prop: 'method', label: '方法', width: 80 },
+    { prop: 'path', label: '路径', minWidth: 200, showOverflowTooltip: true },
+    { prop: 'responseStatus', label: '响应码', width: 90 },
+    { prop: 'status', label: '状态', width: 110, format: 'status' },
+    { prop: 'executionTime', label: '耗时', width: 100, unit: 'ms' },
+    // 错误列需截断 40 字符，用 slot 交给页面模板
+    { prop: 'errorMsg', label: '错误', minWidth: 180, showOverflowTooltip: true, slot: 'error' },
+    { prop: 'traceId', label: 'TraceId', minWidth: 180, showOverflowTooltip: true },
+    // 调用时间需 callTime || createTime 回退，用 slot
+    { prop: 'callTime', label: '调用时间', width: 170, slot: 'callTime' },
+  ],
+  search: [
+    { prop: 'serviceName', label: '目标服务', control: 'input', placeholder: '如 wechat', width: 160 },
+    {
+      prop: 'status',
+      label: '状态',
+      control: 'select',
+      placeholder: '全部状态',
+      options: STATUS_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label })),
+      width: 150,
+    },
+    { prop: 'traceId', label: 'TraceId', control: 'input', placeholder: '链路ID（模糊）', width: 200 },
+    { prop: 'path', label: '请求路径', control: 'input', placeholder: '路径（模糊）', width: 180 },
+  ],
+  form: [],
+  rowActions: [],
+  api: {
+    /**
+     * 后端为 page/size 口径。
+     * status 是整型枚举，0 是合法值——不能写成 `|| undefined`（会吞掉「成功」筛选）。
+     */
+    page: (params) =>
+      listApiCallLogs({
+        page: Number(params.page),
+        size: Number(params.size),
+        serviceName: (params.serviceName as string) || undefined,
+        status:
+          params.status === '' || params.status === undefined || params.status === null
+            ? undefined
+            : Number(params.status),
+        traceId: (params.traceId as string) || undefined,
+        path: (params.path as string) || undefined,
+      }),
+  },
+  mapPageParams: (base) => ({ page: Number(base.pageNum), size: Number(base.pageSize) }),
+  errorMessages: { load: '加载 API 调用日志失败' },
 }
 
-/** 状态 → el-tag type */
-function statusTagType(status: number): 'success' | 'warning' | 'danger' | 'info' {
-  return STATUS_TAG_MAP[status] ?? 'info'
-}
-
-/** 加载态 */
-const loading = ref(false)
-/** 列表与总数 */
-const list = ref<ApiCallLog[]>([])
-const total = ref(0)
-/** 查询参数（后端 serviceName/status 精确，traceId/path 模糊） */
-const query = reactive({
-  page: 1,
-  size: 20,
-  serviceName: '',
-  status: undefined as number | undefined,
-  traceId: '',
-  path: '',
-})
-
-/**
- * 分页拉取 API 调用日志。
- */
-async function fetchList(): Promise<void> {
-  loading.value = true
-  try {
-    const data = await listApiCallLogs({
-      page: query.page,
-      size: query.size,
-      serviceName: query.serviceName || undefined,
-      status: query.status,
-      traceId: query.traceId || undefined,
-      path: query.path || undefined,
-    })
-    list.value = data.list || []
-    total.value = data.total || 0
-  } catch (error) {
-    showError(error)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 查询 */
-function search(): void {
-  query.page = 1
-  fetchList()
-}
-
-/** 重置 */
-function reset(): void {
-  query.serviceName = ''
-  query.status = undefined
-  query.traceId = ''
-  query.path = ''
-  search()
-}
-
-/** 分页变化 */
-function onPageChange(page: number, size: number): void {
-  query.page = page
-  query.size = size
-  fetchList()
-}
-
-onMounted(fetchList)
+const renderSchema = schema as unknown as RenderableSchema
 </script>
-
-<style scoped>
-/* 查询区与分页区 */
-.search-form {
-  margin-bottom: 8px;
-}
-
-.pagination-wrap {
-  margin-top: 16px;
-  display: flex;
-  justify-content: flex-end;
-}
-</style>
