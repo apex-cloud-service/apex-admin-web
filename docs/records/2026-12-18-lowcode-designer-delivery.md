@@ -4,7 +4,7 @@
 > **任务卡**：FE-038（本记录创建时登记于 `docs/tasks/project-tasks.md`，状态「待复核」）。
 > **规格**：[2026-12-18-lowcode-designer-and-renderer.md](../specs/2026-12-18-lowcode-designer-and-renderer.md)
 > **方案来源**：后端仓 `apex-scaffold/docs/plans/2026-12-18-lowcode-platform-gap-closure.md`（已批准，后端 BE-114 已提交）
-> **独立 R5**：**未指派**。本记录为执行体自检材料，不宣称复核通过；需独立 R5 复核后由 R0 置「已完成」。
+> **独立 R5**：由未参与执行的独立子代理复核，结论 **APPROVE_WITH_NITS**（0 必须修 + 5 建议修，建议修已全部采纳，见 [R5 复核记录](../reviews/2026-12-18-lowcode-designer-and-renderer-r5-review.md)）；任务保持「待复核」，由 R0 在集成租约轮到后关闭。
 > **提交**：功能 `df49974`（`feat(lowcode): 低代码平台前端元数据管理/设计器/运行时渲染（FE-038）`）；文档提交见 §7；两仓均未 push。
 
 ---
@@ -107,7 +107,7 @@ npm run test:e2e
 ## 5. 未验证项（如实标注，不宣称已通过）
 
 1. **真实后端联调**：`e2e/lowcode.spec.ts` 使用前端拦截 mock，未对接 `apex-scaffold` 真实服务与网关；真实登录、租户隔离、V94 菜单/权限种子下发后的页面可见性未实测。
-2. **独立 R5 复核**：未指派独立复核者；本记录与功能均属执行体自检，任务状态保持「待复核」。
+2. **独立 R5 复核**：独立 R5 已出 `APPROVE_WITH_NITS`（0 必须修 + 5 建议修已采纳，见 §8）；任务状态仍保持「待复核」，待 R0 关闭。
 3. **真实数据源适配器**：低代码页面仅元数据管理与只读预览；`deserializePageSchema` 的 `api: {}` 占位未绑定真实后端接口，运行期数据加载/分页行为未验证。
 4. **发布/下线 API 的真实响应**：前端仅按统一 `Result<T>` 与成功提示断言；后端权限不足、编码重复、Schema 校验失败等错误码在真实链路上的前端提示未逐项验证。
 5. **浏览器矩阵**：E2E 仅 Chromium（Playwright 配置默认），未验证 Safari/Firefox。
@@ -125,3 +125,26 @@ npm run test:e2e
 - 文档回滚：对 FE-038 文档批次提交执行 `git revert <文档提交哈希>`（对应提交主题 `docs(lowcode): FE-038 低代码平台前端规格、交付记录、任务盘与索引`，可用 `git log -- docs/records/2026-12-18-lowcode-designer-delivery.md` 定位；不写入自身哈希以避免自引用）。
 - 后端回滚（如需联动）：后端仓 `git revert 993e1c3a`（BE-114 功能）与 `git revert 058351ec`（BE-114 文档）。
 - 两仓均未 push；回滚后需重新执行 `npm run test:report`、`npm run build`、`npm run test:e2e` 与治理脚本，确认基线回到回滚前状态。
+
+## 8. R5 复核整改与复验证据
+
+> 独立 R5 结论 **APPROVE_WITH_NITS**（0 必须修 + 5 建议修）。5 项建议修均已采纳，改动在工作区（未 push）；对应条目见台账 #220。
+
+| # | 改动 | 文件 |
+| --- | --- | --- |
+| 1 | 标量数组校验允许元素为 `null`，与后端 `SchemaJsonValidator.requireScalar` 对齐 | `src/components/pro/schema.ts` |
+| 2 | 报告归一化输出统一单一末尾换行 | `scripts/quality/normalize-test-report.mjs` |
+| 3 | 对接后端 BE-114 乐观锁：DTO 增 `lockVersion?`，请求增 `version?`；设计器保存编辑态回传 `version: currentLockVersion`，列表页由行 `lockVersion` 映射回传 | `src/api/lowcode.ts`、`src/views/lowcode/{form,page,form-designer,page-designer}/index.vue` |
+| 4 | 设计器单测期望 payload 增 `version`（表单 3 / 页面 2） | `src/views/lowcode/__tests__/designers.spec.ts` |
+| 5 | 任务盘补全局集成租约 `WAITING` 与 R5 状态；新增 R5 复核记录并登记 README | `docs/tasks/project-tasks.md`、`docs/reviews/2026-12-18-lowcode-designer-and-renderer-r5-review.md`、`docs/{README,records/README,reviews/README}.md` |
+
+复验证据（整改后重新执行）：
+
+| 命令 | 结果 |
+| --- | --- |
+| `npm run test:report` | 退出 0；**86 文件 / 776 用例全部通过**；`reports/unit/test-results.{xml,json}`、`reports/coverage/coverage-summary.json` 已重新生成 |
+| `npm run build` | 退出 0（`vue-tsc --noEmit && vite build`，`built in 1m 40s`） |
+| `npm run test:e2e` | 退出 0；**10 spec / 29 用例全部通过**（`29 passed (1.4m)`） |
+| `npm run check:registry` / `npm run check:comments` | 退出 0（VIEW_REGISTRY 55 项 70 视图；272 文件注释齐全） |
+| `bash scripts/governance/verify-docs.sh --strict`、`check-doc-refs.sh --strict`、`check-arch-baseline.sh`、`check-diagram-assets.sh` | 全部退出 0（0 项问题；图表配对缺口 0） |
+| `git diff --check` | 退出 0 |
