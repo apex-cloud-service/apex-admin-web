@@ -11,7 +11,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const systemApi = vi.hoisted(() => ({ listMenuTree: vi.fn() }))
+const lowcodeApi = vi.hoisted(() => ({ listPublishedPages: vi.fn() }))
 vi.mock('@/api/system', () => systemApi)
+vi.mock('@/api/lowcode', () => lowcodeApi)
 
 import { buildDynamicRoutes } from '@/router/dynamic'
 import type { MenuNode } from '@/types'
@@ -31,6 +33,7 @@ function menu(partial: Partial<MenuNode>): MenuNode {
 describe('buildDynamicRoutes', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    lowcodeApi.listPublishedPages.mockResolvedValue([])
   })
 
   it('按钮节点不生成路由', async () => {
@@ -109,5 +112,94 @@ describe('buildDynamicRoutes', () => {
     ])
 
     expect(await buildDynamicRoutes([])).toHaveLength(1)
+  })
+
+  it('已发布页面按 routePath 注册并写入 pageCode', async () => {
+    systemApi.listMenuTree.mockResolvedValue([])
+    lowcodeApi.listPublishedPages.mockResolvedValue([
+      { code: 'customer_page', name: '客户列表', routePath: 'lowcode/render/customer_page', icon: 'User', perms: 'lowcode:page:read' },
+    ])
+
+    const routes = await buildDynamicRoutes([])
+
+    expect(routes).toHaveLength(1)
+    expect(routes[0]).toMatchObject({
+      path: '/lowcode/render/customer_page',
+      name: 'lowcode-page-customer_page',
+      meta: { title: '客户列表', icon: 'User', perms: 'lowcode:page:read', pageCode: 'customer_page', hidden: false },
+    })
+    expect(typeof routes[0].component).toBe('function')
+  })
+
+  it('已发布页面缺失 routePath/code 或与菜单路径冲突时跳过', async () => {
+    systemApi.listMenuTree.mockResolvedValue([
+      menu({ id: 50, path: '/system/user', component: 'system/user/index' }),
+    ])
+    lowcodeApi.listPublishedPages.mockResolvedValue([
+      { code: 'no_path', name: '无路径', routePath: '' },
+      { code: '', name: '无编码', routePath: '/lowcode/render/empty' },
+      { code: 'dup_menu', name: '冲突', routePath: '/system/user' },
+      { code: 'dup_self', name: '重复一', routePath: '/lowcode/render/dup' },
+      { code: 'dup_self2', name: '重复二', routePath: '/lowcode/render/dup' },
+    ])
+
+    const routes = await buildDynamicRoutes([])
+
+    const paths = routes.map((r) => r.path)
+    expect(paths).toContain('/system/user')
+    expect(paths).toContain('/lowcode/render/dup')
+    expect(paths).not.toContain('/lowcode/render/empty')
+    expect(paths.filter((p) => p === '/lowcode/render/dup')).toHaveLength(1)
+    expect(routes.filter((r) => String(r.name).startsWith('lowcode-page-'))).toHaveLength(1)
+  })
+
+  it('已发布页面清单返回 null 时按空清单处理，不阻断菜单路由', async () => {
+    systemApi.listMenuTree.mockResolvedValue([
+      menu({ id: 61, path: '/system/user', component: 'system/user/index' }),
+    ])
+    // 统一响应 data:null 时 get 可能返回 null，此处验证不会因遍历 null 抛错而回滚路由
+    lowcodeApi.listPublishedPages.mockResolvedValue(null)
+
+    const routes = await buildDynamicRoutes([])
+
+    expect(routes).toHaveLength(1)
+    expect(routes[0].path).toBe('/system/user')
+  })
+
+  it('已发布页面清单失败不阻断菜单路由', async () => {
+    systemApi.listMenuTree.mockResolvedValue([
+      menu({ id: 60, path: '/system/user', component: 'system/user/index' }),
+    ])
+    lowcodeApi.listPublishedPages.mockRejectedValue(new Error('boom'))
+
+    const routes = await buildDynamicRoutes([])
+
+    expect(routes).toHaveLength(1)
+    expect(routes[0].path).toBe('/system/user')
+  })
+
+  it('V94 四个低代码菜单 component 均可解析', async () => {
+    systemApi.listMenuTree.mockResolvedValue([
+      menu({
+        id: 7225,
+        menuType: 0,
+        path: '/lowcode',
+        menuName: '低代码平台',
+        children: [
+          menu({ id: 7226, path: 'form', component: 'lowcode/form/index' }),
+          menu({ id: 7227, path: 'page', component: 'lowcode/page/index' }),
+          menu({ id: 7228, path: 'form-designer', component: 'lowcode/form-designer/index' }),
+          menu({ id: 7229, path: 'page-designer', component: 'lowcode/page-designer/index' }),
+        ],
+      }),
+    ])
+
+    const routes = await buildDynamicRoutes([])
+
+    expect(routes).toHaveLength(1)
+    expect(routes[0].children).toHaveLength(4)
+    for (const child of routes[0].children ?? []) {
+      expect(typeof child.component).toBe('function')
+    }
   })
 })

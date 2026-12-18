@@ -15,6 +15,7 @@
  */
 import type { RouteRecordRaw } from 'vue-router'
 import { listMenuTree } from '@/api/system'
+import { listPublishedPages } from '@/api/lowcode'
 import type { MenuNode } from '@/types'
 
 /** 后端 component 字段 → 前端视图组件注册表 */
@@ -70,6 +71,10 @@ const VIEW_REGISTRY: Record<string, () => Promise<unknown>> = {
   'knowledge/document/index': () => import('@/views/knowledge/document/index.vue'),
   'knowledge/search/index': () => import('@/views/knowledge/search/index.vue'),
   'knowledge/chat/index': () => import('@/views/knowledge/chat/index.vue'),
+  'lowcode/form/index': () => import('@/views/lowcode/form/index.vue'),
+  'lowcode/page/index': () => import('@/views/lowcode/page/index.vue'),
+  'lowcode/form-designer/index': () => import('@/views/lowcode/form-designer/index.vue'),
+  'lowcode/page-designer/index': () => import('@/views/lowcode/page-designer/index.vue'),
 }
 
 /**
@@ -112,11 +117,66 @@ function toRouteRecord(node: MenuNode): RouteRecordRaw | null {
 }
 
 /**
- * 拉取菜单树并构建动态路由。
+ * 将已发布低代码页面转换为动态路由记录。
+ * 按 routePath 注册渲染入口；缺失路径或与已有路径冲突的条目跳过。
+ * @param pages 已发布页面清单
+ * @param existingPaths 已占用的路由路径集合（同时用于去重）
+ * @returns 路由记录数组
+ */
+function toPublishedPageRoutes(
+  pages: Array<{ code: string; name: string; routePath?: string; icon?: string; perms?: string }>,
+  existingPaths: Set<string>,
+): RouteRecordRaw[] {
+  const routes: RouteRecordRaw[] = []
+  for (const page of pages) {
+    const raw = (page.routePath || '').trim()
+    if (!raw || !page.code) continue
+    const path = raw.startsWith('/') ? raw : `/${raw}`
+    if (existingPaths.has(path)) continue
+    existingPaths.add(path)
+    routes.push({
+      path,
+      name: `lowcode-page-${page.code}`,
+      component: () => import('@/views/lowcode/render.vue'),
+      meta: {
+        title: page.name || page.code,
+        icon: page.icon,
+        perms: page.perms,
+        pageCode: page.code,
+        hidden: false,
+      },
+    })
+  }
+  return routes
+}
+
+/**
+ * 拉取菜单树与已发布低代码页面并构建动态路由。
+ * 已发布页面清单拉取失败时不阻断菜单路由生成。
  * @param _permissions 当前用户权限码；当前未参与过滤，保留参数供后续扩展
  * @returns 路由记录数组（未登记的组件与空目录被跳过）
  */
 export async function buildDynamicRoutes(_permissions: string[]): Promise<RouteRecordRaw[]> {
-  const menus = await listMenuTree()
-  return menus.map(toRouteRecord).filter((r): r is RouteRecordRaw => r !== null)
+  const [menus, publishedPages] = await Promise.all([
+    listMenuTree(),
+    // 接口可能返回 null（如无已发布页面或统一响应 data:null），须归一化为空数组，
+    // 否则 toPublishedPageRoutes 遍历会抛错并导致整个动态路由回滚
+    listPublishedPages()
+      .then((pages) => (Array.isArray(pages) ? pages : []))
+      .catch(() => []),
+  ])
+  const routes = menus.map(toRouteRecord).filter((r): r is RouteRecordRaw => r !== null)
+  // 收集菜单路由已占用路径（含目录与子路由），避免已发布页面覆盖菜单
+  const existingPaths = new Set<string>()
+  const collectPaths = (items: RouteRecordRaw[], parentPath = ''): void => {
+    for (const item of items) {
+      const raw = item.path || ''
+      const full = raw.startsWith('/') ? raw : `${parentPath.replace(/\/$/, '')}/${raw}`
+      existingPaths.add(full || '/')
+      if (item.children?.length) collectPaths(item.children, full)
+    }
+  }
+  collectPaths(routes)
+  routes.push(...toPublishedPageRoutes(publishedPages, existingPaths))
+  return routes
 }

@@ -1,7 +1,7 @@
 /**
  * 权限码常量表
  * ------------------------------------------------------------------
- * 集中定义页面与按钮使用的权限码（当前共 94 个），
+ * 集中定义页面与按钮使用的权限码（当前共 104 个），
  * 避免内联字符串散落在各页面中。
  *
  * 使用方式：
@@ -48,6 +48,19 @@ export const PERMISSIONS = {
     space_create: 'kb:space:create',
     space_delete: 'kb:space:delete',
     space_update: 'kb:space:update',
+  },
+  /** lowcode 域 */
+  lowcode: {
+    form_create: 'lowcode:form:create',
+    form_delete: 'lowcode:form:delete',
+    form_publish: 'lowcode:form:publish',
+    form_read: 'lowcode:form:read',
+    form_update: 'lowcode:form:update',
+    page_create: 'lowcode:page:create',
+    page_delete: 'lowcode:page:delete',
+    page_publish: 'lowcode:page:publish',
+    page_read: 'lowcode:page:read',
+    page_update: 'lowcode:page:update',
   },
   /** office 域 */
   office: {

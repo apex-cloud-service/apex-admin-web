@@ -90,6 +90,7 @@ declare module 'vue' {
     ProTable: typeof import('./src/components/pro/ProTable.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SchemaPage: typeof import('./src/components/pro/SchemaPage.vue')['default']
   }
   export interface GlobalDirectives {
     vLoading: typeof import('element-plus/es/components/loading/index')['ElLoadingDirective']

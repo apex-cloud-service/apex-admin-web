@@ -10,7 +10,8 @@
  * 处理内容：
  *   1. 当前仓库根路径前缀 → 相对路径（`src/...`），不处理其他机器或仓库外路径
  *   2. JUnit 的 hostname 统一为 `localhost`
- *   3. 覆盖率摘要的绝对路径键 → 相对路径键
+ *   3. 移除 JUnit 的 `<system-out>` / `<system-err>` 控制台日志块（Vue warn 等噪声可达数 MB，非测试结果）
+ *   4. 覆盖率摘要的绝对路径键 → 相对路径键
  *
  * 不处理：时间戳保留，用于记录本次执行的时刻。
  *
@@ -44,7 +45,7 @@ function normalizeJsonValue(value) {
   return value
 }
 
-/** 处理 JUnit XML：改写绝对路径并抹掉主机名 */
+/** 处理 JUnit XML：改写绝对路径、抹掉主机名并剔除控制台日志块 */
 function normalizeJunit(file) {
   if (!fs.existsSync(file)) return false
   const original = fs.readFileSync(file, 'utf8')
@@ -52,6 +53,7 @@ function normalizeJunit(file) {
     .replaceAll(ROOT + path.sep, '')
     .replaceAll(ROOT, '')
     .replace(/hostname="[^"]*"/g, 'hostname="localhost"')
+    .replace(/\n?<system-(?:out|err)>[\s\S]*?<\/system-(?:out|err)>/g, '')
   fs.writeFileSync(file, result)
   return result !== original
 }

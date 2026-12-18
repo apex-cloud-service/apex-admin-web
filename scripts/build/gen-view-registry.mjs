@@ -65,6 +65,8 @@ const ALLOWLIST = new Set([
   'demo/file-upload-enhanced',
   'demo/FileUploadDemo',
   'demo/FileUploadEnhancedDemo',
+  // 低代码动态渲染入口（由已发布页面 routePath 注册，非菜单组件）
+  'lowcode/render',
 ])
 
 /** 从 dynamic.ts 解析现有注册表的 key → 视图相对路径 */

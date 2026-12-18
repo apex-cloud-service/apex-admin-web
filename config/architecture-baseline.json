@@ -1,7 +1,7 @@
 {
   "$comment": "中台/DDD 架构治理基线（单一事实源）。校验脚本 scripts/governance/check-arch-baseline.sh；评审正文 docs/specs/2026-12-14-middle-platform-ddd-template-review.md。",
   "schemaVersion": 1,
-  "baselineDate": "2026-12-14",
+  "baselineDate": "2026-12-18",
   "owner": "ZCode（业主 2026-12-14 直派）",
   "scope": "本文件声明「当前认定为正确的形态」。形态变化 = 一次显式配置改动，必须走 docs/specs 方案评审后再改本文件，不允许为通过校验而放宽。",
   "backend": {
@@ -31,7 +31,7 @@
         ],
         "defaultPort": 8082,
         "database": "apex_system",
-        "migrationScripts": 92,
+        "migrationScripts": 94,
         "migrationPath": "apex-components-parent/apex-system/src/main/resources/db/migration/mysql"
       },
       {
@@ -67,7 +67,7 @@
         ],
         "defaultPort": 8093,
         "database": "apex_workflow",
-        "migrationScripts": 6,
+        "migrationScripts": 7,
         "migrationPath": "apex-services-bom/apex-workflow-service/src/main/resources/db/migration/mysql"
       },
       {
@@ -203,15 +203,16 @@
   },
   "frontend": {
     "$comment": "前端模板化进度基线。schemaConsumers = 生产页面中实际使用 ProPage 的数量；新增时须同步本文件。",
-    "pagesTotal": 65,
-    "pagesLines": 24985,
+    "pagesTotal": 70,
+    "pagesLines": 26041,
     "schemaRenderer": {
       "files": [
         "src/components/pro/ProPage.vue",
         "src/components/pro/ProTable.vue",
         "src/components/pro/ProForm.vue",
         "src/components/pro/ProSearch.vue",
-        "src/components/pro/schema.ts"
+        "src/components/pro/schema.ts",
+        "src/components/pro/SchemaPage.vue"
       ],
       "consumers": [
         "src/views/system/config/index.vue",
@@ -222,9 +223,11 @@
         "src/views/monitor/api-call-log/index.vue",
         "src/views/monitor/online/index.vue",
         "src/views/iot/device-rule.vue",
-        "src/views/data/document/index.vue"
+        "src/views/data/document/index.vue",
+        "src/views/lowcode/form/index.vue",
+        "src/views/lowcode/page/index.vue"
       ],
-      "consumerCount": 9,
+      "consumerCount": 11,
       "samples": [
         "src/components/pro/samples/tenant-lifecycle.schema.ts",
         "src/components/pro/samples/login-log.schema.ts"
@@ -268,7 +271,7 @@
       "$comment": "W5 拆分后：index.ts 1776→377 行（124→43 接口），43 个核心类型 + 16 个分域文件再导出；重复导出 0。原 124 接口拆到各域文件后，index.ts 只保留基础/认证/用户/角色/菜单/部门/字典/日志/文档/图表等核心类型。",
       "$indexInterfaces": "export interface 声明数 23；另有 export type * 再导出 17 行（合计 40 行 export 声明）"
     },
-    "viewRegistryEntries": 51,
+    "viewRegistryEntries": 55,
     "permissionConstantsFile": "src/constants/permissions.ts",
     "resolvedGaps": {
       "$comment": "2026-12-14 已修复的渲染器缺口。若回退这些修复，请从本节点移除并同步 docs/records。",
@@ -289,11 +292,11 @@
       "adr002InterfacesUnified": "后端五域 interfaces 已按 ADR-002 方案乙统一迁入业务库（2026-12-15），backend.contexts[*].interfacesPlacement 全部为 component；运行模块不再保留 <域>service/interfaces。interfaces-enabled 死开关已于 2026-12-16 真实化（auth/workflow/file/office 四域 effective=true，见 backend.interfacesEnabledSwitches）。"
     },
     "testBaseline": {
-      "testFiles": 80,
-      "testCases": 720,
-      "e2eSpecs": 9,
-      "e2eCases": 24,
-      "$comment": "2026-12-16 R5 整改后实测（单元 80 文件/720 用例；E2E 9 spec/24 用例）"
+      "testFiles": 86,
+      "testCases": 776,
+      "e2eSpecs": 10,
+      "e2eCases": 29,
+      "$comment": "2026-12-18 FE-038 低代码平台后实测（单元 86 文件/776 用例；E2E 10 spec/29 用例）"
     },
     "engineDecision": {
       "decision": "not-adopted",

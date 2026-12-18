@@ -1,28 +1,28 @@
 {
   "total": {
     "lines": {
-      "total": 2692,
-      "covered": 2185,
+      "total": 3627,
+      "covered": 2911,
       "skipped": 0,
-      "pct": 81.16
+      "pct": 80.25
     },
     "statements": {
-      "total": 2932,
-      "covered": 2342,
+      "total": 3990,
+      "covered": 3146,
       "skipped": 0,
-      "pct": 79.87
+      "pct": 78.84
     },
     "functions": {
-      "total": 1037,
-      "covered": 739,
+      "total": 1374,
+      "covered": 974,
       "skipped": 0,
-      "pct": 71.26
+      "pct": 70.88
     },
     "branches": {
-      "total": 1520,
-      "covered": 1117,
+      "total": 2350,
+      "covered": 1688,
       "skipped": 0,
-      "pct": 73.48
+      "pct": 71.82
     },
     "branchesTrue": {
       "total": 0,
@@ -443,6 +443,32 @@
     "branches": {
       "total": 6,
       "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "src/api/lowcode.ts": {
+    "lines": {
+      "total": 17,
+      "covered": 17,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 17,
+      "covered": 17,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 17,
+      "covered": 17,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 2,
+      "covered": 2,
       "skipped": 0,
       "pct": 100
     }
@@ -1204,27 +1230,27 @@
   "src/components/FileUpload.vue": {
     "lines": {
       "total": 49,
-      "covered": 23,
+      "covered": 25,
       "skipped": 0,
-      "pct": 46.93
+      "pct": 51.02
     },
     "functions": {
       "total": 18,
-      "covered": 4,
+      "covered": 6,
       "skipped": 0,
-      "pct": 22.22
+      "pct": 33.33
     },
     "statements": {
       "total": 55,
-      "covered": 26,
+      "covered": 28,
       "skipped": 0,
-      "pct": 47.27
+      "pct": 50.9
     },
     "branches": {
       "total": 24,
-      "covered": 5,
+      "covered": 6,
       "skipped": 0,
-      "pct": 20.83
+      "pct": 25
     }
   },
   "src/components/FileUploadEnhanced.vue": {
@@ -1255,28 +1281,28 @@
   },
   "src/components/Pagination.vue": {
     "lines": {
-      "total": 17,
-      "covered": 17,
+      "total": 22,
+      "covered": 19,
       "skipped": 0,
-      "pct": 100
+      "pct": 86.36
     },
     "functions": {
-      "total": 6,
-      "covered": 6,
+      "total": 8,
+      "covered": 7,
       "skipped": 0,
-      "pct": 100
+      "pct": 87.5
     },
     "statements": {
-      "total": 17,
-      "covered": 17,
+      "total": 22,
+      "covered": 19,
       "skipped": 0,
-      "pct": 100
+      "pct": 86.36
     },
     "branches": {
-      "total": 6,
-      "covered": 6,
+      "total": 12,
+      "covered": 8,
       "skipped": 0,
-      "pct": 100
+      "pct": 66.66
     }
   },
   "src/components/GlobalSearch/index.vue": {
@@ -1331,30 +1357,238 @@
       "pct": 85.71
     }
   },
-  "src/components/pro/ProTable.vue": {
+  "src/components/pro/ProForm.vue": {
     "lines": {
-      "total": 42,
-      "covered": 13,
+      "total": 34,
+      "covered": 18,
       "skipped": 0,
-      "pct": 30.95
+      "pct": 52.94
     },
     "functions": {
-      "total": 31,
-      "covered": 5,
+      "total": 29,
+      "covered": 14,
       "skipped": 0,
-      "pct": 16.12
+      "pct": 48.27
     },
     "statements": {
-      "total": 52,
-      "covered": 17,
+      "total": 41,
+      "covered": 21,
       "skipped": 0,
-      "pct": 32.69
+      "pct": 51.21
     },
     "branches": {
-      "total": 49,
-      "covered": 15,
+      "total": 98,
+      "covered": 65,
       "skipped": 0,
-      "pct": 30.61
+      "pct": 66.32
+    }
+  },
+  "src/components/pro/ProPage.vue": {
+    "lines": {
+      "total": 53,
+      "covered": 32,
+      "skipped": 0,
+      "pct": 60.37
+    },
+    "functions": {
+      "total": 28,
+      "covered": 17,
+      "skipped": 0,
+      "pct": 60.71
+    },
+    "statements": {
+      "total": 57,
+      "covered": 35,
+      "skipped": 0,
+      "pct": 61.4
+    },
+    "branches": {
+      "total": 41,
+      "covered": 17,
+      "skipped": 0,
+      "pct": 41.46
+    }
+  },
+  "src/components/pro/ProSearch.vue": {
+    "lines": {
+      "total": 13,
+      "covered": 8,
+      "skipped": 0,
+      "pct": 61.53
+    },
+    "functions": {
+      "total": 16,
+      "covered": 9,
+      "skipped": 0,
+      "pct": 56.25
+    },
+    "statements": {
+      "total": 18,
+      "covered": 11,
+      "skipped": 0,
+      "pct": 61.11
+    },
+    "branches": {
+      "total": 35,
+      "covered": 20,
+      "skipped": 0,
+      "pct": 57.14
+    }
+  },
+  "src/components/pro/ProTable.vue": {
+    "lines": {
+      "total": 45,
+      "covered": 20,
+      "skipped": 0,
+      "pct": 44.44
+    },
+    "functions": {
+      "total": 32,
+      "covered": 10,
+      "skipped": 0,
+      "pct": 31.25
+    },
+    "statements": {
+      "total": 57,
+      "covered": 28,
+      "skipped": 0,
+      "pct": 49.12
+    },
+    "branches": {
+      "total": 58,
+      "covered": 24,
+      "skipped": 0,
+      "pct": 41.37
+    }
+  },
+  "src/components/pro/SchemaPage.vue": {
+    "lines": {
+      "total": 12,
+      "covered": 12,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 4,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 14,
+      "covered": 14,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 12,
+      "covered": 10,
+      "skipped": 0,
+      "pct": 83.33
+    }
+  },
+  "src/components/pro/custom-fields.ts": {
+    "lines": {
+      "total": 11,
+      "covered": 11,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 5,
+      "covered": 5,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 11,
+      "covered": 11,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 4,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "src/components/pro/schema.ts": {
+    "lines": {
+      "total": 242,
+      "covered": 228,
+      "skipped": 0,
+      "pct": 94.21
+    },
+    "functions": {
+      "total": 35,
+      "covered": 33,
+      "skipped": 0,
+      "pct": 94.28
+    },
+    "statements": {
+      "total": 294,
+      "covered": 254,
+      "skipped": 0,
+      "pct": 86.39
+    },
+    "branches": {
+      "total": 184,
+      "covered": 140,
+      "skipped": 0,
+      "pct": 76.08
+    }
+  },
+  "src/components/pro/samples/login-log.schema.ts": {
+    "lines": {
+      "total": 4,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 75
+    },
+    "functions": {
+      "total": 2,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 50
+    },
+    "statements": {
+      "total": 4,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 75
+    },
+    "branches": {
+      "total": 2,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 0
+    }
+  },
+  "src/components/pro/samples/tenant-lifecycle.schema.ts": {
+    "lines": {
+      "total": 16,
+      "covered": 13,
+      "skipped": 0,
+      "pct": 81.25
+    },
+    "functions": {
+      "total": 8,
+      "covered": 5,
+      "skipped": 0,
+      "pct": 62.5
+    },
+    "statements": {
+      "total": 17,
+      "covered": 14,
+      "skipped": 0,
+      "pct": 82.35
+    },
+    "branches": {
+      "total": 8,
+      "covered": 7,
+      "skipped": 0,
+      "pct": 87.5
     }
   },
   "src/composables/useAgenda.ts": {
@@ -1437,28 +1671,28 @@
   },
   "src/composables/useCrudPage.ts": {
     "lines": {
-      "total": 113,
-      "covered": 99,
+      "total": 145,
+      "covered": 115,
       "skipped": 0,
-      "pct": 87.61
+      "pct": 79.31
     },
     "functions": {
-      "total": 17,
+      "total": 19,
       "covered": 16,
       "skipped": 0,
-      "pct": 94.11
+      "pct": 84.21
     },
     "statements": {
-      "total": 126,
-      "covered": 105,
+      "total": 159,
+      "covered": 123,
       "skipped": 0,
-      "pct": 83.33
+      "pct": 77.35
     },
     "branches": {
-      "total": 71,
-      "covered": 43,
+      "total": 103,
+      "covered": 64,
       "skipped": 0,
-      "pct": 60.56
+      "pct": 62.13
     }
   },
   "src/composables/useFormDraft.ts": {
@@ -1567,28 +1801,28 @@
   },
   "src/router/dynamic.ts": {
     "lines": {
-      "total": 64,
-      "covered": 13,
+      "total": 90,
+      "covered": 34,
       "skipped": 0,
-      "pct": 20.31
+      "pct": 37.77
     },
     "functions": {
-      "total": 55,
-      "covered": 4,
+      "total": 64,
+      "covered": 8,
       "skipped": 0,
-      "pct": 7.27
+      "pct": 12.5
     },
     "statements": {
-      "total": 68,
-      "covered": 17,
+      "total": 97,
+      "covered": 41,
       "skipped": 0,
-      "pct": 25
+      "pct": 42.26
     },
     "branches": {
-      "total": 16,
-      "covered": 13,
+      "total": 39,
+      "covered": 33,
       "skipped": 0,
-      "pct": 81.25
+      "pct": 84.61
     }
   },
   "src/stores/app.ts": {
@@ -1693,6 +1927,32 @@
       "covered": 12,
       "skipped": 0,
       "pct": 80
+    }
+  },
+  "src/types/workflow.ts": {
+    "lines": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
     }
   },
   "src/utils/api-base.ts": {
@@ -2163,6 +2423,58 @@
       "pct": 100
     }
   },
+  "src/views/data/document/index.vue": {
+    "lines": {
+      "total": 64,
+      "covered": 30,
+      "skipped": 0,
+      "pct": 46.87
+    },
+    "functions": {
+      "total": 32,
+      "covered": 8,
+      "skipped": 0,
+      "pct": 25
+    },
+    "statements": {
+      "total": 68,
+      "covered": 30,
+      "skipped": 0,
+      "pct": 44.11
+    },
+    "branches": {
+      "total": 28,
+      "covered": 20,
+      "skipped": 0,
+      "pct": 71.42
+    }
+  },
+  "src/views/iot/device-rule.vue": {
+    "lines": {
+      "total": 41,
+      "covered": 24,
+      "skipped": 0,
+      "pct": 58.53
+    },
+    "functions": {
+      "total": 20,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 30
+    },
+    "statements": {
+      "total": 46,
+      "covered": 25,
+      "skipped": 0,
+      "pct": 54.34
+    },
+    "branches": {
+      "total": 37,
+      "covered": 18,
+      "skipped": 0,
+      "pct": 48.64
+    }
+  },
   "src/views/knowledge/chat/index.vue": {
     "lines": {
       "total": 137,
@@ -2213,6 +2525,266 @@
       "covered": 78,
       "skipped": 0,
       "pct": 60.46
+    }
+  },
+  "src/views/lowcode/render.vue": {
+    "lines": {
+      "total": 24,
+      "covered": 24,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 4,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 29,
+      "covered": 29,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 22,
+      "covered": 19,
+      "skipped": 0,
+      "pct": 86.36
+    }
+  },
+  "src/views/lowcode/form/index.vue": {
+    "lines": {
+      "total": 26,
+      "covered": 26,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 6,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 26,
+      "covered": 26,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 27,
+      "covered": 21,
+      "skipped": 0,
+      "pct": 77.77
+    }
+  },
+  "src/views/lowcode/form-designer/index.vue": {
+    "lines": {
+      "total": 106,
+      "covered": 81,
+      "skipped": 0,
+      "pct": 76.41
+    },
+    "functions": {
+      "total": 39,
+      "covered": 34,
+      "skipped": 0,
+      "pct": 87.17
+    },
+    "statements": {
+      "total": 118,
+      "covered": 92,
+      "skipped": 0,
+      "pct": 77.96
+    },
+    "branches": {
+      "total": 81,
+      "covered": 57,
+      "skipped": 0,
+      "pct": 70.37
+    }
+  },
+  "src/views/lowcode/page/index.vue": {
+    "lines": {
+      "total": 26,
+      "covered": 21,
+      "skipped": 0,
+      "pct": 80.76
+    },
+    "functions": {
+      "total": 6,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 33.33
+    },
+    "statements": {
+      "total": 26,
+      "covered": 21,
+      "skipped": 0,
+      "pct": 80.76
+    },
+    "branches": {
+      "total": 27,
+      "covered": 17,
+      "skipped": 0,
+      "pct": 62.96
+    }
+  },
+  "src/views/lowcode/page-designer/index.vue": {
+    "lines": {
+      "total": 107,
+      "covered": 74,
+      "skipped": 0,
+      "pct": 69.15
+    },
+    "functions": {
+      "total": 36,
+      "covered": 31,
+      "skipped": 0,
+      "pct": 86.11
+    },
+    "statements": {
+      "total": 119,
+      "covered": 85,
+      "skipped": 0,
+      "pct": 71.42
+    },
+    "branches": {
+      "total": 83,
+      "covered": 51,
+      "skipped": 0,
+      "pct": 61.44
+    }
+  },
+  "src/views/monitor/api-call-log/index.vue": {
+    "lines": {
+      "total": 12,
+      "covered": 10,
+      "skipped": 0,
+      "pct": 83.33
+    },
+    "functions": {
+      "total": 6,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 66.66
+    },
+    "statements": {
+      "total": 12,
+      "covered": 10,
+      "skipped": 0,
+      "pct": 83.33
+    },
+    "branches": {
+      "total": 18,
+      "covered": 12,
+      "skipped": 0,
+      "pct": 66.66
+    }
+  },
+  "src/views/monitor/audit/index.vue": {
+    "lines": {
+      "total": 6,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 6,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 4,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "src/views/monitor/loginlog/index.vue": {
+    "lines": {
+      "total": 6,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 6,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 7,
+      "covered": 7,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "src/views/monitor/online/index.vue": {
+    "lines": {
+      "total": 18,
+      "covered": 7,
+      "skipped": 0,
+      "pct": 38.88
+    },
+    "functions": {
+      "total": 3,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 66.66
+    },
+    "statements": {
+      "total": 20,
+      "covered": 7,
+      "skipped": 0,
+      "pct": 35
+    },
+    "branches": {
+      "total": 6,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 0
+    }
+  },
+  "src/views/system/job/query.vue": {
+    "lines": {
+      "total": 31,
+      "covered": 27,
+      "skipped": 0,
+      "pct": 87.09
+    },
+    "functions": {
+      "total": 23,
+      "covered": 17,
+      "skipped": 0,
+      "pct": 73.91
+    },
+    "statements": {
+      "total": 37,
+      "covered": 30,
+      "skipped": 0,
+      "pct": 81.08
+    },
+    "branches": {
+      "total": 34,
+      "covered": 27,
+      "skipped": 0,
+      "pct": 79.41
     }
   }
 }
