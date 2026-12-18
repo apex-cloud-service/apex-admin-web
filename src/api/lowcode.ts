@@ -35,8 +35,10 @@ export interface FormSchemaDTO {
   name: string
   /** schema JSON 原文（纯数据，白名单校验） */
   schemaJson: string
-  /** 版本号 */
+  /** 表单业务发布版本号（发布时递增） */
   version?: number
+  /** 乐观锁版本号（更新时通过请求 parameter version 回传） */
+  lockVersion?: number
   /** 状态：0 草稿 / 1 已发布 */
   status: number
   /** 描述 */
@@ -57,6 +59,8 @@ export interface FormSchemaRequest {
   schemaJson: string
   /** 描述 */
   description?: string
+  /** 乐观锁版本号（更新草稿时必填，取详情 DTO 的 lockVersion） */
+  version?: number
 }
 
 /** 页面 schema 传输对象（后端 PageSchemaDTO） */
@@ -77,6 +81,8 @@ export interface PageSchemaDTO {
   perms?: string
   /** schema JSON 原文（纯数据，白名单校验） */
   schemaJson: string
+  /** 乐观锁版本号（更新时通过请求参数 version 回传） */
+  lockVersion?: number
   /** 状态：0 草稿 / 1 已发布 */
   status: number
   /** 描述 */
@@ -103,6 +109,8 @@ export interface PageSchemaRequest {
   schemaJson: string
   /** 描述 */
   description?: string
+  /** 乐观锁版本号（更新草稿时必填，取详情 DTO 的 lockVersion） */
+  version?: number
 }
 
 /** 已发布页面摘要（后端 PublishedPageDTO，供动态路由注册） */

@@ -137,6 +137,8 @@ const currentId = ref(0)
 const options = ref<PageSchemaDTO[]>([])
 /** 列表选中的主键 */
 const selectedId = ref<number | undefined>(undefined)
+/** 当前已保存页面的乐观锁版本号（编辑态更新时回传） */
+const currentLockVersion = ref<number | undefined>(undefined)
 const saving = ref(false)
 const publishing = ref(false)
 const loadError = ref('')
@@ -163,12 +165,14 @@ function fill(dto: PageSchemaDTO): void {
   form.description = dto.description ?? ''
   form.schemaJson = dto.schemaJson
   form.status = dto.status
+  currentLockVersion.value = dto.lockVersion
 }
 
 /** 新建空白草稿（未保存） */
 function resetBlank(): void {
   currentId.value = 0
   selectedId.value = undefined
+  currentLockVersion.value = undefined
   form.code = ''
   form.name = ''
   form.routePath = ''
@@ -247,6 +251,7 @@ async function save(): Promise<void> {
     description: form.description,
     schemaJson: form.schemaJson,
   }
+  if (currentId.value > 0) payload.version = currentLockVersion.value
   saving.value = true
   try {
     const saved = currentId.value > 0

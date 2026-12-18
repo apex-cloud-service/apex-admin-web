@@ -54,6 +54,8 @@ function normalizeJunit(file) {
     .replaceAll(ROOT, '')
     .replace(/hostname="[^"]*"/g, 'hostname="localhost"')
     .replace(/\n?<system-(?:out|err)>[\s\S]*?<\/system-(?:out|err)>/g, '')
+    .trimEnd()
+    .concat('\n')
   fs.writeFileSync(file, result)
   return result !== original
 }

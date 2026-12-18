@@ -123,6 +123,7 @@ const FORM_DTO = {
     form: [{ prop: 'name', label: '客户名称', control: 'input', rules: [{ required: true }] }],
   }),
   version: 1,
+  lockVersion: 3,
   status: 0,
 }
 
@@ -140,6 +141,7 @@ const PAGE_DTO = {
     columns: [{ prop: 'name', label: '名称' }],
     form: [{ prop: 'name', label: '名称', control: 'input' }],
   }),
+  lockVersion: 2,
   status: 1,
 }
 
@@ -229,6 +231,7 @@ describe('表单设计器', () => {
       name: '客户信息',
       description: '',
       schemaJson: FORM_DTO.schemaJson,
+      version: 3,
     })
     await findButton(wrapper, '发布')!.trigger('click')
     await flushPromises()
@@ -309,6 +312,7 @@ describe('页面设计器', () => {
       perms: 'lowcode:page:read',
       description: '',
       schemaJson: PAGE_DTO.schemaJson,
+      version: 2,
     })
     await findButton(wrapper, '发布')!.trigger('click')
     await flushPromises()

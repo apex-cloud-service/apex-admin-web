@@ -711,7 +711,7 @@ function parseFields(raw: unknown, path: string): FormField[] {
     if (obj.defaultValue !== undefined) {
       const d = obj.defaultValue
       const scalarOk = isScalar(d)
-      const scalarArrayOk = Array.isArray(d) && d.every((v) => isScalar(v) && v !== null)
+      const scalarArrayOk = Array.isArray(d) && d.every((v) => isScalar(v))
       if (!scalarOk && !scalarArrayOk) {
         throw new Error(`schema 校验失败：${p}.defaultValue 必须为标量或标量数组`)
       }

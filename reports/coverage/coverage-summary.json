@@ -1,28 +1,28 @@
 {
   "total": {
     "lines": {
-      "total": 3627,
-      "covered": 2911,
+      "total": 3647,
+      "covered": 2926,
       "skipped": 0,
-      "pct": 80.25
+      "pct": 80.23
     },
     "statements": {
-      "total": 3990,
-      "covered": 3146,
+      "total": 4013,
+      "covered": 3163,
       "skipped": 0,
-      "pct": 78.84
+      "pct": 78.81
     },
     "functions": {
-      "total": 1374,
-      "covered": 974,
+      "total": 1373,
+      "covered": 975,
       "skipped": 0,
-      "pct": 70.88
+      "pct": 71.01
     },
     "branches": {
-      "total": 2350,
-      "covered": 1688,
+      "total": 2358,
+      "covered": 1694,
       "skipped": 0,
-      "pct": 71.82
+      "pct": 71.84
     },
     "branchesTrue": {
       "total": 0,
@@ -1515,28 +1515,28 @@
   },
   "src/components/pro/schema.ts": {
     "lines": {
-      "total": 242,
+      "total": 240,
       "covered": 228,
       "skipped": 0,
-      "pct": 94.21
+      "pct": 95
     },
     "functions": {
-      "total": 35,
+      "total": 34,
       "covered": 33,
       "skipped": 0,
-      "pct": 94.28
+      "pct": 97.05
     },
     "statements": {
-      "total": 294,
+      "total": 291,
       "covered": 254,
       "skipped": 0,
-      "pct": 86.39
+      "pct": 87.28
     },
     "branches": {
-      "total": 184,
+      "total": 180,
       "covered": 140,
       "skipped": 0,
-      "pct": 76.08
+      "pct": 77.77
     }
   },
   "src/components/pro/samples/login-log.schema.ts": {
@@ -2192,27 +2192,27 @@
   "src/utils/request.ts": {
     "lines": {
       "total": 72,
-      "covered": 61,
+      "covered": 62,
       "skipped": 0,
-      "pct": 84.72
+      "pct": 86.11
     },
     "functions": {
       "total": 16,
-      "covered": 11,
+      "covered": 12,
       "skipped": 0,
-      "pct": 68.75
+      "pct": 75
     },
     "statements": {
       "total": 77,
-      "covered": 63,
+      "covered": 64,
       "skipped": 0,
-      "pct": 81.81
+      "pct": 83.11
     },
     "branches": {
       "total": 71,
-      "covered": 52,
+      "covered": 53,
       "skipped": 0,
-      "pct": 73.23
+      "pct": 74.64
     }
   },
   "src/utils/storage.ts": {
@@ -2555,10 +2555,10 @@
   },
   "src/views/lowcode/form/index.vue": {
     "lines": {
-      "total": 26,
-      "covered": 26,
+      "total": 33,
+      "covered": 31,
       "skipped": 0,
-      "pct": 100
+      "pct": 93.93
     },
     "functions": {
       "total": 6,
@@ -2567,24 +2567,24 @@
       "pct": 100
     },
     "statements": {
-      "total": 26,
-      "covered": 26,
+      "total": 34,
+      "covered": 31,
       "skipped": 0,
-      "pct": 100
+      "pct": 91.17
     },
     "branches": {
-      "total": 27,
-      "covered": 21,
+      "total": 31,
+      "covered": 22,
       "skipped": 0,
-      "pct": 77.77
+      "pct": 70.96
     }
   },
   "src/views/lowcode/form-designer/index.vue": {
     "lines": {
-      "total": 106,
-      "covered": 81,
+      "total": 110,
+      "covered": 84,
       "skipped": 0,
-      "pct": 76.41
+      "pct": 76.36
     },
     "functions": {
       "total": 39,
@@ -2593,24 +2593,24 @@
       "pct": 87.17
     },
     "statements": {
-      "total": 118,
-      "covered": 92,
+      "total": 123,
+      "covered": 96,
       "skipped": 0,
-      "pct": 77.96
+      "pct": 78.04
     },
     "branches": {
-      "total": 81,
-      "covered": 57,
+      "total": 83,
+      "covered": 59,
       "skipped": 0,
-      "pct": 70.37
+      "pct": 71.08
     }
   },
   "src/views/lowcode/page/index.vue": {
     "lines": {
-      "total": 26,
-      "covered": 21,
+      "total": 33,
+      "covered": 24,
       "skipped": 0,
-      "pct": 80.76
+      "pct": 72.72
     },
     "functions": {
       "total": 6,
@@ -2619,24 +2619,24 @@
       "pct": 33.33
     },
     "statements": {
-      "total": 26,
-      "covered": 21,
+      "total": 34,
+      "covered": 24,
       "skipped": 0,
-      "pct": 80.76
+      "pct": 70.58
     },
     "branches": {
-      "total": 27,
+      "total": 31,
       "covered": 17,
       "skipped": 0,
-      "pct": 62.96
+      "pct": 54.83
     }
   },
   "src/views/lowcode/page-designer/index.vue": {
     "lines": {
-      "total": 107,
-      "covered": 74,
+      "total": 111,
+      "covered": 77,
       "skipped": 0,
-      "pct": 69.15
+      "pct": 69.36
     },
     "functions": {
       "total": 36,
@@ -2645,16 +2645,16 @@
       "pct": 86.11
     },
     "statements": {
-      "total": 119,
-      "covered": 85,
+      "total": 124,
+      "covered": 89,
       "skipped": 0,
-      "pct": 71.42
+      "pct": 71.77
     },
     "branches": {
-      "total": 83,
-      "covered": 51,
+      "total": 85,
+      "covered": 53,
       "skipped": 0,
-      "pct": 61.44
+      "pct": 62.35
     }
   },
   "src/views/monitor/api-call-log/index.vue": {

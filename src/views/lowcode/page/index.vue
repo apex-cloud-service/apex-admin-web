@@ -27,6 +27,9 @@ import {
 } from '@/api/lowcode'
 import { showError } from '@/utils/request'
 
+/** 列表行 id → 乐观锁版本号（更新草稿时随请求回传 version） */
+const lockVersions = new Map<number, number>()
+
 /** 页面弹窗模型（仅包含可编辑字段） */
 interface PageFormModel {
   code: string
@@ -105,10 +108,19 @@ const schema: PageSchema<PageSchemaDTO, PageFormModel> = {
         keyword: typeof params.keyword === 'string' && params.keyword !== '' ? params.keyword : undefined,
         status,
       })
-      return { list: res.list ?? [], total: res.total ?? 0 }
+      const list = res.list ?? []
+      for (const item of list) {
+        if (typeof item.lockVersion === 'number') lockVersions.set(Number(item.id), item.lockVersion)
+        else lockVersions.delete(Number(item.id))
+      }
+      return { list, total: res.total ?? 0 }
     },
     create: (payload) => createPageSchema(payload as unknown as PageSchemaRequest),
-    update: (id, payload) => updatePageSchema(Number(id), payload as unknown as PageSchemaRequest),
+    update: (id, payload) => {
+      const version = lockVersions.get(Number(id))
+      const request = { ...(payload as unknown as PageSchemaRequest), ...(version === undefined ? {} : { version }) }
+      return updatePageSchema(Number(id), request)
+    },
     remove: (id) => deletePageSchema(Number(id)),
   },
   mapPageParams: (base) => ({ page: base.pageNum, size: base.pageSize }),
