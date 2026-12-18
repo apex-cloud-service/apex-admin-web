@@ -1,10 +1,10 @@
 # 低代码平台前端设计器与运行时渲染交付记录（FE-038）
 
 > **性质**：执行留痕 + 测试报告。
-> **任务卡**：FE-038（本记录创建时登记于 `docs/tasks/project-tasks.md`，状态「待复核」）。
+> **任务卡**：FE-038（登记于 `docs/tasks/project-tasks.md`；现状态「已完成（2026-12-19 R0 关闭）」）。
 > **规格**：[2026-12-18-lowcode-designer-and-renderer.md](../specs/2026-12-18-lowcode-designer-and-renderer.md)
 > **方案来源**：后端仓 `apex-scaffold/docs/plans/2026-12-18-lowcode-platform-gap-closure.md`（已批准，后端 BE-114 已提交）
-> **独立 R5**：由未参与执行的独立子代理复核，结论 **APPROVE_WITH_NITS**（0 必须修 + 5 建议修，建议修已全部采纳，见 [R5 复核记录](../reviews/2026-12-18-lowcode-designer-and-renderer-r5-review.md)）；任务保持「待复核」，由 R0 在集成租约轮到后关闭。
+> **独立 R5**：由未参与执行的独立子代理复核，结论 **APPROVE_WITH_NITS**（0 必须修 + 5 建议修，建议修已全部采纳，见 [R5 复核记录](../reviews/2026-12-18-lowcode-designer-and-renderer-r5-review.md)）；R0 已于 2026-12-19 关闭（置「已完成」，全局集成租约释放，见 §9）。
 > **提交**：功能 `df49974`（`feat(lowcode): 低代码平台前端元数据管理/设计器/运行时渲染（FE-038）`）；文档提交见 §7；两仓均未 push。
 
 ---
@@ -107,7 +107,7 @@ npm run test:e2e
 ## 5. 未验证项（如实标注，不宣称已通过）
 
 1. **真实后端联调**：`e2e/lowcode.spec.ts` 使用前端拦截 mock，未对接 `apex-scaffold` 真实服务与网关；真实登录、租户隔离、V94 菜单/权限种子下发后的页面可见性未实测。
-2. **独立 R5 复核**：独立 R5 已出 `APPROVE_WITH_NITS`（0 必须修 + 5 建议修已采纳，见 §8）；任务状态仍保持「待复核」，待 R0 关闭。
+2. **独立 R5 复核**：独立 R5 已出 `APPROVE_WITH_NITS`（0 必须修 + 5 建议修已采纳，见 §8）；R0 已于 2026-12-19 关闭（见 §9）。
 3. **真实数据源适配器**：低代码页面仅元数据管理与只读预览；`deserializePageSchema` 的 `api: {}` 占位未绑定真实后端接口，运行期数据加载/分页行为未验证。
 4. **发布/下线 API 的真实响应**：前端仅按统一 `Result<T>` 与成功提示断言；后端权限不足、编码重复、Schema 校验失败等错误码在真实链路上的前端提示未逐项验证。
 5. **浏览器矩阵**：E2E 仅 Chromium（Playwright 配置默认），未验证 Safari/Firefox。
@@ -148,3 +148,14 @@ npm run test:e2e
 | `npm run check:registry` / `npm run check:comments` | 退出 0（VIEW_REGISTRY 55 项 70 视图；272 文件注释齐全） |
 | `bash scripts/governance/verify-docs.sh --strict`、`check-doc-refs.sh --strict`、`check-arch-baseline.sh`、`check-diagram-assets.sh` | 全部退出 0（0 项问题；图表配对缺口 0） |
 | `git diff --check` | 退出 0 |
+
+## 9. R0 关闭记录（2026-12-19）
+
+- **关闭结论**：独立 R5 `APPROVE_WITH_NITS`（必须修 0 项、5 建议修已全部采纳，见 §8 与 [R5 复核记录](../reviews/2026-12-18-lowcode-designer-and-renderer-r5-review.md)）；R0 于 2026-12-19 将 FE-038 置「已完成」，FE-038 执行租约与全局集成租约释放。
+- **集成 commit（两仓均未 push）**：
+  - 前端：`df49974`（功能）、`af45f53`（首轮文档）、`2c1ae24`（R5 建议修功能）、`0f8c364`（R5 复核记录与整改证据文档）、本次关闭文档提交（台账 #221）。
+  - 后端 BE-114：`993e1c3a`（功能）、`058351ec`（首轮文档）、`5599feea`（R5 首轮整改：by-code 仅已发布、乐观锁全链、MySQL V94 授权主键、S1–S5）、`be250cc5`（首轮评审与整改证据文档）、`0f9861a3`（BE-114 关闭文档，台账 #289）及随后后端计划验证清单收尾文档提交（台账 #290）。
+- **关闭前治理校验**（2026-12-19 复跑）：`bash scripts/governance/verify-docs.sh --strict`、`check-doc-refs.sh --strict`、`check-doc-layout.sh`、`check-arch-baseline.sh --strict`、`check-diagram-assets.sh`、`audit-frontend-rules.sh --strict`、`git diff --check` 全部退出 0；暂存区含台账文件且提交信息带 `memory: docs/reference/ai-knowledge/04-change-memory.md#221` 时 `check-memory-sync.sh --strict` 通过。功能与测试证据沿用 §3、§8（单测 86 文件/776 用例、`npm run build` exit 0、E2E 10 spec/29 用例、`check:registry`/`check:comments` exit 0），本次关闭仅改文档，未改代码。
+- **关闭条件核对**：R5 结论（§8）✓、集成 commit（本节）✓、治理校验（本节）✓、`docs/records/` 记录与索引（本记录 + `docs/records/README.md`）✓、台账条目（#221）✓、回滚方式（§7）✓。
+- **未验证项**：保持 §5 所列，不因关闭而改变。
+- **回滚**：按 §7；本次关闭文档提交可 `git revert <本次关闭文档提交>`，不得 `reset --hard`、不得 `push -f`。

@@ -8,7 +8,7 @@
 
 | 方案 | 状态 | 说明 |
 | --- | --- | --- |
-| [2026-12-18-lowcode-designer-and-renderer.md](2026-12-18-lowcode-designer-and-renderer.md) | **已实施，待独立 R5 复核**（FE-038） | 低代码平台前端：白名单解析（对齐后端 SchemaJsonValidator）、`src/api/lowcode.ts` 17 函数、`SchemaPage` 渲染封装、5 视图、已发布页面动态路由；未接入真实数据源适配器 |
+| [2026-12-18-lowcode-designer-and-renderer.md](2026-12-18-lowcode-designer-and-renderer.md) | **已实施并关闭（2026-12-19）**（FE-038；独立 R5 `APPROVE_WITH_NITS`，0 必须修 + 5 建议修已采纳） | 低代码平台前端：白名单解析（对齐后端 SchemaJsonValidator）、`src/api/lowcode.ts` 17 函数、`SchemaPage` 渲染封装、5 视图、已发布页面动态路由；未接入真实数据源适配器 |
 | [2026-12-14-adr-002-interfaces-placement.md](2026-12-14-adr-002-interfaces-placement.md) | **已执行（方案乙）** | 协议层统一落位裁决：推荐方案乙（进业务库）。决定性证据为 `apex-boot-all` 只依赖业务库不含运行模块，方案甲会使其失去全部 HTTP 端点 |
 | [2026-12-14-middle-platform-ddd-template-review.md](2026-12-14-middle-platform-ddd-template-review.md) | **已实施完成（2026-12-16）** | 中台/DDD 重构可行性评审：后端已是微服务中台+DDD 四层不需重建骨架；前端模板化已完成 W0 裁决（不引入引擎）与 W3–W4 迁移 |
 | [FE-035 日期时间响应兼容迁移](2026-12-01-fe035-datetime-contract.md) | 已通过规格评审 | 日志、会话和监控响应过渡 |

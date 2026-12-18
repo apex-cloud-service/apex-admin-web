@@ -234,7 +234,7 @@ apex-admin-web/
 
 ---
 
-**最后更新**: 2026-12-18（登记 FE-038 低代码平台前端规格 `specs/2026-12-18-lowcode-designer-and-renderer.md`、交付记录 `records/2026-12-18-lowcode-designer-delivery.md` 与独立 R5 复核记录 `reviews/2026-12-18-lowcode-designer-and-renderer-r5-review.md`）
+**最后更新**: 2026-12-19（FE-038 由 R0 关闭：同步规格 `specs/2026-12-18-lowcode-designer-and-renderer.md`、交付记录 `records/2026-12-18-lowcode-designer-delivery.md` §9、独立 R5 复核记录 `reviews/2026-12-18-lowcode-designer-and-renderer-r5-review.md` 与任务盘状态）
 **维护者**: Apex Admin Web Team
 
 ---
@@ -318,7 +318,7 @@ bash scripts/governance/__tests__/governance-selftest.sh          # 治理脚本
 **specs / plans**
 
 - [2026-12-14 中台/DDD 模板化重构评审方案](specs/2026-12-14-middle-platform-ddd-template-review.md) — 后端已是微服务中台 + DDD 四层；缺口 A/B/C 与 W0–W6 路线（已实施完成）
-- [2026-12-18 低代码平台前端设计器与运行时渲染规格](specs/2026-12-18-lowcode-designer-and-renderer.md) — FE-038：白名单解析、lowcode API、SchemaPage、5 视图、已发布页面动态路由（已实施；独立 R5 复核 APPROVE_WITH_NITS，建议修已采纳）
+- [2026-12-18 低代码平台前端设计器与运行时渲染规格](specs/2026-12-18-lowcode-designer-and-renderer.md) — FE-038：白名单解析、lowcode API、SchemaPage、5 视图、已发布页面动态路由（已实施并关闭：2026-12-19 R0 关闭；独立 R5 复核 APPROVE_WITH_NITS，建议修已采纳）
 - [2026-12-14 ADR-002 协议层统一落位裁决](specs/2026-12-14-adr-002-interfaces-placement.md) — 方案乙（协议层进业务库）已执行
 - [2026-12-14 中台/DDD 模板化重构分波次计划](plans/2026-12-14-middle-platform-ddd-template-plan.md) — W0–W6 分波次计划（已执行完成）
 - [2026-11-26 FE-032 上传与重试契约](specs/2026-11-26-fe032-upload-and-retry.md) — 上传链路与请求重试收窄方案（已实施）
@@ -345,8 +345,8 @@ bash scripts/governance/__tests__/governance-selftest.sh          # 治理脚本
 - [2026-12-05 交付就绪整改](records/2026-12-05-delivery-readiness-remediation.md) — 治理登记、事实纠错、门禁与 1.3.0 基线
 - [2026-12-05 API 路由契约审计](records/2026-12-05-api-route-audit.md) — 348 个导出函数 → 路由索引全量比对（185 静态 + 157 动态 + 6 无 HTTP）
 - [2026-12-14 中台/DDD 模板化重构交付记录](records/2026-12-14-middle-platform-review-delivery.md) — W0–W6 逐波证据、未跑项与后端联动记录（含 §18/§19 续作）
-- [2026-12-18 低代码平台前端设计器与运行时渲染交付记录](records/2026-12-18-lowcode-designer-delivery.md) — FE-038：改动清单、验证证据、未验证项与回滚方式（含首轮 E2E flaky 记录）
-- [2026-12-18 低代码平台前端设计器与运行时渲染独立 R5 复核记录](reviews/2026-12-18-lowcode-designer-and-renderer-r5-review.md) — FE-038：**APPROVE_WITH_NITS**（0 必须修 + 5 建议修已采纳）
+- [2026-12-18 低代码平台前端设计器与运行时渲染交付记录](records/2026-12-18-lowcode-designer-delivery.md) — FE-038：改动清单、验证证据、未验证项与回滚方式（含首轮 E2E flaky 记录；§9 R0 关闭记录 2026-12-19）
+- [2026-12-18 低代码平台前端设计器与运行时渲染独立 R5 复核记录](reviews/2026-12-18-lowcode-designer-and-renderer-r5-review.md) — FE-038：**APPROVE_WITH_NITS**（0 必须修 + 5 建议修已采纳；2026-12-19 R0 关闭）
 
 **reviews**
 

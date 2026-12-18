@@ -2,7 +2,7 @@
 
 - 关联任务：FE-038（P1，前端）；后端 BE-114（`docs/plans/2026-12-18-lowcode-platform-gap-closure.md` 后端仓）
 - 方案来源：后端仓 `apex-scaffold/docs/plans/2026-12-18-lowcode-platform-gap-closure.md` §2.2 前端设计
-- 状态：已实施（代码与测试完成，独立 R5 复核待指派）
+- 状态：已实施并关闭（2026-12-19 R0 关闭；独立 R5 `APPROVE_WITH_NITS`，0 必须修 + 5 建议修已采纳）
 - 约束：后端低代码元数据归入 `apex-system` 四层；前端自研扩建 `ProPage`/`SchemaPage`（不引入 `@form-create`）；不新增图表（SVG 271 / MMD 92 基线不变）；不改认证/租户/令牌语义；不改 `vite.config.ts` 分包与图标策略。
 
 ## 1. 背景
@@ -60,4 +60,4 @@
 - 构建：`npm run build`（`vue-tsc --noEmit && vite build`）exit 0。
 - E2E：`npm run test:e2e` 全量通过（本轮 10 spec / 29 用例，含 `e2e/lowcode.spec.ts` 5 例）。
 - 治理：`npm run check:registry`、`npm run check:comments`、`bash scripts/governance/verify-docs.sh --strict`、`check-doc-refs.sh --strict`、`check-doc-layout.sh`、`check-arch-baseline.sh --strict`、`check-diagram-assets.sh`、`audit-frontend-rules.sh --strict` 全部 exit 0。
-- 独立 R5 复核（待指派）通过，且必须修项清零后，由 R0 置「已完成」；当前任务盘状态为「待复核」。
+- 独立 R5 复核 `APPROVE_WITH_NITS`（0 必须修）且建议修已采纳；R0 已于 2026-12-19 置「已完成」。
