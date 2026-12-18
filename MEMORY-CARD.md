@@ -1,7 +1,7 @@
 # 记忆卡 · apex-admin-web（管理后台前端）
 
 > **用法**：接手前端或需要改页面时先读本卡（约 3 分钟），细节按文末指针进入 `AGENTS.md` 与 `docs/`。
-> **基线**：2026-12-07 实测（`package.json` + 源码 + `git log`）· 版本 1.3.0 · `dev` 分支，交付文档已随 `d8e7f7b` 入库（本批提交为其后继）
+> **基线**：2026-12-18 实测（`package.json` + 源码 + `git log`）· 版本 1.3.0 · `dev` 分支，末次提交 `475e247`（12-17，FE-037 交付批次）
 > **仓库基线**：默认工作分支 **`dev`**（长期分支 `master`/`dev`/`test`，`main` 已删除）· 远端 `origin` 见 `delivery-scope.md`（交付渠道提供）· 许可 **MIT**（`package.json` 已声明）
 > **权威优先级**：执行代码与类型定义 > `AGENTS.md`（附录 A 核对日 2026-11-13，差异见第 0.10 节勘误表）> `docs/` > 本卡。文档与实现冲突时以代码为准并回改文档。
 
@@ -42,7 +42,7 @@ src/
 
 业务目录：`dashboard` `system` `monitor` `data` `office` `workflow` `integration` `iot` `knowledge` `oauth2` `profile` `public` `login` `demo` `error`。单元测试文件 **80 个**（31 个 `src/api/*.test.ts` 契约测试文件 + 49 个 `*.spec.ts` 单测，含 `components/pro/__tests__` 4 文件、迁移页等价性测试 9 页与 `useCrudPage`/`Pagination` 回归）；**2026-12-16 实测 720 用例全绿**。另有 Playwright E2E **9 个 spec / 24 条用例**（`npm run test:e2e`，接口层打桩）、CI（`.github/workflows/ci.yml`：治理 + 构建 + 单测三个 job）、Lighthouse（`test:perf`）与 autocannon 压测（`test:stress`）。
 
-文档与图表：`docs/` 共 14 个一级目录（含 `diagrams/`、`delivery/`）；图表资产 **48 对 `.mmd`+`.svg`**（43 现行 + 5 历史证据），旧件 22 对在 `docs/diagrams/_legacy/`（勿引用）；`docs/` 文件总数 255（md 133）。交付管理八件套 + 版本发布说明见 `docs/delivery/`；脚本 9 个子目录，总索引 `scripts/README.md`。
+文档与图表：`docs/` 共 14 个一级目录（含 `diagrams/`、`delivery/`）；图表资产 **48 对 `.mmd`+`.svg`**（43 现行 + 5 历史证据），旧件 22 对在 `docs/diagrams/_legacy/`（勿引用）；`docs/` 文件总数 280（md 140）。交付管理八件套 + 版本发布说明见 `docs/delivery/`；脚本 9 个子目录，总索引 `scripts/README.md`。
 
 ## 4. 契约前缀（后端改路径必查这里）
 
@@ -96,8 +96,9 @@ src/
 | 集成/IoT/在线会话/密码找回页 404 或返回 HTML | 代理须覆盖 `/integration/v1`、`/auth/v1\|v2`（带版本前缀，勿用裸 `/integration` 撞菜单路由）；`/oauth2/consent` 仅 POST 反代 |
 | 站内信模板编辑/删除 404 | 网关 office 路由须含 `/admin-api/v1/message-templates/**`（后端已修，环境需滚动新配置） |
 
-## 7. 当前状态（2026-12-05）
+## 7. 当前状态（2026-12-18）
 
+- 12-14～12-17（**FE-037 中台/DDD 模板化重构 W3–W6 与类型/schema 化**）：`d2b76c1` 增强 schema 渲染器（ProPage/ProForm/ProTable、tags 控件、defaultValue/loadDetail），`data/document`、`iot/device-rule`、`monitor` 4 页、`system/job/query` 迁移为标准页，类型桶由 `types/index.ts` 拆为 16 个域文件并新增 `custom-fields` 与样例，补充组件/组合式/页面/类型回归测试与 E2E 用例（单元测试文件 71→**80**：31 `*.test.ts` + 49 `*.spec.ts`，2026-12-16 实测 720 用例全绿；E2E 9 spec / 24 用例）；`4c807c0` 补齐架构基线/契约生成/断链检查治理脚本与 CI `arch-baseline` job；`475e247` 交付 FE-037 规格/方案/记录/复核文档与 9 对 `mp-review` 图表，`docs/` 文件 255→**280**（Markdown 133→**140**）、图表 39→**48 对**（43 现行 + 5 历史证据）；`src/views` 仍 65、`src/api` 仍 40、`*.test.ts` 仍 31。
 - 12-05（**交付就绪整改 + 1.3.0 基线**）：治理登记 `docs/delivery/` 与 `MEMORY-CARD` 门面例外；治理规范升 **v1.4**；FE-034 状态统一「部分实施（W1/W2/W5 已合入，W3/W4/W6 未执行）」；图表口径 36→**39 对**；契约测试口径改「31 文件 / 同名 30 模块 / `src/api/*.test.ts` 直接触达 38 / `auth-config`+`oauth2` 由 utils 覆盖」；CI 增单测 job、`.containerignore` 排除 `.runtime` 私钥与日志、`engines` 对齐 Vitest 5；新增 `package-release.sh` 与 `release-notes-1.3.0.md`；**恢复附录 A 冻结区**（`b9ae085` 曾就地改动两行致哈希漂移，已按 `a79e202` 还原 `9e9f3cda…`）；版本 **1.3.0**、CHANGELOG 归档 `[1.3.0] — 2026-12`、tag `v1.3.0`。`docs/` 文件 251→**255**（md 129→**133**，含 12-05 追加的契约审计记录）。台账 #160–#163、#167。
 - 12-04（**交付文档集补齐**）：新增 `docs/delivery/` 八件套（README + 交付范围与基线、交付物清单、需求追踪矩阵、质量与验证计划、风险登记册、变更与配置控制、验收方案、交付交接清单），口径对照后端 `apex-scaffold` 的 `docs/08-project-management/delivery/` 并按本仓实测改写；新增根门面 `CODE_OF_CONDUCT.md`、`SECURITY.md`（联系方式留业主填写占位）与 `.github/PULL_REQUEST_TEMPLATE.md`、`.github/ISSUE_TEMPLATE/{bug_report,feature_request}.md`；`check-doc-layout.sh` 白名单增 `delivery` 与两个根文件，`docs/README.md` 增交付导航/总览行/结构树；`docs/` Markdown 119→**129**、文件 241→**251**、一级目录 13→**14**；`src/`、`e2e/`、`package.json` 零改动。台账 #159。
 - 12-03（**目录归位合规审计 + 受控归位**）：以治理规范 v1.3 为基准复核全仓 docs/scripts/configs 布局（机器校验全 strict 0 项），内容级逐文件职责比对发现 2 处偏差并归位——`docs/guides/auth-tenant-adaptation.md`（评审结论）→ `docs/reviews/`、`docs/guides/config-maintenance-coverage.md`（覆盖基线）→ `docs/reference/`，`git mv` 不改名，新增 `docs/guides/MIGRATED.md` 指针；同批更新 8 处活文档引用与三个目录 README 索引（CHANGELOG/archived 历史条目 §3.6 豁免不改）；配置一致性审计零偏差（.env/env.d.ts/运行时三方一致、scripts 四方一致）；新增 [归位审计评审](docs/reviews/2026-12-03-layout-compliance-audit-review.md) 与 [迁移留痕](docs/records/2026-12-03-docs-layout-compliance-audit.md)。`docs/guides` 5→**3** 篇指南；零 `src/` 零配置改动；`docs/` 文件 241（md 119）。台账 #158。

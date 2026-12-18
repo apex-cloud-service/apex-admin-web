@@ -1,6 +1,6 @@
-# 01 · 前端现状（2026-12-07）
+# 01 · 前端现状（2026-12-18）
 
-> 采集：2026-12-07（复核至 12-07 提交），`package.json` + `src/` 实测 + `git log`。数字会漂移，结论比数字寿命长。
+> 采集：2026-12-18（末次提交 `475e247`，12-17；结构数字于 12-18 实测），`package.json` + `src/` 实测 + `git log`。数字会漂移，结论比数字寿命长。
 
 ## 1. 技术与规模
 
@@ -12,9 +12,9 @@
 | 接口层 | `src/api` **40 个业务文件**（另有 31 个 `*.test.ts` 契约测试文件），无统一 `index.ts` |
 | 状态 | `src/stores` 4 个：`user` / `permission` / `app` / `office` |
 | 复用 | `src/composables` 7 个（`useCrud` / `useTableConfig` / `useFormDraft` / `useBreakpoint` / `useAgenda` 等）+ `src/components`（分页、全局搜索、空态、上传） |
-| 测试 | 单元 **71 个**：`src/api/` 31 个 `*.test.ts` 契约测试文件（同名覆盖 30 个模块，`platform.test.ts` 跨模块触达 8 个模块）+ 40 个 `*.spec.ts`；另有 **9 个** Playwright E2E spec / 21 用例（`e2e/`，接口层打桩）；**2026-12-03 实测 71 文件 / 610 用例全绿** |
-| 文档 | `docs/` 下 **133 个 Markdown**（文件合计 255）+ 图表资产 **48 对** `.mmd`/`.svg`（根下 48 对，`_legacy/` 另 22 对；14 个一级目录，含 `diagrams/`、`delivery/` 与治理六目录） |
-| 工作树 | 交付文档批次已随 `d8e7f7b` 入库；本次核对时工作树干净。代码基线 `d8e7f7b`（本批提交为其后继） |
+| 测试 | 单元 **80 个**：`src/api/` 31 个 `*.test.ts` 契约测试文件（同名覆盖 30 个模块，`platform.test.ts` 跨模块触达 8 个模块）+ 49 个 `*.spec.ts`；另有 **9 个** Playwright E2E spec / 24 用例（`e2e/`，接口层打桩）；**2026-12-16 实测 720 用例全绿**（12-18 文件结构复核） |
+| 文档 | `docs/` 下 **140 个 Markdown**（文件合计 280）+ 图表资产 **48 对** `.mmd`/`.svg`（根下 48 对，`_legacy/` 另 22 对；14 个一级目录，含 `diagrams/`、`delivery/` 与治理六目录） |
+| 工作树 | 12-14～12-17 FE-037 批次已入库（末次提交 `475e247`）；12-18 实测工作树干净 |
 
 ## 2. 启动与验证
 
@@ -76,8 +76,9 @@ npx vitest run         # 单次测试
 5. `utils/` 下的缓存、XSS、性能监控工具**不是全局生效**，是否执行要看调用点。
 6. Mock 仅 `import.meta.env.DEV` 动态加载，不得当生产数据源。
 
-## 6. 近期交付（2026-12-05）
+## 6. 近期交付（2026-12-18）
 
+- 12-14～12-17（**FE-037 中台/DDD 模板化重构 W3–W6 与类型/schema 化**）：`d2b76c1` 增强 schema 渲染器（ProPage/ProForm/ProTable、tags 控件、defaultValue/loadDetail），`data/document`、`iot/device-rule`、`monitor` 4 页、`system/job/query` 迁移为标准页，`src/types/index.ts` 拆为 16 个域文件并新增 `custom-fields` 与样例，补充组件/组合式/页面/类型回归测试与 E2E 用例（单元测试文件 71→**80**：31 `*.test.ts` + 49 `*.spec.ts`，2026-12-16 实测 720 用例全绿；E2E 9 spec / 24 用例）；`4c807c0` 补齐架构基线/契约生成/断链检查治理脚本与 CI `arch-baseline` job；`475e247` 交付 FE-037 规格/方案/记录/复核文档与 9 对 `mp-review` 图表，`docs/` 文件 255→**280**（Markdown 133→**140**）、图表 39→**48 对**（43 现行 + 5 历史证据）；`src/views` 仍 65、`src/api` 仍 40、`*.test.ts` 仍 31。
 - 12-05（**交付就绪整改 + 1.3.0 发布基线**）：治理登记 `docs/delivery/`（AGENTS 0.2 + 规范 v1.4 §3.1）、`MEMORY-CARD.md` 门面例外；FE-034 状态统一为「部分实施（W1/W2/W5 已合入）」，图表口径 36→39、契约覆盖改为「31 文件 / 同名 30 / 直接触达 38」；CI 增 `test` job、`.containerignore` 排除 `.runtime` 私钥与日志、`.gitignore` 补 `.freebuff`、`engines` 对齐 Vitest 5；新增 `scripts/build/package-release.sh` 与 `release-notes-1.3.0.md`；**恢复附录 A 冻结区**（`b9ae085` 曾就地改动致哈希漂移，已按 `a79e202` 还原为 `9e9f3cda…`）；版本 1.3.0、CHANGELOG 归档、tag `v1.3.0`。`docs/` 文件 251→**255**（md 129→**133**，含 12-05 追加的契约审计记录）。台账 #160–#163、#167。
 - 12-04（**交付文档集补齐**）：新增 `docs/delivery/` 八件套（README + 交付范围与基线、交付物清单、需求追踪矩阵、质量与验证计划、风险登记册、变更与配置控制、验收方案、交付交接清单），新增根门面 `CODE_OF_CONDUCT.md`、`SECURITY.md` 与 `.github/PULL_REQUEST_TEMPLATE.md`、`.github/ISSUE_TEMPLATE/{bug_report,feature_request}.md`；治理同步 `check-doc-layout.sh` 白名单（`EXPECTED` 增 `delivery`、`ROOT_ALLOW` 增行为准则/安全策略）与 `docs/README.md` 索引；`docs/` Markdown 119→**129**、文件 241→**251**、一级目录 13→**14**；`src/`、`e2e/`、`package.json` 零改动。台账 #159。
 - 12-01～12-02（**FE-034 页面模版化 + FE-035 datetime 契约**）：`0b40935` 收敛页面模版化与权限常量配置、`cf1d7f2` 同步 FE-034 规格/计划/图表与任务台账、`159b880` 修复 `visibleWhen` 空实现与状态文案回退（R5 hotfix）、`9521fb4` 回写实施状态并登记 R5 hotfix；`c45e32e` 日志/会话/监控响应新增 datetime 并下线旧 OAuth2 页签、`06c92bd` 同步 FE-035 契约与任务卡；`de8d61f` 权限码管理按钮对齐后端 `system:permission:*`、`8c8cab7` 私有目录检查放行合规指针文件。`docs/` Markdown 110→**115**（5 篇：`docs/specs|plans|records`）、图表资产 58→**61 对**（FE-034 新增 3 对）；`src/views` 仍 65、`src/api` 仍 40、`*.test.ts` 仍 31——`src/` 零改动。
