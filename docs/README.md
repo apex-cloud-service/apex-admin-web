@@ -23,6 +23,8 @@
 - [验收方案](delivery/acceptance-plan.md) — 验收项、准出条件、不可复跑项处理
 - [交付交接清单](delivery/handover-checklist.md) — 交付前/中/后逐项核对与签署
 - [版本发布说明 1.3.0](delivery/release-notes-1.3.0.md) — 范围、变更、验证证据、已知限制、升级与产物校验
+- [FE-039 低代码可视化设计器与路由权限交付记录](records/2026-12-19-lowcode-visual-designer-delivery.md) — 可视化设计器、运行期 dataSource 适配器、403 权限与验证证据
+- [2026-12-19 低代码与交付规范评审](reviews/2026-12-19-delivery-and-lowcode-review.md) — 低代码能力与交付物现状评估及整改结论
 
 ### 本次联调
 

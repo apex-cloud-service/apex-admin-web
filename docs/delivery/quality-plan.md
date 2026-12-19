@@ -1,8 +1,8 @@
 # 质量与验证计划
 
 > **版本**：v1.0
-> **核对日期**：2026-12-04
-> **代码基线**：`dev` 分支 · 代码提交 `d8e7f7b` · 版本 `1.3.0`（本批交付提交为其后继）
+> **核对日期**：2026-12-19
+> **代码基线**：`dev` 分支 · 代码提交 `5df527e` · 版本 `1.3.0`（本次低代码与交付整改工作区增量验证，提交后由 R0 回填哈希）
 > **维护者**：Apex Admin Web Team
 
 本文档定义判定「前端交付是否合格」的门禁、范围与证据要求。命令与覆盖率口径的完整说明见 [测试指南](../reference/testing.md)，报告落点见 [reports/README.md](../../reports/README.md)。
@@ -41,12 +41,12 @@
 
 ---
 
-## 3. 当前基线（2026-12-05 复核）
+## 3. 当前基线（2026-12-19 复核）
 
 | 项 | 值 | 证据 |
 | --- | --- | --- |
-| 单元/组件测试 | 71 文件 / 610 用例全绿 | `reports/unit/test-results.json`、`npx vitest run`（2026-12-05 复跑） |
-| E2E | 9 spec / 21 用例（接口层打桩；2026-12-05 复跑 21/21） | `e2e/`、`reports/e2e/e2e-results.xml` |
+| 单元/组件测试 | 89 文件 / 794 用例全绿（2026-12-19 复跑） | `reports/unit/test-results.json`、`npm run test:report` |
+| E2E | 10 spec / 33 用例（接口层打桩；含低代码设计器/运行期数据源与 CRUD/403；2026-12-19 复跑） | `e2e/`、`reports/e2e/e2e-results.xml` |
 | 覆盖率（默认 `src` 口径） | 行 81.16% | `reports/coverage/coverage-summary.json` |
 | 覆盖率（全量口径） | 行 20.83% | [测试指南](../reference/testing.md) §覆盖率；[测试报告（2026-12-03）](../archived/project-reports/test-report-2026-12-03.md)（`coverage-summary.json` 为默认口径，不含全量统计） |
 | 构建 | `npm run build` 成功（约 54.3s，2026-12-05 实测） | 本批执行记录 |

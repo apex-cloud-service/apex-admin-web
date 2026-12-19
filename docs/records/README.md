@@ -39,3 +39,4 @@
 | 2026-12-04 | [2026-12-04-delivery-docs-backfill.md](./2026-12-04-delivery-docs-backfill.md) | 按交付规范补齐 `docs/delivery/` 八件套 + 客户交付类文件（行为准则/安全策略/PR 与 Issue 模板），同步治理白名单与索引台账；`src/` 零改动 |
 | 2026-12-05 | [2026-12-05-delivery-readiness-remediation.md](./2026-12-05-delivery-readiness-remediation.md) | 交付就绪整改：治理登记 delivery、FE-034/图表/契约覆盖口径纠错、交付文档事实修正、CI 单测门禁、构建上下文加固、1.3.0 版本与源码打包脚本 |
 | 2026-12-05 | [2026-12-05-api-route-audit.md](./2026-12-05-api-route-audit.md) | 前端 API 导出与后端路由索引静态对照（348 函数：185 静态匹配 + 157 动态匹配 + 6 纯工具；待复核 0） |
+| 2026-12-19 | [2026-12-19-lowcode-visual-designer-delivery.md](./2026-12-19-lowcode-visual-designer-delivery.md) | FE-039 低代码可视化设计器、运行期 dataSource 适配器、低代码路由权限与 403、单测/E2E/交付文档同步（独立 R5 待指派） |

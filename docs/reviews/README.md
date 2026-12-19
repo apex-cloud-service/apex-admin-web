@@ -14,6 +14,7 @@
 
 | 日期 | 文档 | 说明 |
 | --- | --- | --- |
+| 2026-12-19 | [2026-12-19-delivery-and-lowcode-review.md](./2026-12-19-delivery-and-lowcode-review.md) | 前端低代码平台能力与交付规范评审（FE-039）：设计器/运行期数据源/路由权限整改结论与验证证据；独立 R5 首轮 REQUEST_CHANGES（2 项必须修均在后端）→ 复验 **APPROVE_WITH_NITS**（必须修 0，前端建议项已登记） |
 | 2026-12-18 | [2026-12-18-lowcode-designer-and-renderer-r5-review.md](./2026-12-18-lowcode-designer-and-renderer-r5-review.md) | 低代码平台前端设计器与运行时渲染独立 R5 复核（FE-038）：**APPROVE_WITH_NITS**（0 必须修 + 5 建议修，建议修已全部采纳；2026-12-19 R0 关闭） |
 | 2026-12-16 | [2026-12-16-middle-platform-r5-review.md](./2026-12-16-middle-platform-r5-review.md) | 中台/DDD 模板化重构独立 R5 复核（未参与执行的独立上下文）：首轮 **REQUEST_CHANGES**（9 项必改已整改）→ 复验 **APPROVE_WITH_NITS**（无必须修项，NITS 已处理） |
 | 2026-12-14 | [2026-12-14-middle-platform-ddd-template-review-record.md](./2026-12-14-middle-platform-ddd-template-review-record.md) | 中台/DDD 重构可行性评审：结论 **CONDITIONAL_APPROVE**——后端已是微服务中台+DDD 四层不需重建、靶点为 interfaces 落位/聚合贫血/生成器脱节；**独立 R5 未指派**，本记录不宣称复核通过 |

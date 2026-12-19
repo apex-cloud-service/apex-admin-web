@@ -203,7 +203,7 @@
   },
   "frontend": {
     "$comment": "前端模板化进度基线。schemaConsumers = 生产页面中实际使用 ProPage 的数量；新增时须同步本文件。",
-    "pagesTotal": 70,
+    "pagesTotal": 73,
     "pagesLines": 26041,
     "schemaRenderer": {
       "files": [
@@ -292,11 +292,11 @@
       "adr002InterfacesUnified": "后端五域 interfaces 已按 ADR-002 方案乙统一迁入业务库（2026-12-15），backend.contexts[*].interfacesPlacement 全部为 component；运行模块不再保留 <域>service/interfaces。interfaces-enabled 死开关已于 2026-12-16 真实化（auth/workflow/file/office 四域 effective=true，见 backend.interfacesEnabledSwitches）。"
     },
     "testBaseline": {
-      "testFiles": 86,
-      "testCases": 776,
+      "testFiles": 89,
+      "testCases": 794,
       "e2eSpecs": 10,
-      "e2eCases": 29,
-      "$comment": "2026-12-18 FE-038 低代码平台后实测（单元 86 文件/776 用例；E2E 10 spec/29 用例）"
+      "e2eCases": 33,
+      "$comment": "2026-12-19 FE-039 低代码设计器（含 FieldPalette/FieldPropertyPanel 组件化）、运行期数据源、403 后实测（单元 89 文件/794 用例；E2E 10 spec/33 用例）"
     },
     "engineDecision": {
       "decision": "not-adopted",

@@ -1,8 +1,8 @@
 # 交付物清单
 
 > **版本**：v1.0
-> **核对日期**：2026-12-04
-> **代码基线**：`dev` 分支 · 代码提交 `d8e7f7b` · 版本 `1.3.0`（本批交付提交为其后继）
+> **核对日期**：2026-12-19
+> **代码基线**：`dev` 分支 · 代码提交 `5df527e` · 版本 `1.3.0`（本次低代码与交付整改工作区增量验证，提交后由 R0 回填哈希）
 > **维护者**：Apex Admin Web Team
 
 本文档列出一次前端交付应包含的产物、生成方式与校验方法。**产物必须能从仓库基线重新生成**，只存在于本地的文件不计入交付物。
@@ -13,12 +13,12 @@
 
 | 产物 | 路径 | 说明 |
 | --- | --- | --- |
-| 页面与组件 | `src/views/`、`src/components/`、`src/layouts/` | 65 个页面（15 个业务目录） |
-| 接口封装 | `src/api/` | 40 个类型化 API 模块（另有 31 个契约测试） |
+| 页面与组件 | `src/views/`、`src/components/`、`src/layouts/` | 73 个 `.vue` 页面/组件（16 个业务目录）；含低代码设计器、SchemaPage 数据源适配器、403 页 |
+| 接口封装 | `src/api/` | 41 个类型化 API 模块（另有 32 个契约测试） |
 | 路由与权限 | `src/router/`、`src/directives/` | 静态路由 + `dynamic.ts` 菜单转路由 + `VIEW_REGISTRY` |
 | 状态与组合式 | `src/stores/`、`src/composables/` | 4 个 store、7 个 composable |
 | 工具层 | `src/utils/` | 17 个模块（`request.ts`、`auth.ts`、`api-base.ts`、`echarts.ts` 等） |
-| 测试 | `e2e/`、`src/**/__tests__/`、`src/api/*.test.ts` | 单测 71 文件 / 610 用例；E2E 9 spec / 21 用例 |
+| 测试 | `e2e/`、`src/**/__tests__/`、`src/api/*.test.ts` | 单测 89 文件 / 794 用例；E2E 10 spec / 33 用例（2026-12-19 统计） |
 | 构建配置 | `vite.config.ts`、`tsconfig*.json`、`vitest.config.ts`、`playwright.config.ts` | 与 `package.json` 一致 |
 | 文档 | `docs/` | 全量入库，含本交付文档集 |
 

@@ -1,8 +1,8 @@
 # 验收方案
 
 > **版本**：v1.0
-> **核对日期**：2026-12-04
-> **代码基线**：`dev` 分支 · 代码提交 `d8e7f7b` · 版本 `1.3.0`（本批交付提交为其后继）
+> **核对日期**：2026-12-19
+> **代码基线**：`dev` 分支 · 代码提交 `5df527e` · 版本 `1.3.0`（本次低代码与交付整改工作区增量验证，提交后由 R0 回填哈希）
 > **维护者**：Apex Admin Web Team
 
 本文档定义交付验收项、判定标准、证据要求与准出条件。部署操作细节见 [部署使用指南](../guides/deployment.md)，自动化核验脚本为 `scripts/verify/post-deploy-check.sh`。
@@ -17,7 +17,7 @@
 | A2 | 路由注册表 | `npm run check:registry` 通过 | 命令输出 | 是 |
 | A3 | 单元/组件测试 | `npx vitest run` 全绿 | `reports/unit/test-results.xml` | 是 |
 | A4 | 端到端测试 | `npm run test:e2e` 全绿 | `reports/e2e/e2e-results.xml` | 是 |
-| A5 | 文档治理 | 6 个治理脚本 `--strict` 均 0 项（含 `check-memory-sync.sh`）；`governance-selftest.sh` 通过 | 命令输出 | 是 |
+| A5 | 文档治理 | 7 个治理脚本 `--strict` 均 0 项（含 `check-memory-sync.sh`、`check-arch-baseline.sh`）；`governance-selftest.sh` 通过 | 命令输出 | 是 |
 | A6 | 前端红线 | `audit-frontend-rules.sh --strict` 无阻断（无新增 `any`、无越权 Axios、无绕过 `auth.ts`） | 命令输出 | 是 |
 | A7 | 静态站点可访问 | `GET /` 返回 `index.html`；带哈希资源 200 且 `Cache-Control: public, max-age=2592000, immutable` | `npm run verify:deploy` C1/C3 | 是 |
 | A8 | 安全响应头 | 首页响应含 `X-Content-Type-Options: nosniff`、`X-Frame-Options: SAMEORIGIN` | `npm run verify:deploy` C2 | 是 |
@@ -31,6 +31,8 @@
 | A16 | 性能基线 | Lighthouse 报告生成，分数不低于约定基线（同比对照） | `reports/lighthouse/report.report.json` | 否 |
 | A17 | 压力基线 | autocannon 压测结果生成并留档 | `reports/stress/stress-results.json` | 否 |
 | A18 | 依赖安全 | 无高危可利用漏洞；例外登记风险 | `npm run audit`、[风险登记册](./risk-register.md) | 是 |
+| A19 | 低代码设计器与运行期数据源 | 表单/页面设计器可可视化增删改字段并保存（`schemaJson` 随版本提交）；已发布页面按白名单 `dataSource` 加载真实数据并完成新增/编辑/删除 | `e2e/lowcode.spec.ts`、`src/views/lowcode/__tests__/designers.spec.ts`、`src/components/pro/__tests__/*` | 是 |
+| A20 | 低代码路由权限 | 动态菜单缺页面权限码时直达低代码路由跳转 403；无权限不渲染页面 | `e2e/lowcode.spec.ts`、`src/router/__tests__/permissionGuard.spec.ts` | 是 |
 
 ---
 
@@ -55,6 +57,7 @@ bash scripts/governance/check-doc-layout.sh --strict
 bash scripts/governance/check-diagram-assets.sh --strict
 bash scripts/governance/audit-frontend-rules.sh --strict
 bash scripts/governance/check-memory-sync.sh --strict --worktree
+bash scripts/governance/check-arch-baseline.sh --strict
 bash scripts/governance/__tests__/governance-selftest.sh
 ```
 
@@ -64,7 +67,7 @@ bash scripts/governance/__tests__/governance-selftest.sh
 
 全部满足方可判定交付合格：
 
-1. A1–A15、A18 全部通过。
+1. A1–A15、A18–A20 全部通过。
 2. 无未登记的失败项；失败项须写入 [风险登记册](./risk-register.md) 并在交付说明中显式披露，**不得表述为通过**。
 3. 交付物完整性按 [交付物清单](./deliverables.md) §6 十项核对通过。
 4. 可变项（性能/压测）若未达基线，须给出对比数据与处置建议。
@@ -96,4 +99,4 @@ bash scripts/governance/__tests__/governance-selftest.sh
 
 ---
 
-**最后更新**：2026-12-05
+**最后更新**：2026-12-19
