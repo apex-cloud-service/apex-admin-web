@@ -52,6 +52,7 @@ const ALLOWLIST = new Set([
   'public/share-exchange',
   'error/403',
   'error/404',
+  'error/Forbidden',
   'error/NotFound',
   // 作为子组件被父页面引用，不是独立菜单
   'dashboard/components/AgendaPanel',
@@ -60,6 +61,7 @@ const ALLOWLIST = new Set([
   'workflow/monitor/PendingTasks',
   'workflow/monitor/Statistics',
   'office/console/components',
+  'lowcode/components',
   // 演示页（demo 路由，hidden）
   'demo/file-upload',
   'demo/file-upload-enhanced',
