@@ -4,7 +4,7 @@
   由动态路由按已发布页面的 routePath 注册而来：
   - 页面编码取自 route.meta.pageCode（缺省回退 query.code）
   - 通过 getPageSchemaByCode 拉取已发布页面元数据
-  - 交给 SchemaPage 按白名单反序列化渲染（只读预览，不发起业务数据请求）
+  - 交给 SchemaPage 按白名单反序列化渲染，并按 schema.dataSource 加载真实业务数据
 -->
 <template>
   <div class="lowcode-render">
@@ -38,7 +38,6 @@
       v-else-if="schemaJson"
       :key="pageCode"
       :schema-json="schemaJson"
-      preview
     />
   </div>
 </template>

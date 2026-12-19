@@ -4,8 +4,9 @@
   接收后端页面元数据的 schemaJson 原文，按白名单严格反序列化为 RenderableSchema
   后交给 ProPage 渲染：
   - 反序列化失败（非法 JSON / 未知键 / 类型不符）时展示错误告警，不静默渲染半成品
-  - api 适配器由调用方注入；预览场景不注入，ProPage 不发起任何数据请求
-  - schemaJson 变化时重建 ProPage，保证表单/列随最新元数据刷新
+  - api 适配器可由调用方注入；非预览且未注入时按 schema.dataSource 自动构建
+  - 预览场景不加载业务数据，ProPage 不发起任何数据请求
+  - schemaJson / api / dataSource 变化时重建 ProPage，保证表单/列随最新元数据刷新
 -->
 <template>
   <div class="schema-page">
@@ -38,6 +39,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import ProPage from '@/components/pro/ProPage.vue'
+import { buildLowcodeApi } from '@/components/pro/lowcodeDataSource'
 import {
   deserializePageSchema,
   type RenderableSchema,
@@ -50,7 +52,7 @@ const props = defineProps({
     type: String,
     required: true,
   },
-  /** 数据源适配器；缺省为空对象，不发起任何请求（只读预览） */
+  /** 数据源适配器；非预览时缺省按 schema.dataSource 自动构建 */
   api: {
     type: Object as () => RenderableSchema['api'],
     default: undefined,
@@ -71,17 +73,34 @@ const props = defineProps({
 const parsed = computed<{ schema: RenderableSchema | null; error: string }>(() => {
   try {
     const schema = deserializePageSchema(props.schemaJson)
-    schema.api = props.api ?? {}
+    if (props.api) {
+      // 显式注入的 api 优先（预览调用方通常不传，或传空实现）
+      schema.api = props.api
+    } else if (props.preview) {
+      // 预览模式不按 dataSource 自动构建适配器，避免发起业务数据请求
+      schema.api = {}
+    } else if (schema.dataSource) {
+      schema.api = buildLowcodeApi(schema.dataSource)
+      schema.errorMessages = schema.errorMessages ?? {
+        load: '加载失败',
+        create: '新增失败',
+        update: '更新失败',
+        remove: '删除失败',
+        toggle: '操作失败',
+      }
+    } else {
+      schema.api = {}
+    }
     return { schema, error: '' }
   } catch (err) {
     return { schema: null, error: err instanceof Error ? err.message : String(err) }
   }
 })
 
-/** 渲染版本号：schemaJson / api 变化时递增，重建 ProPage 以刷新 useCrudPage */
+/** 渲染版本号：schemaJson / api / preview 变化时递增，重建 ProPage 以刷新 useCrudPage */
 const renderVersion = ref(0)
 watch(
-  [() => props.schemaJson, () => props.api],
+  [() => props.schemaJson, () => props.api, () => props.preview],
   () => {
     renderVersion.value += 1
   },

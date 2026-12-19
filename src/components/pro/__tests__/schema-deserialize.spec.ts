@@ -176,6 +176,38 @@ describe('deserializePageSchema', () => {
     }))).toThrow('schema 校验失败：form[0].customRender 必须为非空字符串')
   })
 
+  it('合法 dataSource 解析为运行期配置，拒绝外部地址与非法操作', () => {
+    const result = deserializePageSchema(page({
+      dataSource: {
+        baseUrl: '/admin-api/v1/customers',
+        idField: 'id',
+        pageParam: 'page',
+        sizeParam: 'size',
+        operations: {
+          list: { url: '/admin-api/v1/customers', method: 'GET' },
+          create: { url: '/admin-api/v1/customers', method: 'POST' },
+          update: { url: '/admin-api/v1/customers/{id}', method: 'PUT' },
+          remove: { url: '/admin-api/v1/customers/{id}', method: 'DELETE' },
+        },
+      },
+    }))
+    expect(result.dataSource?.baseUrl).toBe('/admin-api/v1/customers')
+    expect(result.dataSource?.operations?.update?.method).toBe('PUT')
+
+    expect(() => deserializePageSchema(page({
+      dataSource: { baseUrl: 'https://evil.example/api' },
+    }))).toThrow('dataSource.baseUrl 数据源地址不合法')
+    expect(() => deserializePageSchema(page({
+      dataSource: { baseUrl: '/api/v1/../internal/x' },
+    }))).toThrow('dataSource.baseUrl 数据源地址不合法')
+    expect(() => deserializePageSchema(page({
+      dataSource: { baseUrl: '/api/v1/x', operations: { list: { url: '/api/v1/x', method: 'POST' } } },
+    }))).toThrow('dataSource.operations.list.method 操作 list 不支持方法: POST')
+    expect(() => deserializePageSchema(page({
+      dataSource: { baseUrl: '/api/v1/x', idField: '1bad' },
+    }))).toThrow('dataSource.idField 必须为合法参数名')
+  })
+
   it('空串与非法 JSON 抛出带「页面」上下文的错误', () => {
     expect(() => deserializePageSchema('  ')).toThrow('页面 schema 校验失败：schemaJson 不能为空')
     expect(() => deserializePageSchema('not-json')).toThrow('页面 schema 校验失败：schemaJson 不是合法 JSON')

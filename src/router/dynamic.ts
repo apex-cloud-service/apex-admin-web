@@ -143,6 +143,7 @@ function toPublishedPageRoutes(
         icon: page.icon,
         perms: page.perms,
         pageCode: page.code,
+        lowcodePage: true,
         hidden: false,
       },
     })

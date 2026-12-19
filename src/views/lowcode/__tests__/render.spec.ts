@@ -56,7 +56,7 @@ describe('低代码渲染入口', () => {
     expect(wrapper.findComponent(SchemaPageStub).exists()).toBe(false)
   })
 
-  it('meta.pageCode 优先于 query.code，加载成功后交给 SchemaPage 预览', async () => {
+  it('meta.pageCode 优先于 query.code，加载成功后交给 SchemaPage 按数据源渲染', async () => {
     mocks.route.meta = { pageCode: 'meta_page' }
     mocks.route.query = { code: 'query_page' }
     mocks.getPageSchemaByCode.mockResolvedValue({
@@ -73,7 +73,7 @@ describe('低代码渲染入口', () => {
     expect(mocks.getPageSchemaByCode).toHaveBeenCalledWith('meta_page')
     const schemaPage = wrapper.findComponent(SchemaPageStub)
     expect(schemaPage.exists()).toBe(true)
-    expect(schemaPage.props('preview')).toBe(true)
+    expect(schemaPage.props('preview')).toBe(false)
     expect(schemaPage.props('schemaJson')).toContain('客户列表')
   })
 

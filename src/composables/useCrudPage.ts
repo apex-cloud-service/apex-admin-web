@@ -56,8 +56,9 @@ const VALIDATORS: Record<string, (value: unknown) => boolean> = {
 export function useCrudPage<T, P>(schema: PageSchema<T, P>) {
   /** 从行对象中安全读取属性（T 未约束索引签名，统一经此函数访问） */
   const read = (row: T, key: string): unknown => (row as Record<string, unknown>)[key]
-  /** 从行对象中读取主键 */
-  const idOf = (row: T): string | number => (row as Record<string, unknown>).id as string | number
+  /** 从行对象中读取主键（按 schema.idField 配置，缺省 id） */
+  const idOf = (row: T): string | number =>
+    (row as Record<string, unknown>)[schema.idField ?? 'id'] as string | number
 
   /** 列表数据 */
   const list = ref([]) as Ref<T[]>

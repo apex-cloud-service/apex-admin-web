@@ -126,7 +126,7 @@ describe('buildDynamicRoutes', () => {
     expect(routes[0]).toMatchObject({
       path: '/lowcode/render/customer_page',
       name: 'lowcode-page-customer_page',
-      meta: { title: '客户列表', icon: 'User', perms: 'lowcode:page:read', pageCode: 'customer_page', hidden: false },
+      meta: { title: '客户列表', icon: 'User', perms: 'lowcode:page:read', pageCode: 'customer_page', lowcodePage: true, hidden: false },
     })
     expect(typeof routes[0].component).toBe('function')
   })

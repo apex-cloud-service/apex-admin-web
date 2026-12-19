@@ -5,8 +5,8 @@
   - /lowcode/form-designer?id={id}：按主键加载表单元数据
   - /lowcode/form-designer?code={code}：按编码加载表单元数据
   - 无参数：从表单列表选择已有表单，或直接填写新建
-  编辑内容：code / name / description / schemaJson；
-  schemaJson 按后端白名单实时校验（deserializeFormSchema），并展示字段预览摘要。
+  可视化编辑：左侧物料面板添加字段，中间字段列表排序/删除，右侧属性面板与实时预览；
+  高级 JSON 保留用于导入/排查。schemaJson 按后端白名单实时校验（deserializeFormSchema）。
   保存复用 updateFormSchema / createFormSchema，发布调用 publishFormSchema。
 -->
 <template>
@@ -48,32 +48,72 @@
       :description="loadError"
     />
 
-    <el-row :gutter="16">
-      <el-col :span="14">
-        <el-form :model="form" label-width="100px" class="form-designer__form">
-          <el-form-item label="表单编码">
-            <el-input v-model="form.code" placeholder="如 customer_form" :disabled="Boolean(currentId)" />
-          </el-form-item>
-          <el-form-item label="表单名称">
-            <el-input v-model="form.name" placeholder="如 客户信息" />
-          </el-form-item>
-          <el-form-item label="描述">
-            <el-input v-model="form.description" type="textarea" :rows="2" placeholder="表单用途说明" />
-          </el-form-item>
-          <el-form-item label="Schema JSON">
-            <el-input
-              v-model="form.schemaJson"
-              data-testid="form-designer-schema"
-              type="textarea"
-              :rows="16"
-              placeholder='{"title":"客户信息","form":[]}'
-            />
-          </el-form-item>
-        </el-form>
+    <el-form :model="form" label-width="100px" class="form-designer__form">
+      <el-form-item label="表单编码">
+        <el-input v-model="form.code" placeholder="如 customer_form" :disabled="Boolean(currentId)" />
+      </el-form-item>
+      <el-form-item label="表单名称">
+        <el-input v-model="form.name" placeholder="如 客户信息" />
+      </el-form-item>
+      <el-form-item label="描述">
+        <el-input v-model="form.description" type="textarea" :rows="2" placeholder="表单用途说明" />
+      </el-form-item>
+    </el-form>
+
+    <el-row :gutter="16" class="form-designer__workspace">
+      <el-col :span="5">
+        <div class="designer-panel">
+          <div class="designer-panel__title">物料面板</div>
+          <FieldPalette testid-prefix="form-palette" @add="onAddField" />
+        </div>
+      </el-col>
+      <el-col :span="9">
+        <div class="designer-panel">
+          <div class="designer-panel__title">字段列表（{{ draft.form.length }}）</div>
+          <el-empty v-if="draft.form.length === 0" description="点击左侧物料添加字段" :image-size="50" />
+          <div
+            v-for="(field, index) in draft.form"
+            v-else
+            :key="field.prop + index"
+            class="designer-field"
+            :class="{ 'is-active': selectedIndex === index }"
+            :data-testid="`form-field-item-${index}`"
+            @click="selectedIndex = index"
+          >
+            <div class="designer-field__main">
+              <span class="designer-field__label">{{ field.label }}</span>
+              <el-tag size="small">{{ field.control }}</el-tag>
+              <el-tag v-if="isRequired(field)" size="small" type="danger">必填</el-tag>
+            </div>
+            <div class="designer-field__ops">
+              <el-button size="small" :disabled="index === 0" @click.stop="onMoveField(index, -1)">上移</el-button>
+              <el-button size="small" :disabled="index === draft.form.length - 1" @click.stop="onMoveField(index, 1)">
+                下移
+              </el-button>
+              <el-button size="small" type="danger" @click.stop="onRemoveField(index)">删除</el-button>
+            </div>
+          </div>
+        </div>
       </el-col>
       <el-col :span="10">
+        <div class="designer-panel">
+          <div class="designer-panel__title">属性设置</div>
+          <FieldPropertyPanel
+            :field="selectedField"
+            :sibling-props="siblingProps"
+            @update="onUpdateField"
+            @add-option="onAddOption"
+            @update-option="onUpdateOption"
+            @remove-option="onRemoveOption"
+          />
+        </div>
+      </el-col>
+    </el-row>
+
+    <el-row :gutter="16" class="form-designer__bottom">
+      <el-col :span="12">
         <div class="form-designer__preview">
-          <div class="form-designer__preview-title">字段预览</div>
+          <div class="form-designer__preview-title">实时预览</div>
           <el-alert
             v-if="parseError"
             data-testid="form-designer-parse-error"
@@ -83,25 +123,16 @@
             title="Schema 校验失败"
             :description="parseError"
           />
-          <template v-else-if="parsedData">
+          <template v-else>
             <div class="form-designer__preview-name">
-              {{ parsedData.title || '未命名表单' }}（{{ parsedData.form.length }} 个字段）
+              {{ draft.title || '未命名表单' }}（{{ draft.form.length }} 个字段）
             </div>
-            <el-empty v-if="parsedData.form.length === 0" description="暂无字段" :image-size="60" />
+            <el-empty v-if="draft.form.length === 0" description="暂无字段" :image-size="60" />
             <el-descriptions v-else :column="1" border size="small">
-              <el-descriptions-item
-                v-for="field in parsedData.form"
-                :key="field.prop"
-                :label="field.label"
-              >
+              <el-descriptions-item v-for="field in draft.form" :key="field.prop" :label="field.label">
                 <span>{{ field.prop }}</span>
                 <el-tag class="form-designer__field-tag" size="small">{{ field.control }}</el-tag>
-                <el-tag
-                  v-if="isRequired(field)"
-                  class="form-designer__field-tag"
-                  size="small"
-                  type="danger"
-                >
+                <el-tag v-if="isRequired(field)" class="form-designer__field-tag" size="small" type="danger">
                   必填
                 </el-tag>
               </el-descriptions-item>
@@ -109,12 +140,24 @@
           </template>
         </div>
       </el-col>
+      <el-col :span="12">
+        <div class="form-designer__preview">
+          <div class="form-designer__preview-title">高级 JSON（导入/排查）</div>
+          <el-input
+            v-model="form.schemaJson"
+            data-testid="form-designer-schema"
+            type="textarea"
+            :rows="12"
+            placeholder='{"title":"客户信息","form":[]}'
+          />
+        </div>
+      </el-col>
     </el-row>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
@@ -129,8 +172,21 @@ import {
 } from '@/api/lowcode'
 import {
   deserializeFormSchema,
+  type FieldControl,
+  type FormField,
   type FormSchemaJson,
 } from '@/components/pro/schema'
+import {
+  addField,
+  emptyFormSchema,
+  moveField,
+  removeField,
+  serializeSchema,
+  updateField,
+  updateFieldOptions,
+} from '../designer-model'
+import FieldPalette from '../components/FieldPalette.vue'
+import FieldPropertyPanel from '../components/FieldPropertyPanel.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -144,6 +200,11 @@ const form = reactive({
   status: 0,
 })
 
+/** 当前编辑中的可视化 schema（由合法 schemaJson 同步） */
+const draft = ref<FormSchemaJson>(emptyFormSchema())
+/** 当前选中的字段下标 */
+const selectedIndex = ref<number | null>(null)
+
 /** 当前表单主键；0 表示尚未保存的新建态 */
 const currentId = ref(0)
 /** 列表选择器数据源 */
@@ -156,18 +217,126 @@ const saving = ref(false)
 const publishing = ref(false)
 const loadError = ref('')
 
-/** 解析结果 */
-const parsed = computed<{ data: FormSchemaJson | null; error: string }>(() => {
+/** 解析错误（空串表示合法） */
+const parseError = computed<string>(() => {
   try {
-    return { data: deserializeFormSchema(form.schemaJson), error: '' }
+    deserializeFormSchema(form.schemaJson)
+    return ''
   } catch (error) {
-    return { data: null, error: error instanceof Error ? error.message : String(error) }
+    return error instanceof Error ? error.message : String(error)
   }
 })
-/** 解析错误文案 */
-const parseError = computed(() => parsed.value.error)
-/** 解析成功结果 */
-const parsedData = computed(() => parsed.value.data)
+
+/** 当前选中字段 */
+const selectedField = computed<FormField | null>(() => {
+  if (selectedIndex.value === null) return null
+  return draft.value.form[selectedIndex.value] ?? null
+})
+
+/** 同表单内其他字段的 prop（属性面板唯一性校验用） */
+const siblingProps = computed<string[]>(() =>
+  draft.value.form
+    .filter((_, index) => index !== selectedIndex.value)
+    .map((field) => field.prop.trim()),
+)
+
+/** schemaJson 文本变化时同步可视化草稿（非法 JSON 保留上次合法草稿并展示错误） */
+watch(
+  () => form.schemaJson,
+  (json) => {
+    try {
+      draft.value = deserializeFormSchema(json)
+      if (selectedIndex.value !== null && selectedIndex.value >= draft.value.form.length) {
+        selectedIndex.value = draft.value.form.length > 0 ? draft.value.form.length - 1 : null
+      }
+    } catch {
+      // 保持上次合法草稿，错误由 parseError 展示
+    }
+  },
+  { immediate: true },
+)
+
+/** 把可视化变更写回 schemaJson 并保留选中态 */
+function applyDraft(next: FormSchemaJson, select?: number | null): void {
+  draft.value = next
+  form.schemaJson = serializeSchema(next)
+  if (select !== undefined) {
+    selectedIndex.value = select
+  }
+}
+
+/** 添加字段并选中 */
+function onAddField(control: FieldControl): void {
+  const next = addField(draft.value, control)
+  applyDraft(next, next.form.length - 1)
+}
+
+/** 移动字段 */
+function onMoveField(index: number, direction: -1 | 1): void {
+  const next = moveField(draft.value, index, direction)
+  const target = index + direction
+  applyDraft(next, target)
+}
+
+/** 删除字段并调整选中态 */
+function onRemoveField(index: number): void {
+  const next = removeField(draft.value, index)
+  const selected = selectedIndex.value
+  let nextSelected: number | null = selected
+  if (selected === index) {
+    nextSelected = next.form.length === 0 ? null : Math.min(index, next.form.length - 1)
+  } else if (selected !== null && selected > index) {
+    nextSelected = selected - 1
+  }
+  applyDraft(next, nextSelected)
+}
+
+/** 更新当前字段属性 */
+function onUpdateField(patch: Partial<FormField>): void {
+  if (selectedIndex.value === null) return
+  applyDraft(updateField(draft.value, selectedIndex.value, patch))
+}
+
+/** 更新当前字段的某个选项 */
+function onUpdateOption(optionIndex: number, patch: { value?: string | number | boolean; label?: string }): void {
+  const field = selectedField.value
+  if (!field || selectedIndex.value === null) return
+  const optionsNext = (field.options ?? []).map((option, i) => {
+    if (i !== optionIndex) return option
+    return {
+      ...option,
+      ...(patch.value !== undefined ? { value: patch.value } : {}),
+      ...(patch.label !== undefined ? { label: patch.label } : {}),
+    }
+  })
+  applyDraft(updateFieldOptions(draft.value, selectedIndex.value, optionsNext))
+}
+
+/** 添加选项 */
+function onAddOption(): void {
+  const field = selectedField.value
+  if (!field || selectedIndex.value === null) return
+  const nextIndex = (field.options ?? []).length + 1
+  applyDraft(
+    updateFieldOptions(draft.value, selectedIndex.value, [
+      ...(field.options ?? []),
+      { value: `option${nextIndex}`, label: `选项 ${nextIndex}` },
+    ]),
+  )
+}
+
+/** 删除选项 */
+function onRemoveOption(optionIndex: number): void {
+  const field = selectedField.value
+  if (!field || selectedIndex.value === null) return
+  applyDraft(
+    updateFieldOptions(
+      draft.value,
+      selectedIndex.value,
+      (field.options ?? []).filter((_, i) => i !== optionIndex),
+    ),
+  )
+}
 
 /** 字段是否必填（rules 中存在 required） */
 function isRequired(field: { rules?: Array<{ required?: boolean }> }): boolean {
@@ -184,6 +353,7 @@ function fill(dto: FormSchemaDTO): void {
   form.schemaJson = dto.schemaJson
   form.status = dto.status
   currentLockVersion.value = dto.lockVersion
+  selectedIndex.value = null
 }
 
 /** 新建空白草稿（未保存） */
@@ -196,6 +366,7 @@ function resetBlank(): void {
   form.description = ''
   form.schemaJson = '{"title":"新建表单","form":[]}'
   form.status = 0
+  selectedIndex.value = null
 }
 
 /** 加载表单列表供选择器展示 */
@@ -253,7 +424,7 @@ async function save(): Promise<void> {
     ElMessage.warning('请输入表单名称')
     return
   }
-  if (!parsedData.value) {
+  if (parseError.value !== '') {
     ElMessage.error(parseError.value || 'schemaJson 校验失败')
     return
   }
@@ -324,6 +495,39 @@ onMounted(() => void init())
 }
 .form-designer__form {
   margin-top: 12px;
+}
+.form-designer__workspace {
+  margin-top: 12px;
+}
+.form-designer__bottom {
+  margin-top: 12px;
+}
+.designer-panel {
+  padding: 12px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 4px;
+  min-height: 280px;
+}
+.designer-panel__title {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.designer-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.designer-field.is-active {
+  border-color: var(--el-color-primary);
+}
+.designer-field__label {
+  margin-right: 6px;
+  font-weight: 500;
 }
 .form-designer__preview {
   margin-top: 12px;

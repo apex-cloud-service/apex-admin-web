@@ -238,6 +238,49 @@ describe('表单设计器', () => {
     expect(mocks.publishFormSchema).toHaveBeenCalledWith(5)
     expect(mocks.success).toHaveBeenCalledWith('表单已发布')
   })
+
+  it('点击物料新增字段并可在属性面板修改标签与必填', async () => {
+    const wrapper = mount(FormDesigner, { global: { stubs: STUBS } })
+    await flushPromises()
+    await wrapper.find('[data-testid="form-palette-input"]').trigger('click')
+    expect(wrapper.find('[data-testid="form-field-item-0"]').exists()).toBe(true)
+    expect((wrapper.find('[data-testid="form-field-prop"]').element as HTMLInputElement).value).toBe('input_1')
+    await wrapper.find('[data-testid="form-field-label"]').setValue('客户名称')
+    await wrapper.find('[data-testid="form-field-required"]').setValue(true)
+    expect(wrapper.text()).toContain('客户名称')
+    const schemaJson = (wrapper.find('[data-testid="form-designer-schema"]').element as HTMLInputElement).value
+    expect(schemaJson).toContain('"label": "客户名称"')
+    expect(schemaJson).toContain('"required": true')
+  })
+
+  it('字段名与同表单其他字段重复时提示唯一性错误', async () => {
+    const wrapper = mount(FormDesigner, { global: { stubs: STUBS } })
+    await flushPromises()
+    await wrapper.find('[data-testid="form-palette-input"]').trigger('click')
+    await wrapper.find('[data-testid="form-palette-input"]').trigger('click')
+    expect((wrapper.find('[data-testid="form-field-prop"]').element as HTMLInputElement).value).toBe('input_2')
+    await wrapper.find('[data-testid="form-field-prop"]').setValue('input_1')
+    const error = wrapper.find('[data-testid="form-field-prop-error"]')
+    expect(error.exists()).toBe(true)
+    expect(error.text()).toContain('不能与已有字段重复')
+  })
+
+  it('保存 payload 携带可视化字段与 schemaJson', async () => {
+    mocks.createFormSchema.mockResolvedValue({ ...FORM_DTO, id: 100 })
+    const wrapper = mount(FormDesigner, { global: { stubs: STUBS } })
+    await flushPromises()
+    const inputs = wrapper.findAll('input')
+    await inputs[0].setValue('customer_form')
+    await inputs[1].setValue('客户信息')
+    await wrapper.find('[data-testid="form-palette-input"]').trigger('click')
+    await findButton(wrapper, '保存')!.trigger('click')
+    await flushPromises()
+    expect(mocks.createFormSchema).toHaveBeenCalledWith(
+      expect.objectContaining({ code: 'customer_form', name: '客户信息' }),
+    )
+    const payload = mocks.createFormSchema.mock.calls[0][0] as { schemaJson: string }
+    expect(payload.schemaJson).toContain('"prop": "input_1"')
+  })
 })
 
 describe('页面设计器', () => {
@@ -318,5 +361,38 @@ describe('页面设计器', () => {
     await flushPromises()
     expect(mocks.publishPageSchema).toHaveBeenCalledWith(8)
     expect(mocks.success).toHaveBeenCalledWith('页面已发布')
+  })
+
+  it('点击物料添加表单字段并同步 schemaJson', async () => {
+    const wrapper = mount(PageDesigner, { global: { stubs: STUBS } })
+    await flushPromises()
+    await wrapper.find('[data-testid="page-palette-input"]').trigger('click')
+    expect(wrapper.text()).toContain('表单字段（1）')
+    const schemaJson = (wrapper.find('[data-testid="page-designer-schema"]').element as HTMLInputElement).value
+    expect(schemaJson).toContain('"prop": "input_1"')
+  })
+
+  it('非法数据源地址展示校验错误并阻止保存', async () => {
+    const wrapper = mount(PageDesigner, { global: { stubs: STUBS } })
+    await flushPromises()
+    const inputs = wrapper.findAll('input')
+    await inputs[0].setValue('customer_page')
+    await inputs[1].setValue('客户列表')
+    await inputs[2].setValue('/lowcode/render/customer_page')
+    await wrapper.find('[data-testid="page-designer-schema"]').setValue(
+      JSON.stringify({
+        title: '客户列表',
+        columns: [],
+        form: [],
+        dataSource: { baseUrl: 'http://evil.example.com/api/list' },
+      }),
+    )
+    const error = wrapper.find('[data-testid="page-designer-parse-error"]')
+    expect(error.exists()).toBe(true)
+    expect(error.text()).toContain('数据源地址不合法')
+    await findButton(wrapper, '保存')!.trigger('click')
+    await flushPromises()
+    expect(mocks.error).toHaveBeenCalled()
+    expect(mocks.createPageSchema).not.toHaveBeenCalled()
   })
 })

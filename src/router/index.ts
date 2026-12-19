@@ -11,6 +11,7 @@ import { getToken } from '@/utils/auth'
 import { useUserStore } from '@/stores/user'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { buildDynamicRoutes } from '@/router/dynamic'
+import { canAccessLowcodeRoute } from '@/router/permissionGuard'
 
 /** 静态路由（不参与权限控制） */
 export const staticRoutes: RouteRecordRaw[] = [
@@ -102,6 +103,12 @@ export const staticRoutes: RouteRecordRaw[] = [
         component: () => import('@/views/demo/FileUploadEnhancedDemo.vue'),
         meta: { title: '文件上传增强版', icon: 'Upload', hidden: true },
       },
+      {
+        path: '403',
+        name: 'Forbidden',
+        component: () => import('@/views/error/Forbidden.vue'),
+        meta: { title: '无访问权限', hidden: true },
+      },
     ]),
   },
   {
@@ -174,6 +181,16 @@ router.beforeEach(async (to) => {
   // 重新解析后可匹配则 replace 到真实路径（保留 query/hash，避免丢参数）
   if (dynamicRoutesAdded && to.name === 'NotFound' && router.resolve(to.fullPath).name !== 'NotFound') {
     return { path: to.path, query: to.query, hash: to.hash, replace: true }
+  }
+  // 低代码发布页在路由层执行权限校验，防止绕开菜单可见性直达 URL。
+  // 其它存量菜单路由暂维持原有可见性控制，避免未登记的历史权限码误拦已上线页面。
+  const lowcodeAllowed = canAccessLowcodeRoute(
+    to.meta.lowcodePage === true,
+    typeof to.meta.perms === 'string' ? to.meta.perms : undefined,
+    userStore.permissions,
+  )
+  if (!lowcodeAllowed) {
+    return { path: '/403', replace: true }
   }
   return true
 })

@@ -303,6 +303,8 @@ export interface PageSchema<T, P> {
   statusProp?: string
   /** 启停时「开」的取值（默认 1） */
   statusOnValue?: string | number | boolean
+  /** 主键字段名（缺省 'id'）；运行期由 useCrudPage 读取行主键使用 */
+  idField?: string
   /** API 适配器 */
   api: PageApi<T, P>
   /** 成功提示文案覆盖 */
@@ -336,6 +338,28 @@ export interface PageSchema<T, P> {
   }
 }
 
+/** 数据源操作定义（仅纯数据，无函数） */
+export interface DataSourceOperation {
+  /** 同源相对地址（必须以 /api/ 或 /admin-api/ 开头，可含 {id} 占位） */
+  url: string
+  /** HTTP 方法 */
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+}
+
+/** 页面运行期数据源配置（对应后端页面 Schema 的 dataSource 白名单） */
+export interface PageDataSource {
+  /** 基础同源地址 */
+  baseUrl: string
+  /** 主键字段名，缺省 id */
+  idField?: string
+  /** 分页页码参数名，缺省 page */
+  pageParam?: string
+  /** 分页大小参数名，缺省 size */
+  sizeParam?: string
+  /** 操作配置 */
+  operations?: Partial<Record<'list' | 'page' | 'create' | 'update' | 'remove' | 'toggleStatus', DataSourceOperation>>
+}
+
 /** 行操作处理函数集合 */
 export type RowActionHandlers<T> = Record<string, (row: T) => void | Promise<void>>
 
@@ -366,6 +390,10 @@ export interface RenderableSchema {
   statusMap?: StatusMapEntry[]
   statusProp?: string
   statusOnValue?: string | number | boolean
+  /** 运行期数据源配置（由 SchemaPage 转换为 api 适配器） */
+  dataSource?: PageDataSource
+  /** 主键字段名（来自 dataSource.idField，缺省 'id'） */
+  idField?: string
   api: {
     list?(): Promise<unknown[]>
     page?(params: Record<string, unknown>): Promise<{ list: unknown[]; total: number }>
@@ -473,6 +501,8 @@ export interface PageSchemaJson {
   statusOnValue?: string | number | boolean | null
   /** 成功提示文案 */
   messages?: { create?: string; update?: string; remove?: string; toggle?: string }
+  /** 运行期数据源配置 */
+  dataSource?: PageDataSource
 }
 
 /** 判断值是否为普通 JSON 对象 */
@@ -515,27 +545,27 @@ function requireNonEmptyString(value: unknown, path: string): string {
   return value
 }
 
-/** 读取可选字符串，类型不符则抛错 */
+/** 读取可选字符串，类型不符则抛错（null 视为未声明，与后端校验口径一致） */
 function optionalString(value: unknown, path: string): string | undefined {
-  if (value === undefined) return undefined
+  if (value === undefined || value === null) return undefined
   if (typeof value !== 'string') {
     throw new Error(`schema 校验失败：${path} 必须为字符串`)
   }
   return value
 }
 
-/** 读取可选布尔，类型不符则抛错 */
+/** 读取可选布尔，类型不符则抛错（null 视为未声明） */
 function optionalBoolean(value: unknown, path: string): boolean | undefined {
-  if (value === undefined) return undefined
+  if (value === undefined || value === null) return undefined
   if (typeof value !== 'boolean') {
     throw new Error(`schema 校验失败：${path} 必须为布尔值`)
   }
   return value
 }
 
-/** 读取可选数字，类型不符则抛错 */
+/** 读取可选数字，类型不符则抛错（null 视为未声明） */
 function optionalNumber(value: unknown, path: string): number | undefined {
-  if (value === undefined) return undefined
+  if (value === undefined || value === null) return undefined
   if (!isFiniteNumber(value)) {
     throw new Error(`schema 校验失败：${path} 必须为数字`)
   }
@@ -558,9 +588,9 @@ function expectEnum<T extends string>(value: unknown, values: readonly T[], path
   return value as T
 }
 
-/** 读取可选枚举值 */
+/** 读取可选枚举值（null 视为未声明） */
 function optionalEnum<T extends string>(value: unknown, values: readonly T[], path: string): T | undefined {
-  if (value === undefined) return undefined
+  if (value === undefined || value === null) return undefined
   return expectEnum(value, values, path)
 }
 
@@ -627,7 +657,7 @@ function parseOptions(raw: unknown, path: string): FieldOption[] {
       value: obj.value as FieldOption['value'],
       label: requireNonEmptyString(obj.label, `${p}.label`),
     }
-    if (obj.children !== undefined) {
+    if (obj.children !== undefined && obj.children !== null) {
       option.children = parseOptions(obj.children, `${p}.children`)
     }
     return option
@@ -705,7 +735,7 @@ function parseFields(raw: unknown, path: string): FormField[] {
     const customRenderRaw = obj.customRender
     if (control === 'custom') {
       field.customRender = requireNonEmptyString(customRenderRaw, `${p}.customRender`)
-    } else if (customRenderRaw !== undefined) {
+    } else if (customRenderRaw !== undefined && customRenderRaw !== null) {
       field.customRender = optionalString(customRenderRaw, `${p}.customRender`)
     }
     if (obj.defaultValue !== undefined) {
@@ -717,17 +747,17 @@ function parseFields(raw: unknown, path: string): FormField[] {
       }
       field.defaultValue = d
     }
-    if (obj.options !== undefined) field.options = parseOptions(obj.options, `${p}.options`)
-    if (obj.rules !== undefined) field.rules = parseRules(obj.rules, `${p}.rules`)
+    if (obj.options !== undefined && obj.options !== null) field.options = parseOptions(obj.options, `${p}.options`)
+    if (obj.rules !== undefined && obj.rules !== null) field.rules = parseRules(obj.rules, `${p}.rules`)
     const min = optionalNumber(obj.min, `${p}.min`)
     if (min !== undefined) field.min = min
     const max = optionalNumber(obj.max, `${p}.max`)
     if (max !== undefined) field.max = max
-    if (obj.activeValue !== undefined) {
+    if (obj.activeValue !== undefined && obj.activeValue !== null) {
       expectScalar(obj.activeValue, `${p}.activeValue`, false)
       field.activeValue = obj.activeValue as string | number | boolean
     }
-    if (obj.inactiveValue !== undefined) {
+    if (obj.inactiveValue !== undefined && obj.inactiveValue !== null) {
       expectScalar(obj.inactiveValue, `${p}.inactiveValue`, false)
       field.inactiveValue = obj.inactiveValue as string | number | boolean
     }
@@ -776,7 +806,7 @@ function parseSearch(raw: unknown, path: string): SearchField[] {
     }
     const placeholder = optionalString(obj.placeholder, `${p}.placeholder`)
     if (placeholder !== undefined) field.placeholder = placeholder
-    if (obj.options !== undefined) field.options = parseOptions(obj.options, `${p}.options`)
+    if (obj.options !== undefined && obj.options !== null) field.options = parseOptions(obj.options, `${p}.options`)
     const width = optionalNumber(obj.width, `${p}.width`)
     if (width !== undefined) field.width = width
     return field
@@ -799,7 +829,7 @@ function parseRowActions(raw: unknown, path: string): RowAction[] {
     if (permission !== undefined) action.permission = permission
     const visibleWhen = optionalEnum(obj.visibleWhen, ROW_VISIBLE_WHEN, `${p}.visibleWhen`)
     if (visibleWhen !== undefined) action.visibleWhen = visibleWhen
-    if (obj.items !== undefined) {
+    if (obj.items !== undefined && obj.items !== null) {
       action.items = requireArray(obj.items, `${p}.items`).map((sub, j) => {
         const sp = `${p}.items[${j}]`
         const subObj = expectObject(sub, sp)
@@ -922,6 +952,7 @@ export function deserializePageSchema(json: string): RenderableSchema {
       'statusProp',
       'statusOnValue',
       'messages',
+      'dataSource',
     ],
     '$',
   )
@@ -944,17 +975,17 @@ export function deserializePageSchema(json: string): RenderableSchema {
     }
     result.defaultPageSize = root.defaultPageSize
   }
-  if (root.search !== undefined) result.search = parseSearch(root.search, 'search')
-  if (root.rowActions !== undefined) result.rowActions = parseRowActions(root.rowActions, 'rowActions')
-  if (root.toolbar !== undefined) result.toolbar = parseToolbar(root.toolbar, 'toolbar')
-  if (root.statusMap !== undefined) result.statusMap = parseStatusMap(root.statusMap, 'statusMap')
+  if (root.search !== undefined && root.search !== null) result.search = parseSearch(root.search, 'search')
+  if (root.rowActions !== undefined && root.rowActions !== null) result.rowActions = parseRowActions(root.rowActions, 'rowActions')
+  if (root.toolbar !== undefined && root.toolbar !== null) result.toolbar = parseToolbar(root.toolbar, 'toolbar')
+  if (root.statusMap !== undefined && root.statusMap !== null) result.statusMap = parseStatusMap(root.statusMap, 'statusMap')
   const statusProp = optionalString(root.statusProp, 'statusProp')
   if (statusProp !== undefined) result.statusProp = statusProp
   if (root.statusOnValue !== undefined) {
     const v = expectScalar(root.statusOnValue, 'statusOnValue', true)
     if (v !== null) result.statusOnValue = v
   }
-  if (root.messages !== undefined) {
+  if (root.messages !== undefined && root.messages !== null) {
     const obj = expectObject(root.messages, 'messages')
     allowKeys(obj, ['create', 'update', 'remove', 'toggle'], 'messages')
     const messages: NonNullable<RenderableSchema['messages']> = {}
@@ -964,5 +995,107 @@ export function deserializePageSchema(json: string): RenderableSchema {
     }
     result.messages = messages
   }
+  if (root.dataSource !== undefined && root.dataSource !== null) {
+    result.dataSource = parseDataSource(root.dataSource, 'dataSource')
+    if (result.dataSource.idField !== undefined) result.idField = result.dataSource.idField
+  }
   return result
+}
+
+const DATA_SOURCE_PARAM_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/
+
+/**
+ * 判定低代码数据源地址是否为安全同源路径。
+ *
+ * 只负责拒绝外部地址、反斜杠、空白、敏感前缀 `/internal/`，以及明文或百分号编码
+ * （含多重编码）的小写/大写绕过路径穿越；非法百分号编码直接判为不安全。
+ * 同源前缀（`/api/`、`/admin-api/`）由调用方追加校验。
+ *
+ * @param url 待校验地址
+ * @returns true 表示安全可用
+ */
+export function isSafeLowcodeUrl(url: string): boolean {
+  if (url === '' || /\s/.test(url) || url.includes('\0')) return false
+  let probe = url
+  for (let i = 0; i < 3; i += 1) {
+    let next: string
+    try {
+      next = decodeURIComponent(probe)
+    } catch {
+      return false
+    }
+    if (next === probe) break
+    probe = next
+  }
+  for (const text of [url.toLowerCase(), probe.toLowerCase()]) {
+    if (
+      text.includes('://') ||
+      text.startsWith('//') ||
+      text.includes('..') ||
+      text.includes('\\') ||
+      text.includes('javascript:') ||
+      text.includes('/internal/') ||
+      /\s/.test(text)
+    ) {
+      return false
+    }
+  }
+  return true
+}
+
+/** 校验数据源地址为同源安全路径（与后端 SchemaJsonValidator 保持一致） */
+function assertSafeDataSourceUrl(url: string, path: string): void {
+  if (!isSafeLowcodeUrl(url)) {
+    throw new Error(`schema 校验失败：${path} 数据源地址不合法`)
+  }
+  if (!url.startsWith('/api/') && !url.startsWith('/admin-api/')) {
+    throw new Error(`schema 校验失败：${path} 数据源地址必须使用 /api/ 或 /admin-api/ 同源路径`)
+  }
+}
+
+/** 解析页面运行期数据源配置 */
+function parseDataSource(raw: unknown, path: string): PageDataSource {
+  const obj = expectObject(raw, path)
+  allowKeys(obj, ['baseUrl', 'operations', 'idField', 'pageParam', 'sizeParam'], path)
+  const baseUrl = requireNonEmptyString(obj.baseUrl, `${path}.baseUrl`)
+  assertSafeDataSourceUrl(baseUrl, `${path}.baseUrl`)
+  const dataSource: PageDataSource = { baseUrl }
+  for (const key of ['idField', 'pageParam', 'sizeParam'] as const) {
+    if (obj[key] !== undefined) {
+      const value = requireNonEmptyString(obj[key], `${path}.${key}`)
+      if (!DATA_SOURCE_PARAM_NAME.test(value)) {
+        throw new Error(`schema 校验失败：${path}.${key} 必须为合法参数名`)
+      }
+      dataSource[key] = value
+    }
+  }
+  if (obj.operations !== undefined) {
+    const operationsRaw = expectObject(obj.operations, `${path}.operations`)
+    const allowedOperations = ['list', 'page', 'create', 'update', 'remove', 'toggleStatus'] as const
+    allowKeys(operationsRaw, allowedOperations, `${path}.operations`)
+    const operations: NonNullable<PageDataSource['operations']> = {}
+    for (const op of allowedOperations) {
+      if (operationsRaw[op] === undefined) continue
+      const opPath = `${path}.operations.${op}`
+      const opObj = expectObject(operationsRaw[op], opPath)
+      allowKeys(opObj, ['url', 'method'], opPath)
+      const url = requireNonEmptyString(opObj.url, `${opPath}.url`)
+      assertSafeDataSourceUrl(url, `${opPath}.url`)
+      const method = requireNonEmptyString(opObj.method, `${opPath}.method`)
+      const allowedMethods: Record<(typeof allowedOperations)[number], string[]> = {
+        list: ['GET'],
+        page: ['GET'],
+        create: ['POST'],
+        update: ['PUT', 'PATCH'],
+        remove: ['DELETE'],
+        toggleStatus: ['POST', 'PUT'],
+      }
+      if (!allowedMethods[op].includes(method)) {
+        throw new Error(`schema 校验失败：${opPath}.method 操作 ${op} 不支持方法: ${method}`)
+      }
+      operations[op] = { url, method: method as DataSourceOperation['method'] }
+    }
+    dataSource.operations = operations
+  }
+  return dataSource
 }

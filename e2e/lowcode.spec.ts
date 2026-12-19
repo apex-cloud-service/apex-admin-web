@@ -98,8 +98,25 @@ const PUBLISHED_PAGE = {
       { value: 1, label: '正常', type: 'success' },
       { value: 0, label: '停用', type: 'info' },
     ],
+    rowActions: [
+      { key: 'edit', label: '编辑' },
+      { key: 'delete', label: '删除' },
+    ],
+    dataSource: {
+      baseUrl: '/admin-api/v1/customers',
+      idField: 'id',
+      pageParam: 'page',
+      sizeParam: 'size',
+      operations: {
+        list: { url: '/admin-api/v1/customers', method: 'GET' },
+        page: { url: '/admin-api/v1/customers', method: 'GET' },
+        create: { url: '/admin-api/v1/customers', method: 'POST' },
+        update: { url: '/admin-api/v1/customers/{id}', method: 'PUT' },
+        remove: { url: '/admin-api/v1/customers/{id}', method: 'DELETE' },
+      },
+    },
   }),
-  status: 1, description: '客户只读列表',
+  status: 1, description: '客户数据列表',
   createTime: '2026-12-18 09:00:00', updateTime: '2026-12-18 10:00:00',
 }
 
@@ -232,8 +249,8 @@ test.describe('低代码平台 · 表单设计器', () => {
     const schemaEditor = page.getByTestId('form-designer-schema')
     await expect(schemaEditor).toBeVisible()
     await expect(page.getByText('客户信息（2 个字段）')).toBeVisible()
-    await expect(page.getByText('姓名', { exact: true })).toBeVisible()
-    await expect(page.getByText('必填', { exact: true })).toBeVisible()
+    await expect(page.getByText('姓名', { exact: true }).first()).toBeVisible()
+    await expect(page.getByText('必填', { exact: true }).first()).toBeVisible()
     // 已有表单编码不可再编辑
     await expect(page.getByPlaceholder('如 customer_form')).toBeDisabled()
 
@@ -256,13 +273,56 @@ test.describe('低代码平台 · 表单设计器', () => {
     await expect(parseError).toContainText('schemaJson 不是合法 JSON')
     await expect(page.getByText('客户信息V2（2 个字段）')).toHaveCount(0)
   })
+
+  test('可视化添加字段、修改属性并保存生成 schemaJson', async ({ page }) => {
+    await mockBackend(page, { menus: MENUS_LOWCODE })
+    await mockLowCodePermissions(page)
+    let savedPayload: Record<string, unknown> | null = null
+    await page.route(/\/admin-api\/v1\/lowcode\/forms(\?.*)?$/, (route) => {
+      if (route.request().method() === 'POST') {
+        savedPayload = route.request().postDataJSON() as Record<string, unknown>
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: ok({ ...FORMS[1], id: 21, code: String(savedPayload?.code), name: String(savedPayload?.name) }),
+        })
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: ok({ list: FORMS, total: FORMS.length, pageNum: 1, pageSize: 100, pages: 1 }),
+      })
+    })
+
+    await loginViaForm(page)
+    await page.goto('/lowcode/form-designer')
+    await page.getByPlaceholder('如 customer_form').fill('visual_form')
+    await page.getByPlaceholder('如 客户信息').fill('可视化表单')
+
+    await page.getByTestId('form-palette-input').click()
+    await expect(page.getByTestId('form-field-item-0')).toBeVisible()
+    await page.getByTestId('form-field-item-0').click()
+    await page.getByTestId('form-field-label').fill('客户名称')
+    await page.getByTestId('form-field-prop').fill('customerName')
+    await page.getByTestId('form-field-required').check()
+    await expect(page.getByText('新建表单（1 个字段）')).toBeVisible()
+
+    await page.getByRole('button', { name: '保存', exact: true }).click()
+    await expect.poll(() => savedPayload).not.toBeNull()
+    const schema = JSON.parse(String(savedPayload?.schemaJson)) as {
+      form: Array<{ prop: string; label: string; rules?: Array<{ required?: boolean }> }>
+    }
+    expect(schema.form[0]).toMatchObject({ prop: 'customerName', label: '客户名称' })
+    expect(schema.form[0].rules?.[0].required).toBe(true)
+  })
 })
 
 test.describe('低代码平台 · 已发布页面渲染', () => {
-  test('按 routePath 动态注册路由，直达后只读预览渲染且不请求业务数据', async ({ page }) => {
+  test('按 routePath 动态注册路由，运行期按 dataSource 加载真实数据', async ({ page }) => {
     await mockBackend(page, { menus: MENUS_LOWCODE })
     await mockLowCodePermissions(page)
     const lowcodeRequests: string[] = []
+    const dataRequests: string[] = []
     await page.route(/\/admin-api\/v1\/lowcode\/pages\/published$/, (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: ok([PUBLISHED_PAGE]) }),
     )
@@ -279,19 +339,123 @@ test.describe('低代码平台 · 已发布页面渲染', () => {
         body: ok({ list: [PUBLISHED_PAGE], total: 1, pageNum: 1, pageSize: 20, pages: 1 }),
       })
     })
+    await page.route(/\/admin-api\/v1\/customers(\?.*)?$/, (route) => {
+      dataRequests.push(route.request().url())
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: ok({
+          list: [
+            { id: 1, name: '张三', status: 1 },
+            { id: 2, name: '李四', status: 0 },
+          ],
+          total: 2,
+          pageNum: 1,
+          pageSize: 20,
+          pages: 1,
+        }),
+      })
+    })
 
     await loginViaForm(page)
     // 整页直达：守卫重新加载身份并注册动态路由（含已发布页面 routePath）
     await page.goto('/lowcode/render/customer_page')
 
-    // 预览提示条 + SchemaPage 渲染出的列头
-    await expect(page.getByText('预览模式：仅渲染页面结构与表单校验，不加载业务数据')).toBeVisible()
+    // 不再展示只读预览提示；SchemaPage 渲染列头并加载 dataSource 数据
+    await expect(page.getByText(/预览模式：仅渲染页面结构/)).toHaveCount(0)
     await expect(page.getByRole('columnheader', { name: '姓名' })).toBeVisible()
     await expect(page.getByRole('columnheader', { name: '状态' })).toBeVisible()
-    // 预览不加载业务数据：表格为空态，且仅 by-code 元数据接口被调用
-    await expect(page.getByText('暂无数据')).toBeVisible()
+    await expect(page.getByRole('cell', { name: '张三' })).toBeVisible()
+    await expect(page.getByRole('cell', { name: '李四' })).toBeVisible()
+    await expect.poll(() => dataRequests.length).toBeGreaterThanOrEqual(1)
+    expect(dataRequests[0]).toContain('/admin-api/v1/customers')
     expect(lowcodeRequests).toHaveLength(1)
     expect(lowcodeRequests[0]).toContain('/pages/by-code/customer_page')
+  })
+
+  test('运行期按 dataSource 完成新增/编辑/删除', async ({ page }) => {
+    await mockBackend(page, { menus: MENUS_LOWCODE })
+    await mockLowCodePermissions(page)
+    const calls: string[] = []
+    await page.route(/\/admin-api\/v1\/lowcode\/pages\/published$/, (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: ok([PUBLISHED_PAGE]) }),
+    )
+    await page.route(/\/admin-api\/v1\/lowcode\/pages\/by-code\/customer_page$/, (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: ok(PUBLISHED_PAGE) }),
+    )
+    await page.route(/\/admin-api\/v1\/customers(\/[^?]*)?(\?.*)?$/, (route) => {
+      const method = route.request().method()
+      calls.push(method)
+      if (method === 'POST') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: ok({ id: 3, name: '王五', status: 1 }) })
+      }
+      if (method === 'PUT') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: ok({ id: 1, name: '张三改', status: 1 }) })
+      }
+      if (method === 'DELETE') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: ok(true) })
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: ok({
+          list: [
+            { id: 1, name: '张三', status: 1 },
+            { id: 2, name: '李四', status: 0 },
+          ],
+          total: 2,
+          pageNum: 1,
+          pageSize: 20,
+          pages: 1,
+        }),
+      })
+    })
+
+    await loginViaForm(page)
+    await page.goto('/lowcode/render/customer_page')
+    await expect(page.getByRole('cell', { name: '张三' })).toBeVisible()
+
+    // 新增：工具栏「新增」→ 弹窗填写 → 保存 → POST
+    await page.getByRole('button', { name: '新增', exact: true }).click()
+    const dialog = page.locator('.el-dialog')
+    await expect(dialog).toBeVisible()
+    await dialog.locator('input').first().fill('王五')
+    await dialog.getByRole('button', { name: '保存', exact: true }).click()
+    await expect.poll(() => calls.includes('POST')).toBe(true)
+
+    // 编辑：行操作「编辑」→ 弹窗回填 → 保存 → PUT
+    const firstRow = page.locator('tr.el-table__row').filter({ hasText: '张三' })
+    await firstRow.getByRole('button', { name: '编辑', exact: true }).click()
+    await expect(dialog).toBeVisible()
+    await dialog.locator('input').first().fill('张三改')
+    await dialog.getByRole('button', { name: '保存', exact: true }).click()
+    await expect.poll(() => calls.includes('PUT')).toBe(true)
+
+    // 删除：行操作「删除」→ 确认（MessageBox 确认按钮文案「删除」）→ DELETE
+    await firstRow.getByRole('button', { name: '删除', exact: true }).click()
+    await page.locator('.el-message-box').getByRole('button', { name: '删除', exact: true }).click()
+    await expect.poll(() => calls.includes('DELETE')).toBe(true)
+  })
+
+  test('缺少页面权限码时直达低代码路由跳转 403', async ({ page }) => {    await mockBackend(page, { menus: MENUS_LOWCODE })
+    // 仅返回普通权限，不包含 lowcode:page:read
+    await page.route(/\/api\/v1\/auth\/permissions\/my/, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: ok([{ id: 1, code: 'system:user:list', name: '用户查询' }]),
+      }),
+    )
+    await page.route(/\/admin-api\/v1\/lowcode\/pages\/published$/, (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: ok([PUBLISHED_PAGE]) }),
+    )
+
+    await loginViaForm(page)
+    await page.goto('/lowcode/render/customer_page')
+
+    await expect(page).toHaveURL(/\/403$/)
+    await expect(page.getByTestId('forbidden-page')).toBeVisible()
+    await expect(page.getByText('暂无访问该页面的权限')).toBeVisible()
   })
 
   test('侧边栏低代码目录展开后可直接进入表单管理', async ({ page }) => {
@@ -313,5 +477,57 @@ test.describe('低代码平台 · 已发布页面渲染', () => {
     await menuItem.click()
     await expect(page).toHaveURL(/\/lowcode\/form$/)
     await expect(page.locator('.el-breadcrumb')).toContainText('表单管理')
+  })
+})
+
+test.describe('低代码平台 · 页面设计器', () => {
+  test('可视化配置列与数据源并保存', async ({ page }) => {
+    await mockBackend(page, { menus: MENUS_LOWCODE })
+    await mockLowCodePermissions(page)
+    let savedPayload: Record<string, unknown> | null = null
+    await page.route(/\/admin-api\/v1\/lowcode\/pages(\?.*)?$/, (route) => {
+      if (route.request().method() === 'POST') {
+        savedPayload = route.request().postDataJSON() as Record<string, unknown>
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: ok({
+            ...PUBLISHED_PAGE,
+            id: 31,
+            code: String(savedPayload?.code),
+            name: String(savedPayload?.name),
+            routePath: String(savedPayload?.routePath),
+          }),
+        })
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: ok({ list: [PUBLISHED_PAGE], total: 1, pageNum: 1, pageSize: 100, pages: 1 }),
+      })
+    })
+
+    await loginViaForm(page)
+    await page.goto('/lowcode/page-designer')
+    await page.getByPlaceholder('如 customer_list').fill('visual_page')
+    await page.getByPlaceholder('如 客户列表').fill('可视化页面')
+    await page.getByPlaceholder('如 /lowcode/customer-list').fill('/lowcode/visual-page')
+    await page.getByTestId('page-add-column').click()
+    await page.getByTestId('page-add-datasource').click()
+    await page.getByTestId('page-datasource-base-url').fill('/admin-api/v1/customers')
+    await page.getByTestId('page-datasource-op-update').fill('/admin-api/v1/customers/{id}')
+
+    await page.getByRole('button', { name: '保存', exact: true }).click()
+    await expect.poll(() => savedPayload).not.toBeNull()
+    const schema = JSON.parse(String(savedPayload?.schemaJson)) as {
+      columns: Array<{ prop: string }>
+      dataSource?: { baseUrl: string; operations?: { update?: { url: string; method: string } } }
+    }
+    expect(schema.columns).toHaveLength(1)
+    expect(schema.dataSource?.baseUrl).toBe('/admin-api/v1/customers')
+    expect(schema.dataSource?.operations?.update).toMatchObject({
+      url: '/admin-api/v1/customers/{id}',
+      method: 'PUT',
+    })
   })
 })
