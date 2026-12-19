@@ -1,7 +1,7 @@
 # 03 · 契约地图（前端 ↔ 后端）
 
 > 用途：后端改路径/字段时，10 秒定位该改哪个 `src/api` 文件与哪些页面。
-> 采集：2026-11-14。前端可确认的是**调用路径**；目标环境网关是否暴露这些路径需外部核验。
+> 采集：2026-12-19。前端可确认的是**调用路径**；目标环境网关是否暴露这些路径需外部核验。
 
 ## 0. 关联文档（权威分工）
 
@@ -17,7 +17,7 @@
 | --- | --- | --- |
 | `/api/v1/**` | 认证、用户、文件、站内信、办公平台接入、知识库空间列表/检索/问答 | 主力业务前缀 |
 | `/api/v2/**` | 租户台账、工作流定义、运维健康、文件分享、会议室、同步向导 | 新能力优先落 v2 |
-| `/admin-api/v1/**` | 管理接口（角色/权限/菜单、消息模板、组织同步、知识库空间与文档管理） | 与业务接口分离 |
+| `/admin-api/v1/**` | 管理接口（角色/权限/菜单、消息模板、组织同步、知识库空间与文档管理、低代码表单/页面 Schema） | 与业务接口分离 |
 | `/integration/v1/**` | 集成中心连接器/凭据、IoT 设备/规则 | `/internal/v1/**` 为内部端点，网关对外 403 |
 | `/auth/v1/**`、`/auth/v2/**` | 认证中心：MFA 二步、在线会话、密码找回 | 带版本前缀，代理勿用裸 `/auth` |
 | `/api/workflow/**` | 工作流高级操作 | 不走 v1/v2 体系 |
@@ -60,6 +60,7 @@
 | `search.ts` | 全文搜索与索引重建 | 后端承接搜索服务 |
 | `masking.ts` | `/api/v1/masking/**` | 规则只读（启动配置）+ 批量试算 |
 | `knowledge.ts` | `/admin-api/v1/kb/spaces`、`/kb/documents`、`/kb/manual-documents`；`/api/v1/kb/spaces`、`/kb/search`、`/kb/chat/conversations` | 空间列表分页走 `PageResponse`，`/api/v1/kb/spaces` 返回裸数组；检索为 hybrid |
+| `lowcode.ts` | `/admin-api/v1/lowcode/**`（表单/页面 Schema 列表/创建/按 code/按 id/更新/删除/发布/下线，页面另有已发布清单，共 17 端点） | 分页 `page/size` 返回 `PageResponse`；`status` 0 草稿 / 1 已发布；更新草稿传详情 `lockVersion` 作 `version` 乐观锁 |
 
 ### 2.1 分页口径对照（2026-11-16 逐文件核对）
 
@@ -77,7 +78,7 @@
 | `office-approval.ts` | `pageNum/pageSize` | `list/total`（页面读 `result.list`） | 早期文档写的 `records` 与源码不符，**以 `list/total` 为准** |
 | `office-calendar.ts` | `pageNum/pageSize` | —（按需读取） | — |
 | `workflow.ts` | `pageNum/pageSize` | 实例 `records/total`、待办 `list/total` | **同一文件两种响应字段**，最易错 |
-| `notification.ts`、`open-app.ts`、`operations.ts`、`search.ts`、`log.ts`、`user.ts` | `page/size` | `list/total`（`content/items` 亦有） | 与 `pageNum/pageSize` 不可互换 |
+| `notification.ts`、`open-app.ts`、`operations.ts`、`search.ts`、`log.ts`、`user.ts`、`lowcode.ts` | `page/size` | `list/total`（`content/items` 亦有） | 与 `pageNum/pageSize` 不可互换 |
 | `file-share.ts`、`office-platform.ts` | **双口径并存**：`page/size` 与 `pageNum/pageSize` 均出现 | `list/total`、`content` | 绑定列表「数组与真实分页并存」属历史差异，见 §4 |
 | `knowledge.ts` | `page/size` | `content/items/list/total` | 空间列表 `PageResponse` 与裸数组两种返回 |
 

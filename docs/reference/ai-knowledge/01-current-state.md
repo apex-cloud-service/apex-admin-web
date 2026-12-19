@@ -1,6 +1,6 @@
-# 01 · 前端现状（2026-12-18）
+# 01 · 前端现状（2026-12-19）
 
-> 采集：2026-12-18（末次提交 `475e247`，12-17；结构数字于 12-18 实测），`package.json` + `src/` 实测 + `git log`。数字会漂移，结论比数字寿命长。
+> 采集：2026-12-19（末次提交 `dce590b`，12-19；结构数字于 12-19 实测），`package.json` + `src/` 实测 + `git log`。数字会漂移，结论比数字寿命长。
 
 ## 1. 技术与规模
 
@@ -8,13 +8,13 @@
 | --- | --- |
 | 版本 / 运行时 | `1.3.0`；Node `^22.12 / ^24 / >=26`（Vitest 5 锁定依赖的 engines 要求） |
 | 主栈 | Vue 3.5 · Vite 6 · TypeScript ~5.7 · Vue Router 4 · Pinia 2 · Element Plus 2 · Axios · ECharts 5 · CropperJS 1 |
-| 页面 | `src/views` 下 **65 个 `.vue`**，15 个业务目录（11-16 删除 0 引用遗留页 `office/components/PlatformSelector.vue`；11-18 `62855d2` 删除 0 引用 `workflow/components/TaskActions.vue`） |
-| 接口层 | `src/api` **40 个业务文件**（另有 31 个 `*.test.ts` 契约测试文件），无统一 `index.ts` |
+| 页面 | `src/views` 下 **73 个 `.vue`**，16 个业务目录（11-16 删除 0 引用遗留页 `office/components/PlatformSelector.vue`；11-18 `62855d2` 删除 0 引用 `workflow/components/TaskActions.vue`；12-18 `df49974` FE-038 新增 `lowcode` 目录 5 页；12-19 FE-039 新增 `error/Forbidden.vue` 与 `lowcode/components/{FieldPalette,FieldPropertyPanel}.vue`） |
+| 接口层 | `src/api` **41 个业务文件**（另有 32 个 `*.test.ts` 契约测试文件），无统一 `index.ts` |
 | 状态 | `src/stores` 4 个：`user` / `permission` / `app` / `office` |
-| 复用 | `src/composables` 7 个（`useCrud` / `useTableConfig` / `useFormDraft` / `useBreakpoint` / `useAgenda` 等）+ `src/components`（分页、全局搜索、空态、上传） |
-| 测试 | 单元 **80 个**：`src/api/` 31 个 `*.test.ts` 契约测试文件（同名覆盖 30 个模块，`platform.test.ts` 跨模块触达 8 个模块）+ 49 个 `*.spec.ts`；另有 **9 个** Playwright E2E spec / 24 用例（`e2e/`，接口层打桩）；**2026-12-16 实测 720 用例全绿**（12-18 文件结构复核） |
-| 文档 | `docs/` 下 **140 个 Markdown**（文件合计 280）+ 图表资产 **48 对** `.mmd`/`.svg`（根下 48 对，`_legacy/` 另 22 对；14 个一级目录，含 `diagrams/`、`delivery/` 与治理六目录） |
-| 工作树 | 12-14～12-17 FE-037 批次已入库（末次提交 `475e247`）；12-18 实测工作树干净 |
+| 复用 | `src/composables` 7 个（`useCrud` / `useTableConfig` / `useFormDraft` / `useBreakpoint` / `useAgenda` 等）+ `src/components`（分页、全局搜索、空态、上传、`pro/SchemaPage.vue`） |
+| 测试 | 单元 **89 个**：`src/api/` 32 个 `*.test.ts` 契约测试文件（同名覆盖 31 个模块，`platform.test.ts` 跨模块触达 8 个模块）+ 57 个 `*.spec.ts`；另有 **10 个** Playwright E2E spec / 33 用例（`e2e/`，接口层打桩）；**2026-12-19 实测 794 用例全绿**（`config/architecture-baseline.json`） |
+| 文档 | `docs/` 下 **145 个 Markdown**（文件合计 285）+ 图表资产 **48 对** `.mmd`/`.svg`（根下 48 对，`_legacy/` 另 22 对；14 个一级目录，含 `diagrams/`、`delivery/` 与治理六目录） |
+| 工作树 | 12-18～12-19 FE-038/FE-039 批次已入库（末次提交 `dce590b`）；12-19 实测工作树干净 |
 
 ## 2. 启动与验证
 
@@ -27,7 +27,7 @@ npx vitest run         # 单次测试
 ```
 
 - **无** `npm run lint`、**无**独立 typecheck 脚本 —— 汇报中不得出现不存在的命令。
-- 覆盖率无阈值；Playwright 已配置（`playwright.config.ts`，9 个 spec / 21 用例，`npm run test:e2e`，接口层打桩）。
+- 覆盖率无阈值；Playwright 已配置（`playwright.config.ts`，10 个 spec / 33 用例，`npm run test:e2e`，接口层打桩）。
 - 开发代理覆盖 `/api`、`/admin-api` 与 OAuth2 授权/令牌路径，`/api` 已开 `ws: true`。
 
 ## 3. 构建与部署
@@ -64,6 +64,7 @@ npx vitest run         # 单次测试
 | 通知中心（SSE） | `api/notification.ts`、`utils/notification-stream.ts`、`components/NotificationCenter/index.vue` | 收件箱分页、未读数、单条/全部已读；实时流 `GET /api/v1/notifications/stream`（`text/event-stream`，用 `fetch` 带 `Bearer` 头，不用原生 `EventSource`） |
 | 在线会话 | `api/session.ts`、`views/monitor/session.vue` | 会话列表、强制下线 |
 | 知识库 | `api/knowledge.ts`、`views/knowledge/{space,document,search,chat}` | 空间管理（`/admin-api/v1/kb/spaces`）、文档摄取与手动录入（`/admin-api/v1/kb/documents`、`/manual-documents`）、混合检索（`/api/v1/kb/search`）、RAG 问答会话（`/api/v1/kb/chat/conversations`） |
+| 低代码平台 | `api/lowcode.ts`、`components/pro/SchemaPage.vue`、`views/lowcode/{form,page,form-designer,page-designer,render}.vue` | `/admin-api/v1/lowcode` 17 端点：表单/页面 Schema 增删改查、发布/下线、按 `code` 读取已发布与清单；设计器与已发布页面动态路由渲染 |
 | 授权同意 | `views/oauth2/consent.vue` | 匿名同意页 + 未登录先登录回跳 |
 | MFA 二步 | `api/mfa.ts`、`views/login/index.vue`、`stores/user.ts` | 登录返回 `mfaRequired` 时走 `POST /auth/v1/mfa/verify` 交换令牌 |
 
@@ -76,8 +77,10 @@ npx vitest run         # 单次测试
 5. `utils/` 下的缓存、XSS、性能监控工具**不是全局生效**，是否执行要看调用点。
 6. Mock 仅 `import.meta.env.DEV` 动态加载，不得当生产数据源。
 
-## 6. 近期交付（2026-12-18）
+## 6. 近期交付（2026-12-19）
 
+- 12-19（**FE-039 低代码可视化设计器、运行期数据源与路由权限**）：`1a6ce32` 设计器改可视化编辑（`FieldPalette`/`FieldPropertyPanel`/`designer-model`，字段名非空唯一、索引越界保护）并接入运行期 `lowcodeDataSource`（分页映射、records/list 归一、`{id}` 占位、仅显式配置 toggleStatus）、`permissionGuard` fail-closed 与 `Forbidden.vue` 403；`baa57b7` 视图注册表放行 `lowcode/components`；`8ef8c76` 刷新单测/覆盖率/E2E 报告；`dce590b` 评审/交付记录/八件套与任务盘收口（R5 复验 APPROVE_WITH_NITS）。单元 86→**89**（794 用例全绿）、E2E 10 spec / **33** 用例、`src/views` 70→**73**、`docs/` 文件 283→**285**（Markdown 143→**145**）。
+- 12-18～12-19（**FE-038 低代码平台前端元数据管理/设计器/运行时渲染**）：`df49974` 新增 `api/lowcode.ts`（17 函数对接 `/admin-api/v1/lowcode`）、`components/pro/schema.ts` 表单/页面 Schema 白名单反序列化、`SchemaPage.vue` 与 `views/lowcode/{form,page,form-designer,page-designer,render}.vue` 五页，`router/dynamic.ts` 增 `toPublishedPageRoutes` 动态路由，`constants/permissions.ts` 补 10 个权限码；`2c1ae24` 采纳 R5 建议修（数组标量 null 对齐、乐观锁 version 回传、报告归一化）；`af45f53`/`0f8c364`/`1cb2a4a`/`5df527e` 同步规格、交付记录、独立 R5 复核（`APPROVE_WITH_NITS`）、12-19 R0 关闭与知识快照。`src/views` 65→**70**、`src/api` 40→**41**、`*.test.ts` 31→**32**、`*.spec.ts` 49→**54**（单元测试文件 **86** 个 / 776 用例；E2E **10 spec / 29 用例**）、`docs/` 文件 280→**283**（Markdown 140→**143**）；图表资产仍 48 对；`config/architecture-baseline.json` 基线同步（testFiles=86 / testCases=776 / e2eSpecs=10 / e2eCases=29 / pagesTotal=70）。
 - 12-14～12-17（**FE-037 中台/DDD 模板化重构 W3–W6 与类型/schema 化**）：`d2b76c1` 增强 schema 渲染器（ProPage/ProForm/ProTable、tags 控件、defaultValue/loadDetail），`data/document`、`iot/device-rule`、`monitor` 4 页、`system/job/query` 迁移为标准页，`src/types/index.ts` 拆为 16 个域文件并新增 `custom-fields` 与样例，补充组件/组合式/页面/类型回归测试与 E2E 用例（单元测试文件 71→**80**：31 `*.test.ts` + 49 `*.spec.ts`，2026-12-16 实测 720 用例全绿；E2E 9 spec / 24 用例）；`4c807c0` 补齐架构基线/契约生成/断链检查治理脚本与 CI `arch-baseline` job；`475e247` 交付 FE-037 规格/方案/记录/复核文档与 9 对 `mp-review` 图表，`docs/` 文件 255→**280**（Markdown 133→**140**）、图表 39→**48 对**（43 现行 + 5 历史证据）；`src/views` 仍 65、`src/api` 仍 40、`*.test.ts` 仍 31。
 - 12-05（**交付就绪整改 + 1.3.0 发布基线**）：治理登记 `docs/delivery/`（AGENTS 0.2 + 规范 v1.4 §3.1）、`MEMORY-CARD.md` 门面例外；FE-034 状态统一为「部分实施（W1/W2/W5 已合入）」，图表口径 36→39、契约覆盖改为「31 文件 / 同名 30 / 直接触达 38」；CI 增 `test` job、`.containerignore` 排除 `.runtime` 私钥与日志、`.gitignore` 补 `.freebuff`、`engines` 对齐 Vitest 5；新增 `scripts/build/package-release.sh` 与 `release-notes-1.3.0.md`；**恢复附录 A 冻结区**（`b9ae085` 曾就地改动致哈希漂移，已按 `a79e202` 还原为 `9e9f3cda…`）；版本 1.3.0、CHANGELOG 归档、tag `v1.3.0`。`docs/` 文件 251→**255**（md 129→**133**，含 12-05 追加的契约审计记录）。台账 #160–#163、#167。
 - 12-04（**交付文档集补齐**）：新增 `docs/delivery/` 八件套（README + 交付范围与基线、交付物清单、需求追踪矩阵、质量与验证计划、风险登记册、变更与配置控制、验收方案、交付交接清单），新增根门面 `CODE_OF_CONDUCT.md`、`SECURITY.md` 与 `.github/PULL_REQUEST_TEMPLATE.md`、`.github/ISSUE_TEMPLATE/{bug_report,feature_request}.md`；治理同步 `check-doc-layout.sh` 白名单（`EXPECTED` 增 `delivery`、`ROOT_ALLOW` 增行为准则/安全策略）与 `docs/README.md` 索引；`docs/` Markdown 119→**129**、文件 241→**251**、一级目录 13→**14**；`src/`、`e2e/`、`package.json` 零改动。台账 #159。
