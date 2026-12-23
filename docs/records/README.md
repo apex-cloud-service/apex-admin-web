@@ -18,6 +18,7 @@
 
 | 日期 | 文档 | 说明 |
 | --- | --- | --- |
+| 2026-12-23 | [2026-12-23-full-frontend-review-remediation.md](./2026-12-23-full-frontend-review-remediation.md) | FE-040 全量评审整改 F1–F3：ESLint/Prettier 门禁、65 处 console 收敛为 logger、高亮渲染抽离+4 单测、CI 依赖审计、报告刷新（90/798 全过，行 77.7%/分支 68.05%）；E2E 仍仅 Chromium |
 | 2026-12-18 | [2026-12-18-lowcode-designer-delivery.md](./2026-12-18-lowcode-designer-delivery.md) | FE-038 低代码平台前端：改动清单、单测 86/776、E2E 10/29、治理脚本证据、未验证项（真实联调/数据源适配器/浏览器矩阵）、R5 建议修采纳（§8）与回滚方式；2026-12-19 R0 关闭（§9） |
 | 2026-12-14 | [2026-12-14-middle-platform-review-delivery.md](./2026-12-14-middle-platform-review-delivery.md) | 中台/DDD 评审配套交付：治理基线声明 + 校验脚本 + 2 个 schema 样例 + 15 项测试 + CI 门禁 + 9 对图表；含逐条命令、退出码与未跑项声明 |
 | 2026-11-18 | [2026-11-16-docs-governance.md](./2026-11-16-docs-governance.md) | 初始治理基线；追加多智能体协作规则 v1.2：写隔离、标准交接包、独立复核与冲突升级 |

@@ -2,7 +2,7 @@
 
 > **版本**：v1.0
 > **核对日期**：2026-12-19
-> **代码基线**：`dev` 分支 · 代码提交 `5df527e` · 版本 `1.3.0`（本次低代码与交付整改工作区增量验证，提交后由 R0 回填哈希）
+> **代码基线**：`dev` 分支 · 代码提交 `1b87dd9` · 版本 `1.3.0`（2026-12-23 全量评审整改 F1–F3 后回填）
 > **维护者**：Apex Admin Web Team
 
 本文档列出一次前端交付应包含的产物、生成方式与校验方法。**产物必须能从仓库基线重新生成**，只存在于本地的文件不计入交付物。
@@ -18,7 +18,7 @@
 | 路由与权限 | `src/router/`、`src/directives/` | 静态路由 + `dynamic.ts` 菜单转路由 + `VIEW_REGISTRY` |
 | 状态与组合式 | `src/stores/`、`src/composables/` | 4 个 store、7 个 composable |
 | 工具层 | `src/utils/` | 17 个模块（`request.ts`、`auth.ts`、`api-base.ts`、`echarts.ts` 等） |
-| 测试 | `e2e/`、`src/**/__tests__/`、`src/api/*.test.ts` | 单测 89 文件 / 794 用例；E2E 10 spec / 33 用例（2026-12-19 统计） |
+| 测试 | `e2e/`、`src/**/__tests__/`、`src/api/*.test.ts` | 单测 90 文件 / 798 用例；E2E 10 spec / 33 用例（2026-12-23 复跑） |
 | 构建配置 | `vite.config.ts`、`tsconfig*.json`、`vitest.config.ts`、`playwright.config.ts` | 与 `package.json` 一致 |
 | 文档 | `docs/` | 全量入库，含本交付文档集 |
 

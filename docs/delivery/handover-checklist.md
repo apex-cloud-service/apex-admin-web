@@ -2,7 +2,7 @@
 
 > **版本**：v1.0
 > **核对日期**：2026-12-19
-> **代码基线**：`dev` 分支 · 代码提交 `5df527e` · 版本 `1.3.0`（本次低代码与交付整改工作区增量验证，提交后由 R0 回填哈希）
+> **代码基线**：`dev` 分支 · 代码提交 `1b87dd9` · 版本 `1.3.0`（2026-12-23 全量评审整改 F1–F3 后回填）
 > **维护者**：Apex Admin Web Team
 
 用于交付前、交付中、交付后的逐项核对。**任一项未勾选须写明原因并进入 [风险登记册](./risk-register.md)。**
@@ -16,7 +16,7 @@
 - [ ] `npm ci` 通过，`package-lock.json` 与 `package.json` 同步
 - [ ] `npm run build` 0 error，`dist/` 产物完整
 - [ ] `npm run check:registry` 通过
-- [ ] `npx vitest run` 全绿（基线 89 文件 / 794 用例）
+- [ ] `npx vitest run` 全绿（基线 90 文件 / 798 用例）
 - [ ] `npm run test:e2e` 全绿（基线 10 spec / 33 用例）
 - [ ] `reports/unit`、`reports/coverage`、`reports/e2e` 汇总件已重新生成
 - [ ] 6 个治理脚本 `--strict` 均 0 项 + `governance-selftest.sh` 通过
