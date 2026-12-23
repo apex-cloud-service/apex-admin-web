@@ -1,6 +1,6 @@
-# 01 · 前端现状（2026-12-19）
+# 01 · 前端现状（2026-12-23）
 
-> 采集：2026-12-19（末次提交 `dce590b`，12-19；结构数字于 12-19 实测），`package.json` + `src/` 实测 + `git log`。数字会漂移，结论比数字寿命长。
+> 采集：2026-12-23（末次提交 `f3c6b79`，12-23；结构数字于 12-23 实测并复核），`package.json` + `src/` 实测 + `git log`。数字会漂移，结论比数字寿命长。
 
 ## 1. 技术与规模
 
@@ -12,9 +12,9 @@
 | 接口层 | `src/api` **41 个业务文件**（另有 32 个 `*.test.ts` 契约测试文件），无统一 `index.ts` |
 | 状态 | `src/stores` 4 个：`user` / `permission` / `app` / `office` |
 | 复用 | `src/composables` 7 个（`useCrud` / `useTableConfig` / `useFormDraft` / `useBreakpoint` / `useAgenda` 等）+ `src/components`（分页、全局搜索、空态、上传、`pro/SchemaPage.vue`） |
-| 测试 | 单元 **89 个**：`src/api/` 32 个 `*.test.ts` 契约测试文件（同名覆盖 31 个模块，`platform.test.ts` 跨模块触达 8 个模块）+ 57 个 `*.spec.ts`；另有 **10 个** Playwright E2E spec / 33 用例（`e2e/`，接口层打桩）；**2026-12-19 实测 794 用例全绿**（`config/architecture-baseline.json`） |
-| 文档 | `docs/` 下 **145 个 Markdown**（文件合计 285）+ 图表资产 **48 对** `.mmd`/`.svg`（根下 48 对，`_legacy/` 另 22 对；14 个一级目录，含 `diagrams/`、`delivery/` 与治理六目录） |
-| 工作树 | 12-18～12-19 FE-038/FE-039 批次已入库（末次提交 `dce590b`）；12-19 实测工作树干净 |
+| 测试 | 单元 **90 个**：`src/api/` 32 个 `*.test.ts` 契约测试文件（同名覆盖 31 个模块，`platform.test.ts` 跨模块触达 8 个模块）+ 58 个 `*.spec.ts`；另有 **10 个** Playwright E2E spec / 33 用例（`e2e/`，接口层打桩、仅 Chromium）；**2026-12-23 实测 798 用例全绿**（`reports/unit/test-results.json`，含 ESLint/Prettier 门禁） |
+| 文档 | `docs/` 下 **146 个 Markdown**（文件合计 286）+ 图表资产 **48 对** `.mmd`/`.svg`（根下 48 对，`_legacy/` 另 22 对；14 个一级目录，含 `diagrams/`、`delivery/` 与治理六目录） |
+| 工作树 | 12-23 FE-040 全量评审整改 F1–F3 已入库（末次提交 `f3c6b79`）；12-23 实测工作树仅本次记忆卡与现状快照校准待提交，其余干净 |
 
 ## 2. 启动与验证
 
@@ -77,7 +77,9 @@ npx vitest run         # 单次测试
 5. `utils/` 下的缓存、XSS、性能监控工具**不是全局生效**，是否执行要看调用点。
 6. Mock 仅 `import.meta.env.DEV` 动态加载，不得当生产数据源。
 
-## 6. 近期交付（2026-12-19）
+## 6. 近期交付（2026-12-23）
+
+- 12-23（**FE-040 全量评审整改 F1–F3**）：F1 新增 ESLint 9 flat config 与 `.prettierrc.json`、`lint`/`lint:fix`/`format:check` 脚本并接入 CI build job；F2 新增统一 `logger.ts`（debug/info 仅 DEV）并收敛 20 个生产文件 65 处 `console.*`；F3 抽离 `knowledge-highlight.ts` 并补 4 条 XSS/截断安全单测、CI 增信息性 `dependency-audit` job、刷新单测/覆盖率报告（90 文件 / **798** 用例全绿，行覆盖 77.7%、分支 68.05%）；交付九篇基线回填 `1b87dd9`，记录 `docs/records/2026-12-23-full-frontend-review-remediation.md`；巨型 SFC 拆分与 E2E 浏览器矩阵登记 FE-041（待规划）；版本仍 1.3.0。
 
 - 12-19（**FE-039 低代码可视化设计器、运行期数据源与路由权限**）：`1a6ce32` 设计器改可视化编辑（`FieldPalette`/`FieldPropertyPanel`/`designer-model`，字段名非空唯一、索引越界保护）并接入运行期 `lowcodeDataSource`（分页映射、records/list 归一、`{id}` 占位、仅显式配置 toggleStatus）、`permissionGuard` fail-closed 与 `Forbidden.vue` 403；`baa57b7` 视图注册表放行 `lowcode/components`；`8ef8c76` 刷新单测/覆盖率/E2E 报告；`dce590b` 评审/交付记录/八件套与任务盘收口（R5 复验 APPROVE_WITH_NITS）。单元 86→**89**（794 用例全绿）、E2E 10 spec / **33** 用例、`src/views` 70→**73**、`docs/` 文件 283→**285**（Markdown 143→**145**）。
 - 12-18～12-19（**FE-038 低代码平台前端元数据管理/设计器/运行时渲染**）：`df49974` 新增 `api/lowcode.ts`（17 函数对接 `/admin-api/v1/lowcode`）、`components/pro/schema.ts` 表单/页面 Schema 白名单反序列化、`SchemaPage.vue` 与 `views/lowcode/{form,page,form-designer,page-designer,render}.vue` 五页，`router/dynamic.ts` 增 `toPublishedPageRoutes` 动态路由，`constants/permissions.ts` 补 10 个权限码；`2c1ae24` 采纳 R5 建议修（数组标量 null 对齐、乐观锁 version 回传、报告归一化）；`af45f53`/`0f8c364`/`1cb2a4a`/`5df527e` 同步规格、交付记录、独立 R5 复核（`APPROVE_WITH_NITS`）、12-19 R0 关闭与知识快照。`src/views` 65→**70**、`src/api` 40→**41**、`*.test.ts` 31→**32**、`*.spec.ts` 49→**54**（单元测试文件 **86** 个 / 776 用例；E2E **10 spec / 29 用例**）、`docs/` 文件 280→**283**（Markdown 140→**143**）；图表资产仍 48 对；`config/architecture-baseline.json` 基线同步（testFiles=86 / testCases=776 / e2eSpecs=10 / e2eCases=29 / pagesTotal=70）。
