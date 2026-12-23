@@ -110,6 +110,12 @@ jobs:
       - name: 校验路由注册表（VIEW_REGISTRY 与 views 目录一致）
         run: npm run check:registry
 
+      - name: 代码规范与注释检查（ESLint / Prettier / check-comments）
+        run: |
+          npm run lint
+          npm run check:comments
+          npm run format:check
+
       - name: 构建
         run: npm run build
 
