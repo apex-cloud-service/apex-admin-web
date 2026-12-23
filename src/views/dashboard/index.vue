@@ -80,11 +80,17 @@
               </el-tag>
             </div>
             <div v-if="source.result?.status === 'UP'" class="source-body">
-              <div v-for="metric in flattenSource(source.name, source.result.data)" :key="metric.key" class="source-metric">
+              <div
+                v-for="metric in flattenSource(source.name, source.result.data)"
+                :key="metric.key"
+                class="source-metric"
+              >
                 <span class="metric-key">{{ metric.key }}</span>
                 <span class="metric-value">{{ metric.value }}</span>
               </div>
-              <div v-if="flattenSource(source.name, source.result.data).length === 0" class="metric-empty">无统计字段</div>
+              <div v-if="flattenSource(source.name, source.result.data).length === 0" class="metric-empty">
+                无统计字段
+              </div>
             </div>
             <div v-else class="source-error">{{ source.result?.error || '数据源不可达' }}</div>
           </el-card>

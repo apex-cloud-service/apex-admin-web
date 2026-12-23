@@ -114,11 +114,6 @@ export interface ApiCallLogQuery extends PageQuery {
  * @param params 分页与筛选参数（serviceName/status 精确，traceId/path 模糊）
  * @returns ApiCallLog 分页（list/total），traceId 供后端日志关联
  */
-export function listApiCallLogs(
-  params: ApiCallLogQuery
-): Promise<PageResponse<ApiCallLog>> {
-  return get<PageResponse<ApiCallLog>>(
-    '/admin-api/v1/api-call-logs',
-    params as unknown as Record<string, unknown>
-  )
+export function listApiCallLogs(params: ApiCallLogQuery): Promise<PageResponse<ApiCallLog>> {
+  return get<PageResponse<ApiCallLog>>('/admin-api/v1/api-call-logs', params as unknown as Record<string, unknown>)
 }

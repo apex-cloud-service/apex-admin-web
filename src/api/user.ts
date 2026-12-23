@@ -120,7 +120,6 @@ export async function exportUsers(): Promise<{ blob: Blob; filename: string }> {
     url: '/admin-api/v1/export/users',
     responseType: 'blob',
   })
-  const blob =
-    response instanceof Blob ? response : new Blob([response as unknown as BlobPart])
+  const blob = response instanceof Blob ? response : new Blob([response as unknown as BlobPart])
   return { blob, filename: '用户列表.xlsx' }
 }

@@ -66,8 +66,20 @@ const schema: PageSchema<FormSchemaDTO, FormModel> = {
     },
   ],
   form: [
-    { prop: 'code', label: '表单编码', control: 'input', placeholder: '如 customer_form', rules: [{ required: true, message: '请输入表单编码' }] },
-    { prop: 'name', label: '表单名称', control: 'input', placeholder: '如 客户信息', rules: [{ required: true, message: '请输入表单名称' }] },
+    {
+      prop: 'code',
+      label: '表单编码',
+      control: 'input',
+      placeholder: '如 customer_form',
+      rules: [{ required: true, message: '请输入表单编码' }],
+    },
+    {
+      prop: 'name',
+      label: '表单名称',
+      control: 'input',
+      placeholder: '如 客户信息',
+      rules: [{ required: true, message: '请输入表单名称' }],
+    },
     { prop: 'description', label: '描述', control: 'textarea' },
     {
       prop: 'schemaJson',
@@ -94,8 +106,7 @@ const schema: PageSchema<FormSchemaDTO, FormModel> = {
   api: {
     page: async (params) => {
       const statusRaw = params.status
-      const status =
-        statusRaw === '' || statusRaw === undefined || statusRaw === null ? undefined : Number(statusRaw)
+      const status = statusRaw === '' || statusRaw === undefined || statusRaw === null ? undefined : Number(statusRaw)
       const res = await listFormSchemas({
         page: Number(params.page ?? 1),
         size: Number(params.size ?? 20),

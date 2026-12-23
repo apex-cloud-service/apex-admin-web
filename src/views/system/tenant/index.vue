@@ -14,7 +14,9 @@
     <template #header>
       <div class="card-header">
         <span>租户管理</span>
-        <el-button type="primary" :icon="Plus" @click="openCreateDialog" v-permission="PERMISSIONS.tenant.create">新建租户</el-button>
+        <el-button type="primary" :icon="Plus" @click="openCreateDialog" v-permission="PERMISSIONS.tenant.create"
+          >新建租户</el-button
+        >
       </div>
     </template>
 
@@ -39,7 +41,9 @@
     <el-table v-loading="loading" :data="list" border stripe>
       <el-table-column prop="id" label="ID" width="80" />
       <el-table-column prop="tenantCode" label="租户编码" width="150">
-        <template #default="{ row }"><el-tag>{{ row.tenantCode }}</el-tag></template>
+        <template #default="{ row }"
+          ><el-tag>{{ row.tenantCode }}</el-tag></template
+        >
       </el-table-column>
       <el-table-column prop="tenantName" label="租户名称" min-width="160" show-overflow-tooltip />
       <el-table-column label="状态" width="100">
@@ -84,7 +88,9 @@
               </el-dropdown-menu>
             </template>
           </el-dropdown>
-          <el-button link type="primary" @click="openQuotaDialog(row)" v-permission="PERMISSIONS.tenant.quota">配额</el-button>
+          <el-button link type="primary" @click="openQuotaDialog(row)" v-permission="PERMISSIONS.tenant.quota"
+            >配额</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
@@ -136,10 +142,22 @@
 
         <el-divider content-position="left">配额与备注</el-divider>
         <el-form-item label="最大用户数" prop="maxUsers">
-          <el-input-number v-model="createForm.maxUsers" :min="1" :controls="false" placeholder="留空表示不限制" style="width: 100%" />
+          <el-input-number
+            v-model="createForm.maxUsers"
+            :min="1"
+            :controls="false"
+            placeholder="留空表示不限制"
+            style="width: 100%"
+          />
         </el-form-item>
         <el-form-item label="最大存储(MB)" prop="maxStorageMb">
-          <el-input-number v-model="createForm.maxStorageMb" :min="1" :controls="false" placeholder="留空表示不限制" style="width: 100%" />
+          <el-input-number
+            v-model="createForm.maxStorageMb"
+            :min="1"
+            :controls="false"
+            placeholder="留空表示不限制"
+            style="width: 100%"
+          />
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="createForm.remark" type="textarea" :rows="2" maxlength="500" show-word-limit />
@@ -158,10 +176,22 @@
           <span>{{ quotaTarget?.tenantName }}（{{ quotaTarget?.tenantCode }}）</span>
         </el-form-item>
         <el-form-item label="最大用户数">
-          <el-input-number v-model="quotaForm.maxUsers" :min="1" :controls="false" placeholder="留空表示不限制" style="width: 100%" />
+          <el-input-number
+            v-model="quotaForm.maxUsers"
+            :min="1"
+            :controls="false"
+            placeholder="留空表示不限制"
+            style="width: 100%"
+          />
         </el-form-item>
         <el-form-item label="最大存储(MB)">
-          <el-input-number v-model="quotaForm.maxStorageMb" :min="1" :controls="false" placeholder="留空表示不限制" style="width: 100%" />
+          <el-input-number
+            v-model="quotaForm.maxStorageMb"
+            :min="1"
+            :controls="false"
+            placeholder="留空表示不限制"
+            style="width: 100%"
+          />
         </el-form-item>
       </el-form>
       <template #footer>

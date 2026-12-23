@@ -32,7 +32,12 @@
           </el-form-item>
           <el-form-item>
             <el-button type="primary" :icon="Search" @click="searchTemplates">查询</el-button>
-            <el-button type="success" :icon="Plus" @click="openTemplateDialog()" v-permission="PERMISSIONS.office.notify_template_manage">
+            <el-button
+              type="success"
+              :icon="Plus"
+              @click="openTemplateDialog()"
+              v-permission="PERMISSIONS.office.notify_template_manage"
+            >
               新增模板
             </el-button>
           </el-form-item>
@@ -40,7 +45,9 @@
 
         <el-table v-loading="templateLoading" :data="templates" border stripe>
           <el-table-column prop="templateCode" label="模板编码" width="180">
-            <template #default="{ row }"><el-tag>{{ row.templateCode }}</el-tag></template>
+            <template #default="{ row }"
+              ><el-tag>{{ row.templateCode }}</el-tag></template
+            >
           </el-table-column>
           <el-table-column label="默认通道" width="110">
             <template #default="{ row }">{{ NOTIFY_CHANNEL_NAMES[row.channel] || row.channel }}</template>
@@ -57,10 +64,20 @@
           <el-table-column prop="updateTime" label="更新时间" width="170" />
           <el-table-column label="操作" width="140" fixed="right">
             <template #default="{ row }">
-              <el-button link type="primary" @click="openTemplateDialog(row)" v-permission="PERMISSIONS.office.notify_template_manage">
+              <el-button
+                link
+                type="primary"
+                @click="openTemplateDialog(row)"
+                v-permission="PERMISSIONS.office.notify_template_manage"
+              >
                 编辑
               </el-button>
-              <el-button link type="danger" @click="handleDeleteTemplate(row)" v-permission="PERMISSIONS.office.notify_template_manage">
+              <el-button
+                link
+                type="danger"
+                @click="handleDeleteTemplate(row)"
+                v-permission="PERMISSIONS.office.notify_template_manage"
+              >
                 删除
               </el-button>
             </template>

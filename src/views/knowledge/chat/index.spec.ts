@@ -27,21 +27,27 @@ const Input = defineComponent({
   props: { modelValue: String, disabled: Boolean },
   emits: ['update:modelValue'],
   setup(props, { emit }) {
-    return () => h('textarea', {
-      value: props.modelValue,
-      disabled: props.disabled,
-      onInput: (event: Event) => emit('update:modelValue', (event.target as HTMLTextAreaElement).value),
-    })
+    return () =>
+      h('textarea', {
+        value: props.modelValue,
+        disabled: props.disabled,
+        onInput: (event: Event) => emit('update:modelValue', (event.target as HTMLTextAreaElement).value),
+      })
   },
 })
 const Button = defineComponent({
   props: { disabled: Boolean, loading: Boolean },
   emits: ['click'],
   setup(props, { slots, emit }) {
-    return () => h('button', {
-      disabled: props.disabled || props.loading,
-      onClick: () => emit('click'),
-    }, slots.default?.())
+    return () =>
+      h(
+        'button',
+        {
+          disabled: props.disabled || props.loading,
+          onClick: () => emit('click'),
+        },
+        slots.default?.(),
+      )
   },
 })
 
@@ -67,13 +73,21 @@ async function ask(value: ReturnType<typeof response>['value']) {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(value))
   const wrapper = mount(ChatPage, {
     global: {
-      stubs: { ElCard: Card, ElInput: Input, ElButton: Button, ElEmpty: true, ElIcon: true, ElTag: true, ElDivider: true },
+      stubs: {
+        ElCard: Card,
+        ElInput: Input,
+        ElButton: Button,
+        ElEmpty: true,
+        ElIcon: true,
+        ElTag: true,
+        ElDivider: true,
+      },
       directives: { loading: {} },
     },
   })
   await flushPromises()
   await wrapper.get('textarea').setValue('测试问题')
-  const send = wrapper.findAll('button').find(button => button.text() === '发送')!
+  const send = wrapper.findAll('button').find((button) => button.text() === '发送')!
   await send.trigger('click')
   await flushPromises()
   return wrapper
@@ -104,7 +118,9 @@ describe('知识问答 SSE 错误', () => {
   })
 
   it('终止错误帧之后不再消费同分片正文或重复失败', async () => {
-    const stream = response([bytes('event: error\ndata: 处理失败\n\nevent: delta\ndata: 不应追加\n\nevent: error\ndata: 重复失败\n\n')])
+    const stream = response([
+      bytes('event: error\ndata: 处理失败\n\nevent: delta\ndata: 不应追加\n\nevent: error\ndata: 重复失败\n\n'),
+    ])
     const wrapper = await ask(stream.value)
     const text = wrapper.get('.assistant .message-content').text()
     expect(text).toBe('[回答失败] 处理失败')
@@ -127,8 +143,14 @@ describe('知识问答 SSE 错误', () => {
     const stream = response([])
     stream.reader.read.mockImplementation(async () => {
       reads++
-      if (reads === 1) return { done: false, value: bytes('event: delta\ndata: 实时正文\n\nevent: citations\ndata: [{"index":1,"documentTitle":"来源","snippet":"引用片段"}]\n\n') }
-      return new Promise(resolve => {
+      if (reads === 1)
+        return {
+          done: false,
+          value: bytes(
+            'event: delta\ndata: 实时正文\n\nevent: citations\ndata: [{"index":1,"documentTitle":"来源","snippet":"引用片段"}]\n\n',
+          ),
+        }
+      return new Promise((resolve) => {
         continueReading = () => resolve({ done: false, value: bytes('event: done\ndata: {"conversationId":"7"}\n\n') })
       })
     })

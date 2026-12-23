@@ -1,13 +1,13 @@
 /**
  * 工作流相关类型定义
- * 
+ *
  * 定义工作流系统的所有TypeScript类型，包括：
  * - 工作流定义：流程图节点、边和定义对象
  * - 工作流实例：流程实例和详情
  * - 工作流任务：任务对象和审批记录
  * - 统计数据：统计和趋势分析
  * - 请求参数：各API接口的payload类型
- * 
+ *
  * @module types/workflow
  */
 
@@ -15,7 +15,7 @@
 
 /**
  * 工作流节点
- * 
+ *
  * 表示工作流流程图中的一个节点，可以是开始节点、用户任务节点、网关节点或结束节点
  */
 export interface WorkflowNode {
@@ -41,7 +41,7 @@ export interface WorkflowNode {
 
 /**
  * 工作流连线
- * 
+ *
  * 表示工作流流程图中的一条连线，连接两个节点
  */
 export interface WorkflowEdge {
@@ -57,7 +57,7 @@ export interface WorkflowEdge {
 
 /**
  * 工作流定义
- * 
+ *
  * 表示一个完整的工作流流程定义，包含所有节点和连线配置
  */
 export interface WorkflowDefinition {
@@ -87,7 +87,7 @@ export interface WorkflowDefinition {
 
 /**
  * 工作流实例
- * 
+ *
  * 表示一个正在运行或已完成的工作流流程实例
  */
 export interface WorkflowInstance {
@@ -121,7 +121,7 @@ export interface WorkflowInstance {
 
 /**
  * 工作流实例详情
- * 
+ *
  * 包含实例的完整信息，包括流程定义、任务列表等
  */
 export interface WorkflowInstanceDetail {
@@ -139,7 +139,7 @@ export interface WorkflowInstanceDetail {
 
 /**
  * 工作流任务
- * 
+ *
  * 表示流程实例中的一个待办任务或已完成任务
  */
 export interface WorkflowTask {
@@ -222,7 +222,7 @@ export interface WorkflowTaskApprovalRecord {
 
 /**
  * 工作流统计数据
- * 
+ *
  * 提供工作流系统的整体统计信息
  */
 export interface WorkflowStatistics {
@@ -246,7 +246,7 @@ export interface WorkflowStatistics {
 
 /**
  * 工作流趋势数据
- * 
+ *
  * 提供一段时间内工作流的趋势变化
  */
 export interface WorkflowTrend {
@@ -283,7 +283,7 @@ export interface InstanceQueryParams {
  *
  * 对应后端 WorkflowTaskDTO（/api/v1/workflows/tasks/pending），
  * status 枚举与实例任务列表（WorkflowTask）不同
- */export interface WorkflowPendingTask {
+ */ export interface WorkflowPendingTask {
   /** 任务 ID */
   id: number
   /** 所属流程实例 ID */
@@ -351,7 +351,7 @@ export interface RollbackTaskPayload {
 
 /**
  * 任务转办参数
- * 
+ *
  * 用于将任务转交给其他人处理
  */
 export interface TransferTaskPayload {
@@ -363,7 +363,7 @@ export interface TransferTaskPayload {
 
 /**
  * 任务委派参数
- * 
+ *
  * 用于将任务委派给其他人代为处理
  */
 export interface DelegateTaskPayload {
@@ -375,7 +375,7 @@ export interface DelegateTaskPayload {
 
 /**
  * 流程实例挂起参数
- * 
+ *
  * 用于挂起正在运行的流程实例
  */
 export interface SuspendInstancePayload {
@@ -385,7 +385,7 @@ export interface SuspendInstancePayload {
 
 /**
  * 流程实例恢复参数
- * 
+ *
  * 用于恢复已挂起的流程实例
  */
 export interface ResumeInstancePayload {

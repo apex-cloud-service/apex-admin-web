@@ -22,10 +22,7 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   retries: 1,
   forbidOnly: !!process.env.CI,
-  reporter: [
-    ['junit', { outputFile: 'reports/e2e/e2e-results.xml' }],
-    ['list'],
-  ],
+  reporter: [['junit', { outputFile: 'reports/e2e/e2e-results.xml' }], ['list']],
   use: {
     baseURL,
     trace: 'retain-on-failure',
@@ -34,6 +31,12 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      // Firefox 冒烟：覆盖登录与动态菜单两条核心链路，全量用例仍以 Chromium 为准
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+      testMatch: /(auth|pro-page)\.spec\.ts$/,
     },
   ],
   webServer: {

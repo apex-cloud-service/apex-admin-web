@@ -11,19 +11,15 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h, type ComponentInternalInstance } from 'vue'
 import FileUploadEnhanced from '@/components/FileUploadEnhanced.vue'
 import { MAX_UPLOAD_SIZE } from '@/settings'
-import type {
-  ChunkInitPayload,
-  ChunkInitResult,
-  ChunkMergeResult,
-  ChunkUploadResult,
-} from '@/api/file'
+import type { ChunkInitPayload, ChunkInitResult, ChunkMergeResult, ChunkUploadResult } from '@/api/file'
 
 const mocks = vi.hoisted(() => ({
   getToken: vi.fn<() => string>(),
   initChunkUpload: vi.fn<(payload: ChunkInitPayload) => Promise<ChunkInitResult>>(),
-  uploadChunk: vi.fn<
-    (params: { fileId: number; chunkIndex: number; totalChunks: number }, chunk: Blob) => Promise<ChunkUploadResult>
-  >(),
+  uploadChunk:
+    vi.fn<
+      (params: { fileId: number; chunkIndex: number; totalChunks: number }, chunk: Blob) => Promise<ChunkUploadResult>
+    >(),
   mergeChunks: vi.fn<(payload: { fileId: number; fileName?: string }) => Promise<ChunkMergeResult>>(),
   showError: vi.fn<(error: unknown, defaultMsg?: string) => void>(),
   messageSuccess: vi.fn<(msg?: string) => void>(),
@@ -143,7 +139,10 @@ describe('FileUploadEnhanced props 缺省与提示文案', () => {
     wrapper.unmount()
   })
 
-  it.each([[0, '1'], [1, '2']] as const)('直传携带 Bearer 令牌并将 sex=%i 映射为 %s', async (sex, expected) => {
+  it.each([
+    [0, '1'],
+    [1, '2'],
+  ] as const)('直传携带 Bearer 令牌并将 sex=%i 映射为 %s', async (sex, expected) => {
     const { wrapper, stub } = mountEnhanced({ sex })
     await flushPromises()
     expect(stub.props('headers')).toEqual({ Authorization: 'Bearer test-token' })
@@ -182,29 +181,42 @@ describe('FileUploadEnhanced props 缺省与提示文案', () => {
 
   it('粘贴多个文件时单个因 MIME 被拒不影响后续项上传', async () => {
     vi.useFakeTimers()
-    vi.stubGlobal('XMLHttpRequest', class extends EventTarget {
-      upload = new EventTarget()
-      open = vi.fn()
-      setRequestHeader = vi.fn()
-      send = vi.fn()
-      status = 200
-      responseText = JSON.stringify({ code: 0, data: { fileName: 'AM/b.png', bucketName: 'apex', url: '/b.png', expiresIn: 0 } })
-      constructor() {
-        super()
-        setTimeout(() => this.dispatchEvent(new Event('load')), 0)
-      }
-    })
+    vi.stubGlobal(
+      'XMLHttpRequest',
+      class extends EventTarget {
+        upload = new EventTarget()
+        open = vi.fn()
+        setRequestHeader = vi.fn()
+        send = vi.fn()
+        status = 200
+        responseText = JSON.stringify({
+          code: 0,
+          data: { fileName: 'AM/b.png', bucketName: 'apex', url: '/b.png', expiresIn: 0 },
+        })
+        constructor() {
+          super()
+          setTimeout(() => this.dispatchEvent(new Event('load')), 0)
+        }
+      },
+    )
     // 坏项也是图片，才能在 beforeUpload 阶段因 MIME 不被 accept 而返回 false（而非被外层图片判断过滤）
-    const { wrapper } = mountEnhanced({ enablePaste: true, enableCompress: false, enableCropper: false, accept: 'image/png' })
+    const { wrapper } = mountEnhanced({
+      enablePaste: true,
+      enableCompress: false,
+      enableCropper: false,
+      accept: 'image/png',
+    })
     try {
       const bad = new File(['x'], 'bad.bmp', { type: 'image/bmp' })
       const good = new File(['y'], 'b.png', { type: 'image/png' })
       const event = new Event('paste', { bubbles: true, cancelable: true })
       Object.defineProperty(event, 'clipboardData', {
-        value: { items: [
-          { type: 'image/bmp', getAsFile: () => bad },
-          { type: 'image/png', getAsFile: () => good },
-        ] },
+        value: {
+          items: [
+            { type: 'image/bmp', getAsFile: () => bad },
+            { type: 'image/png', getAsFile: () => good },
+          ],
+        },
       })
       wrapper.element.dispatchEvent(event)
       await vi.advanceTimersByTimeAsync(1500)
@@ -218,22 +230,28 @@ describe('FileUploadEnhanced props 缺省与提示文案', () => {
     }
   })
 
-  it.each([[0, '1'], [1, '2']] as const)('粘贴上传将 sex=%i 写入 FormData 为 %s', async (sex, expected) => {
+  it.each([
+    [0, '1'],
+    [1, '2'],
+  ] as const)('粘贴上传将 sex=%i 写入 FormData 为 %s', async (sex, expected) => {
     const send = vi.fn<(body: FormData) => void>()
     const objectName = `${sex === 0 ? 'AM' : 'AF'}/stored.png`
     const metadata = { bucketName: 'apex', url: `/files/${objectName}`, expiresIn: 0 }
     vi.useFakeTimers()
-    vi.stubGlobal('XMLHttpRequest', class extends EventTarget {
-      upload = new EventTarget()
-      open = vi.fn()
-      setRequestHeader = vi.fn()
-      status = 200
-      responseText = JSON.stringify({ code: 0, data: { ...metadata, fileName: objectName } })
-      send(body: FormData) {
-        send(body)
-        this.dispatchEvent(new Event('load'))
-      }
-    })
+    vi.stubGlobal(
+      'XMLHttpRequest',
+      class extends EventTarget {
+        upload = new EventTarget()
+        open = vi.fn()
+        setRequestHeader = vi.fn()
+        status = 200
+        responseText = JSON.stringify({ code: 0, data: { ...metadata, fileName: objectName } })
+        send(body: FormData) {
+          send(body)
+          this.dispatchEvent(new Event('load'))
+        }
+      },
+    )
     const { wrapper } = mountEnhanced({ sex, enablePaste: true, enableCompress: false, enableCropper: false })
     try {
       const file = new File(['fixture'], 'paste.png', { type: 'image/png' })
@@ -318,9 +336,27 @@ describe('FileUploadEnhanced beforeUpload 校验', () => {
       uploadedChunks: [],
     })
     mocks.uploadChunk
-      .mockResolvedValueOnce({ fileId: 77, chunkIndex: 0, uploaded: true, objectName: 'c0', chunkSize: 5 * 1024 * 1024 })
-      .mockResolvedValueOnce({ fileId: 77, chunkIndex: 1, uploaded: true, objectName: 'c1', chunkSize: 5 * 1024 * 1024 })
-      .mockResolvedValueOnce({ fileId: 77, chunkIndex: 2, uploaded: true, objectName: 'c2', chunkSize: 2 * 1024 * 1024 })
+      .mockResolvedValueOnce({
+        fileId: 77,
+        chunkIndex: 0,
+        uploaded: true,
+        objectName: 'c0',
+        chunkSize: 5 * 1024 * 1024,
+      })
+      .mockResolvedValueOnce({
+        fileId: 77,
+        chunkIndex: 1,
+        uploaded: true,
+        objectName: 'c1',
+        chunkSize: 5 * 1024 * 1024,
+      })
+      .mockResolvedValueOnce({
+        fileId: 77,
+        chunkIndex: 2,
+        uploaded: true,
+        objectName: 'c2',
+        chunkSize: 2 * 1024 * 1024,
+      })
     mocks.mergeChunks.mockResolvedValue({
       fileId: 77,
       bucketName: 'apex-bucket',
@@ -350,7 +386,9 @@ describe('FileUploadEnhanced beforeUpload 校验', () => {
       5 * 1024 * 1024,
       2 * 1024 * 1024,
     ])
-    expect(mocks.uploadChunk.mock.calls.every(([params]) => params.fileId === 77 && params.totalChunks === 3)).toBe(true)
+    expect(mocks.uploadChunk.mock.calls.every(([params]) => params.fileId === 77 && params.totalChunks === 3)).toBe(
+      true,
+    )
     expect(mocks.mergeChunks).toHaveBeenCalledWith({ fileId: 77 })
     expect(mocks.messageSuccess).toHaveBeenCalledWith('上传成功')
     expect(wrapper.emitted('success')?.[0]).toEqual([
@@ -406,10 +444,15 @@ function mockImageProcessing(outputSize: number) {
   vi.stubGlobal('Image', ImageStub)
   const dimensions: Array<[number, number]> = []
   const context: Pick<CanvasRenderingContext2D, 'fillStyle' | 'fillRect' | 'drawImage'> = {
-    fillStyle: '', fillRect: vi.fn(), drawImage: vi.fn(),
+    fillStyle: '',
+    fillRect: vi.fn(),
+    drawImage: vi.fn(),
   }
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as CanvasRenderingContext2D)
-  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (this: HTMLCanvasElement, callback: BlobCallback) {
+  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (
+    this: HTMLCanvasElement,
+    callback: BlobCallback,
+  ) {
     dimensions.push([this.width, this.height])
     callback(new Blob([new ArrayBuffer(outputSize)], { type: 'image/png' }))
   })
@@ -441,9 +484,27 @@ describe('FileUploadEnhanced 图片处理与传输分支', () => {
 
   it('压缩后仍超限时分片使用处理后大小，且不进入裁剪或默认上传', async () => {
     mockImageProcessing(12 * 1024 * 1024)
-    mocks.initChunkUpload.mockResolvedValue({ fileId: 88, bucketName: 'apex', chunkSize: 5 * 1024 * 1024, totalChunks: 3, uploadedChunks: [] })
-    mocks.uploadChunk.mockResolvedValue({ fileId: 88, chunkIndex: 0, uploaded: true, objectName: 'chunk', chunkSize: 5 * 1024 * 1024 })
-    mocks.mergeChunks.mockResolvedValue({ fileId: 88, bucketName: 'apex', fileName: 'AM/large.png', url: '/large.png', fileSize: 12 * 1024 * 1024 })
+    mocks.initChunkUpload.mockResolvedValue({
+      fileId: 88,
+      bucketName: 'apex',
+      chunkSize: 5 * 1024 * 1024,
+      totalChunks: 3,
+      uploadedChunks: [],
+    })
+    mocks.uploadChunk.mockResolvedValue({
+      fileId: 88,
+      chunkIndex: 0,
+      uploaded: true,
+      objectName: 'chunk',
+      chunkSize: 5 * 1024 * 1024,
+    })
+    mocks.mergeChunks.mockResolvedValue({
+      fileId: 88,
+      bucketName: 'apex',
+      fileName: 'AM/large.png',
+      url: '/large.png',
+      fileSize: 12 * 1024 * 1024,
+    })
     const { wrapper, stub } = mountEnhanced({ enableChunk: true, enableCompress: true, enableCropper: true })
     const raw = new File([new ArrayBuffer(15 * 1024 * 1024)], 'large.png', { type: 'image/png' })
     expect(await getBeforeUpload(stub)(raw)).toBe(false)
@@ -507,17 +568,24 @@ describe('FileUploadEnhanced XHR 终结语义', () => {
     const upload = getProcessedUpload(wrapper)
     let completed = false
     const pending = upload(new File(['data'], 'small.png', { type: 'image/png' }))
-    const completion = pending.then(() => { completed = true })
+    const completion = pending.then(() => {
+      completed = true
+    })
     await flushPromises()
     expect(completed).toBe(false)
     const xhr = instances[0]
     xhr.status = 200
-    xhr.responseText = JSON.stringify({ code: 0, data: { fileName: 'AM/key.png', bucketName: 'apex', url: '/key.png', expiresIn: 0 } })
+    xhr.responseText = JSON.stringify({
+      code: 0,
+      data: { fileName: 'AM/key.png', bucketName: 'apex', url: '/key.png', expiresIn: 0 },
+    })
     xhr.dispatchEvent(new Event('load'))
     await completion
     expect(completed).toBe(true)
     expect(wrapper.emitted('success')).toHaveLength(1)
-    expect(wrapper.emitted('success')?.[0]).toEqual([{ objectName: 'AM/key.png', bucketName: 'apex', url: '/key.png', expiresIn: 0 }])
+    expect(wrapper.emitted('success')?.[0]).toEqual([
+      { objectName: 'AM/key.png', bucketName: 'apex', url: '/key.png', expiresIn: 0 },
+    ])
     wrapper.unmount()
   })
 
@@ -532,28 +600,38 @@ describe('FileUploadEnhanced XHR 终结语义', () => {
     wrapper.unmount()
   })
 
-  it.each(['{invalid', JSON.stringify({ code: 403, msg: '拒绝上传' })])('无效 JSON 或业务错误会拒绝 Promise', async (response) => {
-    const { wrapper } = mountEnhanced({ enableCompress: false })
-    const upload = getProcessedUpload(wrapper)
-    const pending = upload(new File(['data'], 'small.png', { type: 'image/png' }))
-    const assertion = expect(pending).rejects.toThrow()
-    instances[0].status = 200
-    instances[0].responseText = response
-    instances[0].dispatchEvent(new Event('load'))
-    await assertion
-    expect(wrapper.emitted('success')).toBeUndefined()
-    wrapper.unmount()
-  })
+  it.each(['{invalid', JSON.stringify({ code: 403, msg: '拒绝上传' })])(
+    '无效 JSON 或业务错误会拒绝 Promise',
+    async (response) => {
+      const { wrapper } = mountEnhanced({ enableCompress: false })
+      const upload = getProcessedUpload(wrapper)
+      const pending = upload(new File(['data'], 'small.png', { type: 'image/png' }))
+      const assertion = expect(pending).rejects.toThrow()
+      instances[0].status = 200
+      instances[0].responseText = response
+      instances[0].dispatchEvent(new Event('load'))
+      await assertion
+      expect(wrapper.emitted('success')).toBeUndefined()
+      wrapper.unmount()
+    },
+  )
 
   it('粘贴事件冒泡到 document 时不重复上传', async () => {
     const { wrapper } = mountEnhanced({ enablePaste: true, enableCompress: false })
     const event = new Event('paste', { bubbles: true, cancelable: true })
-    Object.defineProperty(event, 'clipboardData', { value: { items: [{ type: 'image/png', getAsFile: () => new File(['data'], 'paste.png', { type: 'image/png' }) }] } })
+    Object.defineProperty(event, 'clipboardData', {
+      value: {
+        items: [{ type: 'image/png', getAsFile: () => new File(['data'], 'paste.png', { type: 'image/png' }) }],
+      },
+    })
     wrapper.element.dispatchEvent(event)
     await flushPromises()
     expect(instances).toHaveLength(1)
     instances[0].status = 200
-    instances[0].responseText = JSON.stringify({ code: 0, data: { fileName: 'AM/paste.png', bucketName: 'apex', url: '/paste.png', expiresIn: 0 } })
+    instances[0].responseText = JSON.stringify({
+      code: 0,
+      data: { fileName: 'AM/paste.png', bucketName: 'apex', url: '/paste.png', expiresIn: 0 },
+    })
     instances[0].dispatchEvent(new Event('load'))
     await flushPromises()
     expect(wrapper.emitted('success')).toHaveLength(1)

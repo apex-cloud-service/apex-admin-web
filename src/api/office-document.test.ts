@@ -16,13 +16,7 @@ const request = vi.hoisted(() => ({
 
 vi.mock('@/utils/request', () => request)
 
-import {
-  copyDocument,
-  createDocument,
-  deleteDocument,
-  getDocument,
-  getMyDocuments,
-} from './office-document'
+import { copyDocument, createDocument, deleteDocument, getDocument, getMyDocuments } from './office-document'
 
 describe('办公平台文档 API', () => {
   beforeEach(() => vi.clearAllMocks())

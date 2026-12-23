@@ -6,9 +6,21 @@
   - 与站内信铃铛（office 域 /api/v1/messages/**）互不影响
 -->
 <template>
-  <el-popover trigger="click" :width="360" placement="bottom-end" @after-enter="handleOpen" @before-leave="panelVisible = false">
+  <el-popover
+    trigger="click"
+    :width="360"
+    placement="bottom-end"
+    @after-enter="handleOpen"
+    @before-leave="panelVisible = false"
+  >
     <template #reference>
-      <button type="button" class="notification-btn" aria-label="通知中心" title="通知中心" :aria-expanded="panelVisible">
+      <button
+        type="button"
+        class="notification-btn"
+        aria-label="通知中心"
+        title="通知中心"
+        :aria-expanded="panelVisible"
+      >
         <el-badge :value="unreadCount" :hidden="unreadCount === 0" :max="99" class="notification-badge">
           <el-icon><ChatDotRound /></el-icon>
         </el-badge>

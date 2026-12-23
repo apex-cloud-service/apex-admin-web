@@ -32,10 +32,7 @@
     <el-dialog v-model="startVisible" title="发起流程" width="560px" destroy-on-close>
       <el-form ref="startFormRef" :model="startForm" :rules="startRules" label-width="100px">
         <el-form-item label="流程编码" prop="workflowCode">
-          <el-input
-            v-model="startForm.workflowCode"
-            placeholder="流程定义编码，如 leave-approval"
-          />
+          <el-input v-model="startForm.workflowCode" placeholder="流程定义编码，如 leave-approval" />
         </el-form-item>
         <el-form-item label="业务主键" prop="businessKey">
           <el-input

@@ -56,7 +56,7 @@ const SCENE_IMAGES: Record<Exclude<EmptyStateType, 'default'>, string> = {
 const props = withDefaults(defineProps<Props>(), {
   description: '暂无数据',
   imageSize: 200,
-  type: 'default'
+  type: 'default',
 })
 
 /**
@@ -72,11 +72,7 @@ const finalImage = computed(() => {
 
 <template>
   <div class="empty-state">
-    <el-empty
-      :description="description"
-      :image="finalImage"
-      :image-size="imageSize"
-    >
+    <el-empty :description="description" :image="finalImage" :image-size="imageSize">
       <slot />
     </el-empty>
   </div>

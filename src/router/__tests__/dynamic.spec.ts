@@ -50,7 +50,14 @@ describe('buildDynamicRoutes', () => {
 
   it('已登记菜单生成带 meta 的路由并保留权限码', async () => {
     systemApi.listMenuTree.mockResolvedValue([
-      menu({ id: 3, path: '/system/user', component: 'system/user/index', menuName: '用户管理', icon: 'User', perms: 'system:user:list' }),
+      menu({
+        id: 3,
+        path: '/system/user',
+        component: 'system/user/index',
+        menuName: '用户管理',
+        icon: 'User',
+        perms: 'system:user:list',
+      }),
     ])
 
     const routes = await buildDynamicRoutes([])
@@ -117,7 +124,13 @@ describe('buildDynamicRoutes', () => {
   it('已发布页面按 routePath 注册并写入 pageCode', async () => {
     systemApi.listMenuTree.mockResolvedValue([])
     lowcodeApi.listPublishedPages.mockResolvedValue([
-      { code: 'customer_page', name: '客户列表', routePath: 'lowcode/render/customer_page', icon: 'User', perms: 'lowcode:page:read' },
+      {
+        code: 'customer_page',
+        name: '客户列表',
+        routePath: 'lowcode/render/customer_page',
+        icon: 'User',
+        perms: 'lowcode:page:read',
+      },
     ])
 
     const routes = await buildDynamicRoutes([])
@@ -126,15 +139,20 @@ describe('buildDynamicRoutes', () => {
     expect(routes[0]).toMatchObject({
       path: '/lowcode/render/customer_page',
       name: 'lowcode-page-customer_page',
-      meta: { title: '客户列表', icon: 'User', perms: 'lowcode:page:read', pageCode: 'customer_page', lowcodePage: true, hidden: false },
+      meta: {
+        title: '客户列表',
+        icon: 'User',
+        perms: 'lowcode:page:read',
+        pageCode: 'customer_page',
+        lowcodePage: true,
+        hidden: false,
+      },
     })
     expect(typeof routes[0].component).toBe('function')
   })
 
   it('已发布页面缺失 routePath/code 或与菜单路径冲突时跳过', async () => {
-    systemApi.listMenuTree.mockResolvedValue([
-      menu({ id: 50, path: '/system/user', component: 'system/user/index' }),
-    ])
+    systemApi.listMenuTree.mockResolvedValue([menu({ id: 50, path: '/system/user', component: 'system/user/index' })])
     lowcodeApi.listPublishedPages.mockResolvedValue([
       { code: 'no_path', name: '无路径', routePath: '' },
       { code: '', name: '无编码', routePath: '/lowcode/render/empty' },
@@ -154,9 +172,7 @@ describe('buildDynamicRoutes', () => {
   })
 
   it('已发布页面清单返回 null 时按空清单处理，不阻断菜单路由', async () => {
-    systemApi.listMenuTree.mockResolvedValue([
-      menu({ id: 61, path: '/system/user', component: 'system/user/index' }),
-    ])
+    systemApi.listMenuTree.mockResolvedValue([menu({ id: 61, path: '/system/user', component: 'system/user/index' })])
     // 统一响应 data:null 时 get 可能返回 null，此处验证不会因遍历 null 抛错而回滚路由
     lowcodeApi.listPublishedPages.mockResolvedValue(null)
 
@@ -167,9 +183,7 @@ describe('buildDynamicRoutes', () => {
   })
 
   it('已发布页面清单失败不阻断菜单路由', async () => {
-    systemApi.listMenuTree.mockResolvedValue([
-      menu({ id: 60, path: '/system/user', component: 'system/user/index' }),
-    ])
+    systemApi.listMenuTree.mockResolvedValue([menu({ id: 60, path: '/system/user', component: 'system/user/index' })])
     lowcodeApi.listPublishedPages.mockRejectedValue(new Error('boom'))
 
     const routes = await buildDynamicRoutes([])

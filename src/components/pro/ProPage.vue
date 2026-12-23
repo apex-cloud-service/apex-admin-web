@@ -76,16 +76,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, useSlots, type Component, type PropType } from 'vue'
-import {
-  Delete,
-  Download,
-  Edit,
-  Plus,
-  Refresh,
-  Search,
-  Setting,
-  Upload,
-} from '@element-plus/icons-vue'
+import { Delete, Download, Edit, Plus, Refresh, Search, Setting, Upload } from '@element-plus/icons-vue'
 import EmptyState from '@/components/EmptyState.vue'
 import Pagination from '@/components/Pagination.vue'
 import ProForm from './ProForm.vue'
@@ -107,7 +98,13 @@ const props = defineProps({
   /** 工具栏按钮定义（默认含「新增」与「刷新」） */
   toolbar: {
     type: Array as PropType<
-      { key: string; label: string; type?: 'primary' | 'success' | 'warning' | 'danger' | 'info'; permission?: string; icon?: string }[]
+      {
+        key: string
+        label: string
+        type?: 'primary' | 'success' | 'warning' | 'danger' | 'info'
+        permission?: string
+        icon?: string
+      }[]
     >,
     default: undefined,
   },
@@ -161,15 +158,11 @@ const toolbar = computed(() => {
 })
 
 /** 弹窗标题 */
-const dialogTitle = computed(() =>
-  dialog.isEdit ? `编辑${props.schema.title}` : `新增${props.schema.title}`,
-)
+const dialogTitle = computed(() => (dialog.isEdit ? `编辑${props.schema.title}` : `新增${props.schema.title}`))
 
 /** 搜索区的自定义 slot 名（同样只转交真实提供的） */
 const searchSlotNames = computed(() =>
-  (props.schema.search ?? [])
-    .map((f) => `search-${f.prop}`)
-    .filter((name) => typeof parentSlots[name] === 'function'),
+  (props.schema.search ?? []).map((f) => `search-${f.prop}`).filter((name) => typeof parentSlots[name] === 'function'),
 )
 
 /** 表格列的自定义 slot 名（同样只转交真实提供的） */
@@ -188,9 +181,7 @@ const colSlotNames = computed(() =>
  */
 const parentSlots = useSlots()
 const fieldSlotNames = computed(() =>
-  props.schema.form
-    .map((f) => `field-${f.prop}`)
-    .filter((name) => typeof parentSlots[name] === 'function'),
+  props.schema.form.map((f) => `field-${f.prop}`).filter((name) => typeof parentSlots[name] === 'function'),
 )
 
 /** ProForm 实例引用（用于调用其 validate） */

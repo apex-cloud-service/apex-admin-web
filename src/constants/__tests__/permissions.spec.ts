@@ -23,8 +23,16 @@ describe('权限常量与后端契约', () => {
 
   it('lowcode 域 10 个权限码与后端 LowCodeRouter 一致', () => {
     const expected = [
-      'lowcode:form:read', 'lowcode:form:create', 'lowcode:form:update', 'lowcode:form:delete', 'lowcode:form:publish',
-      'lowcode:page:read', 'lowcode:page:create', 'lowcode:page:update', 'lowcode:page:delete', 'lowcode:page:publish',
+      'lowcode:form:read',
+      'lowcode:form:create',
+      'lowcode:form:update',
+      'lowcode:form:delete',
+      'lowcode:form:publish',
+      'lowcode:page:read',
+      'lowcode:page:create',
+      'lowcode:page:update',
+      'lowcode:page:delete',
+      'lowcode:page:publish',
     ].sort()
     expect(Object.values(PERMISSIONS.lowcode).map(String).sort()).toEqual(expected)
   })

@@ -113,11 +113,10 @@ export function deleteDocument(documentId: number | string): Promise<void> {
  * @param documentId 文档ID
  * @param targetFolderId 目标文件夹ID（可选）
  */
-export function copyDocument(
-  documentId: number | string,
-  targetFolderId?: string,
-): Promise<DocumentInfo> {
-  return post<DocumentInfo>(`/api/office/documents/${documentId}/copy?targetFolderId=${encodeURIComponent(targetFolderId || '')}`)
+export function copyDocument(documentId: number | string, targetFolderId?: string): Promise<DocumentInfo> {
+  return post<DocumentInfo>(
+    `/api/office/documents/${documentId}/copy?targetFolderId=${encodeURIComponent(targetFolderId || '')}`,
+  )
 }
 
 /**

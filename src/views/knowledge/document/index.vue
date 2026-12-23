@@ -26,9 +26,7 @@
             <el-button :icon="EditPen" v-permission="PERMISSIONS.kb.doc_upload" @click="manualVisible = true">
               在线录入
             </el-button>
-            <el-button :icon="View" v-permission="PERMISSIONS.kb.doc_read" @click="openCleanups">
-              清理记录
-            </el-button>
+            <el-button :icon="View" v-permission="PERMISSIONS.kb.doc_read" @click="openCleanups"> 清理记录 </el-button>
           </div>
         </div>
       </template>
@@ -89,10 +87,22 @@
         <el-table-column prop="updateTime" label="更新时间" width="170" />
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" :icon="View" v-permission="PERMISSIONS.kb.doc_read" @click="openChunkPreview(row)">
+            <el-button
+              link
+              type="primary"
+              :icon="View"
+              v-permission="PERMISSIONS.kb.doc_read"
+              @click="openChunkPreview(row)"
+            >
               分块
             </el-button>
-            <el-button link type="warning" :icon="RefreshRight" v-permission="PERMISSIONS.kb.doc_reindex" @click="handleReindex(row)">
+            <el-button
+              link
+              type="warning"
+              :icon="RefreshRight"
+              v-permission="PERMISSIONS.kb.doc_reindex"
+              @click="handleReindex(row)"
+            >
               重建
             </el-button>
             <el-button
@@ -114,8 +124,15 @@
 
     <el-drawer v-model="cleanupVisible" title="文档清理记录" size="85%" class="cleanup-drawer">
       <div class="cleanup-toolbar">
-        <span class="tip-text">删除接受后文档已隐藏；后台清理可能失败，可刷新状态或重试待清理、失败的记录。「已完成」仅表示最近清理已确认，后台复核不保证永久物理擦除。</span>
-        <el-button :icon="Refresh" :loading="cleanupLoading" v-permission="PERMISSIONS.kb.doc_read" @click="fetchCleanups">
+        <span class="tip-text"
+          >删除接受后文档已隐藏；后台清理可能失败，可刷新状态或重试待清理、失败的记录。「已完成」仅表示最近清理已确认，后台复核不保证永久物理擦除。</span
+        >
+        <el-button
+          :icon="Refresh"
+          :loading="cleanupLoading"
+          v-permission="PERMISSIONS.kb.doc_read"
+          @click="fetchCleanups"
+        >
           刷新
         </el-button>
       </div>
@@ -178,7 +195,12 @@
       </el-form>
       <template #footer>
         <el-button @click="uploadVisible = false">取消</el-button>
-        <el-button type="primary" :loading="uploading" :disabled="!selectedFile || !uploadSpaceId" @click="handleUpload">
+        <el-button
+          type="primary"
+          :loading="uploading"
+          :disabled="!selectedFile || !uploadSpaceId"
+          @click="handleUpload"
+        >
           上传
         </el-button>
       </template>
@@ -243,7 +265,13 @@ const list = ref<KnowledgeDocument[]>([])
 const total = ref(0)
 const spaces = ref<KnowledgeSpace[]>([])
 
-const queryForm = reactive({ page: 1, size: 20, spaceId: undefined as number | undefined, parseStatus: '', keyword: '' })
+const queryForm = reactive({
+  page: 1,
+  size: 20,
+  spaceId: undefined as number | undefined,
+  parseStatus: '',
+  keyword: '',
+})
 
 const cleanupVisible = ref(false)
 const cleanupLoading = ref(false)
@@ -466,9 +494,13 @@ async function handleDelete(row: KnowledgeDocument): Promise<void> {
   deletingIds.add(row.id)
   try {
     try {
-      await ElMessageBox.confirm(`确定删除文档「${row.title}」吗？接受后文档将隐藏，分块、索引与存储资源由后台清理，可在清理记录中查看状态与重试。`, '删除确认', {
-        type: 'warning',
-      })
+      await ElMessageBox.confirm(
+        `确定删除文档「${row.title}」吗？接受后文档将隐藏，分块、索引与存储资源由后台清理，可在清理记录中查看状态与重试。`,
+        '删除确认',
+        {
+          type: 'warning',
+        },
+      )
     } catch {
       return
     }

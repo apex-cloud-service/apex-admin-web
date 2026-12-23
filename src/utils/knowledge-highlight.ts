@@ -14,10 +14,6 @@
 export function renderHighlightHtml(item: { highlight?: string; content?: string }): string {
   const source = item.highlight && item.highlight.trim().length > 0 ? item.highlight : (item.content ?? '')
   const truncated = source.length > 320 ? `${source.slice(0, 320)}…` : source
-  const escaped = truncated
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
+  const escaped = truncated.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
   return escaped.replace(/&lt;em&gt;/g, '<em>').replace(/&lt;\/em&gt;/g, '</em>')
 }

@@ -44,10 +44,7 @@ export const CONNECTOR_TYPE_NAMES: Record<string, string> = {
  * @returns ConnectorConfig 分页（list 为当前页，total 为匹配总数）
  */
 export function listConnectors(query: ConnectorQuery): Promise<PageResponse<ConnectorConfig>> {
-  return get<PageResponse<ConnectorConfig>>(
-    '/integration/v1/connectors',
-    query as unknown as Record<string, unknown>,
-  )
+  return get<PageResponse<ConnectorConfig>>('/integration/v1/connectors', query as unknown as Record<string, unknown>)
 }
 
 /**
@@ -80,10 +77,7 @@ export function deleteConnector(id: number): Promise<void> {
  * @param credentialType 可选类型过滤
  */
 export function listCredentials(credentialType?: string): Promise<IntegrationCredential[]> {
-  return get<IntegrationCredential[]>(
-    '/integration/v1/credentials',
-    credentialType ? { credentialType } : undefined,
-  )
+  return get<IntegrationCredential[]>('/integration/v1/credentials', credentialType ? { credentialType } : undefined)
 }
 
 /**

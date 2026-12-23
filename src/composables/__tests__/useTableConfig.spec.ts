@@ -64,10 +64,7 @@ describe('useTableConfig', () => {
     saved.toggleColumn('status', true)
     saved.saveConfig()
 
-    const withNewColumn = [
-      ...createColumns(),
-      { prop: 'createdAt', label: '创建时间', visible: true },
-    ]
+    const withNewColumn = [...createColumns(), { prop: 'createdAt', label: '创建时间', visible: true }]
     const loaded = useTableConfig('user', withNewColumn)
     loaded.loadConfig()
 

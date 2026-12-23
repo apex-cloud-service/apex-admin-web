@@ -110,7 +110,6 @@ function handlePageChange(page: number, size: number): void {
   void handleSearch()
 }
 
-
 onMounted(() => {
   void fetchSpaces()
 })

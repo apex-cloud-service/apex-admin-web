@@ -8,7 +8,17 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { computed, defineComponent, h, inject, provide, type ComputedRef, type DirectiveBinding, type InjectionKey, type PropType } from 'vue'
+import {
+  computed,
+  defineComponent,
+  h,
+  inject,
+  provide,
+  type ComputedRef,
+  type DirectiveBinding,
+  type InjectionKey,
+  type PropType,
+} from 'vue'
 import DocumentPage from './index.vue'
 import type { KnowledgeChunk, KnowledgeDocument, KnowledgeDocumentCleanupDTO, PageResponse } from '@/types'
 
@@ -49,10 +59,15 @@ const ElButtonStub = defineComponent({
   props: { loading: Boolean, disabled: Boolean },
   emits: ['click'],
   setup(props, { slots, emit }) {
-    return () => h('button', {
-      disabled: props.loading || props.disabled,
-      onClick: () => emit('click'),
-    }, slots.default?.())
+    return () =>
+      h(
+        'button',
+        {
+          disabled: props.loading || props.disabled,
+          onClick: () => emit('click'),
+        },
+        slots.default?.(),
+      )
   },
 })
 
@@ -60,7 +75,10 @@ const ElTableStub = defineComponent({
   name: 'ElTable',
   props: { data: { type: Array as PropType<TableRow[]>, default: () => [] } },
   setup(props, { slots }) {
-    provide(tableRowsKey, computed(() => props.data))
+    provide(
+      tableRowsKey,
+      computed(() => props.data),
+    )
     return () => h('div', { class: 'table-stub' }, slots.default?.())
   },
 })
@@ -69,13 +87,20 @@ const ElTableColumnStub = defineComponent({
   name: 'ElTableColumn',
   props: { prop: String, label: String },
   setup(props, { slots }) {
-    const rows = inject(tableRowsKey, computed<TableRow[]>(() => []))
-    return () => h('div', { class: 'column-stub' }, [
-      h('span', props.label),
-      ...rows.value.map(row => h('div', slots.default
-        ? slots.default({ row })
-        : String(props.prop ? Reflect.get(row, props.prop) ?? '-' : ''))),
-    ])
+    const rows = inject(
+      tableRowsKey,
+      computed<TableRow[]>(() => []),
+    )
+    return () =>
+      h('div', { class: 'column-stub' }, [
+        h('span', props.label),
+        ...rows.value.map((row) =>
+          h(
+            'div',
+            slots.default ? slots.default({ row }) : String(props.prop ? (Reflect.get(row, props.prop) ?? '-') : ''),
+          ),
+        ),
+      ])
   },
 })
 
@@ -83,12 +108,24 @@ const ElOverlayStub = defineComponent({
   props: { modelValue: Boolean, title: String },
   emits: ['update:modelValue', 'close'],
   setup(props, { slots, emit }) {
-    return () => props.modelValue ? h('section', [
-      h('h2', props.title),
-      slots.default?.(),
-      slots.footer?.(),
-      h('button', { onClick: () => { emit('update:modelValue', false); emit('close') } }, '关闭'),
-    ]) : null
+    return () =>
+      props.modelValue
+        ? h('section', [
+            h('h2', props.title),
+            slots.default?.(),
+            slots.footer?.(),
+            h(
+              'button',
+              {
+                onClick: () => {
+                  emit('update:modelValue', false)
+                  emit('close')
+                },
+              },
+              '关闭',
+            ),
+          ])
+        : null
   },
 })
 
@@ -104,16 +141,25 @@ const PaginationStub = defineComponent({
   props: { total: Number },
   emits: ['change'],
   setup(props, { emit }) {
-    return () => h('div', { class: 'pagination-stub' }, [
-      h('span', `总数 ${props.total}`),
-      h('button', { onClick: () => emit('change', 2, 20) }, '下一页'),
-      h('button', { onClick: () => emit('change', 1, 50) }, '每页 50 条'),
-    ])
+    return () =>
+      h('div', { class: 'pagination-stub' }, [
+        h('span', `总数 ${props.total}`),
+        h('button', { onClick: () => emit('change', 2, 20) }, '下一页'),
+        h('button', { onClick: () => emit('change', 1, 50) }, '每页 50 条'),
+      ])
   },
 })
 
 function document(): KnowledgeDocument {
-  return { id: 9, spaceId: 2, title: '现有文档', sourceType: 'MANUAL', parseStatus: 'PARSED', chunkCount: 2, indexStatus: 'INDEXED' }
+  return {
+    id: 9,
+    spaceId: 2,
+    title: '现有文档',
+    sourceType: 'MANUAL',
+    parseStatus: 'PARSED',
+    chunkCount: 2,
+    indexStatus: 'INDEXED',
+  }
 }
 
 function cleanup(documentId: number, status: KnowledgeDocumentCleanupDTO['status']): KnowledgeDocumentCleanupDTO {
@@ -135,7 +181,10 @@ function pageOf<T>(list: T[], total = list.length): PageResponse<T> {
 function deferred<T>() {
   let resolve!: (value: T) => void
   let reject!: (reason: unknown) => void
-  const promise = new Promise<T>((res, rej) => { resolve = res; reject = rej })
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
   return { promise, resolve, reject }
 }
 
@@ -177,7 +226,9 @@ function mountPage(permissions?: string[]) {
 
 type PageWrapper = ReturnType<typeof mountPage>
 function buttons(wrapper: PageWrapper, text: string) {
-  return wrapper.findAllComponents(ElButtonStub).filter(button => button.text() === text && wrapper.element.contains(button.element))
+  return wrapper
+    .findAllComponents(ElButtonStub)
+    .filter((button) => button.text() === text && wrapper.element.contains(button.element))
 }
 async function clickButton(wrapper: PageWrapper, text: string, index = 0) {
   const button = buttons(wrapper, text)[index]
@@ -204,17 +255,29 @@ beforeEach(() => {
 
 describe('知识文档后台清理记录', () => {
   it('按需打开抽屉查询，展示四种状态、错误摘要、尝试次数和 nullable 时间', async () => {
-    mocks.listDocumentCleanups.mockResolvedValue(pageOf([
-      cleanup(9, 'PENDING'), cleanup(10, 'PROCESSING'), cleanup(11, 'COMPLETED'), cleanup(12, 'FAILED'),
-    ], 45))
+    mocks.listDocumentCleanups.mockResolvedValue(
+      pageOf([cleanup(9, 'PENDING'), cleanup(10, 'PROCESSING'), cleanup(11, 'COMPLETED'), cleanup(12, 'FAILED')], 45),
+    )
     const wrapper = mountPage()
     await flushPromises()
     expect(mocks.listDocumentCleanups).not.toHaveBeenCalled()
     const drawer = await openCleanups(wrapper)
     expect(mocks.listDocumentCleanups).toHaveBeenCalledWith({ page: 1, size: 20 })
-    for (const text of ['待清理', '清理中', '已完成', '清理失败', '索引服务不可用', '尝试次数', '3',
-      '2026-11-15T10:00:00', '2026-11-15T10:05:00', '-', '总数 45',
-      '最近清理已确认', '后台复核不保证永久物理擦除']) {
+    for (const text of [
+      '待清理',
+      '清理中',
+      '已完成',
+      '清理失败',
+      '索引服务不可用',
+      '尝试次数',
+      '3',
+      '2026-11-15T10:00:00',
+      '2026-11-15T10:05:00',
+      '-',
+      '总数 45',
+      '最近清理已确认',
+      '后台复核不保证永久物理擦除',
+    ]) {
       expect(drawer.text()).toContain(text)
     }
     expect(buttons(wrapper, '清理记录')[0].attributes('data-permission')).toBe('kb:doc:read')
@@ -227,7 +290,7 @@ describe('知识文档后台清理记录', () => {
   it('无 read 权限不显示入口且不拉清理列表', async () => {
     const wrapper = mountPage(['kb:space:read', 'kb:doc:delete'])
     await flushPromises()
-    expect(wrapper.findAll('button').some(button => button.text() === '清理记录')).toBe(false)
+    expect(wrapper.findAll('button').some((button) => button.text() === '清理记录')).toBe(false)
     expect(mocks.listDocumentCleanups).not.toHaveBeenCalled()
   })
 
@@ -236,19 +299,30 @@ describe('知识文档后台清理记录', () => {
     await flushPromises()
     await openCleanups(wrapper)
     expect(wrapper.find('.cleanup-drawer').text()).toContain('清理文档 9')
-    expect(wrapper.find('.cleanup-drawer').findAll('button').some(button => button.text() === '重试')).toBe(false)
+    expect(
+      wrapper
+        .find('.cleanup-drawer')
+        .findAll('button')
+        .some((button) => button.text() === '重试'),
+    ).toBe(false)
   })
 
   it('手动翻页、改变每页条数与刷新只影响清理列表', async () => {
     const wrapper = mountPage()
     await flushPromises()
     const drawer = await openCleanups(wrapper)
-    await drawer.findAll('button').find(button => button.text() === '下一页')!.trigger('click')
+    await drawer
+      .findAll('button')
+      .find((button) => button.text() === '下一页')!
+      .trigger('click')
     await flushPromises()
     expect(mocks.listDocumentCleanups).toHaveBeenLastCalledWith({ page: 2, size: 20 })
     await clickButton(wrapper, '刷新')
     expect(mocks.listDocumentCleanups).toHaveBeenLastCalledWith({ page: 2, size: 20 })
-    await drawer.findAll('button').find(button => button.text() === '每页 50 条')!.trigger('click')
+    await drawer
+      .findAll('button')
+      .find((button) => button.text() === '每页 50 条')!
+      .trigger('click')
     await flushPromises()
     expect(mocks.listDocumentCleanups).toHaveBeenLastCalledWith({ page: 1, size: 50 })
     expect(mocks.listDocuments).toHaveBeenCalledTimes(1)
@@ -303,7 +377,10 @@ describe('知识文档后台清理记录', () => {
     const wrapper = mountPage()
     await flushPromises()
     const drawer = await openCleanups(wrapper)
-    await drawer.findAll('button').find(button => button.text() === '下一页')!.trigger('click')
+    await drawer
+      .findAll('button')
+      .find((button) => button.text() === '下一页')!
+      .trigger('click')
     await flushPromises()
     mocks.listDocumentCleanups.mockRejectedValueOnce(new Error('断网'))
     await clickButton(wrapper, '刷新')
@@ -325,7 +402,10 @@ describe('知识文档后台清理记录', () => {
     const wrapper = mountPage()
     await flushPromises()
     const drawer = await openCleanups(wrapper)
-    await drawer.findAll('button').find(button => button.text() === '下一页')!.trigger('click')
+    await drawer
+      .findAll('button')
+      .find((button) => button.text() === '下一页')!
+      .trigger('click')
     await flushPromises()
     firstPage.resolve(pageOf([cleanup(9, 'FAILED')], 45))
     await flushPromises()
@@ -344,7 +424,10 @@ describe('知识文档后台清理记录', () => {
     const wrapper = mountPage()
     await flushPromises()
     const drawer = await openCleanups(wrapper)
-    await drawer.findAll('button').find(button => button.text() === '下一页')!.trigger('click')
+    await drawer
+      .findAll('button')
+      .find((button) => button.text() === '下一页')!
+      .trigger('click')
     await flushPromises()
 
     // 新页先完成并渲染，旧页随后才返回
@@ -379,7 +462,10 @@ describe('清理重试', () => {
     const wrapper = mountPage()
     await flushPromises()
     const drawer = await openCleanups(wrapper)
-    await drawer.findAll('button').find(button => button.text() === '下一页')!.trigger('click')
+    await drawer
+      .findAll('button')
+      .find((button) => button.text() === '下一页')!
+      .trigger('click')
     await flushPromises()
     await clickButton(wrapper, '重试')
     expect(mocks.confirm).toHaveBeenCalledWith(expect.stringContaining('清理文档 9'), '重试确认', { type: 'warning' })

@@ -15,12 +15,7 @@ const request = vi.hoisted(() => ({
 
 vi.mock('@/utils/request', () => request)
 
-import {
-  executeOrgSync,
-  preflightOrgSync,
-  previewOrgSync,
-  retryWizardSyncTask,
-} from './office-sync-wizard'
+import { executeOrgSync, preflightOrgSync, previewOrgSync, retryWizardSyncTask } from './office-sync-wizard'
 
 describe('办公组织同步向导 API', () => {
   beforeEach(() => vi.clearAllMocks())

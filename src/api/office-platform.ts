@@ -127,11 +127,7 @@ export interface OfficeBindingReviewRequest {
  * @param state 防 CSRF 的随机串（回调时原样回传校验）
  * @returns 登录结果（accessToken / refreshToken 等）
  */
-export function officeCallback(
-  platform: OfficePlatform,
-  code: string,
-  state: string,
-): Promise<LoginResult> {
+export function officeCallback(platform: OfficePlatform, code: string, state: string): Promise<LoginResult> {
   return get<LoginResult>('/api/v1/office/callback', { platform, code, state })
 }
 
@@ -160,10 +156,7 @@ export function getApp(platform: OfficePlatform): Promise<OfficeAppResponse> {
  * @param request 配置内容（appId / 密钥引用 / 回调地址等）
  * @returns 创建后的配置（含 id 与 version）
  */
-export function createApp(
-  platform: OfficePlatform,
-  request: OfficeAppRequest,
-): Promise<OfficeAppResponse> {
+export function createApp(platform: OfficePlatform, request: OfficeAppRequest): Promise<OfficeAppResponse> {
   return post<OfficeAppResponse>(`/admin-api/v1/office/apps/${platform}`, request)
 }
 
@@ -203,11 +196,7 @@ export function deleteApp(platform: OfficePlatform, version: number): Promise<bo
  * @param size 每页条数
  * @returns 绑定记录列表（按页返回）
  */
-export function listBindings(
-  platform: OfficePlatform,
-  page: number,
-  size: number,
-): Promise<OfficeBindingResponse[]> {
+export function listBindings(platform: OfficePlatform, page: number, size: number): Promise<OfficeBindingResponse[]> {
   return get<OfficeBindingResponse[]>('/admin-api/v1/office/bindings', { platform, page, size })
 }
 
@@ -306,11 +295,7 @@ export function triggerOrgSync(payload: OrgSyncRequest): Promise<OrgSyncResult> 
  * 查询同步任务列表
  * @param params 平台过滤与分页（后端此处为 page/size 口径，返回数组无总数）
  */
-export function listOrgSyncTasks(params: {
-  platform?: string
-  page: number
-  size: number
-}): Promise<OrgSyncTask[]> {
+export function listOrgSyncTasks(params: { platform?: string; page: number; size: number }): Promise<OrgSyncTask[]> {
   return get<OrgSyncTask[]>('/api/v1/office/organization/sync/tasks', params)
 }
 
@@ -336,10 +321,7 @@ export function createOrgDepartment(payload: OrgDepartmentPayload): Promise<OrgD
  * @param id 部门 ID
  * @param payload 部门内容
  */
-export function updateOrgDepartment(
-  id: number,
-  payload: OrgDepartmentPayload,
-): Promise<OrgDepartment> {
+export function updateOrgDepartment(id: number, payload: OrgDepartmentPayload): Promise<OrgDepartment> {
   return put<OrgDepartment>(`/admin-api/v1/org/departments/${id}`, payload)
 }
 

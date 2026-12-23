@@ -20,10 +20,7 @@ import type { AuthSession, OnlineSession, OnlineStatistics } from '@/types'
  * @param tenantId 可选租户声明（必须与可信租户上下文一致）
  */
 export function listUserSessions(userId: number, tenantId?: string): Promise<AuthSession[]> {
-  return get<AuthSession[]>(
-    `/auth/v1/sessions/user/${userId}`,
-    tenantId ? { tenantId } : undefined,
-  )
+  return get<AuthSession[]>(`/auth/v1/sessions/user/${userId}`, tenantId ? { tenantId } : undefined)
 }
 
 /**

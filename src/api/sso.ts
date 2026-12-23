@@ -138,9 +138,7 @@ export interface SSOStatistics {
  * 获取SSO提供商列表(裸数组,支持按名称筛选)
  * @param query 分页与筛选参数
  */
-export function listSSOProviders(
-  query?: PageQuery & { providerName?: string }
-): Promise<SSOProvider[]> {
+export function listSSOProviders(query?: PageQuery & { providerName?: string }): Promise<SSOProvider[]> {
   return get('/admin-api/v1/sso/providers', { ...query })
 }
 
@@ -190,7 +188,7 @@ export function getSSOMetadata(id: number): Promise<unknown> {
  * @param query 分页与筛选参数
  */
 export function listSSOSessions(
-  query: PageQuery & { userId?: number; providerId?: number; status?: string }
+  query: PageQuery & { userId?: number; providerId?: number; status?: string },
 ): Promise<SSOSession[]> {
   return get('/admin-api/v1/sso/sessions', { ...query })
 }
@@ -224,7 +222,7 @@ export function listSSOAuditLogs(
     operationType?: string
     startTime?: string
     endTime?: string
-  }
+  },
 ): Promise<SSOAuditLog[]> {
   return get('/admin-api/v1/sso/audit-logs', { ...query })
 }

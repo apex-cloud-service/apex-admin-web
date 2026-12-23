@@ -48,9 +48,7 @@
               </el-select>
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" :loading="trialLoading" @click="handleTrial">
-                执行脱敏
-              </el-button>
+              <el-button type="primary" :loading="trialLoading" @click="handleTrial"> 执行脱敏 </el-button>
             </el-form-item>
           </el-form>
           <el-input

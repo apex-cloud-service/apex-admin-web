@@ -105,12 +105,7 @@
               <el-form :inline="true" @submit.prevent>
                 <el-form-item label="提供商">
                   <el-select v-model="sessionQuery.providerId" placeholder="全部" clearable>
-                    <el-option
-                      v-for="item in providers"
-                      :key="item.id"
-                      :label="item.providerName"
-                      :value="item.id"
-                    />
+                    <el-option v-for="item in providers" :key="item.id" :label="item.providerName" :value="item.id" />
                   </el-select>
                 </el-form-item>
                 <el-form-item label="状态">
@@ -135,12 +130,7 @@
             </div>
           </template>
 
-          <el-table
-            v-loading="sessionLoading"
-            :data="sessions"
-            stripe
-            @selection-change="handleSelectionChange"
-          >
+          <el-table v-loading="sessionLoading" :data="sessions" stripe @selection-change="handleSelectionChange">
             <el-table-column type="selection" width="55" />
             <el-table-column prop="username" label="用户名" width="120" />
             <el-table-column prop="providerName" label="提供商" width="140" />
@@ -185,12 +175,7 @@
             <el-form :inline="true" :model="logQuery" @submit.prevent>
               <el-form-item label="提供商">
                 <el-select v-model="logQuery.providerId" placeholder="全部" clearable>
-                  <el-option
-                    v-for="item in providers"
-                    :key="item.id"
-                    :label="item.providerName"
-                    :value="item.id"
-                  />
+                  <el-option v-for="item in providers" :key="item.id" :label="item.providerName" :value="item.id" />
                 </el-select>
               </el-form-item>
               <el-form-item label="操作">
@@ -261,12 +246,7 @@
         <el-row :gutter="20" style="margin-top: 20px">
           <el-col :span="6">
             <el-card>
-              <el-statistic
-                title="登录成功率"
-                :value="statistics.todayLoginSuccessRate"
-                suffix="%"
-                :precision="2"
-              />
+              <el-statistic title="登录成功率" :value="statistics.todayLoginSuccessRate" suffix="%" :precision="2" />
             </el-card>
           </el-col>
           <el-col :span="6">

@@ -29,7 +29,7 @@ import type {
   TransferTaskPayload,
   DelegateTaskPayload,
   SuspendInstancePayload,
-  ResumeInstancePayload
+  ResumeInstancePayload,
 } from '@/types/workflow'
 
 // ===== 流程实例管理 =====
@@ -102,10 +102,7 @@ export function completeTask(taskId: number, comment?: string) {
  * @param payload - businessKey 必填（≤200），contextJson 选填（JSON 字符串，≤10000）
  * @returns 新建的流程实例（status 固定 RUNNING）
  */
-export function startWorkflowInstance(
-  workflowCode: string,
-  payload: { businessKey: string; contextJson?: string }
-) {
+export function startWorkflowInstance(workflowCode: string, payload: { businessKey: string; contextJson?: string }) {
   return post<WorkflowStartedInstance>(`/api/v1/workflows/${workflowCode}/instances`, payload)
 }
 
@@ -201,10 +198,7 @@ export function createWorkflowDefinition(payload: WorkflowDefinitionCreatePayloa
  * @param payload - 名称、描述与 DAG JSON
  * @returns 更新后的 WorkflowDefinitionEntity，不要按查询 DTO 的 code/name 读取
  */
-export function updateWorkflowDefinition(
-  definitionId: number,
-  payload: WorkflowDefinitionUpdatePayload
-) {
+export function updateWorkflowDefinition(definitionId: number, payload: WorkflowDefinitionUpdatePayload) {
   return put<WorkflowDefinitionEntity>(`/api/v2/workflow-definitions/${definitionId}`, payload)
 }
 
@@ -231,7 +225,7 @@ export function publishWorkflowDefinition(definitionId: number) {
  */
 export function toggleWorkflowDefinition(definitionId: number, enabled: boolean) {
   return post<WorkflowDefinitionEntity>(
-    `/api/v2/workflow-definitions/${definitionId}/${enabled ? 'enable' : 'disable'}`
+    `/api/v2/workflow-definitions/${definitionId}/${enabled ? 'enable' : 'disable'}`,
   )
 }
 

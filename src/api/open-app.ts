@@ -15,13 +15,7 @@
  * 权限码：open:app:read / open:app:manage。明文密钥仅创建/重置响应返回一次，不落本地。
  */
 import { get, post, put } from '@/utils/request'
-import type {
-  OpenApp,
-  OpenAppImportItem,
-  OpenAppMigrationSummary,
-  OpenAppPayload,
-  OpenAppScope,
-} from '@/types'
+import type { OpenApp, OpenAppImportItem, OpenAppMigrationSummary, OpenAppPayload, OpenAppScope } from '@/types'
 
 /** 开放应用分页查询参数（page 从 0 开始） */
 export interface OpenAppQuery {

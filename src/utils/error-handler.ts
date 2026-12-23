@@ -16,7 +16,7 @@ export enum ErrorType {
   TIMEOUT = 'TIMEOUT_ERROR',
   VALIDATION = 'VALIDATION_ERROR',
   AUTHORIZATION = 'AUTHORIZATION_ERROR',
-  UNKNOWN = 'UNKNOWN_ERROR'
+  UNKNOWN = 'UNKNOWN_ERROR',
 }
 
 /**
@@ -27,7 +27,7 @@ export class ApiError extends Error {
     public code: number,
     public message: string,
     public traceId?: string,
-    public details?: unknown
+    public details?: unknown,
   ) {
     super(message)
     this.name = ErrorType.API
@@ -61,7 +61,7 @@ export class ValidationError extends Error {
   constructor(
     message: string,
     public field?: string,
-    public value?: unknown
+    public value?: unknown,
   ) {
     super(message)
     this.name = ErrorType.VALIDATION
@@ -98,7 +98,7 @@ const defaultOptions: ErrorHandlerOptions = {
   showMessage: true,
   useNotification: false,
   duration: 5000,
-  logToConsole: true
+  logToConsole: true,
 }
 
 /**
@@ -134,7 +134,7 @@ export function handleError(error: unknown, options: ErrorHandlerOptions = {}): 
     if (error.traceId) {
       message += ` (TraceID: ${error.traceId})`
     }
-    
+
     // 特殊状态码处理
     if (error.code === 401) {
       message = '登录已过期，请重新登录'
@@ -169,13 +169,13 @@ export function handleError(error: unknown, options: ErrorHandlerOptions = {}): 
       title: '错误提示',
       message,
       type,
-      duration: opts.duration
+      duration: opts.duration,
     })
   } else {
     ElMessage({
       message,
       type,
-      duration: opts.duration
+      duration: opts.duration,
     })
   }
 }
@@ -186,7 +186,7 @@ export function handleError(error: unknown, options: ErrorHandlerOptions = {}): 
  */
 export function withErrorHandling<A extends unknown[], R>(
   fn: (...args: A) => Promise<R>,
-  options?: ErrorHandlerOptions
+  options?: ErrorHandlerOptions,
 ): (...args: A) => Promise<R> {
   return (async (...args: A) => {
     try {
@@ -231,9 +231,12 @@ function isRetryableError(error: unknown): boolean {
   if (error instanceof NetworkError || error instanceof TimeoutError) return true
   if (!error || typeof error !== 'object') return false
   const candidate = error as { code?: unknown; name?: unknown }
-  return candidate.name === ErrorType.NETWORK || candidate.name === ErrorType.TIMEOUT ||
+  return (
+    candidate.name === ErrorType.NETWORK ||
+    candidate.name === ErrorType.TIMEOUT ||
     (typeof candidate.code === 'string' &&
       ['ERR_NETWORK', 'ECONNRESET', 'ECONNREFUSED', 'ECONNABORTED', 'ETIMEDOUT'].includes(candidate.code))
+  )
 }
 
 /**
@@ -258,7 +261,7 @@ export async function retryRequest<T>(
   maxRetries: number = 3,
   delay: number = 1000,
   exponentialBackoff: boolean = true,
-  shouldRetry?: (error: unknown) => boolean
+  shouldRetry?: (error: unknown) => boolean,
 ): Promise<T> {
   for (let i = 0; i < maxRetries; i++) {
     try {
@@ -279,14 +282,12 @@ export async function retryRequest<T>(
       }
 
       // 计算延迟时间
-      const waitTime = exponentialBackoff 
-        ? delay * Math.pow(2, i)
-        : delay
+      const waitTime = exponentialBackoff ? delay * Math.pow(2, i) : delay
 
       logger.debug(`[重试] 第 ${i + 1} 次重试，等待 ${waitTime}ms...`)
-      
+
       // 等待后重试
-      await new Promise(resolve => setTimeout(resolve, waitTime))
+      await new Promise((resolve) => setTimeout(resolve, waitTime))
     }
   }
 
@@ -298,19 +299,17 @@ export async function retryRequest<T>(
  * @param onError 错误回调，info 当前固定为空串，不透传 Vue 的错误信息参数
  * @returns 正常处理后返回 false 的钩子对象，阻止错误继续向父级传播
  */
-export function createErrorBoundary(
-  onError: (error: Error, info: string) => void
-) {
+export function createErrorBoundary(onError: (error: Error, info: string) => void) {
   return {
     errorCaptured(error: Error) {
       onError(error, '')
       handleError(error, {
         showMessage: true,
-        logToConsole: true
+        logToConsole: true,
       })
       // 返回 false 阻止错误继续传播
       return false
-    }
+    },
   }
 }
 
@@ -327,5 +326,5 @@ export default {
   handleError,
   withErrorHandling,
   retryRequest,
-  createErrorBoundary
+  createErrorBoundary,
 }

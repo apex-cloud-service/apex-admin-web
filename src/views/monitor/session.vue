@@ -127,10 +127,7 @@ const filteredSessions = computed(() => {
 async function loadAll(): Promise<void> {
   loading.value = true
   try {
-    const [list, stats] = await Promise.all([
-      listOnlineSessions(),
-      getOnlineStatistics().catch(() => null),
-    ])
+    const [list, stats] = await Promise.all([listOnlineSessions(), getOnlineStatistics().catch(() => null)])
     sessions.value = list || []
     statistics.value = stats
   } catch (error) {
@@ -190,11 +187,9 @@ async function handleTerminateUserSessions(): Promise<void> {
     return
   }
   try {
-    await ElMessageBox.confirm(
-      `确认批量下线用户 ${userId} 的全部会话？该用户所有设备都需重新登录。`,
-      '危险操作确认',
-      { type: 'warning' },
-    )
+    await ElMessageBox.confirm(`确认批量下线用户 ${userId} 的全部会话？该用户所有设备都需重新登录。`, '危险操作确认', {
+      type: 'warning',
+    })
   } catch {
     return
   }

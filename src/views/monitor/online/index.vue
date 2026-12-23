@@ -83,11 +83,9 @@ async function onRowAction(key: string, row: Record<string, unknown>): Promise<v
   if (key !== 'revoke') return
   const user = row as unknown as OnlineUser
   try {
-    await ElMessageBox.confirm(
-      `确认强退用户「${user.nickName || user.username}」？其所有会话将失效`,
-      '提示',
-      { type: 'warning' },
-    )
+    await ElMessageBox.confirm(`确认强退用户「${user.nickName || user.username}」？其所有会话将失效`, '提示', {
+      type: 'warning',
+    })
   } catch {
     return
   }

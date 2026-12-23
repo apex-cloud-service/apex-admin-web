@@ -18,20 +18,16 @@ const request = vi.hoisted(() => ({
 
 vi.mock('@/utils/request', () => request)
 
-import {
-  deleteFile,
-  getChunkStatus,
-  initChunkUpload,
-  mergeChunks,
-  uploadChunk,
-  uploadFile,
-} from './file'
+import { deleteFile, getChunkStatus, initChunkUpload, mergeChunks, uploadChunk, uploadFile } from './file'
 import type { ChunkInitPayload } from './file'
 
 describe('通用文件上传/删除 API', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it.each([[0, '1'], [1, '2']] as const)('普通上传将 sex=%i 映射为 %s 并保留对象键', async (sex, expected) => {
+  it.each([
+    [0, '1'],
+    [1, '2'],
+  ] as const)('普通上传将 sex=%i 映射为 %s 并保留对象键', async (sex, expected) => {
     const file = new File([new Uint8Array([1, 2, 3])], 'avatar.png', { type: 'image/png' })
     const objectName = `${sex === 0 ? 'AM' : 'AF'}/stored.png`
     const metadata = { bucketName: 'apex', url: `/files/${objectName}`, expiresIn: 0 }

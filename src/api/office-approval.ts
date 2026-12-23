@@ -131,10 +131,7 @@ export function getApprovalDetail(processInstanceId: string): Promise<ApprovalPr
  * @param processInstanceId 流程实例ID
  * @param request 审批操作请求（approverId 必填）
  */
-export function approveProcess(
-  processInstanceId: string,
-  request: ApproveProcessRequest,
-): Promise<ApprovalProcess> {
+export function approveProcess(processInstanceId: string, request: ApproveProcessRequest): Promise<ApprovalProcess> {
   return post<ApprovalProcess>(`/api/office/approvals/${processInstanceId}/approve`, request)
 }
 
@@ -152,9 +149,7 @@ export function cancelApproval(processInstanceId: string): Promise<void> {
  * @returns 筛选后的当前页 list 与全量 total，以及 pages/hasNext
  * @throws Error approverId 缺失或全为空白；校验失败时不发起 HTTP 请求
  */
-export async function getPendingApprovals(
-  query: ApprovalListQuery,
-): Promise<PageResponse<ApprovalProcess>> {
+export async function getPendingApprovals(query: ApprovalListQuery): Promise<PageResponse<ApprovalProcess>> {
   if (!query.approverId?.trim()) throw new Error('审批人ID不能为空')
   const list = await get<ApprovalProcess[]>('/api/office/approvals/pending', {
     approverId: query.approverId,
@@ -168,15 +163,14 @@ export async function getPendingApprovals(
  * @returns 筛选后的完整 ApprovalProcess 数组，不包含 total 等分页元数据
  * @throws Error initiatorId 全为空白；校验失败时不发起 HTTP 请求
  */
-export async function listMyInitiatedApprovals(
-  query: MyInitiatedApprovalsQuery,
-): Promise<ApprovalProcess[]> {
+export async function listMyInitiatedApprovals(query: MyInitiatedApprovalsQuery): Promise<ApprovalProcess[]> {
   if (!query.initiatorId.trim()) throw new Error('发起人ID不能为空')
   const list = await get<ApprovalProcess[]>('/api/office/approvals/initiated', {
     initiatorId: query.initiatorId,
   })
-  return list.filter((item) => (!query.platform || item.platform === query.platform)
-    && (!query.status || item.status === query.status))
+  return list.filter(
+    (item) => (!query.platform || item.platform === query.platform) && (!query.status || item.status === query.status),
+  )
 }
 
 /**
@@ -192,10 +186,7 @@ export async function getMyInitiatedApprovals(
 }
 
 /** 按平台筛选后切页，total 为筛选后的全量条数。 */
-function wrapApprovalPage(
-  list: ApprovalProcess[],
-  query: ApprovalListQuery,
-): PageResponse<ApprovalProcess> {
+function wrapApprovalPage(list: ApprovalProcess[], query: ApprovalListQuery): PageResponse<ApprovalProcess> {
   const items = list.filter((item) => !query.platform || item.platform === query.platform)
   const start = (query.pageNum - 1) * query.pageSize
   const pages = Math.ceil(items.length / query.pageSize)

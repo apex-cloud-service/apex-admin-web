@@ -52,9 +52,7 @@ describe('echarts-theme', () => {
     expect(merged.backgroundColor).toBe('#101010')
     expect(merged.textStyle?.color).toBe('#abcabc')
     // 基础 textStyle 中未覆盖的字段保留
-    expect((merged.textStyle as { fontFamily?: string }).fontFamily).toBe(
-      getBaseChartOption().textStyle?.fontFamily,
-    )
+    expect((merged.textStyle as { fontFamily?: string }).fontFamily).toBe(getBaseChartOption().textStyle?.fontFamily)
   })
 
   it('预设折线/柱状/饼图透传数据且类型正确', () => {

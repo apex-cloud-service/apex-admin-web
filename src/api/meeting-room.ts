@@ -131,4 +131,3 @@ export function deleteMeetingRoom(id: number): Promise<boolean> {
 export function bookMeetingRoom(id: number, payload: BookMeetingRoomPayload): Promise<MeetingRoomBooking> {
   return post<MeetingRoomBooking>(`/api/v2/office/meeting-rooms/${id}/bookings`, payload)
 }
-

@@ -95,4 +95,3 @@ export function updateChart(id: string, payload: ChartPayload): Promise<void> {
 export function deleteChart(id: string): Promise<void> {
   return del<void>(`/admin-api/v1/charts/${id}`)
 }
-

@@ -105,12 +105,7 @@
       <div class="pagination">
         <span>共 {{ total }} 条</span>
         <span>每页</span>
-        <el-select
-          v-model="pagination.size"
-          aria-label="每页条数"
-          style="width: 90px"
-          @change="handleSizeChange"
-        >
+        <el-select v-model="pagination.size" aria-label="每页条数" style="width: 90px" @change="handleSizeChange">
           <el-option v-for="size in pageSizes" :key="size" :label="size" :value="size" />
         </el-select>
         <el-button :disabled="pagination.page <= 1 || loading" @click="handlePageChange(pagination.page - 1)">
@@ -373,7 +368,6 @@ onMounted(() => {
     loadBindings()
   }
 })
-
 </script>
 
 <style scoped lang="scss">

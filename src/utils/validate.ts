@@ -2,7 +2,7 @@
  * 表单校验工具函数
  * ------------------------------------------------------------------
  * 封装常用的表单字段校验规则，供 Element Plus 表单验证使用。
- * 
+ *
  * 包含的校验规则：
  *   - 手机号、邮箱、用户名、中文姓名、身份证号
  *   - 密码强度、URL、IP 地址、端口号
@@ -15,7 +15,7 @@ type ValidateCallback = (error?: Error) => void
 
 /**
  * 手机号校验
- * 
+ *
  * @description 校验 11 位手机号格式（1 开头）
  */
 export const validatePhone = (_rule: FormItemRule, value: string, callback: ValidateCallback): void => {
@@ -28,7 +28,7 @@ export const validatePhone = (_rule: FormItemRule, value: string, callback: Vali
 
 /**
  * 邮箱校验
- * 
+ *
  * @description 校验邮箱格式
  */
 export const validateEmail = (_rule: FormItemRule, value: string, callback: ValidateCallback): void => {
@@ -41,7 +41,7 @@ export const validateEmail = (_rule: FormItemRule, value: string, callback: Vali
 
 /**
  * 用户名校验
- * 
+ *
  * @description 校验用户名格式（4-16 位字母、数字、下划线）
  */
 export const validateUsername = (_rule: FormItemRule, value: string, callback: ValidateCallback): void => {
@@ -54,7 +54,7 @@ export const validateUsername = (_rule: FormItemRule, value: string, callback: V
 
 /**
  * 中文姓名校验
- * 
+ *
  * @description 校验中文姓名（2-4 个汉字）
  */
 export const validateChineseName = (_rule: FormItemRule, value: string, callback: ValidateCallback): void => {
@@ -67,7 +67,7 @@ export const validateChineseName = (_rule: FormItemRule, value: string, callback
 
 /**
  * 身份证号校验
- * 
+ *
  * @description 校验 18 位身份证号格式
  */
 export const validateIDCard = (_rule: FormItemRule, value: string, callback: ValidateCallback): void => {
@@ -80,7 +80,7 @@ export const validateIDCard = (_rule: FormItemRule, value: string, callback: Val
 
 /**
  * 密码强度校验
- * 
+ *
  * @description 至少 8 位，包含大小写字母和数字
  */
 export const validatePassword = (_rule: FormItemRule, value: string, callback: ValidateCallback): void => {
@@ -93,7 +93,7 @@ export const validatePassword = (_rule: FormItemRule, value: string, callback: V
 
 /**
  * URL 校验
- * 
+ *
  * @description 校验 http:// 或 https:// 开头的 URL
  */
 export const validateURL = (_rule: FormItemRule, value: string, callback: ValidateCallback): void => {
@@ -106,7 +106,7 @@ export const validateURL = (_rule: FormItemRule, value: string, callback: Valida
 
 /**
  * IP 地址校验
- * 
+ *
  * @description 校验 IPv4 地址格式（含 0-255 范围校验）
  */
 export const validateIP = (_rule: FormItemRule, value: string, callback: ValidateCallback): void => {
@@ -139,7 +139,7 @@ export const validatePort = (_rule: FormItemRule, value: number, callback: Valid
 
 /**
  * 整数校验
- * 
+ *
  * @description 校验是否为整数
  */
 export const validateInteger = (_rule: FormItemRule, value: number, callback: ValidateCallback): void => {
@@ -152,7 +152,7 @@ export const validateInteger = (_rule: FormItemRule, value: number, callback: Va
 
 /**
  * 正整数校验
- * 
+ *
  * @description 校验是否为正整数
  */
 export const validatePositiveInteger = (_rule: FormItemRule, value: number, callback: ValidateCallback): void => {
@@ -165,10 +165,10 @@ export const validatePositiveInteger = (_rule: FormItemRule, value: number, call
 
 /**
  * 必填校验工厂函数
- * 
+ *
  * @param message 自定义错误提示信息
  * @returns 校验规则对象
- * 
+ *
  * @example
  * ```typescript
  * const rules = {
@@ -179,16 +179,16 @@ export const validatePositiveInteger = (_rule: FormItemRule, value: number, call
 export const validateRequired = (message: string): FormItemRule => ({
   required: true,
   message,
-  trigger: 'blur'
+  trigger: 'blur',
 })
 
 /**
  * 长度范围校验工厂函数
- * 
+ *
  * @param min 最小长度
  * @param max 最大长度
  * @returns 校验函数
- * 
+ *
  * @example
  * ```typescript
  * const rules = {
@@ -208,11 +208,11 @@ export const validateLength = (min: number, max: number) => {
 
 /**
  * 数值范围校验工厂函数
- * 
+ *
  * @param min 最小值
  * @param max 最大值
  * @returns 校验函数
- * 
+ *
  * @example
  * ```typescript
  * const rules = {

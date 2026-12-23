@@ -127,10 +127,7 @@ describe('字典管理 API', () => {
       [`/admin-api/v1/dict/data/${id}`, dataPayload],
       [`/admin-api/v1/dict/data/${id}/status`, { enabled: true }],
     ])
-    expect(request.del.mock.calls).toEqual([
-      [`/admin-api/v1/dict/types/${id}`],
-      [`/admin-api/v1/dict/data/${id}`],
-    ])
+    expect(request.del.mock.calls).toEqual([[`/admin-api/v1/dict/types/${id}`], [`/admin-api/v1/dict/data/${id}`]])
   })
 
   it('拒绝不安全的历史数字 ID，不发送写请求', () => {

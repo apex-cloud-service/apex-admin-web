@@ -54,7 +54,13 @@
             >
               编辑配置
             </el-button>
-            <el-button type="success" size="small" @click="openCreateDialog(platform)" v-else v-permission="PERMISSIONS.office.app_create">
+            <el-button
+              type="success"
+              size="small"
+              @click="openCreateDialog(platform)"
+              v-else
+              v-permission="PERMISSIONS.office.app_create"
+            >
               创建配置
             </el-button>
             <el-button
@@ -72,12 +78,7 @@
     </el-row>
 
     <!-- 编辑/创建对话框 -->
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="600px"
-      @close="resetForm"
-    >
+    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="600px" @close="resetForm">
       <el-form :model="form" :rules="rules" ref="formRef" label-width="140px">
         <el-form-item label="平台类型">
           <el-input v-model="currentPlatformName" disabled />
@@ -86,10 +87,7 @@
           <el-input v-model="form.appId" placeholder="飞书 App ID / 钉钉 AppKey / 企微 CorpID" />
         </el-form-item>
         <el-form-item label="密钥环境变量" prop="secretReference">
-          <el-input
-            v-model="form.secretReference"
-            placeholder="如 FEISHU_SECRET"
-          >
+          <el-input v-model="form.secretReference" placeholder="如 FEISHU_SECRET">
             <template #append>
               <el-tooltip content="密钥通过环境变量引用，不保存明文" placement="top">
                 <el-icon><QuestionFilled /></el-icon>
@@ -98,16 +96,10 @@
           </el-input>
         </el-form-item>
         <el-form-item label="回调地址" prop="redirectUri">
-          <el-input
-            v-model="form.redirectUri"
-            placeholder="https://your-domain.com/api/v1/office/callback"
-          />
+          <el-input v-model="form.redirectUri" placeholder="https://your-domain.com/api/v1/office/callback" />
         </el-form-item>
         <el-form-item label="签名密钥环境变量">
-          <el-input
-            v-model="form.signingSecretReference"
-            placeholder="可选，用于验证事件回调"
-          />
+          <el-input v-model="form.signingSecretReference" placeholder="可选，用于验证事件回调" />
         </el-form-item>
         <el-form-item label="启用状态">
           <el-switch v-model="form.enabled" />

@@ -17,19 +17,9 @@ const request = vi.hoisted(() => ({
 
 vi.mock('@/utils/request', () => request)
 
-import {
-  createTenantPackage,
-  listTenantPackages,
-  updateTenantPackage,
-} from './tenant-package'
+import { createTenantPackage, listTenantPackages, updateTenantPackage } from './tenant-package'
 import { listCapabilities, listSubscribedCapabilities, queryCapabilityUsage } from './capability'
-import {
-  createOpenApp,
-  listOpenAppScopes,
-  listOpenApps,
-  resetOpenAppSecret,
-  updateOpenApp,
-} from './open-app'
+import { createOpenApp, listOpenAppScopes, listOpenApps, resetOpenAppSecret, updateOpenApp } from './open-app'
 import {
   createConnector,
   deleteConnector,
@@ -38,13 +28,17 @@ import {
   registerCredential,
   rotateCredential,
 } from './integration'
-import { listDevices, listDeviceTelemetry, registerDevice, toggleIotRule, listIotRules, getDeviceShadow, listDeviceCommands, dispatchDeviceCommand } from './iot'
 import {
-  createNotifyTemplate,
-  listNotifyRecords,
-  listNotifyTemplates,
-  updateNotifyTemplate,
-} from './notify'
+  listDevices,
+  listDeviceTelemetry,
+  registerDevice,
+  toggleIotRule,
+  listIotRules,
+  getDeviceShadow,
+  listDeviceCommands,
+  dispatchDeviceCommand,
+} from './iot'
+import { createNotifyTemplate, listNotifyRecords, listNotifyTemplates, updateNotifyTemplate } from './notify'
 import { listOnlineSessions, listUserSessions, terminateSession, terminateUserSessions } from './session'
 import { getCrossDomainOverview } from './overview'
 

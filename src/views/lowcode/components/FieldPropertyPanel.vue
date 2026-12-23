@@ -52,12 +52,7 @@
         />
       </el-form-item>
       <el-form-item label="必填">
-        <input
-          type="checkbox"
-          data-testid="form-field-required"
-          :checked="required"
-          @change="onRequiredChange"
-        />
+        <input type="checkbox" data-testid="form-field-required" :checked="required" @change="onRequiredChange" />
       </el-form-item>
 
       <template v-if="props.field.control === 'number' || props.field.control === 'nullable-number'">
@@ -126,11 +121,7 @@
       <template v-if="hasOptions">
         <el-form-item label="选项">
           <div class="designer-options">
-            <div
-              v-for="(option, optionIndex) in props.field.options ?? []"
-              :key="optionIndex"
-              class="designer-option"
-            >
+            <div v-for="(option, optionIndex) in props.field.options ?? []" :key="optionIndex" class="designer-option">
               <el-input
                 :model-value="stringValue(option.value)"
                 placeholder="值"

@@ -43,7 +43,12 @@ test.describe('工作流主链路', () => {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ code: 0, msg: 'ok', data: { list: [PENDING_TASK], total: 1, pageNum: 1, pageSize: 20 }, traceId: 'e2e' }),
+        body: JSON.stringify({
+          code: 0,
+          msg: 'ok',
+          data: { list: [PENDING_TASK], total: 1, pageNum: 1, pageSize: 20 },
+          traceId: 'e2e',
+        }),
       })
     })
     await loginViaForm(page)

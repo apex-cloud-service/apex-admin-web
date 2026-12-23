@@ -27,12 +27,7 @@
       title="页面 schema 解析失败"
       :description="parsed.error"
     />
-    <ProPage
-      v-else-if="parsed.schema"
-      :key="renderVersion"
-      :schema="parsed.schema"
-      :toolbar="props.toolbar"
-    />
+    <ProPage v-else-if="parsed.schema" :key="renderVersion" :schema="parsed.schema" :toolbar="props.toolbar" />
   </div>
 </template>
 
@@ -40,11 +35,7 @@
 import { computed, ref, watch } from 'vue'
 import ProPage from '@/components/pro/ProPage.vue'
 import { buildLowcodeApi } from '@/components/pro/lowcodeDataSource'
-import {
-  deserializePageSchema,
-  type RenderableSchema,
-  type ToolbarAction,
-} from '@/components/pro/schema'
+import { deserializePageSchema, type RenderableSchema, type ToolbarAction } from '@/components/pro/schema'
 
 const props = defineProps({
   /** 页面 schema JSON 原文（后端 PageSchemaDTO.schemaJson） */
@@ -99,12 +90,9 @@ const parsed = computed<{ schema: RenderableSchema | null; error: string }>(() =
 
 /** 渲染版本号：schemaJson / api / preview 变化时递增，重建 ProPage 以刷新 useCrudPage */
 const renderVersion = ref(0)
-watch(
-  [() => props.schemaJson, () => props.api, () => props.preview],
-  () => {
-    renderVersion.value += 1
-  },
-)
+watch([() => props.schemaJson, () => props.api, () => props.preview], () => {
+  renderVersion.value += 1
+})
 </script>
 
 <style scoped>

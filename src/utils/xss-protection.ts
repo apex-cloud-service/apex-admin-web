@@ -13,7 +13,7 @@ const htmlEntities: Record<string, string> = {
   '>': '&gt;',
   '"': '&quot;',
   "'": '&#x27;',
-  '/': '&#x2F;'
+  '/': '&#x2F;',
 }
 
 /**
@@ -55,25 +55,19 @@ export function stripHtmlTags(html: string): string {
  */
 export function sanitizeUrl(url: string): string {
   if (!url) return ''
-  
+
   const trimmedUrl = String(url).trim().toLowerCase()
-  
+
   // 危险协议列表
-  const dangerousProtocols = [
-    'javascript:',
-    'data:',
-    'vbscript:',
-    'file:',
-    'about:'
-  ]
-  
+  const dangerousProtocols = ['javascript:', 'data:', 'vbscript:', 'file:', 'about:']
+
   // 检查是否包含危险协议
   for (const protocol of dangerousProtocols) {
     if (trimmedUrl.startsWith(protocol)) {
       return 'about:blank'
     }
   }
-  
+
   return url
 }
 
@@ -81,21 +75,44 @@ export function sanitizeUrl(url: string): string {
  * 允许的 HTML 标签白名单
  */
 const defaultAllowedTags = [
-  'p', 'br', 'span', 'div', 'strong', 'b', 'em', 'i', 'u',
-  'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-  'ul', 'ol', 'li',
-  'a', 'img',
-  'table', 'thead', 'tbody', 'tr', 'th', 'td',
-  'blockquote', 'code', 'pre'
+  'p',
+  'br',
+  'span',
+  'div',
+  'strong',
+  'b',
+  'em',
+  'i',
+  'u',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'ul',
+  'ol',
+  'li',
+  'a',
+  'img',
+  'table',
+  'thead',
+  'tbody',
+  'tr',
+  'th',
+  'td',
+  'blockquote',
+  'code',
+  'pre',
 ]
 
 /**
  * 允许的 HTML 属性白名单
  */
 const defaultAllowedAttrs: Record<string, string[]> = {
-  'a': ['href', 'title', 'target'],
-  'img': ['src', 'alt', 'title', 'width', 'height'],
-  '*': ['class', 'id', 'style']
+  a: ['href', 'title', 'target'],
+  img: ['src', 'alt', 'title', 'width', 'height'],
+  '*': ['class', 'id', 'style'],
 }
 
 /**
@@ -112,34 +129,31 @@ export function sanitizeHtml(
   options: {
     allowedTags?: string[]
     allowedAttrs?: Record<string, string[]>
-  } = {}
+  } = {},
 ): string {
   if (!html) return ''
-  
+
   const allowedTags = options.allowedTags || defaultAllowedTags
   const allowedAttrs = options.allowedAttrs || defaultAllowedAttrs
-  
+
   // 创建临时 DOM 元素
   const temp = document.createElement('div')
   temp.innerHTML = html
-  
+
   // 递归清理节点
   function cleanNode(node: Element): void {
     const tagName = node.tagName?.toLowerCase()
-    
+
     // 移除不允许的标签
     if (!allowedTags.includes(tagName)) {
       node.remove()
       return
     }
-    
+
     // 清理属性
     const attrs = Array.from(node.attributes)
-    const tagAllowedAttrs = [
-      ...(allowedAttrs[tagName] || []),
-      ...(allowedAttrs['*'] || [])
-    ]
-    
+    const tagAllowedAttrs = [...(allowedAttrs[tagName] || []), ...(allowedAttrs['*'] || [])]
+
     for (const attr of attrs) {
       if (!tagAllowedAttrs.includes(attr.name)) {
         node.removeAttribute(attr.name)
@@ -148,17 +162,17 @@ export function sanitizeHtml(
         node.setAttribute(attr.name, sanitizeUrl(attr.value))
       }
     }
-    
+
     // 递归清理子节点
     Array.from(node.children).forEach((child) => {
       cleanNode(child as Element)
     })
   }
-  
+
   Array.from(temp.children).forEach((child) => {
     cleanNode(child as Element)
   })
-  
+
   return temp.innerHTML
 }
 
@@ -170,7 +184,7 @@ export function sanitizeHtml(
 export function sanitizeJson(input: string): unknown {
   try {
     const parsed = JSON.parse(input)
-    
+
     // 递归清理对象中的字符串值
     function cleanValue(value: unknown): unknown {
       if (typeof value === 'string') {
@@ -186,7 +200,7 @@ export function sanitizeJson(input: string): unknown {
       }
       return value
     }
-    
+
     return cleanValue(parsed)
   } catch (error) {
     logger.error('[JSON 清理] 解析失败:', error)
@@ -202,31 +216,31 @@ export function sanitizeJson(input: string): unknown {
  */
 export function sanitizeInput(input: string, type: 'text' | 'email' | 'url' | 'number' = 'text'): string {
   if (!input) return ''
-  
+
   let sanitized = String(input).trim()
-  
+
   switch (type) {
     case 'text':
       // 基础文本：转义 HTML
       sanitized = escapeHtml(sanitized)
       break
-      
+
     case 'email':
       // 邮箱：只保留合法字符
       sanitized = sanitized.replace(/[^a-zA-Z0-9@._-]/g, '')
       break
-      
+
     case 'url':
       // URL：清理危险协议
       sanitized = sanitizeUrl(sanitized)
       break
-      
+
     case 'number':
       // 数字：保留数字、小数点和负号，不校验多个点或负号是否组成有效数值
       sanitized = sanitized.replace(/[^0-9.-]/g, '')
       break
   }
-  
+
   return sanitized
 }
 
@@ -244,17 +258,17 @@ export function generateCSPNonce(): string {
  */
 export function detectXSS(input: string): boolean {
   if (!input) return false
-  
+
   const xssPatterns = [
     /<script[\s\S]*?>[\s\S]*?<\/script>/gi,
     /javascript:/gi,
     /on\w+\s*=/gi, // onclick, onerror 等事件
     /<iframe/gi,
     /eval\s*\(/gi,
-    /expression\s*\(/gi
+    /expression\s*\(/gi,
   ]
-  
-  return xssPatterns.some(pattern => pattern.test(input))
+
+  return xssPatterns.some((pattern) => pattern.test(input))
 }
 
 /**
@@ -269,5 +283,5 @@ export default {
   sanitizeJson,
   sanitizeInput,
   generateCSPNonce,
-  detectXSS
+  detectXSS,
 }

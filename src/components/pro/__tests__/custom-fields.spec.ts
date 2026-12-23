@@ -53,7 +53,10 @@ const FORM_STUBS = {
   'el-form': { template: '<form><slot /></form>' },
   'el-form-item': { template: '<div><slot /></div>' },
   'el-button': { template: '<button><slot /></button>' },
-  'el-alert': { template: '<div class="el-alert-stub">{{ title }}</div>', props: ['title', 'description', 'type', 'closable', 'showIcon'] },
+  'el-alert': {
+    template: '<div class="el-alert-stub">{{ title }}</div>',
+    props: ['title', 'description', 'type', 'closable', 'showIcon'],
+  },
 }
 
 function mountForm(fields: RenderableSchema['form'], model: Record<string, unknown> = {}, isEdit = false) {
@@ -103,10 +106,7 @@ describe('ProForm 自定义控件渲染', () => {
   it('已注册时渲染真实组件并支持 v-model', async () => {
     registerCustomField('probe', ProbeField)
     const model: Record<string, unknown> = { custom: '' }
-    const wrapper = mountForm(
-      [{ prop: 'custom', label: '自定义', control: 'custom', customRender: 'probe' }],
-      model,
-    )
+    const wrapper = mountForm([{ prop: 'custom', label: '自定义', control: 'custom', customRender: 'probe' }], model)
     const btn = wrapper.find('.probe-field')
     expect(btn.exists()).toBe(true)
 
@@ -115,9 +115,7 @@ describe('ProForm 自定义控件渲染', () => {
   })
 
   it('未注册时渲染可见告警，而不是静默回落成文本框', () => {
-    const wrapper = mountForm([
-      { prop: 'custom', label: '自定义', control: 'custom', customRender: 'not-registered' },
-    ])
+    const wrapper = mountForm([{ prop: 'custom', label: '自定义', control: 'custom', customRender: 'not-registered' }])
     expect(wrapper.find('.el-alert-stub').exists()).toBe(true)
     expect(wrapper.text()).toContain('not-registered')
     expect(wrapper.text()).toContain('未注册')
@@ -143,32 +141,24 @@ describe('ProForm 自定义控件渲染', () => {
 
 describe('ProForm nullable-number 控件（配额三态）', () => {
   it('渲染为 el-input-number 且不带步进按钮（与配额原交互一致）', () => {
-    const wrapper = mountForm([
-      { prop: 'maxUsers', label: '最大用户数', control: 'nullable-number' },
-    ])
+    const wrapper = mountForm([{ prop: 'maxUsers', label: '最大用户数', control: 'nullable-number' }])
     const num = wrapper.find('el-input-number')
     expect(num.exists()).toBe(true)
     expect(num.attributes('controls')).toBe('false')
   })
 
   it('min 默认为 1 而非 0（配额不接受 0，0 与「不限」无法区分）', () => {
-    const wrapper = mountForm([
-      { prop: 'maxUsers', label: '最大用户数', control: 'nullable-number' },
-    ])
+    const wrapper = mountForm([{ prop: 'maxUsers', label: '最大用户数', control: 'nullable-number' }])
     expect(wrapper.find('el-input-number').attributes('min')).toBe('1')
   })
 
   it('显式 min 优先于默认值', () => {
-    const wrapper = mountForm([
-      { prop: 'maxUsers', label: '最大用户数', control: 'nullable-number', min: 5 },
-    ])
+    const wrapper = mountForm([{ prop: 'maxUsers', label: '最大用户数', control: 'nullable-number', min: 5 }])
     expect(wrapper.find('el-input-number').attributes('min')).toBe('5')
   })
 
   it('占位提示说明「留空表示不限制」', () => {
-    const wrapper = mountForm([
-      { prop: 'maxUsers', label: '最大用户数', control: 'nullable-number' },
-    ])
+    const wrapper = mountForm([{ prop: 'maxUsers', label: '最大用户数', control: 'nullable-number' }])
     expect(wrapper.find('el-input-number').attributes('placeholder')).toBe('留空表示不限制')
   })
 

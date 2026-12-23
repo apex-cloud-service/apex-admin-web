@@ -36,11 +36,7 @@
     - remove(file: UploadUserFile): 从列表移除文件
 -->
 <template>
-  <div 
-    class="file-upload-enhanced"
-    @paste="handlePaste"
-    tabindex="-1"
-  >
+  <div class="file-upload-enhanced" @paste="handlePaste" tabindex="-1">
     <el-upload
       v-model:file-list="fileList"
       :action="uploadUrl"
@@ -64,42 +60,31 @@
           拖拽文件到此处 或 <em>点击上传</em>
           <template v-if="enablePaste">
             <br />
-            <span style="font-size: 12px; color: var(--el-text-color-secondary)">
-              也可以按 Ctrl+V 粘贴上传
-            </span>
+            <span style="font-size: 12px; color: var(--el-text-color-secondary)"> 也可以按 Ctrl+V 粘贴上传 </span>
           </template>
         </div>
       </template>
       <template v-else>
-        <el-button v-if="listType === 'text'" type="primary" :icon="Upload" :disabled="disabled">
-          点击上传
-        </el-button>
+        <el-button v-if="listType === 'text'" type="primary" :icon="Upload" :disabled="disabled"> 点击上传 </el-button>
         <el-icon v-else><Plus /></el-icon>
       </template>
-      
+
       <template #tip>
         <div class="el-upload__tip">
           {{ tip || `支持 ${acceptText}，大小不超过 ${maxSizeMB}MB` }}
           <template v-if="enableCompress">
             <br />
-            <span style="font-size: 12px; color: var(--el-color-success)">
-              ✓ 已启用自动压缩
-            </span>
+            <span style="font-size: 12px; color: var(--el-color-success)"> ✓ 已启用自动压缩 </span>
           </template>
         </div>
       </template>
     </el-upload>
 
     <!-- 图片预览对话框 -->
-    <el-dialog 
-      v-model="previewVisible" 
-      title="图片预览" 
-      width="80%"
-      :append-to-body="true"
-    >
+    <el-dialog v-model="previewVisible" title="图片预览" width="80%" :append-to-body="true">
       <div class="preview-container">
-        <el-image 
-          :src="previewUrl" 
+        <el-image
+          :src="previewUrl"
           fit="contain"
           style="width: 100%; max-height: 70vh"
           :preview-src-list="[previewUrl]"
@@ -109,9 +94,9 @@
     </el-dialog>
 
     <!-- 图片裁剪对话框 -->
-    <el-dialog 
-      v-model="cropperVisible" 
-      title="图片裁剪" 
+    <el-dialog
+      v-model="cropperVisible"
+      title="图片裁剪"
       width="800px"
       :append-to-body="true"
       :close-on-click-modal="false"
@@ -124,28 +109,22 @@
       <template #footer>
         <el-space>
           <el-button @click="handleCropperCancel">取消</el-button>
-          <el-button type="primary" @click="handleCropperConfirm" :loading="cropping">
-            确定裁剪
-          </el-button>
+          <el-button type="primary" @click="handleCropperConfirm" :loading="cropping"> 确定裁剪 </el-button>
         </el-space>
       </template>
     </el-dialog>
 
     <!-- 自定义进度条 -->
-    <el-dialog 
-      v-model="progressVisible" 
-      title="上传进度" 
+    <el-dialog
+      v-model="progressVisible"
+      title="上传进度"
       width="500px"
       :append-to-body="true"
       :close-on-click-modal="false"
       :show-close="false"
     >
       <div class="progress-container">
-        <el-progress 
-          :percentage="uploadProgress" 
-          :status="uploadStatus"
-          :stroke-width="20"
-        />
+        <el-progress :percentage="uploadProgress" :status="uploadStatus" :stroke-width="20" />
         <div class="progress-text">
           {{ uploadProgressText }}
         </div>
@@ -228,7 +207,7 @@ const props = withDefaults(defineProps<Props>(), {
   compressMaxWidth: 1920,
   compressMaxHeight: 1080,
   enableChunk: false,
-  chunkMaxSizeMB: 500
+  chunkMaxSizeMB: 500,
 })
 
 const emit = defineEmits<{
@@ -244,18 +223,18 @@ const fileList = ref<UploadUserFile[]>([])
 const uploadUrl = computed(() => apiUrl('/api/v1/files/generic'))
 /** 请求头（自动携带认证 Token） */
 const uploadHeaders = computed(() => ({
-  Authorization: `Bearer ${getToken()}`
+  Authorization: `Bearer ${getToken()}`,
 }))
 /** 额外表单参数（性别路由，供后端按目录归档） */
 const uploadData = computed(() => ({
-  sex: toMultipartUploadSex(props.sex)
+  sex: toMultipartUploadSex(props.sex),
 }))
 
 /** 大小上限（MB，用于提示文案与校验提示） */
 const maxSizeMB = Math.floor(MAX_UPLOAD_SIZE / 1024 / 1024)
 /** accept 转换为可读的扩展名文案（如 JPEG/PNG/GIF/WEBP） */
 const acceptText = computed(() => {
-  const types = props.accept.split(',').map(type => {
+  const types = props.accept.split(',').map((type) => {
     const ext = type.split('/')[1]
     return ext ? ext.toUpperCase() : type
   })
@@ -345,17 +324,17 @@ const compressImage = (file: File): Promise<File> => {
             }
             const compressedFile = new File([blob], file.name, {
               type: file.type,
-              lastModified: Date.now()
+              lastModified: Date.now(),
             })
-            
+
             const originalSize = (file.size / 1024).toFixed(2)
             const compressedSize = (compressedFile.size / 1024).toFixed(2)
             logger.debug(`图片压缩: ${originalSize}KB → ${compressedSize}KB`)
-            
+
             resolve(compressedFile)
           },
           file.type,
-          props.compressQuality
+          props.compressQuality,
         )
       }
       img.onerror = () => reject(new Error('图片加载失败'))
@@ -375,12 +354,12 @@ const compressImage = (file: File): Promise<File> => {
 const showCropper = (file: File): Promise<void> => {
   return new Promise((resolve, reject) => {
     pendingFile = file
-    
+
     const reader = new FileReader()
     reader.onload = (e: ProgressEvent<FileReader>) => {
       cropperImageSrc.value = e.target?.result as string
       cropperVisible.value = true
-      
+
       nextTick(() => {
         if (cropperImageRef.value) {
           cropperInstance.value = new Cropper(cropperImageRef.value, {
@@ -425,7 +404,7 @@ const handleCropperCancel = (): void => {
  */
 const handleCropperConfirm = async (): Promise<void> => {
   if (!cropperInstance.value || !pendingFile) return
-  
+
   cropping.value = true
   try {
     const canvas = cropperInstance.value.getCroppedCanvas()
@@ -433,22 +412,22 @@ const handleCropperConfirm = async (): Promise<void> => {
       // 裁剪导出质量固定 0.9（不走 compressQuality：裁剪产物直接上传，不再二次压缩）
       canvas.toBlob(resolve, pendingFile!.type, 0.9)
     })
-    
+
     if (!blob) {
       throw new Error('裁剪失败')
     }
-    
+
     const croppedFile = new File([blob], pendingFile.name, {
       type: pendingFile.type,
-      lastModified: Date.now()
+      lastModified: Date.now(),
     })
-    
+
     cropperVisible.value = false
     if (cropperInstance.value) {
       cropperInstance.value.destroy()
       cropperInstance.value = undefined
     }
-    
+
     await uploadProcessedFile(croppedFile)
   } catch (error) {
     logger.error('裁剪失败：', error)
@@ -567,10 +546,7 @@ const uploadByChunks = async (file: File): Promise<void> => {
 
     for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex++) {
       const chunk = file.slice(chunkIndex * CHUNK_SIZE, Math.min((chunkIndex + 1) * CHUNK_SIZE, file.size))
-      await uploadChunk(
-        { fileId: initResult.fileId, chunkIndex, totalChunks },
-        chunk,
-      )
+      await uploadChunk({ fileId: initResult.fileId, chunkIndex, totalChunks }, chunk)
       uploadProgress.value = Math.round(((chunkIndex + 1) / totalChunks) * 100)
       uploadProgressText.value = `正在上传分片 ${chunkIndex + 1}/${totalChunks}...`
     }
@@ -619,7 +595,7 @@ const uploadByChunks = async (file: File): Promise<void> => {
  * @returns false=中断 el-upload 默认通道（拒绝、裁剪或已启动分片）；File=处理后继续默认上传
  */
 const beforeUpload: UploadProps['beforeUpload'] = async (rawFile: UploadRawFile): Promise<boolean | File> => {
-  const allowedTypes = props.accept.split(',').map(t => t.trim())
+  const allowedTypes = props.accept.split(',').map((t) => t.trim())
   if (!allowedTypes.includes(rawFile.type)) {
     ElMessage.error(`仅支持上传 ${acceptText.value} 格式的文件`)
     return false
@@ -701,14 +677,14 @@ const handleSuccess: UploadProps['onSuccess'] = (response, uploadFile: UploadUse
       setTimeout(() => {
         progressVisible.value = false
       }, 1000)
-      
+
       const result = toFileUploadResult(payload.data)
       ElMessage.success('上传成功')
-      
+
       if (uploadFile && result.url) {
         uploadFile.url = result.url
       }
-      
+
       emit('success', result)
     } else {
       uploadStatus.value = 'exception'
@@ -716,9 +692,9 @@ const handleSuccess: UploadProps['onSuccess'] = (response, uploadFile: UploadUse
       setTimeout(() => {
         progressVisible.value = false
       }, 2000)
-      
+
       ElMessage.error(payload.msg || '上传失败')
-      const index = fileList.value.findIndex(f => f.uid === uploadFile.uid)
+      const index = fileList.value.findIndex((f) => f.uid === uploadFile.uid)
       if (index > -1) {
         fileList.value.splice(index, 1)
       }
@@ -733,13 +709,13 @@ const handleSuccess: UploadProps['onSuccess'] = (response, uploadFile: UploadUse
  */
 const handleError: UploadProps['onError'] = (error: Error): void => {
   logger.error('上传失败：', error)
-  
+
   uploadStatus.value = 'exception'
   uploadProgressText.value = '上传失败'
   setTimeout(() => {
     progressVisible.value = false
   }, 2000)
-  
+
   ElMessage.error('上传失败，请重试')
 }
 
@@ -764,23 +740,23 @@ const handleRemove: UploadProps['onRemove'] = (file: UploadUserFile): void => {
  */
 const handlePaste = async (e: ClipboardEvent): Promise<void> => {
   if (!props.enablePaste || props.disabled || e.defaultPrevented) return
-  
+
   const items = e.clipboardData?.items
   if (!items) return
-  
+
   for (let i = 0; i < items.length; i++) {
     const item = items[i]
     if (item.type.indexOf('image') !== -1) {
       const file = item.getAsFile()
       if (file) {
         e.preventDefault()
-        
+
         const result = await beforeUpload(file as UploadRawFile)
         // 单个文件被拒（类型/大小/已转分片）不应跳过其余剪贴板项
         if (result === false) continue
-        
+
         const processedFile = result instanceof File ? result : file
-        
+
         if (!props.enableCropper) {
           try {
             await uploadProcessedFile(processedFile)
@@ -837,7 +813,7 @@ onUnmounted(() => {
 
 defineExpose({
   clearFiles,
-  getFileList
+  getFileList,
 })
 </script>
 

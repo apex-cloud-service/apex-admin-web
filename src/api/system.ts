@@ -303,24 +303,24 @@ export function listJobs(): Promise<SysJob[]> {
 
 /**
  * 分页查询定时任务列表
- * 
+ *
  * @param params 查询参数（支持分页、任务名称、分组、状态筛选）
  * @returns SysJob 分页（list/total）；使用 pageNum/pageSize，不是全量 listJobs 数组接口
- * 
+ *
  * @example
  * ```typescript
  * // 查询第1页，每页20条
  * const firstPage = await pageJobs({ pageNum: 1, pageSize: 20 })
- * 
+ *
  * // 按任务名称筛选
  * const byName = await pageJobs({ pageNum: 1, pageSize: 20, jobName: '数据同步' })
- * 
+ *
  * // 按分组和状态筛选
  * const byGroup = await pageJobs({
- *   pageNum: 1, 
- *   pageSize: 20, 
+ *   pageNum: 1,
+ *   pageSize: 20,
  *   jobGroup: 'DEFAULT',
- *   status: 1 
+ *   status: 1
  * })
  * ```
  */

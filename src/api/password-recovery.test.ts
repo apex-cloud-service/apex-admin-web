@@ -15,11 +15,7 @@ const request = vi.hoisted(() => ({
 
 vi.mock('@/utils/request', () => request)
 
-import {
-  confirmPasswordRecovery,
-  initiatePasswordRecovery,
-  verifyPasswordRecovery,
-} from './password-recovery'
+import { confirmPasswordRecovery, initiatePasswordRecovery, verifyPasswordRecovery } from './password-recovery'
 
 describe('密码找回 API', () => {
   beforeEach(() => vi.clearAllMocks())

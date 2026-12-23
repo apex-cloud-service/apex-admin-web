@@ -68,7 +68,13 @@
         />
         <el-form :inline="true" @submit.prevent>
           <el-form-item label="文件 ID">
-            <el-input-number v-model="listQuery.fileId" :min="1" :controls="false" placeholder="fileId" style="width: 200px" />
+            <el-input-number
+              v-model="listQuery.fileId"
+              :min="1"
+              :controls="false"
+              placeholder="fileId"
+              style="width: 200px"
+            />
           </el-form-item>
           <el-form-item label="状态">
             <el-select v-model="listQuery.status" placeholder="全部" clearable style="width: 130px">
@@ -93,12 +99,9 @@
           <el-table-column prop="createTime" label="创建时间" width="180" />
           <el-table-column label="操作" width="100" fixed="right">
             <template #default="{ row }">
-              <el-button
-                v-if="row.status === 'ACTIVE'"
-                link
-                type="danger"
-                @click="handleRevoke(row.shareId)"
-              >撤销</el-button>
+              <el-button v-if="row.status === 'ACTIVE'" link type="danger" @click="handleRevoke(row.shareId)"
+                >撤销</el-button
+              >
             </template>
           </el-table-column>
         </el-table>

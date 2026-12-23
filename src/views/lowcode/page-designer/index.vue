@@ -30,9 +30,7 @@
             <el-option v-for="item in options" :key="item.id" :label="item.name" :value="item.id" />
           </el-select>
           <el-button :loading="saving" @click="save">保存</el-button>
-          <el-button type="success" :loading="publishing" :disabled="!currentId" @click="publish">
-            发布
-          </el-button>
+          <el-button type="success" :loading="publishing" :disabled="!currentId" @click="publish"> 发布 </el-button>
         </div>
       </template>
     </el-page-header>
@@ -187,10 +185,21 @@
           <div class="designer-section">
             <div class="designer-section__header">
               <span class="designer-section__title">运行期数据源</span>
-              <el-button v-if="!draft.dataSource" size="small" data-testid="page-add-datasource" @click="onAddDataSource">
+              <el-button
+                v-if="!draft.dataSource"
+                size="small"
+                data-testid="page-add-datasource"
+                @click="onAddDataSource"
+              >
                 配置数据源
               </el-button>
-              <el-button v-else size="small" type="danger" data-testid="page-remove-datasource" @click="onRemoveDataSource">
+              <el-button
+                v-else
+                size="small"
+                type="danger"
+                data-testid="page-remove-datasource"
+                @click="onRemoveDataSource"
+              >
                 移除数据源
               </el-button>
             </div>
@@ -238,7 +247,12 @@
                   class="designer-row__select"
                   @update:model-value="(value: DataSourceOperation['method']) => onOperationMethodChange(op, value)"
                 >
-                  <el-option v-for="method in allowedOperationMethods(op)" :key="method" :label="method" :value="method" />
+                  <el-option
+                    v-for="method in allowedOperationMethods(op)"
+                    :key="method"
+                    :label="method"
+                    :value="method"
+                  />
                 </el-select>
               </div>
             </template>
@@ -290,7 +304,13 @@ import {
   type PageSchemaDTO,
   type PageSchemaRequest,
 } from '@/api/lowcode'
-import { deserializePageSchema, type DataSourceOperation, type FieldControl, type PageDataSource, type PageSchemaJson } from '@/components/pro/schema'
+import {
+  deserializePageSchema,
+  type DataSourceOperation,
+  type FieldControl,
+  type PageDataSource,
+  type PageSchemaJson,
+} from '@/components/pro/schema'
 import SchemaPage from '@/components/pro/SchemaPage.vue'
 import {
   PAGE_OPERATIONS,
@@ -528,7 +548,10 @@ function onOperationUrlChange(op: keyof NonNullable<PageDataSource['operations']
 }
 
 /** 更新某操作 HTTP 方法 */
-function onOperationMethodChange(op: keyof NonNullable<PageDataSource['operations']>, method: DataSourceOperation['method']): void {
+function onOperationMethodChange(
+  op: keyof NonNullable<PageDataSource['operations']>,
+  method: DataSourceOperation['method'],
+): void {
   const url = operationUrl(op)
   if (url === '') return
   applyDraft(setDataSourceOperation(draft.value, op, { url, method }))
@@ -639,9 +662,8 @@ async function save(): Promise<void> {
   if (currentId.value > 0) payload.version = currentLockVersion.value
   saving.value = true
   try {
-    const saved = currentId.value > 0
-      ? await updatePageSchema(currentId.value, payload)
-      : await createPageSchema(payload)
+    const saved =
+      currentId.value > 0 ? await updatePageSchema(currentId.value, payload) : await createPageSchema(payload)
     if (saved) fill(saved)
     ElMessage.success('页面已保存')
   } catch (error) {

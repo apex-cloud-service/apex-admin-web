@@ -24,8 +24,9 @@ describe('日志时间展示', () => {
   })
 
   it('旧响应、空值和仅含 datetime 的响应仍可显示', () => {
-    expect(formatLogDatetime({ datetime: null, timestamp: '2026-11-30 23:59:59.999' }, 'millisecond'))
-      .toBe('2026-11-30 23:59:59.999')
+    expect(formatLogDatetime({ datetime: null, timestamp: '2026-11-30 23:59:59.999' }, 'millisecond')).toBe(
+      '2026-11-30 23:59:59.999',
+    )
     expect(formatLogDatetime({ datetime: '2026-12-01T00:00:00' }, 'second')).toBe('2026-12-01 00:00:00')
     expect(formatLogDatetime({}, 'second')).toBe('-')
   })

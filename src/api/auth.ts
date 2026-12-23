@@ -102,9 +102,7 @@ export interface RoleCode {
  */
 export async function getMyRoles(): Promise<string[]> {
   const data = await get<unknown[]>('/api/v1/auth/roles/my')
-  return (data || [])
-    .map((r) => (typeof r === 'string' ? r : (r as RoleCode).code))
-    .filter((c): c is string => !!c)
+  return (data || []).map((r) => (typeof r === 'string' ? r : (r as RoleCode).code)).filter((c): c is string => !!c)
 }
 
 /**
@@ -117,7 +115,6 @@ export async function getMyPermissions(): Promise<string[]> {
     .map((p) => (typeof p === 'string' ? p : (p as PermissionCode).code))
     .filter((c): c is string => !!c)
 }
-
 
 /**
  * 刷新访问令牌（POST /auth/v1/refresh，刷新令牌一次性消费后轮换）。

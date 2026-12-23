@@ -54,9 +54,7 @@
 
         <div class="consent-actions">
           <el-button :loading="submitting" @click="handleDecision('deny')">拒绝</el-button>
-          <el-button type="primary" :loading="submitting" @click="handleDecision('approve')">
-            同意并继续
-          </el-button>
+          <el-button type="primary" :loading="submitting" @click="handleDecision('approve')"> 同意并继续 </el-button>
         </div>
 
         <div v-if="!canRetryAuthorize" class="consent-hint">

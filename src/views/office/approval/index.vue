@@ -48,8 +48,20 @@
             </el-table-column>
             <el-table-column label="操作" width="200" fixed="right">
               <template #default="{ row }">
-                <el-button link type="success" @click="handleApprove(row)" v-permission="PERMISSIONS.office.approval_approve">通过</el-button>
-                <el-button link type="danger" @click="handleReject(row)" v-permission="PERMISSIONS.office.approval_approve">拒绝</el-button>
+                <el-button
+                  link
+                  type="success"
+                  @click="handleApprove(row)"
+                  v-permission="PERMISSIONS.office.approval_approve"
+                  >通过</el-button
+                >
+                <el-button
+                  link
+                  type="danger"
+                  @click="handleReject(row)"
+                  v-permission="PERMISSIONS.office.approval_approve"
+                  >拒绝</el-button
+                >
                 <el-button link type="primary" @click="openDetail(row)">详情</el-button>
               </template>
             </el-table-column>
@@ -105,14 +117,17 @@
             </el-table-column>
             <el-table-column label="操作" width="170" fixed="right">
               <template #default="{ row }">
-                <el-button link type="primary" @click="openDetail(row)" v-permission="PERMISSIONS.office.approval_query">详情</el-button>
+                <el-button link type="primary" @click="openDetail(row)" v-permission="PERMISSIONS.office.approval_query"
+                  >详情</el-button
+                >
                 <el-button
                   v-if="isPending(row.status)"
                   link
                   type="warning"
                   v-permission="PERMISSIONS.office.approval_cancel"
                   @click="handleCancel(row)"
-                >撤回</el-button>
+                  >撤回</el-button
+                >
               </template>
             </el-table-column>
           </el-table>
@@ -130,7 +145,9 @@
           <el-descriptions-item label="状态">
             <el-tag :type="statusTagType(detail.status)" size="small">{{ statusName(detail.status) }}</el-tag>
           </el-descriptions-item>
-          <el-descriptions-item label="发起人">{{ detail.initiatorName || detail.initiatorId || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="发起人">{{
+            detail.initiatorName || detail.initiatorId || '-'
+          }}</el-descriptions-item>
           <el-descriptions-item label="当前节点">{{ detail.currentNode || '-' }}</el-descriptions-item>
           <el-descriptions-item label="流程实例">{{ detail.processInstanceId }}</el-descriptions-item>
           <el-descriptions-item label="发起时间">{{ formatTime(detail.createdAt) }}</el-descriptions-item>
@@ -259,7 +276,6 @@ const initiatedTotal = ref(0)
 const initiatedPage = reactive({ pageNum: 1, pageSize: 10 })
 /** 最近一次「我发起的」全量数据（供已办本地分页复用） */
 const allInitiated = ref<ApprovalProcess[]>([])
-
 
 // ==================== 详情 ====================
 const detailVisible = ref(false)

@@ -22,7 +22,11 @@
             <span>JWT Token 配置</span>
           </template>
           <el-form :model="jwtConfig" :rules="jwtRules" ref="jwtFormRef" label-width="180px" v-loading="jwtLoading">
-            <el-alert title="保存 JWT 配置需要填写新密钥，会影响现有令牌。当前密钥不会回显。" type="warning" :closable="false" />
+            <el-alert
+              title="保存 JWT 配置需要填写新密钥，会影响现有令牌。当前密钥不会回显。"
+              type="warning"
+              :closable="false"
+            />
             <el-form-item label="密钥" prop="secret">
               <el-input v-model="jwtConfig.secret" type="password" show-password placeholder="保存时必须填写新密钥" />
             </el-form-item>
@@ -56,7 +60,11 @@
               <el-button type="primary" @click="saveJwtConfig" v-permission="PERMISSIONS.system.auth_config_jwt_edit">
                 保存配置
               </el-button>
-              <el-button type="success" @click="jwtTestVisible = true" v-permission="PERMISSIONS.system.auth_config_jwt_edit">
+              <el-button
+                type="success"
+                @click="jwtTestVisible = true"
+                v-permission="PERMISSIONS.system.auth_config_jwt_edit"
+              >
                 测试配置
               </el-button>
             </el-form-item>
@@ -86,11 +94,19 @@
             <div class="card-header">
               <span>权限码管理</span>
               <div>
-                <el-button type="success" @click="handleSyncPermissions" v-permission="PERMISSIONS.system.auth_config_permission_sync">
+                <el-button
+                  type="success"
+                  @click="handleSyncPermissions"
+                  v-permission="PERMISSIONS.system.auth_config_permission_sync"
+                >
                   <el-icon><Refresh /></el-icon>
                   同步权限
                 </el-button>
-                <el-button type="primary" @click="handleAddPermission" v-permission="PERMISSIONS.system.auth_permission_create">
+                <el-button
+                  type="primary"
+                  @click="handleAddPermission"
+                  v-permission="PERMISSIONS.system.auth_permission_create"
+                >
                   <el-icon><Plus /></el-icon>
                   新增权限
                 </el-button>
@@ -132,10 +148,20 @@
             </el-table-column>
             <el-table-column label="操作" width="250" fixed="right">
               <template #default="{ row }">
-                <el-button link type="primary" @click="handleEditPermission(row)" v-permission="PERMISSIONS.system.auth_permission_edit">
+                <el-button
+                  link
+                  type="primary"
+                  @click="handleEditPermission(row)"
+                  v-permission="PERMISSIONS.system.auth_permission_edit"
+                >
                   编辑
                 </el-button>
-                <el-button link type="danger" @click="handleDeletePermission(row)" v-permission="PERMISSIONS.system.auth_permission_delete">
+                <el-button
+                  link
+                  type="danger"
+                  @click="handleDeletePermission(row)"
+                  v-permission="PERMISSIONS.system.auth_permission_delete"
+                >
                   删除
                 </el-button>
               </template>
@@ -158,13 +184,24 @@
           <template #header>
             <div class="card-header">
               <span>在线用户列表</span>
-              <el-button type="danger" @click="handleBatchLogout" :disabled="selectedSessions.length === 0" v-permission="PERMISSIONS.staff.session_revoke">
+              <el-button
+                type="danger"
+                @click="handleBatchLogout"
+                :disabled="selectedSessions.length === 0"
+                v-permission="PERMISSIONS.staff.session_revoke"
+              >
                 <el-icon><SwitchButton /></el-icon>
                 批量强制下线
               </el-button>
             </div>
           </template>
-          <el-table :data="onlineUsers" border stripe v-loading="onlineLoading" @selection-change="handleSelectionChange">
+          <el-table
+            :data="onlineUsers"
+            border
+            stripe
+            v-loading="onlineLoading"
+            @selection-change="handleSelectionChange"
+          >
             <el-table-column type="selection" width="55" />
             <el-table-column prop="username" label="用户名" width="120" />
             <el-table-column prop="nickName" label="昵称" width="120" />
@@ -172,7 +209,12 @@
             <el-table-column prop="lastHeartbeatTime" label="最后访问" width="180" />
             <el-table-column label="操作" width="120" fixed="right">
               <template #default="{ row }">
-                <el-button link type="danger" @click="handleForceLogout(row)" v-permission="PERMISSIONS.staff.session_revoke">
+                <el-button
+                  link
+                  type="danger"
+                  @click="handleForceLogout(row)"
+                  v-permission="PERMISSIONS.staff.session_revoke"
+                >
                   强制下线
                 </el-button>
               </template>
@@ -195,7 +237,13 @@
           <template #header>
             <span>会话管理配置</span>
           </template>
-          <el-form :model="sessionConfig" :rules="sessionRules" ref="sessionFormRef" label-width="180px" v-loading="sessionLoading">
+          <el-form
+            :model="sessionConfig"
+            :rules="sessionRules"
+            ref="sessionFormRef"
+            label-width="180px"
+            v-loading="sessionLoading"
+          >
             <el-form-item label="最大并发会话数" prop="maxConcurrentSessions">
               <el-input-number v-model="sessionConfig.maxConcurrentSessions" :min="1" :max="10" />
               <span class="form-tip">单个用户允许同时在线的最大会话数</span>
@@ -224,7 +272,11 @@
               <el-input-number v-model="sessionConfig.cleanupInterval" :min="60" />
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" @click="saveSessionConfig" v-permission="PERMISSIONS.system.auth_config_session_edit">
+              <el-button
+                type="primary"
+                @click="saveSessionConfig"
+                v-permission="PERMISSIONS.system.auth_config_session_edit"
+              >
                 保存配置
               </el-button>
             </el-form-item>
@@ -237,7 +289,13 @@
           <template #header>
             <span>安全策略配置</span>
           </template>
-          <el-form :model="securityPolicy" :rules="securityRules" ref="securityFormRef" label-width="200px" v-loading="securityLoading">
+          <el-form
+            :model="securityPolicy"
+            :rules="securityRules"
+            ref="securityFormRef"
+            label-width="200px"
+            v-loading="securityLoading"
+          >
             <el-divider content-position="left">登录安全</el-divider>
             <el-form-item label="最大登录尝试次数" prop="loginFailureLockThreshold">
               <el-input-number v-model="securityPolicy.loginFailureLockThreshold" :min="3" :max="10" />
@@ -291,7 +349,11 @@
             </el-form-item>
 
             <el-form-item>
-              <el-button type="primary" @click="saveSecurityPolicy" v-permission="PERMISSIONS.system.auth_config_security_edit">
+              <el-button
+                type="primary"
+                @click="saveSecurityPolicy"
+                v-permission="PERMISSIONS.system.auth_config_security_edit"
+              >
                 保存配置
               </el-button>
             </el-form-item>
@@ -347,8 +409,6 @@
       </el-tab-pane>
     </el-tabs>
 
-
-
     <el-dialog v-model="permissionDialogVisible" :title="permissionForm.id ? '编辑权限' : '新增权限'" width="600px">
       <el-form :model="permissionForm" :rules="permissionRules" ref="permissionFormRef" label-width="100px">
         <el-form-item label="权限码" prop="code">
@@ -392,7 +452,12 @@
           <el-input-number v-model="jwtTestExpiresIn" :min="60" :max="3600" />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" :loading="jwtTestLoading" @click="handleJwtTest" v-permission="PERMISSIONS.system.auth_config_jwt_edit">
+          <el-button
+            type="primary"
+            :loading="jwtTestLoading"
+            @click="handleJwtTest"
+            v-permission="PERMISSIONS.system.auth_config_jwt_edit"
+          >
             执行测试
           </el-button>
         </el-form-item>
@@ -481,7 +546,9 @@ const jwtConfig = reactive<Partial<JwtConfig>>({
 
 // JWT配置表单验证规则
 const jwtRules: FormRules = {
-  secret: [{ required: true, pattern: /^(?!\*+$).*\S.*$/, message: '请输入新的JWT密钥，不能使用脱敏值', trigger: 'blur' }],
+  secret: [
+    { required: true, pattern: /^(?!\*+$).*\S.*$/, message: '请输入新的JWT密钥，不能使用脱敏值', trigger: 'blur' },
+  ],
   accessTokenExpiration: [{ required: true, message: '请输入访问令牌过期时间', trigger: 'blur' }],
   refreshTokenExpiration: [{ required: true, message: '请输入刷新令牌过期时间', trigger: 'blur' }],
   refreshWindowSeconds: [{ required: true, message: '请输入刷新窗口', trigger: 'blur' }],
@@ -536,7 +603,9 @@ const sessionConfig = reactive<Partial<SessionConfig>>({
 })
 
 const sessionRules: FormRules = {
-  rememberMeDuration: [{ required: true, type: 'number', min: 86400, message: '记住我时长至少86400秒', trigger: 'change' }],
+  rememberMeDuration: [
+    { required: true, type: 'number', min: 86400, message: '记住我时长至少86400秒', trigger: 'change' },
+  ],
   cleanupInterval: [{ required: true, type: 'number', min: 60, message: '清理间隔至少60秒', trigger: 'change' }],
   maxConcurrentSessions: [{ required: true, message: '请输入最大并发会话数', trigger: 'blur' }],
   sessionTimeout: [{ required: true, message: '请输入会话超时时间', trigger: 'blur' }],
@@ -668,7 +737,9 @@ function resetPermissionQuery() {
 async function handleSyncPermissions() {
   try {
     const result = await syncPermissions()
-    ElMessage.success(`扫描完成：发现 ${result.addedPermissions.length} 个新增权限、${result.removedPermissions.length} 个废弃权限（未执行增删）`)
+    ElMessage.success(
+      `扫描完成：发现 ${result.addedPermissions.length} 个新增权限、${result.removedPermissions.length} 个废弃权限（未执行增删）`,
+    )
     await loadPermissions()
   } catch (error) {
     showError(error, '同步失败')
@@ -726,7 +797,6 @@ async function handleDeletePermission(row: Permission) {
     showError(error, '删除失败')
   }
 }
-
 
 /** 按筛选条件分页加载在线用户列表 */
 async function loadOnlineUsers() {
@@ -841,7 +911,6 @@ function resetAttemptQuery() {
   attemptQuery.status = undefined
   loadLoginAttempts()
 }
-
 
 onMounted(() => {
   loadJwtConfig()

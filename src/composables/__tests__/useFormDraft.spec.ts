@@ -15,23 +15,17 @@ async function flushDebounce(ms = 1000) {
   await flushPromises()
 }
 
-const {
-  readJSONMock,
-  writeJSONMock,
-  readRawMock,
-  writeRawMock,
-  removeItemMock,
-  hasItemMock,
-  confirmMock,
-} = vi.hoisted(() => ({
-  readJSONMock: vi.fn(),
-  writeJSONMock: vi.fn(() => true),
-  readRawMock: vi.fn(),
-  writeRawMock: vi.fn(() => true),
-  removeItemMock: vi.fn(),
-  hasItemMock: vi.fn(() => false),
-  confirmMock: vi.fn(),
-}))
+const { readJSONMock, writeJSONMock, readRawMock, writeRawMock, removeItemMock, hasItemMock, confirmMock } = vi.hoisted(
+  () => ({
+    readJSONMock: vi.fn(),
+    writeJSONMock: vi.fn(() => true),
+    readRawMock: vi.fn(),
+    writeRawMock: vi.fn(() => true),
+    removeItemMock: vi.fn(),
+    hasItemMock: vi.fn(() => false),
+    confirmMock: vi.fn(),
+  }),
+)
 
 vi.mock('@/utils/storage', () => ({
   readJSON: readJSONMock,

@@ -11,27 +11,27 @@ import { ref } from 'vue'
 
 /**
  * 办公平台 Store
- * 
+ *
  * @description 保存当前平台字符串与各平台绑定布尔状态，不管理平台应用配置或持久化
  */
 export const useOfficeStore = defineStore('office', () => {
   /**
    * 当前选中的平台标识
-   * 
+   *
    * @description 任意字符串，setter 不校验；当前无生产调用方，不构成办公 API 的平台枚举契约
    */
   const currentPlatform = ref<string>('')
 
   /**
    * 用户绑定状态
-   * 
+   *
    * @description 记录用户在各平台的绑定状态
    */
   const bindingStatus = ref<Record<string, boolean>>({})
 
   /**
    * 设置当前平台
-   * 
+   *
    * @param platform 平台类型
    */
   const setCurrentPlatform = (platform: string) => {
@@ -40,7 +40,7 @@ export const useOfficeStore = defineStore('office', () => {
 
   /**
    * 更新绑定状态
-   * 
+   *
    * @param platform 平台类型
    * @param status 绑定状态
    */
@@ -50,7 +50,7 @@ export const useOfficeStore = defineStore('office', () => {
 
   /**
    * 清理内存中的平台与绑定状态
-   * 
+   *
    * @description 提供手动重置能力，当前未接入生产登出链路
    */
   const reset = () => {
@@ -63,6 +63,6 @@ export const useOfficeStore = defineStore('office', () => {
     bindingStatus,
     setCurrentPlatform,
     updateBindingStatus,
-    reset
+    reset,
   }
 })

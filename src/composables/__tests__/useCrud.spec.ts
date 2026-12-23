@@ -40,7 +40,13 @@ interface Row {
 /** 构造带可断言的 CRUD 适配器 */
 function createApi(rows: Row[] = []) {
   return {
-    list: vi.fn(async (): Promise<PageResponse<Row>> => ({ list: rows, total: rows.length, pageNum: 1, pageSize: 20, pages: 1 })),
+    list: vi.fn(async (): Promise<PageResponse<Row>> => ({
+      list: rows,
+      total: rows.length,
+      pageNum: 1,
+      pageSize: 20,
+      pages: 1,
+    })),
     create: vi.fn(async (data: Partial<Row>) => ({ id: 'new', name: data.name ?? '' })),
     update: vi.fn(async (id: string, data: Partial<Row>) => ({ id, name: data.name ?? '' })),
     delete: vi.fn(async (_id: string) => undefined),
@@ -105,10 +111,16 @@ describe('useCrud', () => {
   })
 
   it('删除确认后调用接口并刷新', async () => {
-    const api = createApi([{ id: '1', name: 'A' }, { id: '2', name: 'B' }])
+    const api = createApi([
+      { id: '1', name: 'A' },
+      { id: '2', name: 'B' },
+    ])
     confirmMock.mockResolvedValueOnce(undefined)
     const crud = useCrud<Row>(api)
-    crud.list.value = [{ id: '1', name: 'A' }, { id: '2', name: 'B' }]
+    crud.list.value = [
+      { id: '1', name: 'A' },
+      { id: '2', name: 'B' },
+    ]
 
     await crud.remove('1')
 

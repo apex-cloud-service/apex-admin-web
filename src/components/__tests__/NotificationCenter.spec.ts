@@ -17,9 +17,10 @@ const mocks = vi.hoisted(() => {
   const unsubscribe = vi.fn<() => void>()
   return {
     getNotificationUnreadCount: vi.fn<() => Promise<number>>(),
-    listNotifications: vi.fn<
-      (query: { page: number; size: number; unreadOnly?: boolean }) => Promise<PageResponse<SystemNotification>>
-    >(),
+    listNotifications:
+      vi.fn<
+        (query: { page: number; size: number; unreadOnly?: boolean }) => Promise<PageResponse<SystemNotification>>
+      >(),
     markNotificationRead: vi.fn<(id: number) => Promise<boolean>>(),
     markAllNotificationsRead: vi.fn<() => Promise<number>>(),
     subscribeNotificationPush: vi.fn<(listener: NotificationPushListener) => () => void>(() => unsubscribe),
@@ -211,9 +212,7 @@ describe('NotificationCenter 通知面板', () => {
   })
 
   it('面板打开时拉取最近通知列表并渲染时间与未读态', async () => {
-    mocks.listNotifications.mockResolvedValue(
-      pageOf([notification(1, null), notification(2, '2026-11-11T11:00:00')]),
-    )
+    mocks.listNotifications.mockResolvedValue(pageOf([notification(1, null), notification(2, '2026-11-11T11:00:00')]))
     const { wrapper } = mountCenter()
     await flushPromises()
     await openPanel(wrapper)

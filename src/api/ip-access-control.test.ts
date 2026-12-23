@@ -15,14 +15,7 @@ const request = vi.hoisted(() => ({
 
 vi.mock('@/utils/request', () => request)
 
-import {
-  addIpRule,
-  checkIpAccess,
-  cleanupIpRules,
-  deleteIpRule,
-  listIpRules,
-  toggleIpRule,
-} from './ip-access-control'
+import { addIpRule, checkIpAccess, cleanupIpRules, deleteIpRule, listIpRules, toggleIpRule } from './ip-access-control'
 
 describe('IP 访问控制 API', () => {
   beforeEach(() => vi.clearAllMocks())

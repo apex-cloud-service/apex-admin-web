@@ -111,11 +111,7 @@ export function listAuthEventsByIp(ipAddress: string, tenantId: string): Promise
  * @param tenantId 必填租户标识
  * @returns 服务端统计的失败次数，不是事件列表长度
  */
-export function countUserLoginFailures(
-  userId: number,
-  startTime: string,
-  tenantId: string,
-): Promise<number> {
+export function countUserLoginFailures(userId: number, startTime: string, tenantId: string): Promise<number> {
   return get(`/api/v1/auth/audit-logs/user/${userId}/login-failures`, { startTime, tenantId })
 }
 

@@ -18,10 +18,13 @@ test.describe('动态菜单与路由', () => {
         await route.fulfill({ status: 503, json: { code: 3007, msg: 'Service unavailable' } })
         return
       }
-      await route.fulfill({ contentType: 'application/json', body: ok([
-        ...MENUS,
-        { id: 3, menuName: '站内信', menuType: 1, path: '/office/message', component: 'office/message/index' },
-      ]) })
+      await route.fulfill({
+        contentType: 'application/json',
+        body: ok([
+          ...MENUS,
+          { id: 3, menuName: '站内信', menuType: 1, path: '/office/message', component: 'office/message/index' },
+        ]),
+      })
     })
 
     await loginViaForm(page)

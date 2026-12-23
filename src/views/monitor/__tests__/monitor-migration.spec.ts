@@ -76,8 +76,15 @@ describe('monitor/audit（纯只读）', () => {
   it('列顺序与迁移前一致', () => {
     const s = schemaOf(mount(AuditPage, { global: { stubs: STUBS } }))
     expect(s.columns.map((c) => c.prop)).toEqual([
-      'id', 'operatorName', 'module', 'operationType',
-      'description', 'requestUrl', 'status', 'duration', 'createTime',
+      'id',
+      'operatorName',
+      'module',
+      'operationType',
+      'description',
+      'requestUrl',
+      'status',
+      'duration',
+      'createTime',
     ])
   })
 

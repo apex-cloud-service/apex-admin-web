@@ -29,14 +29,8 @@
               >
                 挂起流程
               </el-button>
-              
-              <el-button
-                v-if="detail.instance.suspended"
-                type="success"
-                @click="handleResume"
-              >
-                恢复流程
-              </el-button>
+
+              <el-button v-if="detail.instance.suspended" type="success" @click="handleResume"> 恢复流程 </el-button>
             </div>
           </div>
         </template>
@@ -76,9 +70,7 @@
             <template #default="{ row }">
               <div v-if="row.timeoutAt">
                 <div>{{ row.timeoutAt }}</div>
-                <el-tag v-if="isTimeout(row.timeoutAt)" type="danger" size="small">
-                  已超时
-                </el-tag>
+                <el-tag v-if="isTimeout(row.timeoutAt)" type="danger" size="small"> 已超时 </el-tag>
               </div>
               <span v-else>-</span>
             </template>
@@ -106,7 +98,7 @@
         </el-table>
       </el-card>
     </div>
-    
+
     <!-- 挂起对话框 -->
     <el-dialog v-model="suspendDialogVisible" title="挂起流程" width="500px">
       <el-form :model="suspendForm" label-width="100px">
@@ -126,7 +118,7 @@
         <el-button type="primary" @click="confirmSuspend" :loading="operationLoading">确定</el-button>
       </template>
     </el-dialog>
-    
+
     <!-- 恢复对话框 -->
     <el-dialog v-model="resumeDialogVisible" title="恢复流程" width="500px">
       <el-form :model="resumeForm" label-width="100px">
@@ -175,12 +167,12 @@ const resumeDialogVisible = ref(false)
 
 /** 挂起表单数据 */
 const suspendForm = ref({
-  reason: ''
+  reason: '',
 })
 
 /** 恢复表单数据 */
 const resumeForm = ref({
-  reason: ''
+  reason: '',
 })
 
 /**
@@ -189,7 +181,7 @@ const resumeForm = ref({
 const loadDetail = async () => {
   const id = Number(route.params.id)
   if (!id) return
-  
+
   loading.value = true
   try {
     detail.value = await getWorkflowInstanceDetail(id)
@@ -224,7 +216,7 @@ const confirmSuspend = async () => {
     ElMessage.warning('请输入挂起原因')
     return
   }
-  
+
   operationLoading.value = true
   try {
     await suspendInstance(detail.value!.instance.id, suspendForm.value)
@@ -255,7 +247,7 @@ const confirmResume = async () => {
     ElMessage.warning('请输入恢复原因')
     return
   }
-  
+
   operationLoading.value = true
   try {
     await resumeInstance(detail.value!.instance.id, resumeForm.value)
@@ -291,7 +283,7 @@ const getStatusType = (status: string) => {
     REJECTED: 'danger',
     CANCELLED: 'info',
     TERMINATED: 'warning',
-    SUSPENDED: 'warning'
+    SUSPENDED: 'warning',
   }
   return map[status] || ''
 }
@@ -309,7 +301,7 @@ const getStatusLabel = (status: string) => {
     REJECTED: '已拒绝',
     CANCELLED: '已取消',
     TERMINATED: '已终止',
-    SUSPENDED: '已挂起'
+    SUSPENDED: '已挂起',
   }
   return map[status] || status
 }
@@ -326,7 +318,7 @@ const getTaskStatusType = (status: string) => {
     REJECTED: 'danger',
     ROLLED_BACK: 'warning',
     DELEGATED: 'info',
-    CANCELLED: 'info'
+    CANCELLED: 'info',
   }
   return map[status] || ''
 }
@@ -343,7 +335,7 @@ const getTaskStatusLabel = (status: string) => {
     REJECTED: '已拒绝',
     ROLLED_BACK: '已回退',
     DELEGATED: '已委派',
-    CANCELLED: '已取消'
+    CANCELLED: '已取消',
   }
   return map[status] || status
 }

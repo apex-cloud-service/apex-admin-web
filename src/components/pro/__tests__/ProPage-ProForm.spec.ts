@@ -150,25 +150,19 @@ describe('ProForm tree-select 控件', () => {
   }
 
   it('tree-select 渲染为 el-tree-select 而非回落到 el-input（修复点）', () => {
-    const wrapper = mountForm([
-      { prop: 'deptId', label: '所属部门', control: 'tree-select', options: TREE_OPTIONS },
-    ])
+    const wrapper = mountForm([{ prop: 'deptId', label: '所属部门', control: 'tree-select', options: TREE_OPTIONS }])
     expect(wrapper.find('el-tree-select').exists()).toBe(true)
     expect(wrapper.find('el-input').exists()).toBe(false)
   })
 
   it('tree-select 始终开启 check-strictly（允许选中父节点）', () => {
-    const wrapper = mountForm([
-      { prop: 'deptId', label: '所属部门', control: 'tree-select', options: TREE_OPTIONS },
-    ])
+    const wrapper = mountForm([{ prop: 'deptId', label: '所属部门', control: 'tree-select', options: TREE_OPTIONS }])
     // 布尔属性无值时为「存在」即 true
     expect(wrapper.find('el-tree-select').attributes()).toHaveProperty('check-strictly')
   })
 
   it('filterable 默认关闭，显式声明时开启', () => {
-    const off = mountForm([
-      { prop: 'deptId', label: '部门', control: 'tree-select', options: TREE_OPTIONS },
-    ])
+    const off = mountForm([{ prop: 'deptId', label: '部门', control: 'tree-select', options: TREE_OPTIONS }])
     expect(off.find('el-tree-select').attributes('filterable')).toBe('false')
 
     const on = mountForm([
@@ -213,9 +207,7 @@ describe('ProForm tree-select 控件', () => {
   })
 
   it('tree-select 的层级数据不被扁平化（children 原样下发）', () => {
-    const wrapper = mountForm([
-      { prop: 'deptId', label: '所属部门', control: 'tree-select', options: TREE_OPTIONS },
-    ])
+    const wrapper = mountForm([{ prop: 'deptId', label: '所属部门', control: 'tree-select', options: TREE_OPTIONS }])
     // data 为对象数组，happy-dom 下序列化为 [object Object] 形式；
     // 断言其长度与源数据一致，确保未被渲染层改写
     const dataAttr = wrapper.find('el-tree-select').attributes('data')

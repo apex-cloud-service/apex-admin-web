@@ -105,9 +105,7 @@ const STATUS_OPTIONS = [
 ]
 
 /** 文档类型显示名映射 */
-const DOC_TYPE_NAMES: Record<string, string> = Object.fromEntries(
-  DOC_TYPE_OPTIONS.map((o) => [o.value, o.label]),
-)
+const DOC_TYPE_NAMES: Record<string, string> = Object.fromEntries(DOC_TYPE_OPTIONS.map((o) => [o.value, o.label]))
 
 /**
  * 文档类型编码 → 显示名。
@@ -156,7 +154,14 @@ const schema: PageSchema<Document, DocumentForm> = {
   ],
   search: [
     { prop: 'keyword', label: '关键词', control: 'input', placeholder: '标题/内容', width: 200 },
-    { prop: 'docType', label: '文档类型', control: 'select', placeholder: '全部', options: DOC_TYPE_OPTIONS, width: 150 },
+    {
+      prop: 'docType',
+      label: '文档类型',
+      control: 'select',
+      placeholder: '全部',
+      options: DOC_TYPE_OPTIONS,
+      width: 150,
+    },
     { prop: 'category', label: '分类', control: 'select', placeholder: '全部', options: CATEGORY_OPTIONS, width: 150 },
     { prop: 'status', label: '状态', control: 'select', placeholder: '全部', options: STATUS_OPTIONS, width: 120 },
   ],

@@ -69,8 +69,20 @@ const schema: PageSchema<PageSchemaDTO, PageFormModel> = {
     },
   ],
   form: [
-    { prop: 'code', label: '页面编码', control: 'input', placeholder: '如 customer_page', rules: [{ required: true, message: '请输入页面编码' }] },
-    { prop: 'name', label: '页面名称', control: 'input', placeholder: '如 客户列表', rules: [{ required: true, message: '请输入页面名称' }] },
+    {
+      prop: 'code',
+      label: '页面编码',
+      control: 'input',
+      placeholder: '如 customer_page',
+      rules: [{ required: true, message: '请输入页面编码' }],
+    },
+    {
+      prop: 'name',
+      label: '页面名称',
+      control: 'input',
+      placeholder: '如 客户列表',
+      rules: [{ required: true, message: '请输入页面名称' }],
+    },
     { prop: 'routePath', label: '路由路径', control: 'input', placeholder: '如 /lowcode/render/customer_page' },
     { prop: 'icon', label: '图标', control: 'input', placeholder: 'Element Plus 图标名' },
     { prop: 'perms', label: '权限码', control: 'input', placeholder: '如 lowcode:page:read' },
@@ -100,8 +112,7 @@ const schema: PageSchema<PageSchemaDTO, PageFormModel> = {
   api: {
     page: async (params) => {
       const statusRaw = params.status
-      const status =
-        statusRaw === '' || statusRaw === undefined || statusRaw === null ? undefined : Number(statusRaw)
+      const status = statusRaw === '' || statusRaw === undefined || statusRaw === null ? undefined : Number(statusRaw)
       const res = await listPageSchemas({
         page: Number(params.page ?? 1),
         size: Number(params.size ?? 20),

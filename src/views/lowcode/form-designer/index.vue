@@ -30,9 +30,7 @@
             <el-option v-for="item in options" :key="item.id" :label="item.name" :value="item.id" />
           </el-select>
           <el-button :loading="saving" @click="save">保存</el-button>
-          <el-button type="success" :loading="publishing" :disabled="!currentId" @click="publish">
-            发布
-          </el-button>
+          <el-button type="success" :loading="publishing" :disabled="!currentId" @click="publish"> 发布 </el-button>
         </div>
       </template>
     </el-page-header>
@@ -170,12 +168,7 @@ import {
   type FormSchemaDTO,
   type FormSchemaRequest,
 } from '@/api/lowcode'
-import {
-  deserializeFormSchema,
-  type FieldControl,
-  type FormField,
-  type FormSchemaJson,
-} from '@/components/pro/schema'
+import { deserializeFormSchema, type FieldControl, type FormField, type FormSchemaJson } from '@/components/pro/schema'
 import {
   addField,
   emptyFormSchema,
@@ -235,9 +228,7 @@ const selectedField = computed<FormField | null>(() => {
 
 /** 同表单内其他字段的 prop（属性面板唯一性校验用） */
 const siblingProps = computed<string[]>(() =>
-  draft.value.form
-    .filter((_, index) => index !== selectedIndex.value)
-    .map((field) => field.prop.trim()),
+  draft.value.form.filter((_, index) => index !== selectedIndex.value).map((field) => field.prop.trim()),
 )
 
 /** schemaJson 文本变化时同步可视化草稿（非法 JSON 保留上次合法草稿并展示错误） */
@@ -437,9 +428,8 @@ async function save(): Promise<void> {
   if (currentId.value > 0) payload.version = currentLockVersion.value
   saving.value = true
   try {
-    const saved = currentId.value > 0
-      ? await updateFormSchema(currentId.value, payload)
-      : await createFormSchema(payload)
+    const saved =
+      currentId.value > 0 ? await updateFormSchema(currentId.value, payload) : await createFormSchema(payload)
     if (saved) fill(saved)
     ElMessage.success('表单已保存')
   } catch (error) {

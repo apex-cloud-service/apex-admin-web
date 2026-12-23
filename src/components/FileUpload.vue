@@ -37,11 +37,9 @@
     :accept="accept"
     :disabled="disabled"
   >
-    <el-button v-if="listType === 'text'" type="primary" :icon="Upload" :disabled="disabled">
-      点击上传
-    </el-button>
+    <el-button v-if="listType === 'text'" type="primary" :icon="Upload" :disabled="disabled"> 点击上传 </el-button>
     <el-icon v-else><Plus /></el-icon>
-    
+
     <template #tip>
       <div class="el-upload__tip">
         {{ tip || `支持 ${acceptText}，大小不超过 ${maxSizeMB}MB` }}
@@ -83,7 +81,7 @@ const props = withDefaults(defineProps<Props>(), {
   limit: 1,
   listType: 'picture-card',
   accept: 'image/jpeg,image/png,image/gif,image/webp',
-  disabled: false
+  disabled: false,
 })
 
 const emit = defineEmits<{
@@ -100,12 +98,12 @@ const uploadUrl = computed(() => apiUrl('/api/v1/files/generic'))
 
 /** 上传请求头（携带Token） */
 const uploadHeaders = computed(() => ({
-  Authorization: `Bearer ${getToken()}`
+  Authorization: `Bearer ${getToken()}`,
 }))
 
 /** 上传额外参数 */
 const uploadData = computed(() => ({
-  sex: toMultipartUploadSex(props.sex)
+  sex: toMultipartUploadSex(props.sex),
 }))
 
 /** 文件大小上限（MB） */
@@ -113,7 +111,7 @@ const maxSizeMB = Math.floor(MAX_UPLOAD_SIZE / 1024 / 1024)
 
 /** 接受的文件类型文本 */
 const acceptText = computed(() => {
-  const types = props.accept.split(',').map(type => {
+  const types = props.accept.split(',').map((type) => {
     const ext = type.split('/')[1]
     return ext ? ext.toUpperCase() : type
   })
@@ -129,14 +127,14 @@ const beforeUpload: UploadProps['beforeUpload'] = (file) => {
     ElMessage.error(`文件大小不能超过 ${maxSizeMB} MB`)
     return false
   }
-  
+
   // 文件类型校验
-  const allowedTypes = props.accept.split(',').map(t => t.trim())
+  const allowedTypes = props.accept.split(',').map((t) => t.trim())
   if (!allowedTypes.includes(file.type)) {
     ElMessage.error(`仅支持上传 ${acceptText.value} 格式的文件`)
     return false
   }
-  
+
   return true
 }
 
@@ -149,17 +147,17 @@ const handleSuccess: UploadProps['onSuccess'] = (response, uploadFile: UploadUse
   if (payload.code === 0) {
     const result = toFileUploadResult(payload.data)
     ElMessage.success('上传成功')
-    
+
     // 更新文件列表中的URL（便于预览）
     if (uploadFile && result.url) {
       uploadFile.url = result.url
     }
-    
+
     emit('success', result)
   } else {
     ElMessage.error(payload.msg || '上传失败')
     // 移除上传失败的文件
-    const index = fileList.value.findIndex(f => f.uid === uploadFile.uid)
+    const index = fileList.value.findIndex((f) => f.uid === uploadFile.uid)
     if (index > -1) {
       fileList.value.splice(index, 1)
     }
@@ -197,7 +195,7 @@ const getFileList = () => {
 
 defineExpose({
   clearFiles,
-  getFileList
+  getFileList,
 })
 </script>
 

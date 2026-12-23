@@ -43,12 +43,9 @@
           <el-table-column prop="failedAttempts" label="失败次数" width="100" />
           <el-table-column label="操作" width="110" fixed="right">
             <template #default="{ row }">
-              <el-button
-                v-if="row.type !== 'BACKUP_CODE'"
-                link
-                type="danger"
-                @click="handleDisableMfa(row)"
-              >关闭</el-button>
+              <el-button v-if="row.type !== 'BACKUP_CODE'" link type="danger" @click="handleDisableMfa(row)"
+                >关闭</el-button
+              >
             </template>
           </el-table-column>
         </el-table>
@@ -163,7 +160,9 @@
           <el-table-column label="状态" width="110">
             <template #default="{ row }">
               <el-tag :type="row.eventStatus === 'SUCCESS' ? 'success' : 'danger'" size="small">
-                {{ row.eventStatus === 'SUCCESS' ? '成功' : row.eventStatus === 'PARTIAL_SUCCESS' ? '部分成功' : '失败' }}
+                {{
+                  row.eventStatus === 'SUCCESS' ? '成功' : row.eventStatus === 'PARTIAL_SUCCESS' ? '部分成功' : '失败'
+                }}
               </el-tag>
             </template>
           </el-table-column>
@@ -260,7 +259,13 @@
           <el-input v-model="ipForm.description" placeholder="选填" />
         </el-form-item>
         <el-form-item v-if="ipForm.type === 'BLACKLIST'" label="有效期(分钟)" prop="durationMinutes">
-          <el-input-number v-model="ipForm.durationMinutes" :min="1" :controls="false" placeholder="留空表示永久" style="width: 100%" />
+          <el-input-number
+            v-model="ipForm.durationMinutes"
+            :min="1"
+            :controls="false"
+            placeholder="留空表示永久"
+            style="width: 100%"
+          />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -467,11 +472,9 @@ async function submitContact(): Promise<void> {
 async function handleDisableMfa(row: MfaConfigInfo): Promise<void> {
   const type = row.type as MfaType
   try {
-    await ElMessageBox.confirm(
-      `确认关闭「${MFA_TYPE_NAMES[type] || type}」？关闭后该验证方式将不再生效。`,
-      '提示',
-      { type: 'warning' },
-    )
+    await ElMessageBox.confirm(`确认关闭「${MFA_TYPE_NAMES[type] || type}」？关闭后该验证方式将不再生效。`, '提示', {
+      type: 'warning',
+    })
   } catch {
     return
   }

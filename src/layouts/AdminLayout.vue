@@ -76,12 +76,7 @@
           <NotificationCenter />
           <!-- 站内信未读提醒 -->
           <el-tooltip content="站内信" placement="bottom">
-            <el-badge
-              :value="unreadCount"
-              :hidden="unreadCount === 0"
-              :max="99"
-              class="notice-badge"
-            >
+            <el-badge :value="unreadCount" :hidden="unreadCount === 0" :max="99" class="notice-badge">
               <el-icon class="notice-btn" @click="router.push('/office/message')">
                 <Bell />
               </el-icon>
@@ -98,7 +93,9 @@
           <el-dropdown @command="handleCommand">
             <span class="user-trigger">
               <el-avatar :size="28" class="user-avatar">{{ avatarText }}</el-avatar>
-              <span class="user-name">{{ userStore.identity?.nickName || userStore.identity?.username || '用户' }}</span>
+              <span class="user-name">{{
+                userStore.identity?.nickName || userStore.identity?.username || '用户'
+              }}</span>
             </span>
             <template #dropdown>
               <el-dropdown-menu>

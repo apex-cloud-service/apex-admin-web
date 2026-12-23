@@ -186,7 +186,7 @@ function visibleItems(act: RowAction, row: Record<string, unknown>): RowActionIt
 function actionLabel(act: RowAction, row: Record<string, unknown>): string {
   if (!act.labelOn && !act.labelOff) return act.label
   const isOn = row[props.statusProp] === props.statusOnValue
-  return isOn ? act.labelOn ?? act.label : act.labelOff ?? act.label
+  return isOn ? (act.labelOn ?? act.label) : (act.labelOff ?? act.label)
 }
 
 /**
@@ -216,5 +216,11 @@ function unitText(value: unknown, unit: string): string {
   return `${String(value)}${unit}`
 }
 
-defineExpose({ actionVisible, actionsForRow: actionsForRow, statusLabel: statusLabel, statusTagType: statusTagType, unitText: unitText })
+defineExpose({
+  actionVisible,
+  actionsForRow: actionsForRow,
+  statusLabel: statusLabel,
+  statusTagType: statusTagType,
+  unitText: unitText,
+})
 </script>

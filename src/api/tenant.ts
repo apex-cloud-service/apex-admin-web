@@ -10,13 +10,7 @@
  * 权限码：tenant:read / tenant:create / tenant:lifecycle / tenant:quota。
  */
 import { get, post, put } from '@/utils/request'
-import type {
-  PageResponse,
-  TenantActionPayload,
-  TenantCreatePayload,
-  TenantInfo,
-  TenantQuotaPayload,
-} from '@/types'
+import type { PageResponse, TenantActionPayload, TenantCreatePayload, TenantInfo, TenantQuotaPayload } from '@/types'
 
 /** 租户分页查询参数（pageNum/pageSize 必填） */
 export interface TenantQuery {

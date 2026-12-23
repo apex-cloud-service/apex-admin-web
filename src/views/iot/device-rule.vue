@@ -66,13 +66,7 @@ import ProPage from '@/components/pro/ProPage.vue'
 import type { PageSchema, RenderableSchema, ToolbarAction } from '@/components/pro/schema'
 import { showError } from '@/utils/request'
 import { PERMISSIONS } from '@/constants/permissions'
-import {
-  createIotRule,
-  getIotRule,
-  listIotRules,
-  RULE_ACTION_NAMES,
-  toggleIotRule,
-} from '@/api/iot'
+import { createIotRule, getIotRule, listIotRules, RULE_ACTION_NAMES, toggleIotRule } from '@/api/iot'
 import type { IotRule, IotRuleCreatePayload } from '@/types'
 
 /** 表单载荷：与后端 RuleCreateRequest 字段一致 */

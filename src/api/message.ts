@@ -164,10 +164,7 @@ export function createMessageTemplate(payload: MessageTemplate): Promise<Message
  * @param templateId 模板 ID
  * @param payload 模板内容
  */
-export function updateMessageTemplate(
-  templateId: number,
-  payload: MessageTemplate,
-): Promise<MessageTemplate> {
+export function updateMessageTemplate(templateId: number, payload: MessageTemplate): Promise<MessageTemplate> {
   return put<MessageTemplate>(`/admin-api/v1/message-templates/${templateId}`, payload)
 }
 

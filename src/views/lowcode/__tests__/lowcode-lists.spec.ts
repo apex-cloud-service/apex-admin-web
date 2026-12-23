@@ -102,7 +102,14 @@ describe('表单管理列表页', () => {
   it('schema 定义列、搜索、行操作与状态映射', () => {
     const { schema } = mountList(FormListPage)
     expect(schema.title).toBe('表单')
-    expect(schema.columns.map((c) => c.prop)).toEqual(['code', 'name', 'version', 'status', 'description', 'updateTime'])
+    expect(schema.columns.map((c) => c.prop)).toEqual([
+      'code',
+      'name',
+      'version',
+      'status',
+      'description',
+      'updateTime',
+    ])
     expect(schema.search.map((s) => s.prop)).toEqual(['keyword', 'status'])
     expect(schema.rowActions.map((r) => r.key)).toEqual(['edit', 'designer', 'publish', 'unpublish', 'delete'])
     expect(schema.rowActions.find((r) => r.key === 'publish')?.visibleWhen).toBe('status-off')

@@ -18,11 +18,11 @@ import type { FileUploadResponse, FileUploadResult } from '@/types'
 
 /**
  * 上传文件（通用接口）
- * 
+ *
  * @param file 文件对象
  * @param sex 性别路由参数（0=男/AM，1=女/AF）
  * @returns 上传结果，包含存储路径和访问URL
- * 
+ *
  * @example
  * ```typescript
  * const file = event.target.files[0]
@@ -34,7 +34,7 @@ export async function uploadFile(file: File, sex: 0 | 1): Promise<FileUploadResu
   const formData = new FormData()
   formData.append('file', file)
   formData.append('sex', toMultipartUploadSex(sex))
-  
+
   return toFileUploadResult(await post<FileUploadResponse>('/api/v1/files/generic', formData))
 }
 

@@ -17,12 +17,26 @@ import { MENUS, loginViaForm, mockBackend } from './helpers'
 /** 参数配置页菜单夹具（component 需与 VIEW_REGISTRY 一致） */
 const MENUS_WITH_CONFIG = [
   {
-    id: 1, parentId: 0, menuName: '系统管理', menuType: 0, path: '/system', icon: 'Setting',
-    visible: 1, status: 1,
+    id: 1,
+    parentId: 0,
+    menuName: '系统管理',
+    menuType: 0,
+    path: '/system',
+    icon: 'Setting',
+    visible: 1,
+    status: 1,
     children: [
       {
-        id: 12, parentId: 1, menuName: '参数配置', menuType: 1, path: 'config',
-        component: 'system/config/index', perms: 'system:config:list', visible: 1, status: 1, children: [],
+        id: 12,
+        parentId: 1,
+        menuName: '参数配置',
+        menuType: 1,
+        path: 'config',
+        component: 'system/config/index',
+        perms: 'system:config:list',
+        visible: 1,
+        status: 1,
+        children: [],
       },
     ],
   },
@@ -31,12 +45,26 @@ const MENUS_WITH_CONFIG = [
 /** 知识空间页菜单夹具 */
 const MENUS_WITH_SPACE = [
   {
-    id: 3, parentId: 0, menuName: '知识库', menuType: 0, path: '/knowledge', icon: 'Reading',
-    visible: 1, status: 1,
+    id: 3,
+    parentId: 0,
+    menuName: '知识库',
+    menuType: 0,
+    path: '/knowledge',
+    icon: 'Reading',
+    visible: 1,
+    status: 1,
     children: [
       {
-        id: 31, parentId: 3, menuName: '知识空间', menuType: 1, path: 'space',
-        component: 'knowledge/space/index', perms: 'kb:space:list', visible: 1, status: 1, children: [],
+        id: 31,
+        parentId: 3,
+        menuName: '知识空间',
+        menuType: 1,
+        path: 'space',
+        component: 'knowledge/space/index',
+        perms: 'kb:space:list',
+        visible: 1,
+        status: 1,
+        children: [],
       },
     ],
   },
@@ -129,7 +157,10 @@ test.describe('ProPage 渲染器 · 知识空间（分页 + 搜索）', () => {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: ok({ list: [{ id: 1, name: '默认空间', description: 'd', status: 1, updateTime: '2026-11-29 10:00:00' }], total: 1 }),
+        body: ok({
+          list: [{ id: 1, name: '默认空间', description: 'd', status: 1, updateTime: '2026-11-29 10:00:00' }],
+          total: 1,
+        }),
       })
     })
 
@@ -168,10 +199,12 @@ test.describe('ProPage 渲染器 · 知识空间（分页 + 搜索）', () => {
 
     await page.getByRole('button', { name: '重置' }).click()
     // 同理：等「出现一条不含 keyword 且发生在搜索之后」的请求，而不是只看长度。
-    await expect.poll(() => {
-      const idx = urls.findIndex((u) => u.includes('keyword='))
-      return urls.slice(idx + 1).some((u) => !u.includes('keyword='))
-    }).toBe(true)
+    await expect
+      .poll(() => {
+        const idx = urls.findIndex((u) => u.includes('keyword='))
+        return urls.slice(idx + 1).some((u) => !u.includes('keyword='))
+      })
+      .toBe(true)
   })
 
   test('空态展示 EmptyState', async ({ page }) => {
@@ -190,12 +223,26 @@ test.describe('ProPage 渲染器 · 知识空间（分页 + 搜索）', () => {
  */
 const MENUS_WITH_LOGINLOG = [
   {
-    id: 2, parentId: 0, menuName: '系统监控', menuType: 0, path: '/monitor', icon: 'Monitor',
-    visible: 1, status: 1,
+    id: 2,
+    parentId: 0,
+    menuName: '系统监控',
+    menuType: 0,
+    path: '/monitor',
+    icon: 'Monitor',
+    visible: 1,
+    status: 1,
     children: [
       {
-        id: 21, parentId: 2, menuName: '登录日志', menuType: 1, path: 'loginlog',
-        component: 'monitor/loginlog/index', perms: 'monitor:loginlog:list', visible: 1, status: 1, children: [],
+        id: 21,
+        parentId: 2,
+        menuName: '登录日志',
+        menuType: 1,
+        path: 'loginlog',
+        component: 'monitor/loginlog/index',
+        perms: 'monitor:loginlog:list',
+        visible: 1,
+        status: 1,
+        children: [],
       },
     ],
   },
@@ -206,12 +253,26 @@ const MENUS_WITH_LOGINLOG = [
  */
 const MENUS_WITH_IOT_RULE = [
   {
-    id: 4, parentId: 0, menuName: '物联网', menuType: 0, path: '/iot', icon: 'Cpu',
-    visible: 1, status: 1,
+    id: 4,
+    parentId: 0,
+    menuName: '物联网',
+    menuType: 0,
+    path: '/iot',
+    icon: 'Cpu',
+    visible: 1,
+    status: 1,
     children: [
       {
-        id: 41, parentId: 4, menuName: '规则管理', menuType: 1, path: 'device-rule',
-        component: 'iot/device-rule/index', perms: 'iot:rule:list', visible: 1, status: 1, children: [],
+        id: 41,
+        parentId: 4,
+        menuName: '规则管理',
+        menuType: 1,
+        path: 'device-rule',
+        component: 'iot/device-rule/index',
+        perms: 'iot:rule:list',
+        visible: 1,
+        status: 1,
+        children: [],
       },
     ],
   },
@@ -227,7 +288,16 @@ test.describe('ProPage 渲染器 · 登录日志（只读 + page/size）', () =>
         status: 200,
         contentType: 'application/json',
         body: ok({
-          list: [{ id: 1, username: 'admin', ip: '10.0.0.1', status: 0, message: '登录成功', loginTime: '2026-12-14 09:00:00' }],
+          list: [
+            {
+              id: 1,
+              username: 'admin',
+              ip: '10.0.0.1',
+              status: 0,
+              message: '登录成功',
+              loginTime: '2026-12-14 09:00:00',
+            },
+          ],
           total: 1,
         }),
       })
@@ -261,7 +331,14 @@ test.describe('ProPage 渲染器 · 物联网规则（混合模式）', () => {
         contentType: 'application/json',
         body: ok({
           list: [
-            { id: 1, ruleName: '温度告警', actionType: 'NOTIFY', conditionJson: '{"field":"t"}', enabled: true, updateTime: '2026-12-14 10:00:00' },
+            {
+              id: 1,
+              ruleName: '温度告警',
+              actionType: 'NOTIFY',
+              conditionJson: '{"field":"t"}',
+              enabled: true,
+              updateTime: '2026-12-14 10:00:00',
+            },
           ],
           total: 1,
         }),
@@ -285,12 +362,26 @@ test.describe('ProPage 渲染器 · 物联网规则（混合模式）', () => {
  */
 const MENUS_WITH_AUDIT = [
   {
-    id: 5, parentId: 0, menuName: '系统监控', menuType: 0, path: '/monitor', icon: 'Monitor',
-    visible: 1, status: 1,
+    id: 5,
+    parentId: 0,
+    menuName: '系统监控',
+    menuType: 0,
+    path: '/monitor',
+    icon: 'Monitor',
+    visible: 1,
+    status: 1,
     children: [
       {
-        id: 51, parentId: 5, menuName: '操作日志', menuType: 1, path: 'audit',
-        component: 'monitor/audit/index', perms: 'monitor:audit:list', visible: 1, status: 1, children: [],
+        id: 51,
+        parentId: 5,
+        menuName: '操作日志',
+        menuType: 1,
+        path: 'audit',
+        component: 'monitor/audit/index',
+        perms: 'monitor:audit:list',
+        visible: 1,
+        status: 1,
+        children: [],
       },
     ],
   },
@@ -306,11 +397,19 @@ test.describe('ProPage 渲染器 · 操作审计（只读 + 列 slot）', () => 
         status: 200,
         contentType: 'application/json',
         body: ok({
-          list: [{
-            id: 1, operatorName: 'admin', module: 'system', operationType: 'UPDATE',
-            description: '修改配置', requestUrl: '/api/v1/x', status: 'SUCCESS',
-            duration: 123, createTime: '2026-12-14 10:00:00',
-          }],
+          list: [
+            {
+              id: 1,
+              operatorName: 'admin',
+              module: 'system',
+              operationType: 'UPDATE',
+              description: '修改配置',
+              requestUrl: '/api/v1/x',
+              status: 'SUCCESS',
+              duration: 123,
+              createTime: '2026-12-14 10:00:00',
+            },
+          ],
           total: 1,
         }),
       })

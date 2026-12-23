@@ -32,12 +32,7 @@
           />
         </template>
         <template v-else-if="f.control === 'number'">
-          <el-input-number
-            v-model="model[f.prop]"
-            :min="f.min"
-            :max="f.max"
-            :disabled="isEdit && f.disabledOnEdit"
-          />
+          <el-input-number v-model="model[f.prop]" :min="f.min" :max="f.max" :disabled="isEdit && f.disabledOnEdit" />
         </template>
         <template v-else-if="f.control === 'nullable-number'">
           <!--

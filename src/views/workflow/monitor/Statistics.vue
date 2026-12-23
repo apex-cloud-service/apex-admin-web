@@ -24,7 +24,7 @@
           </div>
         </el-card>
       </el-col>
-      
+
       <el-col :span="6">
         <el-card shadow="hover">
           <div class="stat-card">
@@ -38,7 +38,7 @@
           </div>
         </el-card>
       </el-col>
-      
+
       <el-col :span="6">
         <el-card shadow="hover">
           <div class="stat-card">
@@ -52,7 +52,7 @@
           </div>
         </el-card>
       </el-col>
-      
+
       <el-col :span="6">
         <el-card shadow="hover">
           <div class="stat-card">
@@ -77,7 +77,7 @@
           <div ref="pieChartRef" style="width: 100%; height: 300px"></div>
         </el-card>
       </el-col>
-      
+
       <el-col :span="12">
         <el-card>
           <template #header>
@@ -113,14 +113,14 @@ const statistics = ref<WorkflowStatistics>({
   runningTotal: 0,
   pendingTaskTotal: 0,
   avgCompletionSeconds: 0,
-  statusDistribution: {}
+  statusDistribution: {},
 })
 
 /** 趋势数据 */
 const trend = ref<WorkflowTrend>({
   dates: [],
   startedCounts: [],
-  completedCounts: []
+  completedCounts: [],
 })
 
 /** 趋势图统计天数 */
@@ -164,11 +164,11 @@ const loadTrend = async () => {
  */
 const renderPieChart = () => {
   if (!pieChartRef.value) return
-  
+
   if (!pieChart) {
     pieChart = echarts.init(pieChartRef.value)
   }
-  
+
   const statusMap: Record<string, string> = {
     DRAFT: '草稿',
     RUNNING: '运行中',
@@ -176,22 +176,22 @@ const renderPieChart = () => {
     REJECTED: '已拒绝',
     CANCELLED: '已取消',
     TERMINATED: '已终止',
-    SUSPENDED: '已挂起'
+    SUSPENDED: '已挂起',
   }
-  
+
   const data = Object.entries(statistics.value.statusDistribution).map(([key, value]) => ({
     name: statusMap[key] || key,
-    value
+    value,
   }))
-  
+
   pieChart.setOption({
     tooltip: {
       trigger: 'item',
-      formatter: '{a} <br/>{b}: {c} ({d}%)'
+      formatter: '{a} <br/>{b}: {c} ({d}%)',
     },
     legend: {
       bottom: '0%',
-      left: 'center'
+      left: 'center',
     },
     series: [
       {
@@ -202,25 +202,25 @@ const renderPieChart = () => {
         itemStyle: {
           borderRadius: 10,
           borderColor: '#fff',
-          borderWidth: 2
+          borderWidth: 2,
         },
         label: {
           show: false,
-          position: 'center'
+          position: 'center',
         },
         emphasis: {
           label: {
             show: true,
             fontSize: 20,
-            fontWeight: 'bold'
-          }
+            fontWeight: 'bold',
+          },
         },
         labelLine: {
-          show: false
+          show: false,
         },
-        data
-      }
-    ]
+        data,
+      },
+    ],
   })
 }
 
@@ -230,31 +230,31 @@ const renderPieChart = () => {
  */
 const renderLineChart = () => {
   if (!lineChartRef.value) return
-  
+
   if (!lineChart) {
     lineChart = echarts.init(lineChartRef.value)
   }
-  
+
   lineChart.setOption({
     tooltip: {
-      trigger: 'axis'
+      trigger: 'axis',
     },
     legend: {
-      data: ['发起数量', '完成数量']
+      data: ['发起数量', '完成数量'],
     },
     grid: {
       left: '3%',
       right: '4%',
       bottom: '3%',
-      containLabel: true
+      containLabel: true,
     },
     xAxis: {
       type: 'category',
       boundaryGap: false,
-      data: trend.value.dates
+      data: trend.value.dates,
     },
     yAxis: {
-      type: 'value'
+      type: 'value',
     },
     series: [
       {
@@ -266,9 +266,9 @@ const renderLineChart = () => {
         areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
             { offset: 0, color: 'rgba(64, 158, 255, 0.3)' },
-            { offset: 1, color: 'rgba(64, 158, 255, 0.1)' }
-          ])
-        }
+            { offset: 1, color: 'rgba(64, 158, 255, 0.1)' },
+          ]),
+        },
       },
       {
         name: '完成数量',
@@ -279,11 +279,11 @@ const renderLineChart = () => {
         areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
             { offset: 0, color: 'rgba(103, 194, 58, 0.3)' },
-            { offset: 1, color: 'rgba(103, 194, 58, 0.1)' }
-          ])
-        }
-      }
-    ]
+            { offset: 1, color: 'rgba(103, 194, 58, 0.1)' },
+          ]),
+        },
+      },
+    ],
   })
 }
 

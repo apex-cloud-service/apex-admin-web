@@ -5,12 +5,7 @@
 -->
 <template>
   <div class="global-search">
-    <el-popover
-      v-model:visible="visible"
-      :width="600"
-      trigger="click"
-      placement="bottom-start"
-    >
+    <el-popover v-model:visible="visible" :width="600" trigger="click" placement="bottom-start">
       <template #reference>
         <el-input
           v-model="keyword"
@@ -28,12 +23,7 @@
         </div>
 
         <div v-else class="result-list">
-          <div
-            v-for="item in results"
-            :key="item.resourceId"
-            class="result-item"
-            @click="handleClick(item)"
-          >
+          <div v-for="item in results" :key="item.resourceId" class="result-item" @click="handleClick(item)">
             <div class="result-header">
               <el-tag :type="getTagType(item.resourceType)" size="small">
                 {{ getTypeName(item.resourceType) }}
@@ -61,9 +51,7 @@
         </div>
 
         <div class="rebuild-row">
-          <el-button size="small" :loading="rebuilding" @click="handleRebuildIndex">
-            重建搜索索引
-          </el-button>
+          <el-button size="small" :loading="rebuilding" @click="handleRebuildIndex"> 重建搜索索引 </el-button>
         </div>
       </div>
     </el-popover>

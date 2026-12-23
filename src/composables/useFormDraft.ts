@@ -31,12 +31,12 @@ export interface UseFormDraftOptions {
 export function useFormDraft<T extends Record<string, unknown>>(
   formKey: string,
   form: Ref<T>,
-  options: UseFormDraftOptions = {}
+  options: UseFormDraftOptions = {},
 ) {
   const {
     debounce = 1000,
     warnOnLeave = true,
-    ttl = 7 * 24 * 60 * 60 * 1000 // 7天
+    ttl = 7 * 24 * 60 * 60 * 1000, // 7天
   } = options
 
   // 存储键：前缀 + 表单唯一标识；时间戳键用于 TTL 过期判断（键定义收敛在 settings.ts）
@@ -130,15 +130,11 @@ export function useFormDraft<T extends Record<string, unknown>>(
     }
 
     try {
-      await ElMessageBox.confirm(
-        '检测到未保存的草稿，是否恢复？',
-        '恢复草稿',
-        {
-          type: 'info',
-          confirmButtonText: '恢复',
-          cancelButtonText: '放弃'
-        }
-      )
+      await ElMessageBox.confirm('检测到未保存的草稿，是否恢复？', '恢复草稿', {
+        type: 'info',
+        confirmButtonText: '恢复',
+        cancelButtonText: '放弃',
+      })
 
       Object.assign(form.value, draft)
       return true
@@ -156,7 +152,7 @@ export function useFormDraft<T extends Record<string, unknown>>(
       isDirty = true
       debouncedSave()
     },
-    { deep: true, flush: 'sync' }
+    { deep: true, flush: 'sync' },
   )
 
   // 页面离开前提示（使用浏览器 beforeunload，不拦截 SPA 路由切换）
@@ -198,6 +194,6 @@ export function useFormDraft<T extends Record<string, unknown>>(
     loadDraft,
     clearDraft,
     hasDraft,
-    restoreDraft
+    restoreDraft,
   }
 }

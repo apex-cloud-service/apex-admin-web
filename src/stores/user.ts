@@ -5,8 +5,24 @@
  */
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { getToken, setToken, setRefreshToken, clearSession, setIdentity, getIdentity, setTenantId, getTenantId, removeTenantId } from '@/utils/auth'
-import { login as loginApi, logout as logoutApi, getMyPermissions, getMyRoles, verifyMfaChallenge as verifyMfaChallengeApi } from '@/api/auth'
+import {
+  getToken,
+  setToken,
+  setRefreshToken,
+  clearSession,
+  setIdentity,
+  getIdentity,
+  setTenantId,
+  getTenantId,
+  removeTenantId,
+} from '@/utils/auth'
+import {
+  login as loginApi,
+  logout as logoutApi,
+  getMyPermissions,
+  getMyRoles,
+  verifyMfaChallenge as verifyMfaChallengeApi,
+} from '@/api/auth'
 import { getCurrentUserInfo } from '@/api/user'
 import type { LoginResult, UserIdentity } from '@/types'
 
@@ -153,6 +169,6 @@ export const useUserStore = defineStore('user', () => {
     loadIdentity,
     logout,
     clearLocal,
-    userInfo
+    userInfo,
   }
 })

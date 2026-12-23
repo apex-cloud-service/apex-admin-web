@@ -43,7 +43,9 @@
     <el-table v-loading="loading" :data="list" border stripe>
       <el-table-column prop="id" label="ID" width="80" />
       <el-table-column prop="deviceKey" label="设备标识" min-width="180">
-        <template #default="{ row }"><el-tag>{{ row.deviceKey }}</el-tag></template>
+        <template #default="{ row }"
+          ><el-tag>{{ row.deviceKey }}</el-tag></template
+        >
       </el-table-column>
       <el-table-column label="状态" width="100">
         <template #default="{ row }">
@@ -66,12 +68,7 @@
       <el-table-column label="操作" width="240" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" @click="openDevice(row)">详情</el-button>
-          <el-button
-            link
-            type="danger"
-            @click="handleDeregister(row)"
-            v-permission="PERMISSIONS.iot.device_manage"
-          >
+          <el-button link type="danger" @click="handleDeregister(row)" v-permission="PERMISSIONS.iot.device_manage">
             注销
           </el-button>
         </template>
@@ -84,13 +81,7 @@
       <el-tabs v-model="detailTab">
         <!-- 影子 -->
         <el-tab-pane label="设备影子" name="shadow">
-          <el-alert
-            v-if="shadowError"
-            type="info"
-            :closable="false"
-            show-icon
-            :title="shadowError"
-          />
+          <el-alert v-if="shadowError" type="info" :closable="false" show-icon :title="shadowError" />
           <template v-else>
             <el-descriptions :column="2" border size="small" class="shadow-meta">
               <el-descriptions-item label="设备标识">{{ detailTarget?.deviceKey }}</el-descriptions-item>
@@ -118,7 +109,12 @@
         <!-- 命令 -->
         <el-tab-pane label="命令" name="commands">
           <div class="tab-toolbar">
-            <el-button type="primary" :icon="Promotion" @click="openCommandDialog" v-permission="PERMISSIONS.iot.command_send">
+            <el-button
+              type="primary"
+              :icon="Promotion"
+              @click="openCommandDialog"
+              v-permission="PERMISSIONS.iot.command_send"
+            >
               下发命令
             </el-button>
             <el-button :icon="Refresh" @click="fetchCommands">刷新</el-button>
@@ -157,7 +153,13 @@
           />
         </el-form-item>
         <el-form-item label="超时(秒)">
-          <el-input-number v-model="commandForm.timeoutSeconds" :min="0" :max="3600" :controls="false" style="width: 100%" />
+          <el-input-number
+            v-model="commandForm.timeoutSeconds"
+            :min="0"
+            :max="3600"
+            :controls="false"
+            style="width: 100%"
+          />
         </el-form-item>
       </el-form>
       <template #footer>

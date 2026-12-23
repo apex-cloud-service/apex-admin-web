@@ -68,11 +68,7 @@ describe('多因素认证 API', () => {
   })
 
   it('类型与状态映射包含后端全部枚举键', () => {
-    expect(Object.keys(MFA_TYPE_NAMES)).toEqual(
-      expect.arrayContaining(['TOTP', 'SMS', 'EMAIL', 'BACKUP_CODE']),
-    )
-    expect(Object.keys(MFA_STATUS_META)).toEqual(
-      expect.arrayContaining(['ACTIVE', 'PENDING', 'DISABLED', 'LOCKED']),
-    )
+    expect(Object.keys(MFA_TYPE_NAMES)).toEqual(expect.arrayContaining(['TOTP', 'SMS', 'EMAIL', 'BACKUP_CODE']))
+    expect(Object.keys(MFA_STATUS_META)).toEqual(expect.arrayContaining(['ACTIVE', 'PENDING', 'DISABLED', 'LOCKED']))
   })
 })

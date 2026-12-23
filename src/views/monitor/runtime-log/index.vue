@@ -54,9 +54,7 @@
       </el-form-item>
     </el-form>
 
-    <div v-if="logTotal !== null" class="total-bar">
-      共 {{ logTotal }} 条日志，当前展示 {{ logList.length }} 条
-    </div>
+    <div v-if="logTotal !== null" class="total-bar">共 {{ logTotal }} 条日志，当前展示 {{ logList.length }} 条</div>
 
     <el-table v-loading="loading" :data="logList" border stripe>
       <el-table-column label="时间" width="180">

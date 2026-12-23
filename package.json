@@ -25,7 +25,8 @@
     "audit:fix": "npm audit fix",
     "lint": "eslint src e2e",
     "lint:fix": "eslint src e2e --fix",
-    "format:check": "prettier --check src/utils/logger.ts eslint.config.mjs .prettierrc.json"
+    "format:check": "prettier --check \"src/**/*.{ts,vue}\" \"e2e/**/*.ts\" eslint.config.mjs .prettierrc.json",
+    "test:e2e:firefox": "playwright test --project=firefox"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",

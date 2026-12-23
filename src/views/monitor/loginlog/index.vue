@@ -86,9 +86,10 @@ const schema: PageSchema<LoginLog, LoginLogForm> = {
         page: Number(params.page),
         size: Number(params.size),
         username: (params.username as string) || undefined,
-        status: params.status === '' || params.status === undefined || params.status === null
-          ? undefined
-          : Number(params.status),
+        status:
+          params.status === '' || params.status === undefined || params.status === null
+            ? undefined
+            : Number(params.status),
       }),
   },
   /**

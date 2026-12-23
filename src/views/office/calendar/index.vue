@@ -18,12 +18,20 @@
       <div class="header-content">
         <h2>日历管理</h2>
         <div class="header-actions">
-          <el-select v-model="queryParams.platform" placeholder="选择平台" clearable style="width: 150px" @change="handleQuery">
+          <el-select
+            v-model="queryParams.platform"
+            placeholder="选择平台"
+            clearable
+            style="width: 150px"
+            @change="handleQuery"
+          >
             <el-option label="飞书" value="FEISHU" />
             <el-option label="钉钉" value="DINGTALK" />
             <el-option label="企业微信" value="WECOM" />
           </el-select>
-          <el-button type="primary" :icon="Plus" @click="handleCreate" v-permission="PERMISSIONS.office.calendar_create">创建事件</el-button>
+          <el-button type="primary" :icon="Plus" @click="handleCreate" v-permission="PERMISSIONS.office.calendar_create"
+            >创建事件</el-button
+          >
         </div>
       </div>
     </el-card>
@@ -98,9 +106,15 @@
         </el-table-column>
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="handleView(row)" v-permission="PERMISSIONS.office.calendar_query">查看</el-button>
-            <el-button link type="primary" @click="handleEdit(row)" v-permission="PERMISSIONS.office.calendar_update">编辑</el-button>
-            <el-button link type="danger" @click="handleDelete(row)" v-permission="PERMISSIONS.office.calendar_delete">删除</el-button>
+            <el-button link type="primary" @click="handleView(row)" v-permission="PERMISSIONS.office.calendar_query"
+              >查看</el-button
+            >
+            <el-button link type="primary" @click="handleEdit(row)" v-permission="PERMISSIONS.office.calendar_update"
+              >编辑</el-button
+            >
+            <el-button link type="danger" @click="handleDelete(row)" v-permission="PERMISSIONS.office.calendar_delete"
+              >删除</el-button
+            >
           </template>
         </el-table-column>
       </el-table>
@@ -117,12 +131,7 @@
     </el-card>
 
     <!-- 创建/编辑对话框 -->
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="700px"
-      @close="handleDialogClose"
-    >
+    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="700px" @close="handleDialogClose">
       <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
         <el-form-item label="平台" prop="platform">
           <el-select v-model="formData.platform" placeholder="请选择平台" :disabled="isEdit">
@@ -133,24 +142,14 @@
         </el-form-item>
         <el-form-item label="事件类型" prop="eventType">
           <el-select v-model="formData.eventType" placeholder="请选择事件类型" :disabled="isEdit">
-            <el-option
-              v-for="(label, value) in EVENT_TYPE_NAMES"
-              :key="value"
-              :label="label"
-              :value="value"
-            />
+            <el-option v-for="(label, value) in EVENT_TYPE_NAMES" :key="value" :label="label" :value="value" />
           </el-select>
         </el-form-item>
         <el-form-item label="事件标题" prop="title">
           <el-input v-model="formData.title" placeholder="请输入事件标题" />
         </el-form-item>
         <el-form-item label="事件描述" prop="description">
-          <el-input
-            v-model="formData.description"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入事件描述"
-          />
+          <el-input v-model="formData.description" type="textarea" :rows="3" placeholder="请输入事件描述" />
         </el-form-item>
         <el-form-item label="开始时间" prop="startTime">
           <el-date-picker
@@ -174,19 +173,8 @@
           <el-input v-model="formData.location" placeholder="请输入地点" />
         </el-form-item>
         <el-form-item label="参与人" prop="attendeeIds">
-          <el-select
-            v-model="formData.attendeeIds"
-            multiple
-            filterable
-            placeholder="请选择参与人"
-            style="width: 100%"
-          >
-            <el-option
-              v-for="user in userList"
-              :key="user.id"
-              :label="user.name"
-              :value="user.id"
-            />
+          <el-select v-model="formData.attendeeIds" multiple filterable placeholder="请选择参与人" style="width: 100%">
+            <el-option v-for="user in userList" :key="user.id" :label="user.name" :value="user.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="全天事件">
@@ -245,11 +233,7 @@
           {{ getReminderText(currentEvent.reminderMinutes) }}
         </el-descriptions-item>
         <el-descriptions-item label="参与人" :span="2">
-          <el-tag
-            v-for="attendee in currentEvent.attendees"
-            :key="attendee.userId"
-            style="margin-right: 8px"
-          >
+          <el-tag v-for="attendee in currentEvent.attendees" :key="attendee.userId" style="margin-right: 8px">
             {{ attendee.userName }}
           </el-tag>
         </el-descriptions-item>
@@ -368,7 +352,7 @@ const handleQuery = async () => {
     const res = await getCalendarEvents(queryParams)
     eventList.value = res.list
     total.value = res.total
-    
+
     // 同时加载所有事件用于日历显示
     await loadAllEvents()
   } catch (error) {
@@ -383,7 +367,7 @@ const loadAllEvents = async () => {
   try {
     const startOfMonth = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth(), 1)
     const endOfMonth = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth() + 1, 0, 23, 59, 59)
-    
+
     const res = await getCalendarEvents({
       startTime: startOfMonth.toISOString(),
       endTime: endOfMonth.toISOString(),
@@ -399,7 +383,7 @@ const loadAllEvents = async () => {
 
 /** 过滤出指定日期的事件 */
 const getEventsForDay = (day: string) => {
-  return allEvents.value.filter(event => {
+  return allEvents.value.filter((event) => {
     const eventDate = new Date(event.startTime).toISOString().split('T')[0]
     return eventDate === day
   })
@@ -476,10 +460,10 @@ const handleDelete = async (row: CalendarEvent) => {
  */
 const handleSubmit = async () => {
   if (!formRef.value) return
-  
+
   await formRef.value.validate(async (valid) => {
     if (!valid) return
-    
+
     submitting.value = true
     try {
       if (isEdit.value && currentEvent.value) {
@@ -593,52 +577,52 @@ const loadUserList = async () => {
 <style scoped lang="scss">
 .office-calendar-container {
   padding: 16px;
-  
+
   .header-card {
     margin-bottom: 16px;
-    
+
     .header-content {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      
+
       h2 {
         margin: 0;
         font-size: 20px;
         font-weight: 500;
       }
-      
+
       .header-actions {
         display: flex;
         gap: 12px;
       }
     }
   }
-  
+
   .calendar-card {
     margin-bottom: 16px;
-    
+
     .calendar-day {
       height: 80px;
       cursor: pointer;
       padding: 4px;
-      
+
       &:hover {
         background-color: #f5f7fa;
       }
-      
+
       .day-number {
         margin: 0;
         font-size: 14px;
         color: #606266;
       }
-      
+
       .event-dots {
         margin-top: 4px;
         display: flex;
         gap: 4px;
         flex-wrap: wrap;
-        
+
         .more-events {
           font-size: 12px;
           color: #909399;
@@ -646,14 +630,14 @@ const loadUserList = async () => {
       }
     }
   }
-  
+
   .list-card {
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    
+
     :deep(.el-table) {
       margin-bottom: 16px;
     }

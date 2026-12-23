@@ -17,7 +17,9 @@
       <el-table-column prop="jobGroup" label="任务分组" min-width="100" />
       <el-table-column prop="invokeTarget" label="调用目标" min-width="200" show-overflow-tooltip />
       <el-table-column prop="cronExpression" label="Cron 表达式" min-width="150">
-        <template #default="{ row }"><code>{{ row.cronExpression }}</code></template>
+        <template #default="{ row }"
+          ><code>{{ row.cronExpression }}</code></template
+        >
       </el-table-column>
       <el-table-column label="状态" width="90">
         <template #default="{ row }">
@@ -114,7 +116,13 @@ const list = ref<SysJob[]>([])
 const dialog = reactive({ visible: false, isEdit: false, id: 0 })
 const formRef = ref<FormInstance>()
 /** 表单数据 */
-const form = reactive<JobPayload>({ jobName: '', jobGroup: 'DEFAULT', invokeTarget: '', cronExpression: '', remark: '' })
+const form = reactive<JobPayload>({
+  jobName: '',
+  jobGroup: 'DEFAULT',
+  invokeTarget: '',
+  cronExpression: '',
+  remark: '',
+})
 
 /** 校验规则 */
 const formRules: FormRules = {

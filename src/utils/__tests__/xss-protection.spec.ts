@@ -44,12 +44,16 @@ describe('stripHtmlTags', () => {
 })
 
 describe('sanitizeUrl', () => {
-  it.each(['javascript:alert(1)', 'JavaScript:alert(1)', 'data:text/html,1', 'vbscript:x', 'file:///etc/passwd', 'about:config'])(
-    '危险协议 %s 被替换为 about:blank',
-    (url) => {
-      expect(sanitizeUrl(url)).toBe('about:blank')
-    },
-  )
+  it.each([
+    'javascript:alert(1)',
+    'JavaScript:alert(1)',
+    'data:text/html,1',
+    'vbscript:x',
+    'file:///etc/passwd',
+    'about:config',
+  ])('危险协议 %s 被替换为 about:blank', (url) => {
+    expect(sanitizeUrl(url)).toBe('about:blank')
+  })
 
   it('合法地址原样返回', () => {
     expect(sanitizeUrl('https://example.com/a')).toBe('https://example.com/a')
@@ -115,12 +119,16 @@ describe('sanitizeInput', () => {
 })
 
 describe('detectXSS', () => {
-  it.each(['<script>alert(1)</script>', 'javascript:x', '<img onerror="x">', '<iframe src="x">', 'eval(1)', 'expression(x)'])(
-    '识别攻击特征 %s',
-    (input) => {
-      expect(detectXSS(input)).toBe(true)
-    },
-  )
+  it.each([
+    '<script>alert(1)</script>',
+    'javascript:x',
+    '<img onerror="x">',
+    '<iframe src="x">',
+    'eval(1)',
+    'expression(x)',
+  ])('识别攻击特征 %s', (input) => {
+    expect(detectXSS(input)).toBe(true)
+  })
 
   it('正常文本不误报', () => {
     expect(detectXSS('普通文本 <p>段落</p>')).toBe(false)

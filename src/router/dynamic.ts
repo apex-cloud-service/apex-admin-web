@@ -87,9 +87,7 @@ function toRouteRecord(node: MenuNode): RouteRecordRaw | null {
   if (node.menuType === 2) return null
   // 目录：作为纯分组，挂载子路由
   if (node.menuType === 0) {
-    const children = (node.children || [])
-      .map(toRouteRecord)
-      .filter((r): r is RouteRecordRaw => r !== null)
+    const children = (node.children || []).map(toRouteRecord).filter((r): r is RouteRecordRaw => r !== null)
     if (children.length === 0) return null
     return {
       path: node.path || `/${node.id}`,

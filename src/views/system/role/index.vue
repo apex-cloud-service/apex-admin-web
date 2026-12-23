@@ -19,7 +19,9 @@
           <el-table-column prop="id" label="ID" width="70" />
           <el-table-column prop="name" label="角色名称" min-width="140" />
           <el-table-column prop="code" label="角色编码" min-width="140">
-            <template #default="{ row }"><el-tag>{{ row.code }}</el-tag></template>
+            <template #default="{ row }"
+              ><el-tag>{{ row.code }}</el-tag></template
+            >
           </el-table-column>
           <el-table-column prop="remark" label="备注" min-width="200" show-overflow-tooltip />
         </el-table>
@@ -37,7 +39,9 @@
           <el-table-column prop="id" label="ID" width="70" />
           <el-table-column prop="name" label="角色名称" min-width="140" />
           <el-table-column prop="code" label="角色编码" min-width="140">
-            <template #default="{ row }"><el-tag>{{ row.code }}</el-tag></template>
+            <template #default="{ row }"
+              ><el-tag>{{ row.code }}</el-tag></template
+            >
           </el-table-column>
           <el-table-column prop="description" label="描述" min-width="180" show-overflow-tooltip />
           <el-table-column label="状态" width="90">
@@ -49,8 +53,12 @@
           </el-table-column>
           <el-table-column label="操作" width="140" fixed="right">
             <template #default="{ row }">
-              <el-button link type="primary" @click="openRoleDialog(row)" v-permission="PERMISSIONS.system.role_update">编辑</el-button>
-              <el-button link type="danger" @click="handleDeleteRole(row)" v-permission="PERMISSIONS.system.role_remove">删除</el-button>
+              <el-button link type="primary" @click="openRoleDialog(row)" v-permission="PERMISSIONS.system.role_update"
+                >编辑</el-button
+              >
+              <el-button link type="danger" @click="handleDeleteRole(row)" v-permission="PERMISSIONS.system.role_remove"
+                >删除</el-button
+              >
             </template>
           </el-table-column>
         </el-table>
@@ -68,7 +76,9 @@
           <el-table-column prop="id" label="ID" width="70" />
           <el-table-column prop="name" label="权限名称" min-width="140" />
           <el-table-column prop="code" label="权限编码" min-width="180">
-            <template #default="{ row }"><el-tag>{{ row.code }}</el-tag></template>
+            <template #default="{ row }"
+              ><el-tag>{{ row.code }}</el-tag></template
+            >
           </el-table-column>
           <el-table-column label="类型" width="90">
             <template #default="{ row }">{{ permissionTypeName(row.type) }}</template>
@@ -83,8 +93,20 @@
           </el-table-column>
           <el-table-column label="操作" width="140" fixed="right">
             <template #default="{ row }">
-              <el-button link type="primary" @click="openPermissionDialog(row)" v-permission="PERMISSIONS.system.permission_update">编辑</el-button>
-              <el-button link type="danger" @click="handleDeletePermission(row)" v-permission="PERMISSIONS.system.permission_remove">删除</el-button>
+              <el-button
+                link
+                type="primary"
+                @click="openPermissionDialog(row)"
+                v-permission="PERMISSIONS.system.permission_update"
+                >编辑</el-button
+              >
+              <el-button
+                link
+                type="danger"
+                @click="handleDeletePermission(row)"
+                v-permission="PERMISSIONS.system.permission_remove"
+                >删除</el-button
+              >
             </template>
           </el-table-column>
         </el-table>
@@ -92,29 +114,16 @@
     </el-tabs>
 
     <!-- 系统角色对话框 -->
-    <el-dialog
-      v-model="roleDialog.visible"
-      :title="roleDialog.form.id ? '编辑角色' : '新增角色'"
-      width="520px"
-    >
+    <el-dialog v-model="roleDialog.visible" :title="roleDialog.form.id ? '编辑角色' : '新增角色'" width="520px">
       <el-form ref="roleFormRef" :model="roleDialog.form" :rules="roleRules" label-width="90px">
         <el-form-item label="角色名称" prop="name">
           <el-input v-model="roleDialog.form.name" placeholder="请输入角色名称" />
         </el-form-item>
         <el-form-item label="角色编码" prop="code">
-          <el-input
-            v-model="roleDialog.form.code"
-            :disabled="!!roleDialog.form.id"
-            placeholder="如 admin"
-          />
+          <el-input v-model="roleDialog.form.code" :disabled="!!roleDialog.form.id" placeholder="如 admin" />
         </el-form-item>
         <el-form-item label="描述" prop="description">
-          <el-input
-            v-model="roleDialog.form.description"
-            type="textarea"
-            :rows="3"
-            placeholder="角色说明（选填）"
-          />
+          <el-input v-model="roleDialog.form.description" type="textarea" :rows="3" placeholder="角色说明（选填）" />
         </el-form-item>
         <el-form-item label="状态" prop="status">
           <el-radio-group v-model="roleDialog.form.status">
@@ -135,12 +144,7 @@
       :title="permissionDialog.form.id ? '编辑权限' : '新增权限'"
       width="520px"
     >
-      <el-form
-        ref="permissionFormRef"
-        :model="permissionDialog.form"
-        :rules="permissionRules"
-        label-width="90px"
-      >
+      <el-form ref="permissionFormRef" :model="permissionDialog.form" :rules="permissionRules" label-width="90px">
         <el-form-item label="权限名称" prop="name">
           <el-input v-model="permissionDialog.form.name" placeholder="请输入权限名称" />
         </el-form-item>

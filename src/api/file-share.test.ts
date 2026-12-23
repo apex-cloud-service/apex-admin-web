@@ -16,13 +16,7 @@ const request = vi.hoisted(() => ({
 
 vi.mock('@/utils/request', () => request)
 
-import {
-  createFileShare,
-  downloadFileShare,
-  exchangeFileShare,
-  listFileShares,
-  revokeFileShare,
-} from './file-share'
+import { createFileShare, downloadFileShare, exchangeFileShare, listFileShares, revokeFileShare } from './file-share'
 
 describe('文件分享 API', () => {
   beforeEach(() => vi.clearAllMocks())

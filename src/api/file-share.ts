@@ -44,10 +44,7 @@ export interface FileSharePage {
  * @returns FileSharePage（list/total），列表项不包含明文分享 token
  */
 export function listFileShares(fileId: number, query: FileShareListQuery): Promise<FileSharePage> {
-  return get<FileSharePage>(
-    `/api/v2/files/${fileId}/shares`,
-    query as unknown as Record<string, unknown>,
-  )
+  return get<FileSharePage>(`/api/v2/files/${fileId}/shares`, query as unknown as Record<string, unknown>)
 }
 
 /** 创建分享结果（后端 FileShareCreated，token 仅此一次返回） */
@@ -77,10 +74,7 @@ export interface FileShareExchangeResult {
  * @returns FileShareCreated，明文 token 仅创建时返回；本函数不持久化或自动展示
  */
 export function createFileShare(fileId: number, expireSeconds?: number): Promise<FileShareCreated> {
-  return post<FileShareCreated>(
-    `/api/v2/files/${fileId}/shares`,
-    expireSeconds != null ? { expireSeconds } : {},
-  )
+  return post<FileShareCreated>(`/api/v2/files/${fileId}/shares`, expireSeconds != null ? { expireSeconds } : {})
 }
 
 /**

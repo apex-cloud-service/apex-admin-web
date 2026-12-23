@@ -49,7 +49,9 @@
             </template>
           </el-table-column>
           <el-table-column prop="configKey" label="配置标识" width="180">
-            <template #default="{ row }"><el-tag>{{ row.configKey }}</el-tag></template>
+            <template #default="{ row }"
+              ><el-tag>{{ row.configKey }}</el-tag></template
+            >
           </el-table-column>
           <el-table-column prop="configValue" label="配置 JSON" min-width="260" show-overflow-tooltip />
           <el-table-column label="状态" width="90">
@@ -63,10 +65,20 @@
           <el-table-column prop="updateTime" label="更新时间" width="170" />
           <el-table-column label="操作" width="140" fixed="right">
             <template #default="{ row }">
-              <el-button link type="primary" @click="openConnectorDialog(row)" v-permission="PERMISSIONS.integration.connector_update">
+              <el-button
+                link
+                type="primary"
+                @click="openConnectorDialog(row)"
+                v-permission="PERMISSIONS.integration.connector_update"
+              >
                 编辑
               </el-button>
-              <el-button link type="danger" @click="handleDeleteConnector(row)" v-permission="PERMISSIONS.integration.connector_delete">
+              <el-button
+                link
+                type="danger"
+                @click="handleDeleteConnector(row)"
+                v-permission="PERMISSIONS.integration.connector_delete"
+              >
                 删除
               </el-button>
             </template>
@@ -92,7 +104,9 @@
         <el-table v-loading="credentialLoading" :data="credentials" border stripe>
           <el-table-column prop="id" label="ID" width="80" />
           <el-table-column prop="credentialKey" label="凭据标识" width="200">
-            <template #default="{ row }"><el-tag>{{ row.credentialKey }}</el-tag></template>
+            <template #default="{ row }"
+              ><el-tag>{{ row.credentialKey }}</el-tag></template
+            >
           </el-table-column>
           <el-table-column prop="credentialType" label="类型" width="140" />
           <el-table-column prop="versionNo" label="版本" width="90" />
@@ -100,10 +114,20 @@
           <el-table-column prop="createTime" label="创建时间" width="170" />
           <el-table-column label="操作" width="180" fixed="right">
             <template #default="{ row }">
-              <el-button link type="warning" @click="openRotateDialog(row)" v-permission="PERMISSIONS.integration.credential_manage">
+              <el-button
+                link
+                type="warning"
+                @click="openRotateDialog(row)"
+                v-permission="PERMISSIONS.integration.credential_manage"
+              >
                 轮换
               </el-button>
-              <el-button link type="danger" @click="handleDeleteCredential(row)" v-permission="PERMISSIONS.integration.credential_manage">
+              <el-button
+                link
+                type="danger"
+                @click="handleDeleteCredential(row)"
+                v-permission="PERMISSIONS.integration.credential_manage"
+              >
                 删除
               </el-button>
             </template>
@@ -114,14 +138,16 @@
     </el-tabs>
 
     <!-- 连接器编辑 -->
-    <el-dialog
-      v-model="connectorDialogVisible"
-      :title="connectorForm.id ? '编辑连接器' : '新增连接器'"
-      width="620px"
-    >
+    <el-dialog v-model="connectorDialogVisible" :title="connectorForm.id ? '编辑连接器' : '新增连接器'" width="620px">
       <el-form ref="connectorFormRef" :model="connectorForm" :rules="connectorRules" label-width="100px">
         <el-form-item label="连接器类型" prop="connectorType">
-          <el-select v-model="connectorForm.connectorType" filterable allow-create default-first-option style="width: 100%">
+          <el-select
+            v-model="connectorForm.connectorType"
+            filterable
+            allow-create
+            default-first-option
+            style="width: 100%"
+          >
             <el-option v-for="(name, key) in CONNECTOR_TYPE_NAMES" :key="key" :label="name" :value="key" />
           </el-select>
         </el-form-item>
@@ -153,11 +179,7 @@
     </el-dialog>
 
     <!-- 凭据注册 / 轮换 -->
-    <el-dialog
-      v-model="credentialDialogVisible"
-      :title="rotateTarget ? '轮换凭据' : '注册凭据'"
-      width="520px"
-    >
+    <el-dialog v-model="credentialDialogVisible" :title="rotateTarget ? '轮换凭据' : '注册凭据'" width="520px">
       <el-form ref="credentialFormRef" :model="credentialForm" :rules="credentialRules" label-width="100px">
         <el-form-item v-if="!rotateTarget" label="凭据标识" prop="credentialKey">
           <el-input v-model="credentialForm.credentialKey" placeholder="如 feishu-app-secret" />
@@ -438,11 +460,9 @@ async function submitCredential(): Promise<void> {
 /** 删除凭据 */
 async function handleDeleteCredential(row: IntegrationCredential): Promise<void> {
   try {
-    await ElMessageBox.confirm(
-      `确认删除凭据「${row.credentialKey}」？使用该凭据的集成将立即失败。`,
-      '危险操作确认',
-      { type: 'warning' },
-    )
+    await ElMessageBox.confirm(`确认删除凭据「${row.credentialKey}」？使用该凭据的集成将立即失败。`, '危险操作确认', {
+      type: 'warning',
+    })
   } catch {
     return
   }

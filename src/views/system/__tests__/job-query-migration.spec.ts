@@ -57,7 +57,13 @@ describe('system/job/query 迁移后', () => {
   it('列顺序与迁移前一致', () => {
     const s = schemaOf(mount(JobQueryPage, { global: { stubs: STUBS } }))
     expect(s.columns.map((c) => c.prop)).toEqual([
-      'id', 'jobName', 'jobGroup', 'invokeTarget', 'cronExpression', 'status', 'createTime',
+      'id',
+      'jobName',
+      'jobGroup',
+      'invokeTarget',
+      'cronExpression',
+      'status',
+      'createTime',
     ])
   })
 
@@ -192,7 +198,11 @@ describe('执行策略文案与详情弹窗', () => {
     const callsBefore = pageJobs.mock.calls.length
 
     await wrapper.findComponent({ name: 'ProPage' }).vm.$emit('row-action', 'detail', {
-      id: 7, jobName: '告警推送', invokeTarget: 'alert()', cronExpression: '0/5 * * * * ?', status: 1,
+      id: 7,
+      jobName: '告警推送',
+      invokeTarget: 'alert()',
+      cronExpression: '0/5 * * * * ?',
+      status: 1,
     })
     await flushPromises()
 
@@ -204,7 +214,12 @@ describe('执行策略文案与详情弹窗', () => {
   it('并发执行 1=禁止 / 其它=允许（与迁移前一致）', async () => {
     const wrapper = mount(JobQueryPage, { global: { stubs: DIALOG_STUBS } })
     await wrapper.findComponent({ name: 'ProPage' }).vm.$emit('row-action', 'detail', {
-      id: 1, jobName: 'x', invokeTarget: 'i()', cronExpression: 'c', status: 1, concurrent: 1,
+      id: 1,
+      jobName: 'x',
+      invokeTarget: 'i()',
+      cronExpression: 'c',
+      status: 1,
+      concurrent: 1,
     })
     await flushPromises()
     expect(wrapper.text()).toContain('禁止')

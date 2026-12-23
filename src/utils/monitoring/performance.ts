@@ -2,7 +2,7 @@
  * 性能监控工具
  * ------------------------------------------------------------------
  * 封装前端性能指标采集，支持页面加载性能监控。
- * 
+ *
  * 监控指标：
  *   - FCP (First Contentful Paint) - 首次内容绘制时间
  *   - LCP (Largest Contentful Paint) - 最大内容绘制时间
@@ -88,7 +88,7 @@ export class PerformanceMonitor {
     logger.debug('页面加载性能:', {
       pageLoadTime,
       domReadyTime,
-      ttfb
+      ttfb,
     })
   }
 }

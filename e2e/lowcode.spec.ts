@@ -26,20 +26,52 @@ const MENUS_LOWCODE = [
     status: 1,
     children: [
       {
-        id: 7226, parentId: 7225, menuName: '表单管理', menuType: 1, path: 'form',
-        component: 'lowcode/form/index', perms: 'lowcode:form:read', visible: 1, status: 1, children: [],
+        id: 7226,
+        parentId: 7225,
+        menuName: '表单管理',
+        menuType: 1,
+        path: 'form',
+        component: 'lowcode/form/index',
+        perms: 'lowcode:form:read',
+        visible: 1,
+        status: 1,
+        children: [],
       },
       {
-        id: 7227, parentId: 7225, menuName: '页面管理', menuType: 1, path: 'page',
-        component: 'lowcode/page/index', perms: 'lowcode:page:read', visible: 1, status: 1, children: [],
+        id: 7227,
+        parentId: 7225,
+        menuName: '页面管理',
+        menuType: 1,
+        path: 'page',
+        component: 'lowcode/page/index',
+        perms: 'lowcode:page:read',
+        visible: 1,
+        status: 1,
+        children: [],
       },
       {
-        id: 7228, parentId: 7225, menuName: '表单设计器', menuType: 1, path: 'form-designer',
-        component: 'lowcode/form-designer/index', perms: 'lowcode:form:update', visible: 1, status: 1, children: [],
+        id: 7228,
+        parentId: 7225,
+        menuName: '表单设计器',
+        menuType: 1,
+        path: 'form-designer',
+        component: 'lowcode/form-designer/index',
+        perms: 'lowcode:form:update',
+        visible: 1,
+        status: 1,
+        children: [],
       },
       {
-        id: 7229, parentId: 7225, menuName: '页面设计器', menuType: 1, path: 'page-designer',
-        component: 'lowcode/page-designer/index', perms: 'lowcode:page:update', visible: 1, status: 1, children: [],
+        id: 7229,
+        parentId: 7225,
+        menuName: '页面设计器',
+        menuType: 1,
+        path: 'page-designer',
+        component: 'lowcode/page-designer/index',
+        perms: 'lowcode:page:update',
+        visible: 1,
+        status: 1,
+        children: [],
       },
     ],
   },
@@ -71,21 +103,40 @@ const FORM_SCHEMA_JSON = JSON.stringify({
 /** 表单元数据夹具：1=已发布，2=草稿 */
 const FORMS = [
   {
-    id: 1, tenantId: 'default', code: 'customer_form', name: '客户信息',
-    schemaJson: FORM_SCHEMA_JSON, version: 2, status: 1, description: '客户主数据',
-    createTime: '2026-12-18 09:00:00', updateTime: '2026-12-18 10:00:00',
+    id: 1,
+    tenantId: 'default',
+    code: 'customer_form',
+    name: '客户信息',
+    schemaJson: FORM_SCHEMA_JSON,
+    version: 2,
+    status: 1,
+    description: '客户主数据',
+    createTime: '2026-12-18 09:00:00',
+    updateTime: '2026-12-18 10:00:00',
   },
   {
-    id: 2, tenantId: 'default', code: 'draft_form', name: '草稿表单',
-    schemaJson: '{"title":"草稿","form":[]}', version: 1, status: 0, description: '',
-    createTime: '2026-12-18 09:30:00', updateTime: '2026-12-18 09:30:00',
+    id: 2,
+    tenantId: 'default',
+    code: 'draft_form',
+    name: '草稿表单',
+    schemaJson: '{"title":"草稿","form":[]}',
+    version: 1,
+    status: 0,
+    description: '',
+    createTime: '2026-12-18 09:30:00',
+    updateTime: '2026-12-18 09:30:00',
   },
 ]
 
 /** 已发布页面元数据（routePath 决定动态路由路径） */
 const PUBLISHED_PAGE = {
-  id: 11, tenantId: 'default', code: 'customer_page', name: '客户列表',
-  routePath: '/lowcode/render/customer_page', icon: 'User', perms: 'lowcode:page:read',
+  id: 11,
+  tenantId: 'default',
+  code: 'customer_page',
+  name: '客户列表',
+  routePath: '/lowcode/render/customer_page',
+  icon: 'User',
+  perms: 'lowcode:page:read',
   schemaJson: JSON.stringify({
     title: '客户列表',
     paginated: true,
@@ -116,8 +167,10 @@ const PUBLISHED_PAGE = {
       },
     },
   }),
-  status: 1, description: '客户数据列表',
-  createTime: '2026-12-18 09:00:00', updateTime: '2026-12-18 10:00:00',
+  status: 1,
+  description: '客户数据列表',
+  createTime: '2026-12-18 09:00:00',
+  updateTime: '2026-12-18 10:00:00',
 }
 
 /** 在 mockBackend 之后覆盖权限接口，返回低代码完整权限码 */
@@ -200,7 +253,10 @@ test.describe('低代码平台 · 表单管理', () => {
       })
     })
     await page.route(/\/admin-api\/v1\/lowcode\/forms\/\d+(\?.*)?$/, (route) => {
-      const id = route.request().url().match(/\/forms\/(\d+)/)?.[1]
+      const id = route
+        .request()
+        .url()
+        .match(/\/forms\/(\d+)/)?.[1]
       const hit = FORMS.find((f) => String(f.id) === id) ?? FORMS[0]
       return route.fulfill({ status: 200, contentType: 'application/json', body: ok(hit) })
     })
@@ -387,10 +443,18 @@ test.describe('低代码平台 · 已发布页面渲染', () => {
       const method = route.request().method()
       calls.push(method)
       if (method === 'POST') {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: ok({ id: 3, name: '王五', status: 1 }) })
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: ok({ id: 3, name: '王五', status: 1 }),
+        })
       }
       if (method === 'PUT') {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: ok({ id: 1, name: '张三改', status: 1 }) })
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: ok({ id: 1, name: '张三改', status: 1 }),
+        })
       }
       if (method === 'DELETE') {
         return route.fulfill({ status: 200, contentType: 'application/json', body: ok(true) })
@@ -437,7 +501,8 @@ test.describe('低代码平台 · 已发布页面渲染', () => {
     await expect.poll(() => calls.includes('DELETE')).toBe(true)
   })
 
-  test('缺少页面权限码时直达低代码路由跳转 403', async ({ page }) => {    await mockBackend(page, { menus: MENUS_LOWCODE })
+  test('缺少页面权限码时直达低代码路由跳转 403', async ({ page }) => {
+    await mockBackend(page, { menus: MENUS_LOWCODE })
     // 仅返回普通权限，不包含 lowcode:page:read
     await page.route(/\/api\/v1\/auth\/permissions\/my/, (route) =>
       route.fulfill({

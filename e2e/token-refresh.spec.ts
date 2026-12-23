@@ -21,7 +21,12 @@ async function primeStaleSession(page: import('@playwright/test').Page, menus: u
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ accessToken: 'new-access', refreshToken: 'new-refresh', tokenType: 'Bearer', expiresIn: 7200 }),
+      body: JSON.stringify({
+        accessToken: 'new-access',
+        refreshToken: 'new-refresh',
+        tokenType: 'Bearer',
+        expiresIn: 7200,
+      }),
     })
   })
   return () => refreshCount

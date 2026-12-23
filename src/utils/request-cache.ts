@@ -64,7 +64,7 @@ class RequestCache {
     const item: CacheItem<T> = {
       data,
       timestamp: Date.now(),
-      ttl
+      ttl,
     }
     item.timer = setTimeout(() => {
       // 只移除仍是本次写入的条目，避免误删后续写入
@@ -200,15 +200,12 @@ export interface CacheOptions {
  * forceRefresh 只失效缓存，dedupe=true 时仍可能复用旧 pending；
  * 失效只阻止旧结果回填，不阻止原调用返回，也不取消网络请求。
  */
-export async function cachedRequest<T>(
-  requestFn: () => Promise<T>,
-  options: CacheOptions = {}
-): Promise<T> {
+export async function cachedRequest<T>(requestFn: () => Promise<T>, options: CacheOptions = {}): Promise<T> {
   const {
     key = `req_${Date.now()}_${Math.random()}`,
     ttl = 5 * 60 * 1000,
     forceRefresh = false,
-    dedupe = true
+    dedupe = true,
   } = options
 
   // 强制刷新，清除缓存
@@ -265,7 +262,7 @@ export async function cachedRequest<T>(
 export async function prefetchRequest<T>(
   requestFn: () => Promise<T>,
   key: string,
-  ttl: number = 5 * 60 * 1000
+  ttl: number = 5 * 60 * 1000,
 ): Promise<void> {
   try {
     // 与 cachedRequest 一致：预加载在飞行期间若被失效，不得回填
@@ -309,8 +306,8 @@ export function getCacheStats() {
       key,
       size: JSON.stringify(item.data).length,
       age: Date.now() - item.timestamp,
-      ttl: item.ttl
-    }))
+      ttl: item.ttl,
+    })),
   }
 }
 
@@ -321,19 +318,19 @@ export const CACHE_KEYS = {
   // 字典数据
   DICT: (type: string) => `dict:${type}`,
   DICT_LIST: 'dict:list',
-  
+
   // 用户信息
   USER_INFO: 'user:info',
   USER_ROLES: 'user:roles',
   USER_PERMISSIONS: 'user:permissions',
-  
+
   // 菜单
   MENU_TREE: 'menu:tree',
   MENU_ROUTES: 'menu:routes',
-  
+
   // 部门
   DEPT_TREE: 'dept:tree',
-  
+
   // 配置
   SYS_CONFIG: (key: string) => `config:${key}`,
 }
@@ -353,5 +350,5 @@ export default {
   clearAllCache,
   getCacheStats,
   CACHE_KEYS,
-  globalCache
+  globalCache,
 }

@@ -64,7 +64,12 @@ function schemaOf(wrapper: ReturnType<typeof mountPage>) {
   return wrapper.findComponent({ name: 'ProPage' }).props('schema') as {
     columns: { prop: string; label: string; format?: string; slot?: string }[]
     search?: { prop: string; control: string }[]
-    form: { prop: string; control: string; rules?: { validator?: string; required?: boolean }[]; defaultValue?: unknown }[]
+    form: {
+      prop: string
+      control: string
+      rules?: { validator?: string; required?: boolean }[]
+      defaultValue?: unknown
+    }[]
     rowActions: RowAction[]
     api: { page: (p: Record<string, unknown>) => Promise<unknown>; create?: (p: unknown) => Promise<unknown> }
   }

@@ -107,14 +107,7 @@ import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import type { FormInstance, FormRules } from 'element-plus'
 import { Plus, Refresh } from '@element-plus/icons-vue'
 import { showError } from '@/utils/request'
-import {
-  createMenu,
-  deleteMenu,
-  listMenuTree,
-  updateMenu,
-  updateMenuStatus,
-  type MenuPayload,
-} from '@/api/system'
+import { createMenu, deleteMenu, listMenuTree, updateMenu, updateMenuStatus, type MenuPayload } from '@/api/system'
 import type { MenuNode } from '@/types'
 
 /** 加载/保存状态 */

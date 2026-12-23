@@ -131,7 +131,10 @@ export function createDataSource(payload: Omit<DataSource, 'id' | 'createTime' |
  * @param payload 数据源连接配置，不包含 id 与创建/更新时间
  * @returns 请求完成的 Promise，不返回更新记录
  */
-export function updateDataSource(id: number, payload: Omit<DataSource, 'id' | 'createTime' | 'updateTime'>): Promise<void> {
+export function updateDataSource(
+  id: number,
+  payload: Omit<DataSource, 'id' | 'createTime' | 'updateTime'>,
+): Promise<void> {
   return put<void>(`/admin-api/v1/generator/datasources/${id}`, payload)
 }
 
@@ -178,7 +181,10 @@ export function getTableColumns(datasourceId: number, tableName: string): Promis
  * @returns GeneratorConfig 分页（list/total）
  */
 export function listGeneratorConfigs(query: PageQuery): Promise<PageResponse<GeneratorConfig>> {
-  return get<PageResponse<GeneratorConfig>>('/admin-api/v1/generator/configs', query as unknown as Record<string, unknown>)
+  return get<PageResponse<GeneratorConfig>>(
+    '/admin-api/v1/generator/configs',
+    query as unknown as Record<string, unknown>,
+  )
 }
 
 /**
@@ -186,7 +192,9 @@ export function listGeneratorConfigs(query: PageQuery): Promise<PageResponse<Gen
  * @param payload 数据源、目标表与生成命名配置，不含 id 与时间字段
  * @returns 请求完成的 Promise，不返回新配置；由调用方刷新列表
  */
-export function createGeneratorConfig(payload: Omit<GeneratorConfig, 'id' | 'createTime' | 'updateTime'>): Promise<void> {
+export function createGeneratorConfig(
+  payload: Omit<GeneratorConfig, 'id' | 'createTime' | 'updateTime'>,
+): Promise<void> {
   return post<void>('/admin-api/v1/generator/configs', payload)
 }
 
@@ -196,7 +204,10 @@ export function createGeneratorConfig(payload: Omit<GeneratorConfig, 'id' | 'cre
  * @param payload 生成配置内容，不含 id 与时间字段
  * @returns 请求完成的 Promise，不返回更新记录
  */
-export function updateGeneratorConfig(id: number, payload: Omit<GeneratorConfig, 'id' | 'createTime' | 'updateTime'>): Promise<void> {
+export function updateGeneratorConfig(
+  id: number,
+  payload: Omit<GeneratorConfig, 'id' | 'createTime' | 'updateTime'>,
+): Promise<void> {
   return put<void>(`/admin-api/v1/generator/configs/${id}`, payload)
 }
 
@@ -225,7 +236,10 @@ export function generateCode(configId: number): Promise<GeneratedFile[]> {
  * @returns GenerateHistory 分页（list/total），generatedFiles 为文件路径串
  */
 export function listGenerateHistory(configId: number, query: PageQuery): Promise<PageResponse<GenerateHistory>> {
-  return get<PageResponse<GenerateHistory>>(`/admin-api/v1/generator/configs/${configId}/history`, query as unknown as Record<string, unknown>)
+  return get<PageResponse<GenerateHistory>>(
+    `/admin-api/v1/generator/configs/${configId}/history`,
+    query as unknown as Record<string, unknown>,
+  )
 }
 
 /**

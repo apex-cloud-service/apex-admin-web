@@ -63,10 +63,10 @@ export function useCrud<T>(api: CrudApi<T>, options: UseCrudOptions = {}) {
     successMessage = {
       create: '创建成功',
       update: '更新成功',
-      delete: '删除成功'
+      delete: '删除成功',
     },
     confirmDelete = true,
-    deleteMessage = '确认删除该项？此操作不可撤销。'
+    deleteMessage = '确认删除该项？此操作不可撤销。',
   } = options
 
   /**
@@ -81,7 +81,7 @@ export function useCrud<T>(api: CrudApi<T>, options: UseCrudOptions = {}) {
       const res = await api.list({
         page: currentPage.value,
         size: pageSize.value,
-        ...params
+        ...params,
       })
       list.value = res.list
       total.value = res.total
@@ -139,18 +139,18 @@ export function useCrud<T>(api: CrudApi<T>, options: UseCrudOptions = {}) {
         await ElMessageBox.confirm(deleteMessage, '提示', {
           type: 'warning',
           confirmButtonText: '确定',
-          cancelButtonText: '取消'
+          cancelButtonText: '取消',
         })
       }
 
       await api.delete(id)
       ElMessage.success(successMessage.delete!)
-      
+
       // 如果删除后当前页没有数据了，回到上一页
       if (list.value.length === 1 && currentPage.value > 1) {
         currentPage.value--
       }
-      
+
       await query()
     } catch (error) {
       if (error === 'cancel') {
@@ -174,17 +174,13 @@ export function useCrud<T>(api: CrudApi<T>, options: UseCrudOptions = {}) {
     }
 
     try {
-      await ElMessageBox.confirm(
-        `确认删除选中的 ${ids.length} 项？此操作不可撤销。`,
-        '批量删除',
-        {
-          type: 'warning',
-          confirmButtonText: '确定',
-          cancelButtonText: '取消'
-        }
-      )
+      await ElMessageBox.confirm(`确认删除选中的 ${ids.length} 项？此操作不可撤销。`, '批量删除', {
+        type: 'warning',
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+      })
 
-      await Promise.all(ids.map(id => api.delete(id)))
+      await Promise.all(ids.map((id) => api.delete(id)))
       ElMessage.success(`成功删除 ${ids.length} 项`)
       await query()
     } catch (error) {
@@ -228,6 +224,6 @@ export function useCrud<T>(api: CrudApi<T>, options: UseCrudOptions = {}) {
     remove,
     batchRemove,
     refresh,
-    reset
+    reset,
   }
 }

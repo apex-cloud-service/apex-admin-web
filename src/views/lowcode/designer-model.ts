@@ -106,16 +106,15 @@ export function createField(control: FieldControl, existingProps: string[]): For
 
 /** 表单：添加字段 */
 export function addField(schema: FormSchemaJson, control: FieldControl): FormSchemaJson {
-  const field = createField(control, schema.form.map((item) => item.prop))
+  const field = createField(
+    control,
+    schema.form.map((item) => item.prop),
+  )
   return { ...schema, form: [...schema.form, field] }
 }
 
 /** 表单：更新字段 */
-export function updateField(
-  schema: FormSchemaJson,
-  index: number,
-  patch: Partial<FormField>,
-): FormSchemaJson {
+export function updateField(schema: FormSchemaJson, index: number, patch: Partial<FormField>): FormSchemaJson {
   if (index < 0 || index >= schema.form.length) return schema
   return {
     ...schema,
@@ -169,16 +168,15 @@ export function updateFieldOptions(
 
 /** 页面：内嵌表单添加字段 */
 export function addPageFormField(schema: PageSchemaJson, control: FieldControl): PageSchemaJson {
-  const field = createField(control, schema.form.map((item) => item.prop))
+  const field = createField(
+    control,
+    schema.form.map((item) => item.prop),
+  )
   return { ...schema, form: [...schema.form, field] }
 }
 
 /** 页面：内嵌表单更新字段 */
-export function updatePageFormField(
-  schema: PageSchemaJson,
-  index: number,
-  patch: Partial<FormField>,
-): PageSchemaJson {
+export function updatePageFormField(schema: PageSchemaJson, index: number, patch: Partial<FormField>): PageSchemaJson {
   if (index < 0 || index >= schema.form.length) return schema
   return { ...schema, form: schema.form.map((field, i) => (i === index ? { ...field, ...patch } : field)) }
 }
@@ -200,7 +198,10 @@ export function movePageFormField(schema: PageSchemaJson, index: number, directi
 
 /** 页面：添加列 */
 export function addColumn(schema: PageSchemaJson): PageSchemaJson {
-  const prop = nextProp(schema.columns.map((c) => c.prop), 'column')
+  const prop = nextProp(
+    schema.columns.map((c) => c.prop),
+    'column',
+  )
   return {
     ...schema,
     columns: [...schema.columns, { prop, label: `列 ${schema.columns.length + 1}` }],
@@ -233,17 +234,16 @@ export function moveColumn(schema: PageSchemaJson, index: number, direction: -1 
 
 /** 页面：添加搜索项 */
 export function addSearchItem(schema: PageSchemaJson): PageSchemaJson {
-  const prop = nextProp((schema.search ?? []).map((s) => s.prop), 'search')
+  const prop = nextProp(
+    (schema.search ?? []).map((s) => s.prop),
+    'search',
+  )
   const item: SearchField = { prop, label: `搜索 ${(schema.search ?? []).length + 1}`, control: 'input' }
   return { ...schema, search: [...(schema.search ?? []), item] }
 }
 
 /** 页面：更新搜索项 */
-export function updateSearchItem(
-  schema: PageSchemaJson,
-  index: number,
-  patch: Partial<SearchField>,
-): PageSchemaJson {
+export function updateSearchItem(schema: PageSchemaJson, index: number, patch: Partial<SearchField>): PageSchemaJson {
   const current = schema.search ?? []
   if (index < 0 || index >= current.length) return schema
   return {
@@ -270,11 +270,7 @@ export function addRowAction(schema: PageSchemaJson): PageSchemaJson {
 }
 
 /** 页面：更新行操作 */
-export function updateRowAction(
-  schema: PageSchemaJson,
-  index: number,
-  patch: Partial<RowActionJson>,
-): PageSchemaJson {
+export function updateRowAction(schema: PageSchemaJson, index: number, patch: Partial<RowActionJson>): PageSchemaJson {
   const current = schema.rowActions ?? []
   if (index < 0 || index >= current.length) return schema
   return {

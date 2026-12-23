@@ -31,9 +31,7 @@ describe('apiUrl', () => {
 
   it('跨域部署拼接完整地址', () => {
     vi.stubEnv('VITE_API_BASE_URL', 'https://api.example.com/')
-    expect(apiUrl('/api/v1/notifications/stream')).toBe(
-      'https://api.example.com/api/v1/notifications/stream',
-    )
+    expect(apiUrl('/api/v1/notifications/stream')).toBe('https://api.example.com/api/v1/notifications/stream')
   })
 
   it('路径缺少前导斜杠时补齐', () => {

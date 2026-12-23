@@ -65,11 +65,7 @@ describe('PerformanceMonitor', () => {
   it('init 注册 FCP/LCP/FID 三个观察者并监听页面 load', () => {
     PerformanceMonitor.init()
 
-    expect(recorded.map((r) => r.entryTypes)).toEqual([
-      ['paint'],
-      ['largest-contentful-paint'],
-      ['first-input'],
-    ])
+    expect(recorded.map((r) => r.entryTypes)).toEqual([['paint'], ['largest-contentful-paint'], ['first-input']])
     expect(loadListeners).toHaveLength(1)
   })
 
@@ -112,10 +108,7 @@ describe('PerformanceMonitor', () => {
 
   it('无 processingStart 的输入条目不上报 FID', () => {
     PerformanceMonitor.init()
-    recorded[2].callback(
-      entryList([{ name: 'first-input', startTime: 100 }]),
-      {} as PerformanceObserver,
-    )
+    recorded[2].callback(entryList([{ name: 'first-input', startTime: 100 }]), {} as PerformanceObserver)
 
     expect(console.debug).not.toHaveBeenCalledWith('[apex-admin-web]', 'FID:', expect.anything())
   })

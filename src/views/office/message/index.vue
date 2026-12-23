@@ -20,7 +20,11 @@
         <div class="card-header">
           <span>消息中心</span>
           <div class="header-actions">
-            <el-button :disabled="unreadCount === 0" @click="handleReadAll" v-permission="PERMISSIONS.office.message_list">
+            <el-button
+              :disabled="unreadCount === 0"
+              @click="handleReadAll"
+              v-permission="PERMISSIONS.office.message_list"
+            >
               全部已读
             </el-button>
             <el-button type="primary" @click="openSendDialog" v-permission="PERMISSIONS.office.message_send">
@@ -85,8 +89,16 @@
             </el-table-column>
             <el-table-column label="操作" width="160" fixed="right">
               <template #default="{ row }">
-                <el-button link type="primary" @click="openDetail(row)" v-permission="PERMISSIONS.office.message_query">详情</el-button>
-                <el-button link type="primary" @click="openDeliveries(row)" v-permission="PERMISSIONS.office.message_query">投递记录</el-button>
+                <el-button link type="primary" @click="openDetail(row)" v-permission="PERMISSIONS.office.message_query"
+                  >详情</el-button
+                >
+                <el-button
+                  link
+                  type="primary"
+                  @click="openDeliveries(row)"
+                  v-permission="PERMISSIONS.office.message_query"
+                  >投递记录</el-button
+                >
               </template>
             </el-table-column>
           </el-table>
@@ -96,7 +108,11 @@
         <!-- 消息模板 -->
         <el-tab-pane label="消息模板" name="templates">
           <div class="tab-toolbar">
-            <el-button type="primary" @click="openTemplateDialog()" v-permission="PERMISSIONS.office.notify_template_manage">
+            <el-button
+              type="primary"
+              @click="openTemplateDialog()"
+              v-permission="PERMISSIONS.office.notify_template_manage"
+            >
               <el-icon><Plus /></el-icon>
               新增模板
             </el-button>
@@ -105,12 +121,7 @@
             <el-table-column prop="templateCode" label="模板编码" width="160" />
             <el-table-column prop="templateName" label="模板名称" width="160" />
             <el-table-column prop="templateType" label="模板类型" width="120" />
-            <el-table-column
-              prop="templateContent"
-              label="模板内容"
-              min-width="280"
-              show-overflow-tooltip
-            />
+            <el-table-column prop="templateContent" label="模板内容" min-width="280" show-overflow-tooltip />
             <el-table-column label="启用" width="90">
               <template #default="{ row }">
                 <el-tag :type="row.enabled ? 'success' : 'info'" size="small">
@@ -120,8 +131,20 @@
             </el-table-column>
             <el-table-column label="操作" width="140" fixed="right">
               <template #default="{ row }">
-                <el-button link type="primary" @click="openTemplateDialog(row)" v-permission="PERMISSIONS.office.notify_template_manage">编辑</el-button>
-                <el-button link type="danger" @click="handleDeleteTemplate(row)" v-permission="PERMISSIONS.office.notify_template_manage">删除</el-button>
+                <el-button
+                  link
+                  type="primary"
+                  @click="openTemplateDialog(row)"
+                  v-permission="PERMISSIONS.office.notify_template_manage"
+                  >编辑</el-button
+                >
+                <el-button
+                  link
+                  type="danger"
+                  @click="handleDeleteTemplate(row)"
+                  v-permission="PERMISSIONS.office.notify_template_manage"
+                  >删除</el-button
+                >
               </template>
             </el-table-column>
           </el-table>
@@ -227,11 +250,7 @@
     </el-dialog>
 
     <!-- 模板编辑对话框 -->
-    <el-dialog
-      v-model="templateVisible"
-      :title="templateForm.id ? '编辑模板' : '新增模板'"
-      width="640px"
-    >
+    <el-dialog v-model="templateVisible" :title="templateForm.id ? '编辑模板' : '新增模板'" width="640px">
       <el-form ref="templateFormRef" :model="templateForm" :rules="templateRules" label-width="90px">
         <el-form-item label="模板编码" prop="templateCode">
           <el-input
@@ -294,12 +313,7 @@ import {
 } from '@/api/message'
 import { listOrgEmployees } from '@/api/office-platform'
 import { subscribeMessagePush } from '@/utils/message-socket'
-import type {
-  InternalMessage,
-  MessageTemplate,
-  OrgEmployee,
-  SendMessagePayload,
-} from '@/types'
+import type { InternalMessage, MessageTemplate, OrgEmployee, SendMessagePayload } from '@/types'
 
 /** 站内信推送退订函数 */
 let unsubscribePush: (() => void) | undefined

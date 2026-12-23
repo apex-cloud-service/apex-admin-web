@@ -44,18 +44,31 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /** 持久化列必须具有完整字段类型，不以类型断言替代运行时校验。 */
 function isTableColumn(value: unknown): value is TableColumn {
-  return isRecord(value) && typeof value.prop === 'string' && value.prop.trim().length > 0 &&
-    typeof value.label === 'string' && typeof value.visible === 'boolean' &&
-    (value.width === undefined || (typeof value.width === 'number' && Number.isFinite(value.width) && value.width >= 0)) &&
+  return (
+    isRecord(value) &&
+    typeof value.prop === 'string' &&
+    value.prop.trim().length > 0 &&
+    typeof value.label === 'string' &&
+    typeof value.visible === 'boolean' &&
+    (value.width === undefined ||
+      (typeof value.width === 'number' && Number.isFinite(value.width) && value.width >= 0)) &&
     (value.sortable === undefined || typeof value.sortable === 'boolean')
+  )
 }
 
 /** 校验持久化配置的列、页大小、筛选与排序字段，结构错误时不加载或导入。 */
 function isTableConfig(value: unknown): value is TableConfig {
-  return isRecord(value) && Array.isArray(value.columns) && value.columns.every(isTableColumn) &&
-    typeof value.pageSize === 'number' && Number.isSafeInteger(value.pageSize) && value.pageSize > 0 &&
-    isRecord(value.filters) && (value.sortBy === undefined || typeof value.sortBy === 'string') &&
+  return (
+    isRecord(value) &&
+    Array.isArray(value.columns) &&
+    value.columns.every(isTableColumn) &&
+    typeof value.pageSize === 'number' &&
+    Number.isSafeInteger(value.pageSize) &&
+    value.pageSize > 0 &&
+    isRecord(value.filters) &&
+    (value.sortBy === undefined || typeof value.sortBy === 'string') &&
     (value.sortOrder === undefined || value.sortOrder === 'ascending' || value.sortOrder === 'descending')
+  )
 }
 
 /** 深拷贝列配置，避免外部默认数组与内部状态互相污染 */
@@ -73,12 +86,9 @@ function cloneColumns(columns: TableColumn[]): TableColumn[] {
 export function useTableConfig(
   tableKey: string,
   defaultColumns: TableColumn[] = [],
-  options: UseTableConfigOptions = {}
+  options: UseTableConfigOptions = {},
 ) {
-  const {
-    defaultPageSize = 20,
-    autoPersist = true
-  } = options
+  const { defaultPageSize = 20, autoPersist = true } = options
 
   // 存储键：前缀 + 表格唯一标识（键定义收敛在 settings.ts）
   const storageKey = `${TABLE_CONFIG_KEY_PREFIX}${tableKey}`
@@ -91,7 +101,7 @@ export function useTableConfig(
     pageSize: defaultPageSize,
     filters: {},
     sortBy: undefined,
-    sortOrder: undefined
+    sortOrder: undefined,
   })
 
   const config: Ref<TableConfig> = ref(createDefaultConfig())
@@ -123,16 +133,14 @@ export function useTableConfig(
     try {
       // 合并默认列配置（处理新增列）
       if (defaultColumnsSnapshot.length > 0) {
-        const savedColumnMap = new Map(
-          saved.columns.map(col => [col.prop, col])
-        )
+        const savedColumnMap = new Map(saved.columns.map((col) => [col.prop, col]))
 
-        config.value.columns = defaultColumnsSnapshot.map(defaultCol => {
+        config.value.columns = defaultColumnsSnapshot.map((defaultCol) => {
           const savedCol = savedColumnMap.get(defaultCol.prop)
           return savedCol ? { ...savedCol } : { ...defaultCol }
         })
       } else {
-        config.value.columns = saved.columns.map(col => ({ ...col }))
+        config.value.columns = saved.columns.map((col) => ({ ...col }))
       }
 
       config.value.pageSize = saved.pageSize
@@ -162,7 +170,7 @@ export function useTableConfig(
    * 更新列可见性
    */
   const toggleColumn = (prop: string, visible?: boolean) => {
-    const column = config.value.columns.find(col => col.prop === prop)
+    const column = config.value.columns.find((col) => col.prop === prop)
     if (column) {
       column.visible = visible !== undefined ? visible : !column.visible
     }
@@ -172,7 +180,7 @@ export function useTableConfig(
    * 更新列宽度
    */
   const updateColumnWidth = (prop: string, width: number) => {
-    const column = config.value.columns.find(col => col.prop === prop)
+    const column = config.value.columns.find((col) => col.prop === prop)
     if (column) {
       column.width = width
     }
@@ -204,7 +212,7 @@ export function useTableConfig(
    * 获取可见列
    */
   const visibleColumns = () => {
-    return config.value.columns.filter(col => col.visible !== false)
+    return config.value.columns.filter((col) => col.visible !== false)
   }
 
   /**
@@ -238,7 +246,7 @@ export function useTableConfig(
       pageSize: imported.pageSize,
       filters: { ...imported.filters },
       sortBy: imported.sortBy,
-      sortOrder: imported.sortOrder
+      sortOrder: imported.sortOrder,
     }
 
     // 先保存候选配置；随后赋值会触发深度 watch，用抑制标志跳过该次重复写入
@@ -261,9 +269,13 @@ export function useTableConfig(
 
   // 自动持久化
   if (autoPersist) {
-    watch(config, () => {
-      if (!suppressPersist) saveConfig()
-    }, { deep: true })
+    watch(
+      config,
+      () => {
+        if (!suppressPersist) saveConfig()
+      },
+      { deep: true },
+    )
   }
 
   // 初始加载
@@ -281,6 +293,6 @@ export function useTableConfig(
     updateSort,
     visibleColumns,
     exportConfig,
-    importConfig
+    importConfig,
   }
 }

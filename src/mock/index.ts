@@ -2,7 +2,7 @@
  * Mock 数据服务
  * ------------------------------------------------------------------
  * 提供文档和图表管理的 Mock 数据，用于前端开发和测试。
- * 
+ *
  * 使用方式：main.ts 在 import.meta.env.DEV 条件下动态导入本模块。
  * 生产入口不加载；模块自身不会阻止 Mock 注册，不能改为无条件静态导入。
  */
@@ -25,7 +25,7 @@ if (MOCK_ENABLED) {
 
 /** Mock 配置 */
 Mock.setup({
-  timeout: '200-600'
+  timeout: '200-600',
 })
 
 /* ==================== 文档管理 Mock 数据 ==================== */
@@ -35,7 +35,7 @@ function generateDocument(id?: string): Document {
   const docTypes = ['contract', 'report', 'proposal', 'manual', 'other']
   const categories = ['tech', 'business', 'finance', 'hr']
   const authors = ['张三', '李四', '王五', '赵六', '钱七']
-  
+
   return {
     id: id || Mock.Random.guid(),
     title: Mock.Random.ctitle(10, 30),
@@ -51,7 +51,7 @@ function generateDocument(id?: string): Document {
     viewCount: Mock.Random.integer(0, 1000),
     downloadCount: Mock.Random.integer(0, 500),
     createTime: Mock.Random.datetime('yyyy-MM-dd HH:mm:ss'),
-    updateTime: Mock.Random.datetime('yyyy-MM-dd HH:mm:ss')
+    updateTime: Mock.Random.datetime('yyyy-MM-dd HH:mm:ss'),
   }
 }
 
@@ -67,57 +67,57 @@ Mock.mock(/\/admin-api\/v1\/documents(\?.*)?$/, 'get', (options: MockRequestOpti
   const docType = url.searchParams.get('docType') || ''
   const category = url.searchParams.get('category') || ''
   const status = url.searchParams.get('status')
-  
+
   let filteredList = documentDatabase
-  
+
   if (keyword) {
-    filteredList = filteredList.filter(doc => 
-      doc.title.includes(keyword) || (doc.content && doc.content.includes(keyword))
+    filteredList = filteredList.filter(
+      (doc) => doc.title.includes(keyword) || (doc.content && doc.content.includes(keyword)),
     )
   }
-  
+
   if (docType) {
-    filteredList = filteredList.filter(doc => doc.docType === docType)
+    filteredList = filteredList.filter((doc) => doc.docType === docType)
   }
-  
+
   if (category) {
-    filteredList = filteredList.filter(doc => doc.category === category)
+    filteredList = filteredList.filter((doc) => doc.category === category)
   }
-  
+
   if (status !== null && status !== undefined && status !== '') {
-    filteredList = filteredList.filter(doc => doc.status === parseInt(status))
+    filteredList = filteredList.filter((doc) => doc.status === parseInt(status))
   }
-  
+
   const total = filteredList.length
   const start = (page - 1) * size
   const end = start + size
   const list = filteredList.slice(start, end)
-  
+
   const response: PageResponse<Document> = {
     list,
     total,
     pageNum: page,
     pageSize: size,
     pages: Math.ceil(total / size),
-    hasNext: page * size < total
+    hasNext: page * size < total,
   }
-  
+
   return {
     code: 0,
     msg: '成功',
-    data: response
+    data: response,
   }
 })
 
 /** GET /admin-api/v1/documents/{id} - 查询文档详情 */
 Mock.mock(/\/admin-api\/v1\/documents\/[a-zA-Z0-9-]+$/, 'get', (options: MockRequestOptions) => {
-  const id = (options.url.split('/').pop() ?? '')
-  const doc = documentDatabase.find(d => d.id === id) || generateDocument(id)
-  
+  const id = options.url.split('/').pop() ?? ''
+  const doc = documentDatabase.find((d) => d.id === id) || generateDocument(id)
+
   return {
     code: 0,
     msg: '成功',
-    data: doc
+    data: doc,
   }
 })
 
@@ -127,11 +127,11 @@ Mock.mock(/\/admin-api\/v1\/documents$/, 'post', (options: MockRequestOptions) =
   const newDoc = generateDocument()
   Object.assign(newDoc, body)
   documentDatabase.unshift(newDoc)
-  
+
   return {
     code: 0,
     msg: '创建成功',
-    data: null
+    data: null,
   }
 })
 
@@ -139,34 +139,34 @@ Mock.mock(/\/admin-api\/v1\/documents$/, 'post', (options: MockRequestOptions) =
 Mock.mock(/\/admin-api\/v1\/documents\/[a-zA-Z0-9-]+$/, 'put', (options: MockRequestOptions) => {
   const id = (options.url.split('/').pop() ?? '').split('?')[0]
   const body = JSON.parse(options.body ?? '{}')
-  const index = documentDatabase.findIndex(d => d.id === id)
-  
+  const index = documentDatabase.findIndex((d) => d.id === id)
+
   if (index !== -1) {
     Object.assign(documentDatabase[index], body, {
-      updateTime: Mock.Random.datetime('yyyy-MM-dd HH:mm:ss')
+      updateTime: Mock.Random.datetime('yyyy-MM-dd HH:mm:ss'),
     })
   }
-  
+
   return {
     code: 0,
     msg: '更新成功',
-    data: null
+    data: null,
   }
 })
 
 /** DELETE /admin-api/v1/documents/{id} - 删除文档 */
 Mock.mock(/\/admin-api\/v1\/documents\/[a-zA-Z0-9-]+$/, 'delete', (options: MockRequestOptions) => {
-  const id = (options.url.split('/').pop() ?? '')
-  const index = documentDatabase.findIndex(d => d.id === id)
-  
+  const id = options.url.split('/').pop() ?? ''
+  const index = documentDatabase.findIndex((d) => d.id === id)
+
   if (index !== -1) {
     documentDatabase.splice(index, 1)
   }
-  
+
   return {
     code: 0,
     msg: '删除成功',
-    data: null
+    data: null,
   }
 })
 
@@ -174,17 +174,17 @@ Mock.mock(/\/admin-api\/v1\/documents\/[a-zA-Z0-9-]+$/, 'delete', (options: Mock
 Mock.mock(/\/admin-api\/v1\/documents\/[a-zA-Z0-9-]+\/status$/, 'put', (options: MockRequestOptions) => {
   const id = options.url.split('/')[5]
   const body = JSON.parse(options.body ?? '{}')
-  const index = documentDatabase.findIndex(d => d.id === id)
-  
+  const index = documentDatabase.findIndex((d) => d.id === id)
+
   if (index !== -1) {
     documentDatabase[index].status = body.status
     documentDatabase[index].updateTime = Mock.Random.datetime('yyyy-MM-dd HH:mm:ss')
   }
-  
+
   return {
     code: 0,
     msg: '状态更新成功',
-    data: null
+    data: null,
   }
 })
 
@@ -193,7 +193,7 @@ Mock.mock(/\/admin-api\/v1\/documents\/[a-zA-Z0-9-]+\/download$/, 'get', () => {
   return {
     code: 0,
     msg: '下载成功',
-    data: null
+    data: null,
   }
 })
 
@@ -204,7 +204,7 @@ function generateChart(id?: string): Chart {
   const chartTypes = ['line', 'bar', 'pie', 'scatter', 'radar']
   const categories = ['business', 'tech', 'operation', 'finance']
   const creators = ['张三', '李四', '王五', '赵六', '钱七']
-  
+
   return {
     id: id || Mock.Random.guid(),
     chartName: Mock.Random.ctitle(5, 15) + '图表',
@@ -218,14 +218,14 @@ function generateChart(id?: string): Chart {
     creatorName: Mock.Random.pick(creators),
     viewCount: Mock.Random.integer(0, 1000),
     createTime: Mock.Random.datetime('yyyy-MM-dd HH:mm:ss'),
-    updateTime: Mock.Random.datetime('yyyy-MM-dd HH:mm:ss')
+    updateTime: Mock.Random.datetime('yyyy-MM-dd HH:mm:ss'),
   }
 }
 
 /** 生成图表数据 */
 function generateChartData(chartId: string, chartType: string): ChartData {
   const months = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
-  
+
   if (chartType === 'pie') {
     return {
       chartId,
@@ -240,13 +240,13 @@ function generateChartData(chartId: string, chartType: string): ChartData {
             Mock.Random.integer(100, 500),
             Mock.Random.integer(100, 500),
             Mock.Random.integer(100, 500),
-            Mock.Random.integer(100, 500)
-          ]
-        }
-      ]
+            Mock.Random.integer(100, 500),
+          ],
+        },
+      ],
     }
   }
-  
+
   if (chartType === 'line') {
     return {
       chartId,
@@ -259,17 +259,17 @@ function generateChartData(chartId: string, chartType: string): ChartData {
           name: '系列1',
           type: 'line',
           data: Array.from({ length: 12 }, () => Mock.Random.integer(100, 1000)),
-          areaStyle: {}
+          areaStyle: {},
         },
         {
           name: '系列2',
           type: 'line',
-          data: Array.from({ length: 12 }, () => Mock.Random.integer(100, 1000))
-        }
-      ]
+          data: Array.from({ length: 12 }, () => Mock.Random.integer(100, 1000)),
+        },
+      ],
     }
   }
-  
+
   if (chartType === 'bar') {
     return {
       chartId,
@@ -281,22 +281,22 @@ function generateChartData(chartId: string, chartType: string): ChartData {
         {
           name: '产品A',
           type: 'bar',
-          data: Array.from({ length: 6 }, () => Mock.Random.integer(100, 800))
+          data: Array.from({ length: 6 }, () => Mock.Random.integer(100, 800)),
         },
         {
           name: '产品B',
           type: 'bar',
-          data: Array.from({ length: 6 }, () => Mock.Random.integer(100, 800))
+          data: Array.from({ length: 6 }, () => Mock.Random.integer(100, 800)),
         },
         {
           name: '产品C',
           type: 'bar',
-          data: Array.from({ length: 6 }, () => Mock.Random.integer(100, 800))
-        }
-      ]
+          data: Array.from({ length: 6 }, () => Mock.Random.integer(100, 800)),
+        },
+      ],
     }
   }
-  
+
   return {
     chartId,
     chartType,
@@ -307,9 +307,9 @@ function generateChartData(chartId: string, chartType: string): ChartData {
       {
         name: '数据',
         type: chartType,
-        data: Array.from({ length: 8 }, () => Mock.Random.integer(50, 500))
-      }
-    ]
+        data: Array.from({ length: 8 }, () => Mock.Random.integer(50, 500)),
+      },
+    ],
   }
 }
 
@@ -325,69 +325,69 @@ Mock.mock(/\/admin-api\/v1\/charts(\?.*)?$/, 'get', (options: MockRequestOptions
   const chartType = url.searchParams.get('chartType') || ''
   const category = url.searchParams.get('category') || ''
   const status = url.searchParams.get('status')
-  
+
   let filteredList = chartDatabase
-  
+
   if (keyword) {
-    filteredList = filteredList.filter(chart => chart.chartName.includes(keyword))
+    filteredList = filteredList.filter((chart) => chart.chartName.includes(keyword))
   }
-  
+
   if (chartType) {
-    filteredList = filteredList.filter(chart => chart.chartType === chartType)
+    filteredList = filteredList.filter((chart) => chart.chartType === chartType)
   }
-  
+
   if (category) {
-    filteredList = filteredList.filter(chart => chart.category === category)
+    filteredList = filteredList.filter((chart) => chart.category === category)
   }
-  
+
   if (status !== null && status !== undefined && status !== '') {
-    filteredList = filteredList.filter(chart => chart.status === parseInt(status))
+    filteredList = filteredList.filter((chart) => chart.status === parseInt(status))
   }
-  
+
   const total = filteredList.length
   const start = (page - 1) * size
   const end = start + size
   const list = filteredList.slice(start, end)
-  
+
   const response: PageResponse<Chart> = {
     list,
     total,
     pageNum: page,
     pageSize: size,
     pages: Math.ceil(total / size),
-    hasNext: page * size < total
+    hasNext: page * size < total,
   }
-  
+
   return {
     code: 0,
     msg: '成功',
-    data: response
+    data: response,
   }
 })
 
 /** GET /admin-api/v1/charts/{id} - 查询图表详情 */
 Mock.mock(/\/admin-api\/v1\/charts\/[a-zA-Z0-9-]+(?!\/data)$/, 'get', (options: MockRequestOptions) => {
-  const id = (options.url.split('/').pop() ?? '')
-  const chart = chartDatabase.find(c => c.id === id) || generateChart(id)
-  
+  const id = options.url.split('/').pop() ?? ''
+  const chart = chartDatabase.find((c) => c.id === id) || generateChart(id)
+
   return {
     code: 0,
     msg: '成功',
-    data: chart
+    data: chart,
   }
 })
 
 /** GET /admin-api/v1/charts/{id}/data - 查询图表数据 */
 Mock.mock(/\/admin-api\/v1\/charts\/[a-zA-Z0-9-]+\/data$/, 'get', (options: MockRequestOptions) => {
   const id = options.url.split('/')[5]
-  const chart = chartDatabase.find(c => c.id === id)
+  const chart = chartDatabase.find((c) => c.id === id)
   const chartType = chart?.chartType || 'line'
   const data = generateChartData(id, chartType)
-  
+
   return {
     code: 0,
     msg: '成功',
-    data
+    data,
   }
 })
 
@@ -397,11 +397,11 @@ Mock.mock(/\/admin-api\/v1\/charts$/, 'post', (options: MockRequestOptions) => {
   const newChart = generateChart()
   Object.assign(newChart, body)
   chartDatabase.unshift(newChart)
-  
+
   return {
     code: 0,
     msg: '创建成功',
-    data: null
+    data: null,
   }
 })
 
@@ -409,34 +409,34 @@ Mock.mock(/\/admin-api\/v1\/charts$/, 'post', (options: MockRequestOptions) => {
 Mock.mock(/\/admin-api\/v1\/charts\/[a-zA-Z0-9-]+(?!\/status)$/, 'put', (options: MockRequestOptions) => {
   const id = (options.url.split('/').pop() ?? '').split('?')[0]
   const body = JSON.parse(options.body ?? '{}')
-  const index = chartDatabase.findIndex(c => c.id === id)
-  
+  const index = chartDatabase.findIndex((c) => c.id === id)
+
   if (index !== -1) {
     Object.assign(chartDatabase[index], body, {
-      updateTime: Mock.Random.datetime('yyyy-MM-dd HH:mm:ss')
+      updateTime: Mock.Random.datetime('yyyy-MM-dd HH:mm:ss'),
     })
   }
-  
+
   return {
     code: 0,
     msg: '更新成功',
-    data: null
+    data: null,
   }
 })
 
 /** DELETE /admin-api/v1/charts/{id} - 删除图表 */
 Mock.mock(/\/admin-api\/v1\/charts\/[a-zA-Z0-9-]+$/, 'delete', (options: MockRequestOptions) => {
-  const id = (options.url.split('/').pop() ?? '')
-  const index = chartDatabase.findIndex(c => c.id === id)
-  
+  const id = options.url.split('/').pop() ?? ''
+  const index = chartDatabase.findIndex((c) => c.id === id)
+
   if (index !== -1) {
     chartDatabase.splice(index, 1)
   }
-  
+
   return {
     code: 0,
     msg: '删除成功',
-    data: null
+    data: null,
   }
 })
 
@@ -444,17 +444,17 @@ Mock.mock(/\/admin-api\/v1\/charts\/[a-zA-Z0-9-]+$/, 'delete', (options: MockReq
 Mock.mock(/\/admin-api\/v1\/charts\/[a-zA-Z0-9-]+\/status$/, 'put', (options: MockRequestOptions) => {
   const id = options.url.split('/')[5]
   const body = JSON.parse(options.body ?? '{}')
-  const index = chartDatabase.findIndex(c => c.id === id)
-  
+  const index = chartDatabase.findIndex((c) => c.id === id)
+
   if (index !== -1) {
     chartDatabase[index].status = body.status
     chartDatabase[index].updateTime = Mock.Random.datetime('yyyy-MM-dd HH:mm:ss')
   }
-  
+
   return {
     code: 0,
     msg: '状态更新成功',
-    data: null
+    data: null,
   }
 })
 

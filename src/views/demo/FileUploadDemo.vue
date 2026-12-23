@@ -121,9 +121,7 @@
         <div>
           <el-space>
             <el-button type="primary" @click="handleClearAll">清空所有上传</el-button>
-            <el-button type="danger" @click="handleDeleteFile" :loading="deleting">
-              删除第一个文件
-            </el-button>
+            <el-button type="danger" @click="handleDeleteFile" :loading="deleting"> 删除第一个文件 </el-button>
           </el-space>
         </div>
       </el-space>
@@ -191,7 +189,7 @@ const handleUpload2Success = (result: FileUploadResult): void => {
  */
 const handleUpload2Remove = (file: UploadUserFile): void => {
   logger.debug('示例2 删除文件：', file)
-  const index = upload2Results.value.findIndex(r => r.url === file.url)
+  const index = upload2Results.value.findIndex((r) => r.url === file.url)
   if (index > -1) {
     upload2Results.value.splice(index, 1)
   }
@@ -275,14 +273,14 @@ const handleClearAll = (): void => {
   upload4Ref.value?.clearFiles()
   upload5Ref.value?.clearFiles()
   upload6Ref.value?.clearFiles()
-  
+
   upload1Result.value = null
   upload2Results.value = []
   upload3Result.value = null
   upload4Result.value = null
   upload5Result.value = null
   upload6Result.value = null
-  
+
   ElMessage.success('已清空所有上传')
 }
 
@@ -295,7 +293,7 @@ const handleDeleteFile = async (): Promise<void> => {
     ElMessage.warning('没有可删除的文件')
     return
   }
-  
+
   deleting.value = true
   try {
     await deleteFile(result.bucketName, result.objectName)

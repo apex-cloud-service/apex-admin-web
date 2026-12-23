@@ -976,9 +976,11 @@ export function deserializePageSchema(json: string): RenderableSchema {
     result.defaultPageSize = root.defaultPageSize
   }
   if (root.search !== undefined && root.search !== null) result.search = parseSearch(root.search, 'search')
-  if (root.rowActions !== undefined && root.rowActions !== null) result.rowActions = parseRowActions(root.rowActions, 'rowActions')
+  if (root.rowActions !== undefined && root.rowActions !== null)
+    result.rowActions = parseRowActions(root.rowActions, 'rowActions')
   if (root.toolbar !== undefined && root.toolbar !== null) result.toolbar = parseToolbar(root.toolbar, 'toolbar')
-  if (root.statusMap !== undefined && root.statusMap !== null) result.statusMap = parseStatusMap(root.statusMap, 'statusMap')
+  if (root.statusMap !== undefined && root.statusMap !== null)
+    result.statusMap = parseStatusMap(root.statusMap, 'statusMap')
   const statusProp = optionalString(root.statusProp, 'statusProp')
   if (statusProp !== undefined) result.statusProp = statusProp
   if (root.statusOnValue !== undefined) {

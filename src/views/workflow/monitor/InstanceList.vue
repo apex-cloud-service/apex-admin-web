@@ -23,7 +23,7 @@
           <el-option label="已挂起" value="SUSPENDED" />
         </el-select>
       </el-form-item>
-      
+
       <el-form-item>
         <el-button type="primary" @click="handleQuery">
           <el-icon><Search /></el-icon>
@@ -56,9 +56,7 @@
       </el-table-column>
       <el-table-column label="操作" width="150" fixed="right">
         <template #default="{ row }">
-          <el-button link type="primary" @click="handleViewDetail(row.id)">
-            查看详情
-          </el-button>
+          <el-button link type="primary" @click="handleViewDetail(row.id)"> 查看详情 </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -90,7 +88,7 @@ const router = useRouter()
 const queryParams = ref<InstanceQueryParams>({
   pageNum: 1,
   pageSize: 10,
-  status: undefined
+  status: undefined,
 })
 
 /** 流程实例列表 */
@@ -133,7 +131,7 @@ const handleReset = () => {
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    status: undefined
+    status: undefined,
   }
   loadList()
 }
@@ -159,7 +157,7 @@ const getStatusType = (status: string) => {
     REJECTED: 'danger',
     CANCELLED: 'info',
     TERMINATED: 'warning',
-    SUSPENDED: 'warning'
+    SUSPENDED: 'warning',
   }
   return map[status] || ''
 }
@@ -177,7 +175,7 @@ const getStatusLabel = (status: string) => {
     REJECTED: '已拒绝',
     CANCELLED: '已取消',
     TERMINATED: '已终止',
-    SUSPENDED: '已挂起'
+    SUSPENDED: '已挂起',
   }
   return map[status] || status
 }

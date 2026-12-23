@@ -46,8 +46,5 @@ export function listSubscribedCapabilities(): Promise<CapabilityInfo[]> {
  * @returns 能力用量分页（list/total）；只读统计，不触发计费
  */
 export function queryCapabilityUsage(query: CapabilityUsageQuery): Promise<PageResponse<CapabilityUsage>> {
-  return get<PageResponse<CapabilityUsage>>(
-    '/api/v2/capability-usage',
-    query as unknown as Record<string, unknown>,
-  )
+  return get<PageResponse<CapabilityUsage>>('/api/v2/capability-usage', query as unknown as Record<string, unknown>)
 }

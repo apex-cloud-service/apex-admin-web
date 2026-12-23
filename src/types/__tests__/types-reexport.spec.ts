@@ -44,7 +44,11 @@ describe('types 再导出契约（W5）', () => {
   it('基础类型可从 @/types 导入且形状正确', () => {
     const ok: Result<{ a: number }> = { code: 0, msg: 'ok', data: { a: 1 } }
     const page: PageResponse<string> = {
-      list: ['x'], total: 1, pageNum: 1, pageSize: 20, pages: 1,
+      list: ['x'],
+      total: 1,
+      pageNum: 1,
+      pageSize: 20,
+      pages: 1,
     }
     const query: PageQuery = { page: 1, size: 20 }
 

@@ -21,7 +21,9 @@
       <el-tab-pane label="能力目录" name="catalog">
         <el-table v-loading="catalogLoading" :data="catalog" border stripe>
           <el-table-column prop="code" label="能力编码" width="200">
-            <template #default="{ row }"><el-tag>{{ row.code }}</el-tag></template>
+            <template #default="{ row }"
+              ><el-tag>{{ row.code }}</el-tag></template
+            >
           </el-table-column>
           <el-table-column prop="name" label="能力名称" min-width="150" />
           <el-table-column prop="center" label="所属中心" width="150" />
@@ -44,7 +46,8 @@
           <el-table-column prop="description" label="说明" min-width="240" show-overflow-tooltip />
         </el-table>
         <div class="catalog-hint">
-          说明：套餐 features 空集合表示未订阅任何能力，全量须在套餐中显式列出能力目录全部编码；未订阅能力会被网关按路由→能力映射拒绝（403「能力未开通」）。
+          说明：套餐 features
+          空集合表示未订阅任何能力，全量须在套餐中显式列出能力目录全部编码；未订阅能力会被网关按路由→能力映射拒绝（403「能力未开通」）。
         </div>
       </el-tab-pane>
 

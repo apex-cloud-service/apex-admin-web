@@ -9,9 +9,7 @@
   <div class="office-console-container">
     <el-card class="header-card">
       <h2>办公平台控制台</h2>
-      <p class="description">
-        集成飞书、钉钉、企业微信的办公能力（组织同步、消息、审批、日历等，可从下方入口进入）
-      </p>
+      <p class="description">集成飞书、钉钉、企业微信的办公能力（组织同步、消息、审批、日历等，可从下方入口进入）</p>
     </el-card>
 
     <el-row :gutter="20">
@@ -46,12 +44,8 @@
           </div>
 
           <div class="quick-actions">
-            <el-button type="primary" size="small" @click="goToConfig(platform)" plain>
-              配置管理
-            </el-button>
-            <el-button type="success" size="small" @click="goToBindings(platform)" plain>
-              绑定审批
-            </el-button>
+            <el-button type="primary" size="small" @click="goToConfig(platform)" plain> 配置管理 </el-button>
+            <el-button type="success" size="small" @click="goToBindings(platform)" plain> 绑定审批 </el-button>
           </div>
         </el-card>
       </el-col>
@@ -87,7 +81,13 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { Connection, ChatDotRound, Checked, Calendar } from '@element-plus/icons-vue'
-import { listApps, listBindingsPage, PLATFORM_NAMES, type OfficeAppResponse, type OfficePlatform } from '@/api/office-platform'
+import {
+  listApps,
+  listBindingsPage,
+  PLATFORM_NAMES,
+  type OfficeAppResponse,
+  type OfficePlatform,
+} from '@/api/office-platform'
 import { showError } from '@/utils/request'
 
 /** ========== 状态定义 ========== */

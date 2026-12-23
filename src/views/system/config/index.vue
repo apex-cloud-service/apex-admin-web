@@ -20,13 +20,7 @@
 <script setup lang="ts">
 import ProPage from '@/components/pro/ProPage.vue'
 import type { PageSchema, RenderableSchema } from '@/components/pro/schema'
-import {
-  createConfig,
-  deleteConfig,
-  listConfigs,
-  updateConfig,
-  updateConfigStatus,
-} from '@/api/system'
+import { createConfig, deleteConfig, listConfigs, updateConfig, updateConfigStatus } from '@/api/system'
 import type { SysConfig } from '@/types'
 
 /** 表单载荷（与 api/system 的 ConfigPayload 字段一致） */

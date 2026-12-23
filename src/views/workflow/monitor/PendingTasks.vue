@@ -57,11 +57,7 @@
     </el-dialog>
 
     <!-- 转办 / 委派对话框（共用结构与用户搜索） -->
-    <el-dialog
-      v-model="reassignVisible"
-      :title="reassignMode === 'transfer' ? '任务转办' : '任务委派'"
-      width="520px"
-    >
+    <el-dialog v-model="reassignVisible" :title="reassignMode === 'transfer' ? '任务转办' : '任务委派'" width="520px">
       <el-form label-width="90px">
         <el-form-item :label="reassignMode === 'transfer' ? '转办给' : '委派给'" required>
           <el-select
@@ -73,12 +69,7 @@
             placeholder="输入昵称搜索用户"
             style="width: 100%"
           >
-            <el-option
-              v-for="user in userOptions"
-              :key="user.id"
-              :label="user.name"
-              :value="user.id"
-            />
+            <el-option v-for="user in userOptions" :key="user.id" :label="user.name" :value="user.id" />
           </el-select>
         </el-form-item>
         <el-form-item :label="reassignMode === 'transfer' ? '转办原因' : '委派原因'" required>

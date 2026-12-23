@@ -13,7 +13,13 @@
     <!-- 查询区 -->
     <el-form inline class="search-form">
       <el-form-item label="关键字">
-        <el-input v-model="query.keyword" placeholder="昵称/手机号" clearable style="width: 200px" @keyup.enter="search" />
+        <el-input
+          v-model="query.keyword"
+          placeholder="昵称/手机号"
+          clearable
+          style="width: 200px"
+          @keyup.enter="search"
+        />
       </el-form-item>
       <el-form-item label="状态">
         <el-select v-model="query.status" placeholder="全部" clearable style="width: 120px">
@@ -25,7 +31,9 @@
         <el-button type="primary" :icon="Search" @click="search">查询</el-button>
         <el-button :icon="Refresh" @click="reset">重置</el-button>
         <!-- 新增用户：按钮级权限示例 -->
-        <el-button v-permission="PERMISSIONS.staff.manage" type="success" :icon="Plus" @click="openCreate">新增</el-button>
+        <el-button v-permission="PERMISSIONS.staff.manage" type="success" :icon="Plus" @click="openCreate"
+          >新增</el-button
+        >
         <el-button :icon="Download" :loading="exporting" @click="handleExport">导出Excel</el-button>
       </el-form-item>
     </el-form>

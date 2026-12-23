@@ -37,7 +37,9 @@
               <el-option label="正常" value="ACTIVE" />
               <el-option label="停用" value="INACTIVE" />
             </el-select>
-            <el-button type="primary" @click="openDeptDialog()" v-permission="PERMISSIONS.office.organization_dept">新增部门</el-button>
+            <el-button type="primary" @click="openDeptDialog()" v-permission="PERMISSIONS.office.organization_dept"
+              >新增部门</el-button
+            >
           </div>
           <el-table
             v-loading="deptLoading"
@@ -58,8 +60,20 @@
             <el-table-column prop="externalId" label="平台侧ID" min-width="140" show-overflow-tooltip />
             <el-table-column label="操作" width="140" fixed="right">
               <template #default="{ row }">
-                <el-button link type="primary" @click.stop="openDeptDialog(row)" v-permission="PERMISSIONS.office.organization_dept">编辑</el-button>
-                <el-button link type="danger" @click.stop="handleDeleteDept(row)" v-permission="PERMISSIONS.office.organization_dept">删除</el-button>
+                <el-button
+                  link
+                  type="primary"
+                  @click.stop="openDeptDialog(row)"
+                  v-permission="PERMISSIONS.office.organization_dept"
+                  >编辑</el-button
+                >
+                <el-button
+                  link
+                  type="danger"
+                  @click.stop="handleDeleteDept(row)"
+                  v-permission="PERMISSIONS.office.organization_dept"
+                  >删除</el-button
+                >
               </template>
             </el-table-column>
           </el-table>
@@ -75,12 +89,7 @@
               style="width: 220px"
               @change="onEmployeeFilterChange"
             >
-              <el-option
-                v-for="dept in deptOptions"
-                :key="dept.id"
-                :label="dept.deptName"
-                :value="dept.id"
-              />
+              <el-option v-for="dept in deptOptions" :key="dept.id" :label="dept.deptName" :value="dept.id" />
             </el-select>
           </div>
           <el-table v-loading="employeeLoading" :data="employees" border stripe>
@@ -98,7 +107,13 @@
             </el-table-column>
             <el-table-column label="操作" width="90" fixed="right">
               <template #default="{ row }">
-                <el-button link type="primary" @click="showEmployeeDetail(row)" v-permission="PERMISSIONS.office.organization_user">详情</el-button>
+                <el-button
+                  link
+                  type="primary"
+                  @click="showEmployeeDetail(row)"
+                  v-permission="PERMISSIONS.office.organization_user"
+                  >详情</el-button
+                >
               </template>
             </el-table-column>
           </el-table>
@@ -173,7 +188,12 @@
               <el-switch v-model="syncForm.fullSync" />
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" :loading="syncing" v-permission="PERMISSIONS.office.organization_sync" @click="handleTriggerSync">
+              <el-button
+                type="primary"
+                :loading="syncing"
+                v-permission="PERMISSIONS.office.organization_sync"
+                @click="handleTriggerSync"
+              >
                 触发同步
               </el-button>
             </el-form-item>
@@ -193,12 +213,36 @@
               </el-radio-group>
             </el-form-item>
             <el-form-item>
-              <el-button :loading="wizardLoading" v-permission="PERMISSIONS.office.sync_read" @click="handleWizardPreflight">预检</el-button>
-              <el-button type="primary" :loading="wizardLoading" v-permission="PERMISSIONS.office.sync_read" @click="handleWizardPreview">预览</el-button>
-              <el-button type="success" :loading="wizardLoading" :disabled="!wizardReady" v-permission="PERMISSIONS.office.sync_execute" @click="handleWizardExecute">执行同步</el-button>
+              <el-button
+                :loading="wizardLoading"
+                v-permission="PERMISSIONS.office.sync_read"
+                @click="handleWizardPreflight"
+                >预检</el-button
+              >
+              <el-button
+                type="primary"
+                :loading="wizardLoading"
+                v-permission="PERMISSIONS.office.sync_read"
+                @click="handleWizardPreview"
+                >预览</el-button
+              >
+              <el-button
+                type="success"
+                :loading="wizardLoading"
+                :disabled="!wizardReady"
+                v-permission="PERMISSIONS.office.sync_execute"
+                @click="handleWizardExecute"
+                >执行同步</el-button
+              >
             </el-form-item>
           </el-form>
-          <el-alert v-if="wizardMessage" :title="wizardMessage" :type="wizardReady ? 'success' : 'warning'" :closable="false" style="margin-bottom: 12px" />
+          <el-alert
+            v-if="wizardMessage"
+            :title="wizardMessage"
+            :type="wizardReady ? 'success' : 'warning'"
+            :closable="false"
+            style="margin-bottom: 12px"
+          />
           <el-descriptions v-if="wizardPreview" :column="4" border style="margin-bottom: 12px">
             <el-descriptions-item label="样本数">{{ wizardPreview.sampleCount }}</el-descriptions-item>
             <el-descriptions-item label="已映射">{{ wizardPreview.mappedCount }}</el-descriptions-item>
@@ -233,7 +277,14 @@
             <el-table-column prop="version" label="版本" width="80" />
             <el-table-column label="操作" width="90" fixed="right">
               <template #default="{ row }">
-                <el-button v-if="row.state === 'FAILED'" link type="primary" v-permission="PERMISSIONS.office.sync_execute" @click="handleWizardRetry(row)">重试</el-button>
+                <el-button
+                  v-if="row.state === 'FAILED'"
+                  link
+                  type="primary"
+                  v-permission="PERMISSIONS.office.sync_execute"
+                  @click="handleWizardRetry(row)"
+                  >重试</el-button
+                >
               </template>
             </el-table-column>
           </el-table>
@@ -268,11 +319,7 @@
       </el-tabs>
 
       <!-- 部门编辑对话框 -->
-      <el-dialog
-        v-model="deptDialog.visible"
-        :title="deptDialog.id ? '编辑部门' : '新增部门'"
-        width="560px"
-      >
+      <el-dialog v-model="deptDialog.visible" :title="deptDialog.id ? '编辑部门' : '新增部门'" width="560px">
         <el-form ref="deptFormRef" :model="deptDialog.form" :rules="deptRules" label-width="100px">
           <el-form-item label="部门编码" prop="deptCode">
             <el-input
@@ -464,9 +511,7 @@ const deptRules: FormRules = {
 }
 
 /** 上级部门可选项（编辑时排除自身，避免自引用） */
-const parentOptions = computed(() =>
-  deptOptions.value.filter((dept) => dept.id !== deptDialog.id),
-)
+const parentOptions = computed(() => deptOptions.value.filter((dept) => dept.id !== deptDialog.id))
 
 /**
  * 按父部门推导 deptLevel/deptPath（后端照抄存储，不计算）。
@@ -527,11 +572,9 @@ async function submitDept(): Promise<void> {
 /** 删除部门（后端无级联检查，提示用户关注子部门与员工） */
 async function handleDeleteDept(row: OrgDepartment): Promise<void> {
   try {
-    await ElMessageBox.confirm(
-      `确认删除部门「${row.deptName}」？删除不影响其子部门与员工，请自行处理归属。`,
-      '提示',
-      { type: 'warning' },
-    )
+    await ElMessageBox.confirm(`确认删除部门「${row.deptName}」？删除不影响其子部门与员工，请自行处理归属。`, '提示', {
+      type: 'warning',
+    })
   } catch {
     return
   }
@@ -696,8 +739,7 @@ function handleDeptRowClick(row: OrgDepartment): void {
 
 /** 员工过滤变化（重置页码） */
 function onEmployeeFilterChange(): void {
-  employeeDeptName.value =
-    deptOptions.value.find((dept) => dept.id === employeeDeptId.value)?.deptName || ''
+  employeeDeptName.value = deptOptions.value.find((dept) => dept.id === employeeDeptId.value)?.deptName || ''
   employeePage.value = 1
   loadEmployees()
 }

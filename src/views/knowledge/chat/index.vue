@@ -43,8 +43,13 @@
         <el-empty v-if="messages.length === 0 && !streaming" description="向知识库提问，回答将附带引用来源" />
         <div v-for="(message, index) in messages" :key="index" class="message-row" :class="message.role.toLowerCase()">
           <div class="message-bubble">
-            <div class="message-content">{{ message.content }}<span v-if="message.streaming" class="cursor">▍</span></div>
-            <div v-if="message.role === 'ASSISTANT' && message.citations && message.citations.length > 0" class="citations">
+            <div class="message-content">
+              {{ message.content }}<span v-if="message.streaming" class="cursor">▍</span>
+            </div>
+            <div
+              v-if="message.role === 'ASSISTANT' && message.citations && message.citations.length > 0"
+              class="citations"
+            >
               <el-divider content-position="left">引用来源</el-divider>
               <div v-for="citation in message.citations" :key="citation.index" class="citation-item">
                 <el-tag size="small" type="warning">[{{ citation.index }}]</el-tag>

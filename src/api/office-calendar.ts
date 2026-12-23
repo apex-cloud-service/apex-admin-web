@@ -166,9 +166,7 @@ function toWirePlatform(platform: OfficePlatform): string {
 
 /** 写请求体：平台转小写，其余字段原样透传。 */
 function toWireEvent<T extends CreateEventRequest | UpdateEventRequest>(request: T): T {
-  return 'platform' in request
-    ? ({ ...request, platform: toWirePlatform(request.platform) } as T)
-    : request
+  return 'platform' in request ? ({ ...request, platform: toWirePlatform(request.platform) } as T) : request
 }
 
 /**
@@ -207,9 +205,7 @@ export function deleteCalendarEvent(eventId: string): Promise<void> {
  * @param query 查询参数；pageNum/pageSize 用于客户端分页，时间范围可选
  * @returns PageResponse：list 为当前页事件，total 为筛选后的全量事件数
  */
-export async function getCalendarEvents(
-  query: CalendarEventsQuery,
-): Promise<PageResponse<CalendarEvent>> {
+export async function getCalendarEvents(query: CalendarEventsQuery): Promise<PageResponse<CalendarEvent>> {
   const { startTime, endTime } = resolveRange(query.startTime, query.endTime)
   const events = await get<CalendarEvent[]>('/api/office/calendar/events/range', {
     startTime: toLocalDateTime(startTime),
@@ -241,9 +237,7 @@ function resolveRange(startTime?: string, endTime?: string): { startTime: string
   const now = new Date()
   return {
     startTime: startTime || formatLocalDateTime(new Date(now.getFullYear(), now.getMonth(), 1)),
-    endTime:
-      endTime ||
-      formatLocalDateTime(new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59)),
+    endTime: endTime || formatLocalDateTime(new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59)),
   }
 }
 

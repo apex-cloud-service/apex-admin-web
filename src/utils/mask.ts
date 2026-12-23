@@ -13,9 +13,9 @@
  */
 export function maskPhone(phone: string, format: 'middle' | 'start' | 'end' = 'middle'): string {
   if (!phone) return ''
-  
+
   const phoneStr = String(phone).replace(/\s/g, '')
-  
+
   if (phoneStr.length < 7) {
     return phoneStr // 太短无法脱敏
   }
@@ -38,13 +38,13 @@ export function maskPhone(phone: string, format: 'middle' | 'start' | 'end' = 'm
  */
 export function maskEmail(email: string): string {
   if (!email || !email.includes('@')) return ''
-  
+
   const [localPart, domain] = email.split('@')
-  
+
   if (localPart.length <= 2) {
     return `${localPart[0]}***@${domain}`
   }
-  
+
   return `${localPart.slice(0, 2)}***@${domain}`
 }
 
@@ -55,9 +55,9 @@ export function maskEmail(email: string): string {
  */
 export function maskIdCard(idCard: string): string {
   if (!idCard) return ''
-  
+
   const idStr = String(idCard)
-  
+
   if (idStr.length === 15) {
     // 15位身份证
     return idStr.slice(0, 6) + '******' + idStr.slice(-3)
@@ -65,7 +65,7 @@ export function maskIdCard(idCard: string): string {
     // 18位身份证
     return idStr.slice(0, 6) + '********' + idStr.slice(-4)
   }
-  
+
   return idStr
 }
 
@@ -76,18 +76,18 @@ export function maskIdCard(idCard: string): string {
  */
 export function maskBankCard(bankCard: string): string {
   if (!bankCard) return ''
-  
+
   const cardStr = String(bankCard).replace(/\s/g, '')
-  
+
   if (cardStr.length < 8) {
     return cardStr
   }
-  
+
   const first = cardStr.slice(0, 4)
   const last = cardStr.slice(-4)
   // 中间星号最多 12 个：超长卡号避免星号段无限拉长
   const middle = '*'.repeat(Math.min(cardStr.length - 8, 12))
-  
+
   return `${first} ${middle} ${last}`
 }
 
@@ -98,13 +98,13 @@ export function maskBankCard(bankCard: string): string {
  */
 export function maskName(name: string): string {
   if (!name) return ''
-  
+
   const nameStr = String(name).trim()
-  
+
   if (nameStr.length === 0) return ''
   if (nameStr.length === 1) return nameStr
   if (nameStr.length === 2) return nameStr[0] + '*'
-  
+
   // 3个字符及以上
   return nameStr[0] + '*'.repeat(nameStr.length - 1)
 }
@@ -117,13 +117,13 @@ export function maskName(name: string): string {
  */
 export function maskAddress(address: string, keepLength: number = 6): string {
   if (!address) return ''
-  
+
   const addrStr = String(address).trim()
-  
+
   if (addrStr.length <= keepLength) {
     return addrStr
   }
-  
+
   return addrStr.slice(0, keepLength) + '******'
 }
 
@@ -134,10 +134,10 @@ export function maskAddress(address: string, keepLength: number = 6): string {
  */
 export function maskIp(ip: string): string {
   if (!ip) return ''
-  
+
   const parts = ip.split('.')
   if (parts.length !== 4) return ip
-  
+
   return `${parts[0]}.${parts[1]}.*.*`
 }
 
@@ -148,17 +148,17 @@ export function maskIp(ip: string): string {
  */
 export function maskPassport(passport: string): string {
   if (!passport) return ''
-  
+
   const passportStr = String(passport).toUpperCase()
-  
+
   if (passportStr.length < 5) {
     return passportStr
   }
-  
+
   const start = passportStr.slice(0, 3)
   const end = passportStr.slice(-2)
   const middle = '*'.repeat(passportStr.length - 5)
-  
+
   return `${start}${middle}${end}`
 }
 
@@ -170,12 +170,7 @@ export function maskPassport(passport: string): string {
  * @param maskChar 脱敏字符，默认 '*'
  * @returns 掩码字符串；保留总数不小于原文长度时原样返回，空输入返回空串
  */
-export function maskGeneral(
-  value: string,
-  keepStart: number = 3,
-  keepEnd: number = 3,
-  maskChar: string = '*'
-): string {
+export function maskGeneral(value: string, keepStart: number = 3, keepEnd: number = 3, maskChar: string = '*'): string {
   if (!value) return ''
 
   const valueStr = String(value)
@@ -202,13 +197,13 @@ export function maskGeneral(
  */
 export function maskPlateNumber(plateNumber: string): string {
   if (!plateNumber) return ''
-  
+
   const plateStr = String(plateNumber).trim()
-  
+
   if (plateStr.length < 6) {
     return plateStr
   }
-  
+
   // 保留前2位和后3位
   return plateStr.slice(0, 2) + '***' + plateStr.slice(-3)
 }
@@ -221,7 +216,7 @@ export function maskPlateNumber(plateNumber: string): string {
  */
 export function maskBatch<T extends Record<string, unknown>>(
   data: T,
-  rules: Record<string, (value: string) => string>
+  rules: Record<string, (value: string) => string>,
 ): T {
   const result: Record<string, unknown> = { ...data }
 
@@ -248,7 +243,7 @@ export const maskRules = {
   ip: maskIp,
   passport: maskPassport,
   plateNumber: maskPlateNumber,
-  general: maskGeneral
+  general: maskGeneral,
 }
 
 /**
@@ -266,5 +261,5 @@ export default {
   maskPlateNumber,
   maskGeneral,
   maskBatch,
-  maskRules
+  maskRules,
 }

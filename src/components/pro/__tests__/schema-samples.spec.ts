@@ -77,9 +77,7 @@ describe('样例 A：租户生命周期 schema', () => {
     const known = new Set<string>(ALL_PERMISSIONS)
     for (const action of actions) {
       expect(action.permission, `行操作 ${action.key} 缺少权限码`).toBeTruthy()
-      expect(known.has(action.permission as string), `行操作 ${action.key} 的权限码未在 PERMISSIONS 登记`).toBe(
-        true,
-      )
+      expect(known.has(action.permission as string), `行操作 ${action.key} 的权限码未在 PERMISSIONS 登记`).toBe(true)
     }
   })
 

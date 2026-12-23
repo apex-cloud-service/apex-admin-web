@@ -37,7 +37,9 @@
     <el-table v-loading="loading" :data="list" border stripe>
       <el-table-column prop="id" label="ID" width="80" />
       <el-table-column prop="code" label="流程编码" width="180">
-        <template #default="{ row }"><el-tag>{{ row.code }}</el-tag></template>
+        <template #default="{ row }"
+          ><el-tag>{{ row.code }}</el-tag></template
+        >
       </el-table-column>
       <el-table-column prop="name" label="流程名称" min-width="160" show-overflow-tooltip />
       <el-table-column prop="version" label="版本" width="80" />
@@ -55,32 +57,21 @@
       </el-table-column>
       <el-table-column prop="publishedAt" label="发布时间" width="170" />
       <el-table-column label="节点/连线" width="110">
-        <template #default="{ row }">
-          {{ row.nodes?.length ?? 0 }} / {{ row.edges?.length ?? 0 }}
-        </template>
+        <template #default="{ row }"> {{ row.nodes?.length ?? 0 }} / {{ row.edges?.length ?? 0 }} </template>
       </el-table-column>
       <el-table-column label="操作" width="320" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" @click="openDetail(row)">详情</el-button>
-          <el-button
-            v-if="row.status === 'DRAFT'"
-            link
-            type="primary"
-            @click="openEditDialog(row)"
-          >编辑</el-button>
+          <el-button v-if="row.status === 'DRAFT'" link type="primary" @click="openEditDialog(row)">编辑</el-button>
           <el-button link type="primary" @click="handleValidate(row)">校验</el-button>
-          <el-button
-            v-if="row.status === 'DRAFT'"
-            link
-            type="success"
-            @click="handlePublish(row)"
-          >发布</el-button>
+          <el-button v-if="row.status === 'DRAFT'" link type="success" @click="handlePublish(row)">发布</el-button>
           <el-button
             v-if="row.status === 'PUBLISHED' || row.status === 'DISABLED'"
             link
             :type="row.enabled ? 'warning' : 'success'"
             @click="handleToggle(row)"
-          >{{ row.enabled ? '停用' : '启用' }}</el-button>
+            >{{ row.enabled ? '停用' : '启用' }}</el-button
+          >
           <el-button link type="primary" @click="openVersions(row)">版本</el-button>
         </template>
       </el-table-column>
@@ -88,11 +79,7 @@
     <Pagination :total="total" @change="onPageChange" />
 
     <!-- 新建 / 编辑 -->
-    <el-dialog
-      v-model="formVisible"
-      :title="editingId ? '编辑流程定义（仅草稿）' : '新建流程定义'"
-      width="760px"
-    >
+    <el-dialog v-model="formVisible" :title="editingId ? '编辑流程定义（仅草稿）' : '新建流程定义'" width="760px">
       <el-form ref="formRef" :model="form" :rules="formRules" label-width="110px">
         <el-form-item label="流程编码" prop="workflowCode">
           <el-input

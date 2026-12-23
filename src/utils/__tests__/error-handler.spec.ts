@@ -71,24 +71,16 @@ describe('handleError 提示映射', () => {
 
   it('网络/超时/验证/授权错误各自映射', () => {
     handleError(new NetworkError())
-    expect(elMessageMock).toHaveBeenLastCalledWith(
-      expect.objectContaining({ message: '网络连接失败，请检查网络设置' }),
-    )
+    expect(elMessageMock).toHaveBeenLastCalledWith(expect.objectContaining({ message: '网络连接失败，请检查网络设置' }))
 
     handleError(new TimeoutError())
-    expect(elMessageMock).toHaveBeenLastCalledWith(
-      expect.objectContaining({ message: '请求超时，请稍后重试' }),
-    )
+    expect(elMessageMock).toHaveBeenLastCalledWith(expect.objectContaining({ message: '请求超时，请稍后重试' }))
 
     handleError(new ValidationError('字段必填', 'name'))
-    expect(elMessageMock).toHaveBeenLastCalledWith(
-      expect.objectContaining({ message: '字段必填', type: 'warning' }),
-    )
+    expect(elMessageMock).toHaveBeenLastCalledWith(expect.objectContaining({ message: '字段必填', type: 'warning' }))
 
     handleError(new AuthorizationError())
-    expect(elMessageMock).toHaveBeenLastCalledWith(
-      expect.objectContaining({ message: '无权访问', type: 'warning' }),
-    )
+    expect(elMessageMock).toHaveBeenLastCalledWith(expect.objectContaining({ message: '无权访问', type: 'warning' }))
   })
 
   it('普通 Error 透传 message；未知值走默认文案', () => {
@@ -96,9 +88,7 @@ describe('handleError 提示映射', () => {
     expect(elMessageMock).toHaveBeenLastCalledWith(expect.objectContaining({ message: 'boom' }))
 
     handleError('strange')
-    expect(elMessageMock).toHaveBeenLastCalledWith(
-      expect.objectContaining({ message: '操作失败，请稍后重试' }),
-    )
+    expect(elMessageMock).toHaveBeenLastCalledWith(expect.objectContaining({ message: '操作失败，请稍后重试' }))
   })
 
   it('showMessage=false 与 customHandler 返回 false 均不弹提示', () => {
@@ -119,9 +109,7 @@ describe('handleError 提示映射', () => {
 
   it('useNotification 走通知通道并透传时长', () => {
     handleError(new Error('boom'), { useNotification: true, duration: 2000 })
-    expect(elNotificationMock).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'boom', duration: 2000 }),
-    )
+    expect(elNotificationMock).toHaveBeenCalledWith(expect.objectContaining({ message: 'boom', duration: 2000 }))
     expect(elMessageMock).not.toHaveBeenCalled()
   })
 
@@ -151,9 +139,7 @@ describe('withErrorHandling', () => {
     })
 
     await expect(wrapped()).rejects.toThrow('server down')
-    expect(elMessageMock).toHaveBeenCalledWith(
-      expect.objectContaining({ message: '服务器错误，请稍后重试' }),
-    )
+    expect(elMessageMock).toHaveBeenCalledWith(expect.objectContaining({ message: '服务器错误，请稍后重试' }))
     vi.restoreAllMocks()
   })
 })
@@ -223,9 +209,7 @@ describe('retryRequest', () => {
 
   it('shouldRetry 返回 false 时立即停止重试', async () => {
     const fn = vi.fn().mockRejectedValue(new NetworkError('offline'))
-    await expect(
-      retryRequest(fn, 3, 1000, true, () => false),
-    ).rejects.toThrow('offline')
+    await expect(retryRequest(fn, 3, 1000, true, () => false)).rejects.toThrow('offline')
     expect(fn).toHaveBeenCalledTimes(1)
   })
 

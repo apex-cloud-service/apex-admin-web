@@ -58,7 +58,9 @@
 
     <!-- ========== 工具栏 ========== -->
     <div class="toolbar">
-      <el-button type="primary" :icon="Plus" @click="handleCreate" v-permission="PERMISSIONS.data.chart_create">新增图表</el-button>
+      <el-button type="primary" :icon="Plus" @click="handleCreate" v-permission="PERMISSIONS.data.chart_create"
+        >新增图表</el-button
+      >
       <el-button :icon="Refresh" @click="fetchList">刷新</el-button>
     </div>
 
@@ -85,8 +87,22 @@
       <el-table-column label="操作" width="280" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" :icon="View" @click="handleViewChart(row)">查看图表</el-button>
-          <el-button link type="warning" :icon="Edit" @click="handleEdit(row)" v-permission="PERMISSIONS.data.chart_edit">编辑</el-button>
-          <el-button link type="danger" :icon="Delete" @click="handleDelete(row)" v-permission="PERMISSIONS.data.chart_delete">删除</el-button>
+          <el-button
+            link
+            type="warning"
+            :icon="Edit"
+            @click="handleEdit(row)"
+            v-permission="PERMISSIONS.data.chart_edit"
+            >编辑</el-button
+          >
+          <el-button
+            link
+            type="danger"
+            :icon="Delete"
+            @click="handleDelete(row)"
+            v-permission="PERMISSIONS.data.chart_delete"
+            >删除</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
@@ -187,7 +203,7 @@ const queryForm = reactive({
   category: '',
   status: undefined as number | undefined,
   page: 1,
-  size: 20
+  size: 20,
 })
 
 /** 新增/编辑对话框显示状态 */
@@ -206,14 +222,14 @@ const form = reactive({
   category: '',
   description: '',
   dataSource: '',
-  status: 1
+  status: 1,
 })
 
 /** 表单校验规则 */
 const rules: FormRules = {
   chartName: [{ required: true, message: '请输入图表名称', trigger: 'blur' }],
   chartType: [{ required: true, message: '请选择图表类型', trigger: 'change' }],
-  status: [{ required: true, message: '请选择状态', trigger: 'change' }]
+  status: [{ required: true, message: '请选择状态', trigger: 'change' }],
 }
 
 /** 图表展示对话框显示状态 */
@@ -240,7 +256,7 @@ const getChartTypeName = (type: string): string => {
     bar: '柱状图',
     pie: '饼图',
     scatter: '散点图',
-    radar: '雷达图'
+    radar: '雷达图',
   }
   return map[type] || type
 }
@@ -304,7 +320,7 @@ const handleCreate = (): void => {
     category: '',
     description: '',
     dataSource: '',
-    status: 1
+    status: 1,
   })
   dialogVisible.value = true
 }
@@ -324,7 +340,7 @@ const handleEdit = async (row: Chart): Promise<void> => {
       category: detail.category,
       description: detail.description,
       dataSource: detail.dataSource,
-      status: detail.status
+      status: detail.status,
     })
     dialogVisible.value = true
   } catch (error) {
@@ -361,48 +377,50 @@ const handleViewChart = async (row: Chart): Promise<void> => {
  */
 const renderChart = async (chartId: string): Promise<void> => {
   if (!chartRef.value) return
-  
+
   try {
     const chartData: ChartData = await getChartData(chartId)
-    
+
     if (chartInstance) {
       chartInstance.dispose()
     }
-    
+
     chartInstance = echarts.init(chartRef.value)
-    
+
     const option: echarts.EChartsOption = {
       title: {
         text: chartData.title || '',
-        left: 'center'
+        left: 'center',
       },
       tooltip: chartData.tooltip || { trigger: 'axis' },
       legend: {
         data: chartData.legend || [],
-        bottom: 10
+        bottom: 10,
       },
       grid: chartData.grid || { left: '3%', right: '4%', bottom: '10%', containLabel: true },
-      xAxis: chartData.xAxis ? {
-        type: 'category',
-        data: chartData.xAxis,
-        boundaryGap: chartData.chartType !== 'line'
-      } : undefined,
+      xAxis: chartData.xAxis
+        ? {
+            type: 'category',
+            data: chartData.xAxis,
+            boundaryGap: chartData.chartType !== 'line',
+          }
+        : undefined,
       yAxis: {
-        type: 'value'
+        type: 'value',
       },
-      series: (chartData.series || []) as echarts.SeriesOption[]
+      series: (chartData.series || []) as echarts.SeriesOption[],
     }
-    
+
     if (chartData.chartType === 'pie') {
       delete option.xAxis
       delete option.yAxis
-      option.series = (chartData.series || []).map(s => ({
+      option.series = (chartData.series || []).map((s) => ({
         ...s,
         radius: ['40%', '70%'],
-        center: ['50%', '50%']
+        center: ['50%', '50%'],
       })) as echarts.SeriesOption[]
     }
-    
+
     chartInstance.setOption(option)
   } catch (error) {
     showError(error)
@@ -415,16 +433,18 @@ const renderChart = async (chartId: string): Promise<void> => {
  */
 const handleDelete = (row: Chart): void => {
   ElMessageBox.confirm(`确定删除图表「${row.chartName}」吗？`, '提示', {
-    type: 'warning'
-  }).then(async () => {
-    try {
-      await deleteChart(row.id)
-      ElMessage.success('删除成功')
-      fetchList()
-    } catch (error) {
-      showError(error)
-    }
-  }).catch(() => {})
+    type: 'warning',
+  })
+    .then(async () => {
+      try {
+        await deleteChart(row.id)
+        ElMessage.success('删除成功')
+        fetchList()
+      } catch (error) {
+        showError(error)
+      }
+    })
+    .catch(() => {})
 }
 
 /**
@@ -443,7 +463,7 @@ const handleSubmit = async (): Promise<void> => {
           category: form.category,
           description: form.description,
           dataSource: form.dataSource,
-          status: form.status
+          status: form.status,
         })
         ElMessage.success('更新成功')
       } else {
@@ -453,7 +473,7 @@ const handleSubmit = async (): Promise<void> => {
           category: form.category,
           description: form.description,
           dataSource: form.dataSource,
-          status: form.status
+          status: form.status,
         })
         ElMessage.success('创建成功')
       }

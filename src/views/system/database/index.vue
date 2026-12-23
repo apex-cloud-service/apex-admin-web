@@ -17,104 +17,78 @@
 
     <el-tabs v-model="activeTab">
       <el-tab-pane label="配置采集" name="collect">
-    <el-alert
-      title="安全提示"
-      type="warning"
-      :closable="false"
-      style="margin-bottom: 20px"
-    >
-      此页面用于生成部署配置，密码仅用于一次性测试和配置导出，不会被保存。
-    </el-alert>
+        <el-alert title="安全提示" type="warning" :closable="false" style="margin-bottom: 20px">
+          此页面用于生成部署配置，密码仅用于一次性测试和配置导出，不会被保存。
+        </el-alert>
 
-    <el-form
-      ref="formRef"
-      :model="form"
-      :rules="formRules"
-      label-width="120px"
-      style="max-width: 800px"
-    >
-      <el-form-item label="数据库类型" prop="dbType">
-        <el-radio-group v-model="form.dbType" @change="handleDbTypeChange">
-          <el-radio value="mysql">MySQL</el-radio>
-          <el-radio value="postgresql">PostgreSQL</el-radio>
-        </el-radio-group>
-      </el-form-item>
+        <el-form ref="formRef" :model="form" :rules="formRules" label-width="120px" style="max-width: 800px">
+          <el-form-item label="数据库类型" prop="dbType">
+            <el-radio-group v-model="form.dbType" @change="handleDbTypeChange">
+              <el-radio value="mysql">MySQL</el-radio>
+              <el-radio value="postgresql">PostgreSQL</el-radio>
+            </el-radio-group>
+          </el-form-item>
 
-      <el-form-item label="主机地址" prop="host">
-        <el-input v-model="form.host" placeholder="如 localhost 或 192.168.1.100" />
-      </el-form-item>
+          <el-form-item label="主机地址" prop="host">
+            <el-input v-model="form.host" placeholder="如 localhost 或 192.168.1.100" />
+          </el-form-item>
 
-      <el-form-item label="端口" prop="port">
-        <el-input-number
-          v-model="form.port"
-          :min="1"
-          :max="65535"
-          :controls="false"
-          style="width: 100%"
-        />
-      </el-form-item>
+          <el-form-item label="端口" prop="port">
+            <el-input-number v-model="form.port" :min="1" :max="65535" :controls="false" style="width: 100%" />
+          </el-form-item>
 
-      <el-form-item label="数据库名" prop="database">
-        <el-input v-model="form.database" placeholder="数据库名称" />
-      </el-form-item>
+          <el-form-item label="数据库名" prop="database">
+            <el-input v-model="form.database" placeholder="数据库名称" />
+          </el-form-item>
 
-      <el-form-item label="用户名" prop="username">
-        <el-input v-model="form.username" placeholder="数据库用户名" />
-      </el-form-item>
+          <el-form-item label="用户名" prop="username">
+            <el-input v-model="form.username" placeholder="数据库用户名" />
+          </el-form-item>
 
-      <el-form-item label="密码" prop="password">
-        <el-input
-          v-model="form.password"
-          type="password"
-          placeholder="数据库密码（不保存）"
-          show-password
-        />
-      </el-form-item>
+          <el-form-item label="密码" prop="password">
+            <el-input v-model="form.password" type="password" placeholder="数据库密码（不保存）" show-password />
+          </el-form-item>
 
-      <el-form-item label="连接参数">
-        <el-input
-          v-model="form.connectionParams"
-          type="textarea"
-          :rows="2"
-          placeholder="可选，如 useSSL=false&serverTimezone=Asia/Shanghai"
-        />
-      </el-form-item>
+          <el-form-item label="连接参数">
+            <el-input
+              v-model="form.connectionParams"
+              type="textarea"
+              :rows="2"
+              placeholder="可选，如 useSSL=false&serverTimezone=Asia/Shanghai"
+            />
+          </el-form-item>
 
-      <el-form-item label="部署环境" prop="environment">
-        <el-radio-group v-model="form.environment">
-          <el-radio value="dev">开发环境</el-radio>
-          <el-radio value="test">测试环境</el-radio>
-          <el-radio value="prod">生产环境</el-radio>
-        </el-radio-group>
-      </el-form-item>
+          <el-form-item label="部署环境" prop="environment">
+            <el-radio-group v-model="form.environment">
+              <el-radio value="dev">开发环境</el-radio>
+              <el-radio value="test">测试环境</el-radio>
+              <el-radio value="prod">生产环境</el-radio>
+            </el-radio-group>
+          </el-form-item>
 
-      <el-form-item>
-        <el-button type="primary" :loading="testing" @click="handleTest">
-          测试连接
-        </el-button>
-        <el-button type="success" :loading="generating" @click="handleGenerate">
-          生成配置
-        </el-button>
-        <el-button @click="handleReset">重置</el-button>
-      </el-form-item>
-    </el-form>
+          <el-form-item>
+            <el-button type="primary" :loading="testing" @click="handleTest"> 测试连接 </el-button>
+            <el-button type="success" :loading="generating" @click="handleGenerate"> 生成配置 </el-button>
+            <el-button @click="handleReset">重置</el-button>
+          </el-form-item>
+        </el-form>
 
-    <!-- 当前数据库信息 -->
-    <el-divider />
-    <div v-if="currentDb" class="current-db-info">
-      <h3>当前数据库信息</h3>
-      <el-descriptions :column="2" border>
-        <el-descriptions-item label="数据库类型">
-          <el-tag>{{ currentDb.type }}</el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="数据库版本">
-          {{ currentDb.version }}
-        </el-descriptions-item>
-        <el-descriptions-item v-if="currentDb.driverVersion" label="驱动版本">
-          {{ currentDb.driverVersion }}
-        </el-descriptions-item>
-      </el-descriptions>
-    </div>
+        <!-- 当前数据库信息 -->
+        <el-divider />
+        <div v-if="currentDb" class="current-db-info">
+          <h3>当前数据库信息</h3>
+          <el-descriptions :column="2" border>
+            <el-descriptions-item label="数据库类型">
+              <el-tag>{{ currentDb.type }}</el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item label="数据库版本">
+              {{ currentDb.version }}
+            </el-descriptions-item>
+            <el-descriptions-item v-if="currentDb.driverVersion" label="驱动版本">
+              {{ currentDb.driverVersion }}
+            </el-descriptions-item>
+          </el-descriptions>
+        </div>
       </el-tab-pane>
 
       <!-- 数据源管理 -->
@@ -156,37 +130,21 @@
       <el-tabs v-model="exportDialog.activeTab">
         <el-tab-pane label="YAML 配置" name="yaml">
           <div class="code-block">
-            <el-button
-              size="small"
-              :icon="CopyDocument"
-              @click="copyToClipboard(exportDialog.yaml)"
-            >
-              复制
-            </el-button>
+            <el-button size="small" :icon="CopyDocument" @click="copyToClipboard(exportDialog.yaml)"> 复制 </el-button>
             <pre>{{ exportDialog.yaml }}</pre>
           </div>
         </el-tab-pane>
 
         <el-tab-pane label="环境变量" name="env">
           <div class="code-block">
-            <el-button
-              size="small"
-              :icon="CopyDocument"
-              @click="copyToClipboard(exportDialog.env)"
-            >
-              复制
-            </el-button>
+            <el-button size="small" :icon="CopyDocument" @click="copyToClipboard(exportDialog.env)"> 复制 </el-button>
             <pre>{{ exportDialog.env }}</pre>
           </div>
         </el-tab-pane>
 
         <el-tab-pane v-if="exportDialog.dockerCompose" label="Docker Compose" name="docker">
           <div class="code-block">
-            <el-button
-              size="small"
-              :icon="CopyDocument"
-              @click="copyToClipboard(exportDialog.dockerCompose)"
-            >
+            <el-button size="small" :icon="CopyDocument" @click="copyToClipboard(exportDialog.dockerCompose)">
               复制
             </el-button>
             <pre>{{ exportDialog.dockerCompose }}</pre>
@@ -200,11 +158,7 @@
     </el-dialog>
 
     <!-- 数据源编辑对话框 -->
-    <el-dialog
-      v-model="dsDialog.visible"
-      :title="dsDialog.form.id ? '编辑数据源' : '新增数据源'"
-      width="640px"
-    >
+    <el-dialog v-model="dsDialog.visible" :title="dsDialog.form.id ? '编辑数据源' : '新增数据源'" width="640px">
       <el-form ref="dsFormRef" :model="dsDialog.form" :rules="dsRules" label-width="110px">
         <el-form-item label="名称" prop="name">
           <el-input v-model="dsDialog.form.name" placeholder="数据源名称" />
@@ -296,7 +250,7 @@ import {
   createDataSource,
   updateDataSource,
   deleteDataSource,
-  getDataSourceMetrics
+  getDataSourceMetrics,
 } from '@/api/database'
 import type { DatabaseConfig, CurrentDatabaseInfo, DataSourceInfo, DataSourceMetrics, DataSourcePayload } from '@/types'
 
@@ -321,7 +275,7 @@ const form = reactive<DatabaseConfig & { password: string }>({
   username: '',
   password: '',
   connectionParams: '',
-  environment: 'dev'
+  environment: 'dev',
 })
 
 /** 表单校验规则 */
@@ -332,7 +286,7 @@ const formRules: FormRules = {
   database: [{ required: true, message: '请输入数据库名', trigger: 'blur' }],
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
-  environment: [{ required: true, message: '请选择部署环境', trigger: 'change' }]
+  environment: [{ required: true, message: '请选择部署环境', trigger: 'change' }],
 }
 
 /** 当前环境数据库信息（只读展示，拉取失败不影响主流程） */
@@ -344,7 +298,7 @@ const exportDialog = reactive({
   activeTab: 'yaml',
   yaml: '',
   env: '',
-  dockerCompose: ''
+  dockerCompose: '',
 })
 
 /** ========== 交互处理 ========== */
@@ -472,8 +426,8 @@ const dsDialog = reactive<{ visible: boolean; form: DataSourcePayload & { id?: n
     minIdle: 5,
     maxPoolSize: 20,
     connectionTimeout: 30000,
-    idleTimeout: 600000
-  }
+    idleTimeout: 600000,
+  },
 })
 /** 数据源表单实例 */
 const dsFormRef = ref<FormInstance>()
@@ -486,7 +440,7 @@ const dsRules: FormRules = {
   driver: [{ required: true, message: '请输入驱动类', trigger: 'blur' }],
   url: [{ required: true, message: '请输入连接地址', trigger: 'blur' }],
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
-  password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
+  password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
 }
 /** 连接池指标对话框 */
 const metricsVisible = ref(false)
@@ -534,7 +488,7 @@ const openDsDialog = (row?: DataSourceInfo) => {
     minIdle: 5,
     maxPoolSize: 20,
     connectionTimeout: 30000,
-    idleTimeout: 600000
+    idleTimeout: 600000,
   })
   dsDialog.visible = true
 }

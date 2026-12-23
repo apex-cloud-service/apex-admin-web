@@ -118,12 +118,16 @@ service.interceptors.response.use(
     if (status === CODE_UNAUTHORIZED && config && !config.authRetried && !authEndpoint && getRefreshToken()) {
       config.authRetried = true
       if (!refreshPromise) {
-        refreshPromise = refreshToken(getRefreshToken()).then((result) => {
-          if (!result.accessToken) throw new Error('刷新响应缺少访问令牌')
-          setToken(result.accessToken)
-          if (result.refreshToken) setRefreshToken(result.refreshToken)
-          return result.accessToken
-        }).finally(() => { refreshPromise = null })
+        refreshPromise = refreshToken(getRefreshToken())
+          .then((result) => {
+            if (!result.accessToken) throw new Error('刷新响应缺少访问令牌')
+            setToken(result.accessToken)
+            if (result.refreshToken) setRefreshToken(result.refreshToken)
+            return result.accessToken
+          })
+          .finally(() => {
+            refreshPromise = null
+          })
       }
       try {
         const newToken = await refreshPromise

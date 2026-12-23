@@ -8,9 +8,7 @@ import { renderHighlightHtml } from '@/utils/knowledge-highlight'
 
 describe('renderHighlightHtml', () => {
   it('优先使用 highlight，缺失时回退 content', () => {
-    expect(renderHighlightHtml({ highlight: '命中 <em>关键字</em>', content: '原始内容' })).toBe(
-      '命中 <em>关键字</em>',
-    )
+    expect(renderHighlightHtml({ highlight: '命中 <em>关键字</em>', content: '原始内容' })).toBe('命中 <em>关键字</em>')
     expect(renderHighlightHtml({ highlight: '   ', content: '回退内容' })).toBe('回退内容')
   })
 

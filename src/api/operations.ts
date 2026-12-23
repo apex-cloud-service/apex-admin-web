@@ -132,10 +132,7 @@ export function exportHealthSnapshots(query: Omit<HealthSnapshotQuery, 'page' | 
 }
 
 /** 健康状态 → 中文名称与标签样式 */
-export const HEALTH_STATUS_META: Record<
-  string,
-  { label: string; tag: 'success' | 'warning' | 'danger' | 'info' }
-> = {
+export const HEALTH_STATUS_META: Record<string, { label: string; tag: 'success' | 'warning' | 'danger' | 'info' }> = {
   UP: { label: '正常', tag: 'success' },
   DEGRADED: { label: '降级', tag: 'warning' },
   DOWN: { label: '异常', tag: 'danger' },

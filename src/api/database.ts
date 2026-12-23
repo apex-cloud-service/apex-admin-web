@@ -14,7 +14,7 @@ import type {
   DataSourceInfo,
   DataSourceMetrics,
   DataSourcePayload,
-  PageResponse
+  PageResponse,
 } from '@/types'
 
 /**
@@ -22,9 +22,7 @@ import type {
  * @param config 数据库配置（含密码，仅用于测试）
  * @returns 连接测试结果
  */
-export function testDatabaseConnection(
-  config: DatabaseConfig & { password: string }
-): Promise<DatabaseTestResult> {
+export function testDatabaseConnection(config: DatabaseConfig & { password: string }): Promise<DatabaseTestResult> {
   return post<DatabaseTestResult>('/admin-api/v1/database/test', config)
 }
 
@@ -34,7 +32,7 @@ export function testDatabaseConnection(
  * @returns 部署配置（YAML、env、docker-compose 格式）
  */
 export function generateDeploymentConfig(
-  config: DatabaseConfig & { password: string }
+  config: DatabaseConfig & { password: string },
 ): Promise<DeploymentConfigResult> {
   return post<DeploymentConfigResult>('/admin-api/v1/database/generate-config', config)
 }

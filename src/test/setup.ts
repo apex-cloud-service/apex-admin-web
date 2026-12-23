@@ -17,7 +17,7 @@ globalThis.ResizeObserver = vi.fn().mockImplementation(() => ({
 // 模拟 matchMedia（Element Plus 主题/断点相关能力依赖）
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
-  value: vi.fn().mockImplementation(query => ({
+  value: vi.fn().mockImplementation((query) => ({
     matches: false,
     media: query,
     onchange: null,

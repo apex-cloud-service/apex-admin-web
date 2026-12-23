@@ -3,7 +3,7 @@
  * ------------------------------------------------------------------
  * 提供 JWT 配置、OAuth2 客户端配置、权限码管理、会话管理、
  * 在线用户管理、安全策略配置、登录尝试记录等功能
- * 
+ *
  * 后端接口（OAuth2 客户端与权限码的读/写前缀不同，注意区分）：
  * - GET/PUT /admin-api/v1/auth/config/jwt - JWT Token 配置
  * - OAuth2 客户端端点已随 system V92 退役（apex.features.system-oauth2-endpoints 默认 false）；
@@ -198,7 +198,10 @@ export interface JwtTestResult {
  * @param options.expiresIn 测试 Token 有效期（秒，可选）
  * @param options.payload 自定义载荷（可选）
  */
-export function testJwtConfig(options?: { expiresIn?: number; payload?: Record<string, unknown> }): Promise<JwtTestResult> {
+export function testJwtConfig(options?: {
+  expiresIn?: number
+  payload?: Record<string, unknown>
+}): Promise<JwtTestResult> {
   return post<JwtTestResult>('/admin-api/v1/auth/config/jwt/test', {
     expiresIn: options?.expiresIn,
     payload: options?.payload,
@@ -224,7 +227,9 @@ export function listOAuth2Clients(): Promise<OAuth2ClientConfig[]> {
  * @returns 请求完成的 Promise，不返回客户端记录
  * @throws Error 设置缺失/无效，或公共授权码客户端未启用 PKCE；不发送请求
  */
-export async function createOAuth2Client(payload: Omit<OAuth2ClientConfig, 'id' | 'createTime' | 'updateTime'>): Promise<void> {
+export async function createOAuth2Client(
+  payload: Omit<OAuth2ClientConfig, 'id' | 'createTime' | 'updateTime'>,
+): Promise<void> {
   validateOAuth2Settings(payload)
   return post<void>('/admin-api/v1/oauth2/clients', payload)
 }
@@ -238,7 +243,10 @@ export async function createOAuth2Client(payload: Omit<OAuth2ClientConfig, 'id' 
  * @returns 请求完成的 Promise，不返回客户端记录
  * @throws Error 设置缺失/无效，或公共授权码客户端未启用 PKCE；不发送请求
  */
-export async function updateOAuth2Client(id: string, payload: Omit<OAuth2ClientConfig, 'id' | 'createTime' | 'updateTime'>): Promise<void> {
+export async function updateOAuth2Client(
+  id: string,
+  payload: Omit<OAuth2ClientConfig, 'id' | 'createTime' | 'updateTime'>,
+): Promise<void> {
   validateOAuth2Settings(payload)
   return put<void>(`/admin-api/v1/oauth2/clients/${encodeURIComponent(id)}`, payload)
 }
@@ -253,8 +261,6 @@ export function deleteOAuth2Client(id: string): Promise<void> {
   return del<void>(`/admin-api/v1/oauth2/clients/${encodeURIComponent(id)}`)
 }
 
-
-
 /**
  * 查询权限码列表（前端伪分页）。
  * 后端 GET 返回全量裸数组：type 筛选与分页切片均在本函数内完成，不支持模块筛选。
@@ -263,10 +269,17 @@ export function deleteOAuth2Client(id: string): Promise<void> {
  */
 export async function listPermissions(query: PageQuery & { type?: number }): Promise<PageResponse<Permission>> {
   const all = await get<Permission[]>('/admin-api/v1/auth/config/permissions')
-  const filtered = all.filter(item => !query.type || item.type === query.type)
+  const filtered = all.filter((item) => !query.type || item.type === query.type)
   const page = query.page || 1
   const size = query.size || 10
-  return { list: filtered.slice((page - 1) * size, page * size), total: filtered.length, pageNum: page, pageSize: size, pages: Math.ceil(filtered.length / size), hasNext: page * size < filtered.length }
+  return {
+    list: filtered.slice((page - 1) * size, page * size),
+    total: filtered.length,
+    pageNum: page,
+    pageSize: size,
+    pages: Math.ceil(filtered.length / size),
+    hasNext: page * size < filtered.length,
+  }
 }
 
 /**
@@ -282,7 +295,10 @@ export function createPermission(payload: Omit<Permission, 'id' | 'createTime' |
  * @param id 权限 ID
  * @param payload 权限码信息
  */
-export function updatePermission(id: number, payload: Omit<Permission, 'id' | 'createTime' | 'updateTime'>): Promise<void> {
+export function updatePermission(
+  id: number,
+  payload: Omit<Permission, 'id' | 'createTime' | 'updateTime'>,
+): Promise<void> {
   return post<void>('/api/v1/auth/permissions/update', { ...payload, id })
 }
 
@@ -294,14 +310,14 @@ export function deletePermission(id: number): Promise<void> {
   return del<void>(`/api/v1/auth/permissions/${id}`)
 }
 
-
-
 /**
  * 同步权限码（从代码注解自动扫描生成）
  * @returns 同步统计信息
  */
 export function syncPermissions(): Promise<{ addedPermissions: string[]; removedPermissions: string[] }> {
-  return post<{ addedPermissions: string[]; removedPermissions: string[] }>('/admin-api/v1/auth/config/permissions/sync')
+  return post<{ addedPermissions: string[]; removedPermissions: string[] }>(
+    '/admin-api/v1/auth/config/permissions/sync',
+  )
 }
 
 /**
@@ -310,7 +326,10 @@ export function syncPermissions(): Promise<{ addedPermissions: string[]; removed
  * @returns 在线用户分页结果；与 `/admin-api/v1/online-users` 的 `OnlineUser` 形状不同
  */
 export function listOnlineUsers(query: PageQuery): Promise<PageResponse<AuthConfigSessionUser>> {
-  return get<PageResponse<AuthConfigSessionUser>>('/admin-api/v1/auth/config/sessions', query as unknown as Record<string, unknown>)
+  return get<PageResponse<AuthConfigSessionUser>>(
+    '/admin-api/v1/auth/config/sessions',
+    query as unknown as Record<string, unknown>,
+  )
 }
 
 /**
@@ -353,8 +372,13 @@ export function updateSessionConfig(payload: Omit<SessionConfig, 'id' | 'createT
  * @param query 分页查询参数（可选用户名、成功状态筛选）
  * @returns 登录尝试记录分页结果
  */
-export function listLoginAttempts(query: PageQuery & { username?: string; status?: number }): Promise<PageResponse<LoginAttempt>> {
-  return get<PageResponse<LoginAttempt>>('/admin-api/v1/auth/config/login-logs', query as unknown as Record<string, unknown>)
+export function listLoginAttempts(
+  query: PageQuery & { username?: string; status?: number },
+): Promise<PageResponse<LoginAttempt>> {
+  return get<PageResponse<LoginAttempt>>(
+    '/admin-api/v1/auth/config/login-logs',
+    query as unknown as Record<string, unknown>,
+  )
 }
 
 /**
@@ -373,17 +397,22 @@ export function updateSecurityPolicy(payload: Omit<SecurityPolicy, 'id' | 'creat
   return put<void>('/admin-api/v1/auth/config/security', payload)
 }
 
-
-
 /** 写入前验证必需的 OAuth2 安全设置，防止可选 DTO 字段缺失时静默保存不完整配置。 */
 function validateOAuth2Settings(payload: OAuth2ClientConfig): void {
-  if (payload.clientAuthenticationMethods.includes('none') &&
-      payload.authorizationGrantTypes.includes('authorization_code') && payload.requireProofKey !== true) {
+  if (
+    payload.clientAuthenticationMethods.includes('none') &&
+    payload.authorizationGrantTypes.includes('authorization_code') &&
+    payload.requireProofKey !== true
+  ) {
     throw new Error('公共授权码客户端必须启用 PKCE')
   }
-  if (typeof payload.requireProofKey !== 'boolean' || typeof payload.requireAuthorizationConsent !== 'boolean' ||
-      [payload.accessTokenTimeToLive, payload.refreshTokenTimeToLive, payload.authorizationCodeTimeToLive]
-        .some(value => !Number.isSafeInteger(value) || value! <= 0)) {
+  if (
+    typeof payload.requireProofKey !== 'boolean' ||
+    typeof payload.requireAuthorizationConsent !== 'boolean' ||
+    [payload.accessTokenTimeToLive, payload.refreshTokenTimeToLive, payload.authorizationCodeTimeToLive].some(
+      (value) => !Number.isSafeInteger(value) || value! <= 0,
+    )
+  ) {
     throw new Error('请明确设置 PKCE、授权确认及三种令牌有效期')
   }
 }

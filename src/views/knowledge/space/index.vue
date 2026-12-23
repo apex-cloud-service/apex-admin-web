@@ -100,8 +100,7 @@ const schema: PageSchema<KnowledgeSpace, SpaceForm> = {
     update: (id, payload) => updateSpace(id as number, payload),
     remove: (id) => deleteSpace(id as number),
   },
-  deleteMessage: (row) =>
-    `确定删除空间「${row.name}」吗？空间下仍有文档时将拒绝删除。`,
+  deleteMessage: (row) => `确定删除空间「${row.name}」吗？空间下仍有文档时将拒绝删除。`,
   errorMessages: {
     load: '加载知识空间失败',
     create: '空间创建失败',

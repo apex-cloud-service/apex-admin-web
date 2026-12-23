@@ -17,8 +17,6 @@ describe('echarts 按需注册入口', () => {
 
   it('核心图表与组件已注册（重复 use 同一组图表不抛错）', async () => {
     const { BarChart, LineChart, PieChart } = await import('echarts/charts')
-    expect(() =>
-      echarts.use([BarChart, LineChart, PieChart]),
-    ).not.toThrow()
+    expect(() => echarts.use([BarChart, LineChart, PieChart])).not.toThrow()
   })
 })

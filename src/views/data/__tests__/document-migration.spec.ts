@@ -72,7 +72,10 @@ function schemaOf(wrapper: ReturnType<typeof mount>) {
     form: { prop: string; rules?: { required?: boolean }[]; defaultValue?: unknown }[]
     rowActions: RowActionShape[]
     statusMap?: { value: number; label: string }[]
-    api: { page: (p: Record<string, unknown>) => Promise<unknown>; toggleStatus?: (id: unknown, on: boolean) => Promise<unknown> }
+    api: {
+      page: (p: Record<string, unknown>) => Promise<unknown>
+      toggleStatus?: (id: unknown, on: boolean) => Promise<unknown>
+    }
     mapPageParams?: (b: Record<string, unknown>) => Record<string, unknown>
     loadDetail?: (id: string | number) => Promise<unknown>
   }
@@ -86,8 +89,14 @@ describe('data/document 迁移后', () => {
   it('列顺序与迁移前一致', () => {
     const s = schemaOf(mount(DocumentPage, { global: { stubs: STUBS } }))
     expect(s.columns.map((c) => c.prop)).toEqual([
-      'id', 'title', 'docType', 'category', 'authorName',
-      'status', 'viewCount', 'createTime',
+      'id',
+      'title',
+      'docType',
+      'category',
+      'authorName',
+      'status',
+      'viewCount',
+      'createTime',
     ])
   })
 
@@ -100,9 +109,7 @@ describe('data/document 迁移后', () => {
     const s = schemaOf(mount(DocumentPage, { global: { stubs: STUBS } }))
     expect(s.columns.find((c) => c.prop === 'status')?.format).toBe('status')
     expect((s.statusMap ?? []).map((e) => e.value).sort()).toEqual([0, 1, 2])
-    expect((s.statusMap ?? []).map((e) => e.label)).toEqual(
-      expect.arrayContaining(['草稿', '正常', '归档']),
-    )
+    expect((s.statusMap ?? []).map((e) => e.label)).toEqual(expect.arrayContaining(['草稿', '正常', '归档']))
   })
 
   it('四个筛选项齐全（keyword/docType/category/status）', () => {
@@ -114,7 +121,10 @@ describe('data/document 迁移后', () => {
     const s = schemaOf(mount(DocumentPage, { global: { stubs: STUBS } }))
     for (const prop of ['title', 'docType', 'status']) {
       const field = s.form.find((f) => f.prop === prop)
-      expect(field?.rules?.some((r) => r.required), `${prop} 应为必填`).toBe(true)
+      expect(
+        field?.rules?.some((r) => r.required),
+        `${prop} 应为必填`,
+      ).toBe(true)
     }
   })
 
@@ -141,9 +151,7 @@ describe('data/document 迁移后', () => {
 
   it('行操作顺序与迁移前一致（查看/下载/归档启用/编辑/删除）', () => {
     const s = schemaOf(mount(DocumentPage, { global: { stubs: STUBS } }))
-    expect(s.rowActions.map((a) => a.key)).toEqual([
-      'view', 'download', 'toggleStatus', 'edit', 'delete',
-    ])
+    expect(s.rowActions.map((a) => a.key)).toEqual(['view', 'download', 'toggleStatus', 'edit', 'delete'])
   })
 
   it('编辑与删除带权限码，查看/下载/归档不带（与迁移前一致）', () => {

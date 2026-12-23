@@ -76,7 +76,11 @@ describe('useCrudPage', () => {
 
   it('搜索重置页码到 1，重置清空搜索条件', async () => {
     const pageFn = vi.fn().mockResolvedValue({ list: [], total: 0 })
-    const schema = makeSchema({ paginated: true, search: [{ prop: 'name', label: '名称', control: 'input' }], api: { page: pageFn } })
+    const schema = makeSchema({
+      paginated: true,
+      search: [{ prop: 'name', label: '名称', control: 'input' }],
+      api: { page: pageFn },
+    })
     const page = useCrudPage(schema)
     page.pageNum.value = 3
     page.searchForm.name = 'x'
@@ -180,8 +184,24 @@ describe('useCrudPage', () => {
     const page = useCrudPage(
       makeSchema({
         form: [
-          { prop: 'status', label: '状态', control: 'select', options: [{ value: 0, label: '草稿' }, { value: 1, label: '正常' }], defaultValue: 1 },
-          { prop: 'enabled', label: '启用', control: 'switch', activeValue: true, inactiveValue: false, defaultValue: true },
+          {
+            prop: 'status',
+            label: '状态',
+            control: 'select',
+            options: [
+              { value: 0, label: '草稿' },
+              { value: 1, label: '正常' },
+            ],
+            defaultValue: 1,
+          },
+          {
+            prop: 'enabled',
+            label: '启用',
+            control: 'switch',
+            activeValue: true,
+            inactiveValue: false,
+            defaultValue: true,
+          },
           { prop: 'tags', label: '标签', control: 'tags', defaultValue: [] },
         ],
       }),
@@ -196,7 +216,10 @@ describe('useCrudPage', () => {
     const loadDetail = vi.fn().mockResolvedValue({ id: 1, content: 'DETAIL' })
     const page = useCrudPage(
       makeSchema({
-        form: [{ prop: 'title', label: '标题', control: 'input' }, { prop: 'content', label: '内容', control: 'textarea' }],
+        form: [
+          { prop: 'title', label: '标题', control: 'input' },
+          { prop: 'content', label: '内容', control: 'textarea' },
+        ],
         loadDetail,
       }),
     )

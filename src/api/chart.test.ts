@@ -15,14 +15,7 @@ const request = vi.hoisted(() => ({
 
 vi.mock('@/utils/request', () => request)
 
-import {
-  createChart,
-  deleteChart,
-  getChartData,
-  getChartDetail,
-  listCharts,
-  updateChart,
-} from './chart'
+import { createChart, deleteChart, getChartData, getChartDetail, listCharts, updateChart } from './chart'
 import type { ChartListQuery, ChartPayload } from './chart'
 
 describe('图表管理 API', () => {

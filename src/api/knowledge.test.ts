@@ -136,7 +136,12 @@ describe('知识库 API', () => {
 
   it('检索 spaceIds 以逗号拼接为查询参数', () => {
     searchKnowledge({ keyword: '质量', spaceIds: [1, 2], page: 1, size: 10 })
-    expect(request.get).toHaveBeenCalledWith('/api/v1/kb/search', { keyword: '质量', page: 1, size: 10, spaceIds: '1,2' })
+    expect(request.get).toHaveBeenCalledWith('/api/v1/kb/search', {
+      keyword: '质量',
+      page: 1,
+      size: 10,
+      spaceIds: '1,2',
+    })
   })
 
   it('会话消息与删除按归属路径', () => {

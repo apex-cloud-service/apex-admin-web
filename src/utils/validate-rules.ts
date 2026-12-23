@@ -10,7 +10,7 @@ import type { FormItemRule } from 'element-plus'
 export const required = (message: string = '此项为必填项', trigger: string | string[] = 'blur'): FormItemRule => ({
   required: true,
   message,
-  trigger
+  trigger,
 })
 
 /**
@@ -19,7 +19,7 @@ export const required = (message: string = '此项为必填项', trigger: string
 export const email = (message: string = '请输入正确的邮箱地址', trigger: string | string[] = 'blur'): FormItemRule => ({
   type: 'email',
   message,
-  trigger
+  trigger,
 })
 
 /**
@@ -28,34 +28,43 @@ export const email = (message: string = '请输入正确的邮箱地址', trigge
 export const phone = (message: string = '请输入正确的手机号', trigger: string | string[] = 'blur'): FormItemRule => ({
   pattern: /^1[3-9]\d{9}$/,
   message,
-  trigger
+  trigger,
 })
 
 /**
  * 用户名规则（4-16位字母、数字或下划线）
  */
-export const username = (message: string = '用户名由4-16位字母、数字或下划线组成', trigger: string | string[] = 'blur'): FormItemRule => ({
+export const username = (
+  message: string = '用户名由4-16位字母、数字或下划线组成',
+  trigger: string | string[] = 'blur',
+): FormItemRule => ({
   pattern: /^[a-zA-Z0-9_]{4,16}$/,
   message,
-  trigger
+  trigger,
 })
 
 /**
  * 密码规则（至少8位，包含字母和数字）
  */
-export const password = (message: string = '密码至少8位，需包含字母和数字', trigger: string | string[] = 'blur'): FormItemRule => ({
+export const password = (
+  message: string = '密码至少8位，需包含字母和数字',
+  trigger: string | string[] = 'blur',
+): FormItemRule => ({
   pattern: /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{8,}$/,
   message,
-  trigger
+  trigger,
 })
 
 /**
  * 强密码规则（至少8位，包含大小写字母、数字和特殊字符）
  */
-export const strongPassword = (message: string = '密码至少8位，需包含大小写字母、数字和特殊字符', trigger: string | string[] = 'blur'): FormItemRule => ({
+export const strongPassword = (
+  message: string = '密码至少8位，需包含大小写字母、数字和特殊字符',
+  trigger: string | string[] = 'blur',
+): FormItemRule => ({
   pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
   message,
-  trigger
+  trigger,
 })
 
 /**
@@ -64,7 +73,7 @@ export const strongPassword = (message: string = '密码至少8位，需包含�
 export const url = (message: string = '请输入正确的 URL 地址', trigger: string | string[] = 'blur'): FormItemRule => ({
   type: 'url',
   message,
-  trigger
+  trigger,
 })
 
 /**
@@ -73,7 +82,7 @@ export const url = (message: string = '请输入正确的 URL 地址', trigger: 
 export const number = (message: string = '请输入数字', trigger: string | string[] = 'blur'): FormItemRule => ({
   type: 'number',
   message,
-  trigger
+  trigger,
 })
 
 /**
@@ -82,26 +91,34 @@ export const number = (message: string = '请输入数字', trigger: string | st
 export const integer = (message: string = '请输入整数', trigger: string | string[] = 'blur'): FormItemRule => ({
   pattern: /^-?\d+$/,
   message,
-  trigger
+  trigger,
 })
 
 /**
  * 正整数规则
  */
-export const positiveInteger = (message: string = '请输入正整数', trigger: string | string[] = 'blur'): FormItemRule => ({
+export const positiveInteger = (
+  message: string = '请输入正整数',
+  trigger: string | string[] = 'blur',
+): FormItemRule => ({
   pattern: /^[1-9]\d*$/,
   message,
-  trigger
+  trigger,
 })
 
 /**
  * 长度范围规则
  */
-export const length = (min: number, max: number, message?: string, trigger: string | string[] = 'blur'): FormItemRule => ({
+export const length = (
+  min: number,
+  max: number,
+  message?: string,
+  trigger: string | string[] = 'blur',
+): FormItemRule => ({
   min,
   max,
   message: message || `长度在 ${min} 到 ${max} 个字符`,
-  trigger
+  trigger,
 })
 
 /**
@@ -110,7 +127,7 @@ export const length = (min: number, max: number, message?: string, trigger: stri
 export const minLength = (min: number, message?: string, trigger: string | string[] = 'blur'): FormItemRule => ({
   min,
   message: message || `至少 ${min} 个字符`,
-  trigger
+  trigger,
 })
 
 /**
@@ -119,27 +136,35 @@ export const minLength = (min: number, message?: string, trigger: string | strin
 export const maxLength = (max: number, message?: string, trigger: string | string[] = 'blur'): FormItemRule => ({
   max,
   message: message || `最多 ${max} 个字符`,
-  trigger
+  trigger,
 })
 
 /**
  * 数值范围规则
  */
-export const range = (min: number, max: number, message?: string, trigger: string | string[] = 'blur'): FormItemRule => ({
+export const range = (
+  min: number,
+  max: number,
+  message?: string,
+  trigger: string | string[] = 'blur',
+): FormItemRule => ({
   type: 'number',
   min,
   max,
   message: message || `数值在 ${min} 到 ${max} 之间`,
-  trigger
+  trigger,
 })
 
 /**
  * 身份证号规则（中国大陆）
  */
-export const idCard = (message: string = '请输入正确的身份证号', trigger: string | string[] = 'blur'): FormItemRule => ({
+export const idCard = (
+  message: string = '请输入正确的身份证号',
+  trigger: string | string[] = 'blur',
+): FormItemRule => ({
   pattern: /^[1-9]\d{5}(18|19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{3}[\dXx]$/,
   message,
-  trigger
+  trigger,
 })
 
 /**
@@ -148,13 +173,16 @@ export const idCard = (message: string = '请输入正确的身份证号', trigg
 export const ip = (message: string = '请输入正确的 IP 地址', trigger: string | string[] = 'blur'): FormItemRule => ({
   pattern: /^((25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(25[0-5]|2[0-4]\d|[01]?\d\d?)$/,
   message,
-  trigger
+  trigger,
 })
 
 /**
  * 端口号规则
  */
-export const port = (message: string = '请输入正确的端口号（1-65535）', trigger: string | string[] = 'blur'): FormItemRule => ({
+export const port = (
+  message: string = '请输入正确的端口号（1-65535）',
+  trigger: string | string[] = 'blur',
+): FormItemRule => ({
   validator: (_rule, value, callback) => {
     if (value === '' || value === null || value === undefined) {
       callback()
@@ -167,7 +195,7 @@ export const port = (message: string = '请输入正确的端口号（1-65535）
       callback()
     }
   },
-  trigger
+  trigger,
 })
 
 /**
@@ -176,7 +204,7 @@ export const port = (message: string = '请输入正确的端口号（1-65535）
 export const pattern = (regex: RegExp, message: string, trigger: string | string[] = 'blur'): FormItemRule => ({
   pattern: regex,
   message,
-  trigger
+  trigger,
 })
 
 /**
@@ -184,10 +212,10 @@ export const pattern = (regex: RegExp, message: string, trigger: string | string
  */
 export const validator = (
   validatorFn: NonNullable<FormItemRule['validator']>,
-  trigger: string | string[] = 'blur'
+  trigger: string | string[] = 'blur',
 ): FormItemRule => ({
   validator: validatorFn,
-  trigger
+  trigger,
 })
 
 /**
@@ -196,7 +224,7 @@ export const validator = (
 export const confirmation = (
   getOriginalValue: () => any,
   message: string = '两次输入不一致',
-  trigger: string | string[] = 'blur'
+  trigger: string | string[] = 'blur',
 ): FormItemRule => ({
   validator: (_rule, value, callback) => {
     if (value === '' || value === null || value === undefined) {
@@ -209,7 +237,7 @@ export const confirmation = (
       callback()
     }
   },
-  trigger
+  trigger,
 })
 
 /**
@@ -241,7 +269,7 @@ export const rules = {
   pattern,
   validator,
   confirmation,
-  combine
+  combine,
 }
 
 // 默认导出

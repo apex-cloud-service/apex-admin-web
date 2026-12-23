@@ -25,20 +25,14 @@
         <el-icon class="error-icon" :size="50"><CircleCloseFilled /></el-icon>
         <div class="error-text">登录失败</div>
         <div class="error-desc">{{ errorMessage }}</div>
-        <el-button type="primary" @click="goToLogin" class="action-btn">
-          返回登录页
-        </el-button>
+        <el-button type="primary" @click="goToLogin" class="action-btn"> 返回登录页 </el-button>
       </div>
 
       <div v-else-if="needApproval" class="approval-content">
         <el-icon class="approval-icon" :size="50"><Clock /></el-icon>
         <div class="approval-text">等待管理员审批</div>
-        <div class="approval-desc">
-          您的{{ platformName }}账号绑定申请已提交，请等待管理员审批后再次登录
-        </div>
-        <el-button type="primary" @click="goToLogin" class="action-btn">
-          返回登录页
-        </el-button>
+        <div class="approval-desc">您的{{ platformName }}账号绑定申请已提交，请等待管理员审批后再次登录</div>
+        <el-button type="primary" @click="goToLogin" class="action-btn"> 返回登录页 </el-button>
       </div>
     </el-card>
   </div>

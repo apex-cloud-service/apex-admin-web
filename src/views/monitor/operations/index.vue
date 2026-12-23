@@ -207,7 +207,8 @@
               type="success"
               :disabled="!exportTask || exportTask.status !== 'COMPLETED'"
               @click="handleDownloadTask"
-            >下载结果</el-button>
+              >下载结果</el-button
+            >
           </el-form-item>
         </el-form>
         <el-descriptions v-if="exportTask" :column="3" border>

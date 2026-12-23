@@ -33,7 +33,9 @@
 
     <el-table v-loading="loading" :data="list" border stripe>
       <el-table-column prop="clientId" label="客户端 ID" min-width="180">
-        <template #default="{ row }"><el-tag>{{ row.clientId }}</el-tag></template>
+        <template #default="{ row }"
+          ><el-tag>{{ row.clientId }}</el-tag></template
+        >
       </el-table-column>
       <el-table-column prop="appName" label="应用名称" min-width="150" show-overflow-tooltip />
       <el-table-column label="主体用户" width="130">
@@ -61,7 +63,9 @@
       <el-table-column prop="createdAt" label="创建时间" width="170" />
       <el-table-column label="操作" width="180" fixed="right">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openEdit(row)" v-permission="PERMISSIONS.open.app_manage">编辑</el-button>
+          <el-button link type="primary" @click="openEdit(row)" v-permission="PERMISSIONS.open.app_manage"
+            >编辑</el-button
+          >
           <el-button link type="warning" @click="handleResetSecret(row)" v-permission="PERMISSIONS.open.app_manage">
             重置密钥
           </el-button>
@@ -170,7 +174,6 @@
         </template>
       </el-input>
     </el-dialog>
-
   </el-card>
 </template>
 
@@ -188,20 +191,9 @@ import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import type { FormInstance, FormRules } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import { showError } from '@/utils/request'
-import {
-  createOpenApp,
-  listOpenApps,
-  listOpenAppScopes,
-  resetOpenAppSecret,
-  updateOpenApp,
-} from '@/api/open-app'
+import { createOpenApp, listOpenApps, listOpenAppScopes, resetOpenAppSecret, updateOpenApp } from '@/api/open-app'
 import { listUsers } from '@/api/user'
-import type {
-  AdminUser,
-  OpenApp,
-  OpenAppPayload,
-  OpenAppScope,
-} from '@/types'
+import type { AdminUser, OpenApp, OpenAppPayload, OpenAppScope } from '@/types'
 
 /** 列表加载中 */
 const loading = ref(false)
@@ -245,7 +237,6 @@ const rules: FormRules = {
 /** 一次性密钥弹窗 */
 const secretVisible = ref(false)
 const secretValue = ref('')
-
 
 /**
  * 解析 scope（后端列表接口可能返回 JSON 文本或数组）。
@@ -415,8 +406,6 @@ async function fetchSubjectUsers(): Promise<void> {
     subjectUsers.value = []
   }
 }
-
-
 
 onMounted(async () => {
   await Promise.all([fetchList(), fetchScopes(), fetchSubjectUsers()])

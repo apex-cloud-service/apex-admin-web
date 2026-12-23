@@ -108,9 +108,7 @@ const formRules: FormRules = {
 }
 
 /** 树选择器数据源 */
-const treeOptions = computed<DeptNode[]>(() => [
-  { id: 0, parentId: -1, name: '根部门', children: tree.value },
-])
+const treeOptions = computed<DeptNode[]>(() => [{ id: 0, parentId: -1, name: '根部门', children: tree.value }])
 
 /**
  * 拉取部门树。

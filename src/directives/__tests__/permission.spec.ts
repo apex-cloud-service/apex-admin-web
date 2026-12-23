@@ -18,9 +18,7 @@ function createButton(code: string) {
   return defineComponent({
     setup() {
       return () =>
-        h('div', { id: 'container' }, [
-          withDirectives(h('button', { id: 'target' }, '新增'), [[permission, code]]),
-        ])
+        h('div', { id: 'container' }, [withDirectives(h('button', { id: 'target' }, '新增'), [[permission, code]])])
     },
   })
 }

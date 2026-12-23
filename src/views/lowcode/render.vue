@@ -34,11 +34,7 @@
       title="页面加载失败"
       :description="errorMessage"
     />
-    <SchemaPage
-      v-else-if="schemaJson"
-      :key="pageCode"
-      :schema-json="schemaJson"
-    />
+    <SchemaPage v-else-if="schemaJson" :key="pageCode" :schema-json="schemaJson" />
   </div>
 </template>
 

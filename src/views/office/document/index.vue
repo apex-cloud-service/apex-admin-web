@@ -15,32 +15,17 @@
       <div class="header-content">
         <h2>文档管理</h2>
         <div class="header-actions">
-          <el-input
-            v-model="queryParams.keyword"
-            placeholder="搜索文档"
-            clearable
-            style="width: 200px"
-          >
+          <el-input v-model="queryParams.keyword" placeholder="搜索文档" clearable style="width: 200px">
             <template #prefix>
               <el-icon><Search /></el-icon>
             </template>
           </el-input>
-          <el-select
-            v-model="queryParams.platform"
-            placeholder="选择平台"
-            clearable
-            style="width: 150px"
-          >
+          <el-select v-model="queryParams.platform" placeholder="选择平台" clearable style="width: 150px">
             <el-option label="飞书" value="feishu" />
             <el-option label="钉钉" value="dingtalk" />
             <el-option label="企业微信" value="wecom" />
           </el-select>
-          <el-select
-            v-model="queryParams.documentType"
-            placeholder="文档类型"
-            clearable
-            style="width: 150px"
-          >
+          <el-select v-model="queryParams.documentType" placeholder="文档类型" clearable style="width: 150px">
             <el-option label="文档" value="DOC" />
             <el-option label="表格" value="SHEET" />
             <el-option label="演示文稿" value="SLIDE" />
@@ -124,12 +109,7 @@
     </el-card>
 
     <!-- 创建文档对话框 -->
-    <el-dialog
-      v-model="createDialogVisible"
-      title="创建文档"
-      width="600px"
-      @close="handleCreateDialogClose"
-    >
+    <el-dialog v-model="createDialogVisible" title="创建文档" width="600px" @close="handleCreateDialogClose">
       <el-form ref="createFormRef" :model="createFormData" :rules="createFormRules" label-width="100px">
         <el-form-item label="平台" prop="platform">
           <el-select v-model="createFormData.platform" placeholder="请选择平台">
@@ -179,7 +159,10 @@
       <el-descriptions v-if="currentDocument" :column="2" border>
         <el-descriptions-item label="平台">
           <el-tag :type="getPlatformTagType(currentDocument.platform)">
-            {{ PLATFORM_NAMES[currentDocument.platform?.toUpperCase() as keyof typeof PLATFORM_NAMES] || currentDocument.platform }}
+            {{
+              PLATFORM_NAMES[currentDocument.platform?.toUpperCase() as keyof typeof PLATFORM_NAMES] ||
+              currentDocument.platform
+            }}
           </el-tag>
         </el-descriptions-item>
         <el-descriptions-item label="文档类型">

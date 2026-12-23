@@ -59,10 +59,7 @@ export function initiatePasswordRecovery(
  * @param code 验证码
  * @returns 一次性 confirmToken 与 expiresIn（秒）；本函数不重设密码
  */
-export function verifyPasswordRecovery(
-  recoveryId: string,
-  code: string,
-): Promise<PasswordRecoveryVerifyResult> {
+export function verifyPasswordRecovery(recoveryId: string, code: string): Promise<PasswordRecoveryVerifyResult> {
   return post<PasswordRecoveryVerifyResult>('/auth/v2/password-recovery/verifications', {
     recoveryId,
     code,

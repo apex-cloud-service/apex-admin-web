@@ -27,7 +27,9 @@
 
     <el-table v-loading="loading" :data="list" border stripe>
       <el-table-column prop="packageCode" label="套餐编码" width="160">
-        <template #default="{ row }"><el-tag>{{ row.packageCode }}</el-tag></template>
+        <template #default="{ row }"
+          ><el-tag>{{ row.packageCode }}</el-tag></template
+        >
       </el-table-column>
       <el-table-column prop="packageName" label="套餐名称" min-width="150" show-overflow-tooltip />
       <el-table-column label="菜单" width="110">
@@ -117,7 +119,9 @@
         <el-divider content-position="left">能力订阅（features）</el-divider>
         <el-form-item label="全量能力">
           <el-switch v-model="allFeatures" />
-          <span class="form-hint">开启表示订阅能力目录全部编码（当前 {{ capabilities.length }} 项），新增能力后需重新保存</span>
+          <span class="form-hint"
+            >开启表示订阅能力目录全部编码（当前 {{ capabilities.length }} 项），新增能力后需重新保存</span
+          >
         </el-form-item>
         <el-form-item v-if="!allFeatures" label="能力范围">
           <el-select
@@ -164,11 +168,7 @@ import type { FormInstance, FormRules, TreeInstance } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import { showError } from '@/utils/request'
 import { buildPackagePayload, isAllFeaturesSelected } from '@/utils/tenant-package'
-import {
-  createTenantPackage,
-  listTenantPackages,
-  updateTenantPackage,
-} from '@/api/tenant-package'
+import { createTenantPackage, listTenantPackages, updateTenantPackage } from '@/api/tenant-package'
 import { listCapabilities } from '@/api/capability'
 import { listMenuTree } from '@/api/system'
 import { listSystemPermissions } from '@/api/auth'
@@ -234,7 +234,12 @@ function scopeText(values?: Array<string | number>): string {
 function featureText(values?: string[]): string {
   const count = values?.length ?? 0
   if (count === 0) return '未订阅'
-  if (isAllFeaturesSelected(values, capabilities.value.map((item) => item.code))) {
+  if (
+    isAllFeaturesSelected(
+      values,
+      capabilities.value.map((item) => item.code),
+    )
+  ) {
     return `全部（${count} 项）`
   }
   return `${count} 项`
@@ -280,7 +285,10 @@ function openDialog(row?: TenantPackage): void {
   allPermissions.value = !row?.permissionCodes?.length
   // 全量开关按编码成员覆盖回填；空集合不等于全量，新建默认全量
   allFeatures.value = row
-    ? isAllFeaturesSelected(row.features, capabilities.value.map((item) => item.code))
+    ? isAllFeaturesSelected(
+        row.features,
+        capabilities.value.map((item) => item.code),
+      )
     : true
   dialogVisible.value = true
   // 等树渲染完成后回填选中项

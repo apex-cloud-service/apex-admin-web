@@ -55,22 +55,67 @@ function mockAllSuccess(): void {
     page([{ id: 1, taskName: '任务A', assigneeName: '张三', startTime: '2026-11-11 10:00:00' }], 6),
   )
   getPendingApprovalsMock.mockResolvedValue(
-    page<ApprovalProcess>([
-      { id: 2, platform: 'FEISHU', processInstanceId: 'pi-2', processName: '请假审批', currentNode: '主管审批', createdAt: '2026-11-11 09:00:00', status: 'PENDING' },
-    ], 1),
+    page<ApprovalProcess>(
+      [
+        {
+          id: 2,
+          platform: 'FEISHU',
+          processInstanceId: 'pi-2',
+          processName: '请假审批',
+          currentNode: '主管审批',
+          createdAt: '2026-11-11 09:00:00',
+          status: 'PENDING',
+        },
+      ],
+      1,
+    ),
   )
   listInboxMessagesMock.mockResolvedValue([
-    { id: 3, subject: '系统维护通知', senderName: '管理员', sendTime: '2026-11-11 08:00:00', readStatus: false, messageType: 'SYSTEM' },
+    {
+      id: 3,
+      subject: '系统维护通知',
+      senderName: '管理员',
+      sendTime: '2026-11-11 08:00:00',
+      readStatus: false,
+      messageType: 'SYSTEM',
+    },
   ])
   getCalendarEventsMock.mockResolvedValue(
-    page<CalendarEvent>([
-      { id: 'e1', platform: 'FEISHU', platformEventId: 'p1', title: '周会', startTime: '2026-11-12 14:00:00', endTime: '2026-11-12 15:00:00', attendeeIds: [], status: 'CONFIRMED', allDay: false, creatorId: '42' },
-    ], 1),
+    page<CalendarEvent>(
+      [
+        {
+          id: 'e1',
+          platform: 'FEISHU',
+          platformEventId: 'p1',
+          title: '周会',
+          startTime: '2026-11-12 14:00:00',
+          endTime: '2026-11-12 15:00:00',
+          attendeeIds: [],
+          status: 'CONFIRMED',
+          allDay: false,
+          creatorId: '42',
+        },
+      ],
+      1,
+    ),
   )
   listNotificationsMock.mockResolvedValue(
-    page<SystemNotification>([
-      { id: 9, userId: 42, msgType: 'WELCOME', content: '欢迎使用 Apex 管理后台', refType: null, refId: null, readAt: null, createTime: '2026-11-11 07:00:00', updateTime: '2026-11-11 07:00:00' },
-    ], 1),
+    page<SystemNotification>(
+      [
+        {
+          id: 9,
+          userId: 42,
+          msgType: 'WELCOME',
+          content: '欢迎使用 Apex 管理后台',
+          refType: null,
+          refId: null,
+          readAt: null,
+          createTime: '2026-11-11 07:00:00',
+          updateTime: '2026-11-11 07:00:00',
+        },
+      ],
+      1,
+    ),
   )
 }
 

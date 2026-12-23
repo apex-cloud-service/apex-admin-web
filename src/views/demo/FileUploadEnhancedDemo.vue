@@ -13,12 +13,7 @@
         </div>
       </template>
 
-      <el-alert 
-        title="增强功能说明" 
-        type="info" 
-        :closable="false"
-        style="margin-bottom: 20px"
-      >
+      <el-alert title="增强功能说明" type="info" :closable="false" style="margin-bottom: 20px">
         <ul style="margin: 8px 0; padding-left: 20px">
           <li>✅ 图片预览放大功能（点击图片查看大图）</li>
           <li>✅ 上传进度条美化（实时显示上传进度）</li>
@@ -52,11 +47,7 @@
           />
           <div v-if="upload1Results.length > 0" class="result-box">
             <el-descriptions title="上传结果" :column="1" border>
-              <el-descriptions-item 
-                v-for="(result, index) in upload1Results" 
-                :key="index"
-                :label="`文件${index + 1}`"
-              >
+              <el-descriptions-item v-for="(result, index) in upload1Results" :key="index" :label="`文件${index + 1}`">
                 <el-link :href="result.url" target="_blank" type="primary">
                   {{ result.objectName }}
                 </el-link>
@@ -87,8 +78,8 @@
             @success="handleUpload2Success"
           />
           <div v-if="upload2Result" class="result-box">
-            <el-image 
-              :src="upload2Result.url" 
+            <el-image
+              :src="upload2Result.url"
               fit="cover"
               style="width: 200px; height: 200px; border-radius: 8px"
               :preview-src-list="[upload2Result.url]"
@@ -123,8 +114,8 @@
           />
           <div v-if="upload3Results.length > 0" class="result-box">
             <el-space wrap>
-              <el-tag 
-                v-for="(result, index) in upload3Results" 
+              <el-tag
+                v-for="(result, index) in upload3Results"
                 :key="index"
                 type="success"
                 closable
@@ -159,11 +150,7 @@
             @success="handleUpload4Success"
           />
           <div v-if="upload4Result" class="result-box">
-            <video 
-              :src="upload4Result.url" 
-              controls
-              style="width: 100%; max-width: 600px; border-radius: 8px"
-            />
+            <video :src="upload4Result.url" controls style="width: 100%; max-width: 600px; border-radius: 8px" />
             <div style="margin-top: 12px">
               <el-tag type="primary">{{ upload4Result.objectName }}</el-tag>
             </div>
@@ -178,11 +165,7 @@
             <el-icon style="vertical-align: middle"><DataAnalysis /></el-icon>
             功能对比
           </h3>
-          <el-table 
-            :data="featureComparison" 
-            border
-            style="margin-top: 16px"
-          >
+          <el-table :data="featureComparison" border style="margin-top: 16px">
             <el-table-column prop="feature" label="功能" width="200" />
             <el-table-column prop="basic" label="基础版" align="center">
               <template #default="{ row }">
@@ -212,12 +195,8 @@
         <!-- 操作按钮 -->
         <div>
           <el-space>
-            <el-button type="primary" :icon="RefreshRight" @click="clearAll">
-              清空所有上传
-            </el-button>
-            <el-button type="info" :icon="View" @click="showStatistics">
-              查看统计
-            </el-button>
+            <el-button type="primary" :icon="RefreshRight" @click="clearAll"> 清空所有上传 </el-button>
+            <el-button type="info" :icon="View" @click="showStatistics"> 查看统计 </el-button>
           </el-space>
         </div>
       </el-space>
@@ -243,7 +222,7 @@ import {
   Select,
   Close,
   RefreshRight,
-  View
+  View,
 } from '@element-plus/icons-vue'
 import FileUploadEnhanced from '@/components/FileUploadEnhanced.vue'
 import type { FileUploadResult } from '@/types'
@@ -354,14 +333,15 @@ const clearAll = () => {
  * 统计并提示当前各示例的上传文件数
  */
 const showStatistics = () => {
-  const total = upload1Results.value.length +
-                (upload2Result.value ? 1 : 0) +
-                upload3Results.value.length +
-                (upload4Result.value ? 1 : 0)
+  const total =
+    upload1Results.value.length +
+    (upload2Result.value ? 1 : 0) +
+    upload3Results.value.length +
+    (upload4Result.value ? 1 : 0)
 
   ElMessage.info({
     message: `共上传 ${total} 个文件`,
-    duration: 3000
+    duration: 3000,
   })
 
   logger.debug('上传统计：', {
@@ -369,7 +349,7 @@ const showStatistics = () => {
     示例2: upload2Result.value ? 1 : 0,
     示例3: upload3Results.value.length,
     示例4: upload4Result.value ? 1 : 0,
-    总计: total
+    总计: total,
   })
 }
 </script>

@@ -26,7 +26,12 @@ test.describe('租户主链路', () => {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ code: 0, msg: 'ok', data: { list: [TENANT], total: 1, pageNum: 1, pageSize: 20 }, traceId: 'e2e' }),
+        body: JSON.stringify({
+          code: 0,
+          msg: 'ok',
+          data: { list: [TENANT], total: 1, pageNum: 1, pageSize: 20 },
+          traceId: 'e2e',
+        }),
       })
     })
     await loginViaForm(page)
@@ -52,14 +57,22 @@ test.describe('租户主链路', () => {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ code: 0, msg: 'ok', data: { list: [TENANT], total: 1, pageNum: 1, pageSize: 20 }, traceId: 'e2e' }),
+        body: JSON.stringify({
+          code: 0,
+          msg: 'ok',
+          data: { list: [TENANT], total: 1, pageNum: 1, pageSize: 20 },
+          traceId: 'e2e',
+        }),
       })
     })
     await loginViaForm(page)
     await page.goto('/system/tenant')
 
     await page.getByLabel('租户编码').fill('e2e')
-    await page.getByRole('button', { name: /查询|搜索/ }).first().click()
+    await page
+      .getByRole('button', { name: /查询|搜索/ })
+      .first()
+      .click()
     await expect.poll(() => lastQuery.includes('tenantCode=e2e')).toBe(true)
   })
 })

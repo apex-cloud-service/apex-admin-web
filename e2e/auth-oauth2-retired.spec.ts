@@ -3,10 +3,18 @@ import { loginViaForm, mockBackend, ok } from './helpers'
 
 test('认证配置 OAuth2 页签仅提示迁移，不再请求已退役端点', async ({ page }) => {
   await mockBackend(page, {
-    menus: [{
-      id: 85, parentId: 0, menuName: '认证配置', menuType: 1,
-      path: '/system/auth', component: 'system/auth/index', visible: 1, status: 1,
-    }],
+    menus: [
+      {
+        id: 85,
+        parentId: 0,
+        menuName: '认证配置',
+        menuType: 1,
+        path: '/system/auth',
+        component: 'system/auth/index',
+        visible: 1,
+        status: 1,
+      },
+    ],
   })
   const retired: string[] = []
   // 兜底路由已覆盖全部后端前缀；这里只记录是否真的打到退役端点。

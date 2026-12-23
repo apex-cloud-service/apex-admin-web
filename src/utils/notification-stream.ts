@@ -46,9 +46,9 @@ function nextReconnectDelay(): number {
  *
  * @param onEvent 事件分发回调（eventName 缺省为 message）
  */
-export function createSseParser(
-  onEvent: (eventName: string, data: string) => void,
-): { processChunk: (chunk: string) => void } {
+export function createSseParser(onEvent: (eventName: string, data: string) => void): {
+  processChunk: (chunk: string) => void
+} {
   let buffer = ''
   let eventName = ''
   let dataLines: string[] = []

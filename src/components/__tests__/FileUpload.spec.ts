@@ -46,7 +46,10 @@ describe('FileUpload 上传地址', () => {
     expect((await uploadProps()).action).toBe('https://api.example.com/api/v1/files/generic')
   })
 
-  it.each([[undefined, '1'], [1, '2']] as const)('直传映射 sex=%s 为 %s', async (sex, expected) => {
+  it.each([
+    [undefined, '1'],
+    [1, '2'],
+  ] as const)('直传映射 sex=%s 为 %s', async (sex, expected) => {
     expect((await uploadProps(sex)).data).toEqual({ sex: expected })
   })
 
@@ -55,7 +58,10 @@ describe('FileUpload 上传地址', () => {
       global: { stubs: { ElUpload: ElUploadStub, ElButton: true, ElIcon: true } },
     })
     const metadata = { bucketName: 'apex', url: '/files/AM/stored.png', expiresIn: 0 }
-    wrapper.findComponent(ElUploadStub).props('onSuccess')?.({ code: 0, data: { ...metadata, fileName: 'AM/stored.png' } })
+    wrapper.findComponent(ElUploadStub).props('onSuccess')?.({
+      code: 0,
+      data: { ...metadata, fileName: 'AM/stored.png' },
+    })
     expect(wrapper.emitted('success')).toEqual([[{ ...metadata, objectName: 'AM/stored.png' }]])
     wrapper.unmount()
   })

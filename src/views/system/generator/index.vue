@@ -50,16 +50,36 @@
             </el-table-column>
             <el-table-column label="操作" width="300" fixed="right">
               <template #default="{ row }">
-                <el-button link type="primary" @click="handleTestConnection(row)" v-permission="PERMISSIONS.system.generator_test">
+                <el-button
+                  link
+                  type="primary"
+                  @click="handleTestConnection(row)"
+                  v-permission="PERMISSIONS.system.generator_test"
+                >
                   测试连接
                 </el-button>
-                <el-button link type="primary" @click="handleViewTables(row)" v-permission="PERMISSIONS.system.generator_view">
+                <el-button
+                  link
+                  type="primary"
+                  @click="handleViewTables(row)"
+                  v-permission="PERMISSIONS.system.generator_view"
+                >
                   查看表
                 </el-button>
-                <el-button link type="primary" @click="handleEditDataSource(row)" v-permission="PERMISSIONS.system.generator_edit">
+                <el-button
+                  link
+                  type="primary"
+                  @click="handleEditDataSource(row)"
+                  v-permission="PERMISSIONS.system.generator_edit"
+                >
                   编辑
                 </el-button>
-                <el-button link type="danger" @click="handleDeleteDataSource(row)" v-permission="PERMISSIONS.system.generator_delete">
+                <el-button
+                  link
+                  type="danger"
+                  @click="handleDeleteDataSource(row)"
+                  v-permission="PERMISSIONS.system.generator_delete"
+                >
                   删除
                 </el-button>
               </template>
@@ -69,7 +89,11 @@
 
         <el-tab-pane label="代码生成配置" name="config">
           <div class="config-toolbar">
-            <el-button type="primary" @click="handleAddConfig" v-permission="PERMISSIONS.system.generator_config_create">
+            <el-button
+              type="primary"
+              @click="handleAddConfig"
+              v-permission="PERMISSIONS.system.generator_config_create"
+            >
               <el-icon><Plus /></el-icon>
               新增配置
             </el-button>
@@ -83,16 +107,36 @@
             <el-table-column prop="author" label="作者" width="100" />
             <el-table-column label="操作" width="250" fixed="right">
               <template #default="{ row }">
-                <el-button link type="success" @click="handleGenerate(row)" v-permission="PERMISSIONS.system.generator_generate">
+                <el-button
+                  link
+                  type="success"
+                  @click="handleGenerate(row)"
+                  v-permission="PERMISSIONS.system.generator_generate"
+                >
                   生成
                 </el-button>
-                <el-button link type="primary" @click="handleShowHistory(row)" v-permission="PERMISSIONS.system.generator_history">
+                <el-button
+                  link
+                  type="primary"
+                  @click="handleShowHistory(row)"
+                  v-permission="PERMISSIONS.system.generator_history"
+                >
                   历史
                 </el-button>
-                <el-button link type="primary" @click="handleEditConfig(row)" v-permission="PERMISSIONS.system.generator_config_edit">
+                <el-button
+                  link
+                  type="primary"
+                  @click="handleEditConfig(row)"
+                  v-permission="PERMISSIONS.system.generator_config_edit"
+                >
                   编辑
                 </el-button>
-                <el-button link type="danger" @click="handleDeleteConfig(row)" v-permission="PERMISSIONS.system.generator_config_delete">
+                <el-button
+                  link
+                  type="danger"
+                  @click="handleDeleteConfig(row)"
+                  v-permission="PERMISSIONS.system.generator_config_delete"
+                >
                   删除
                 </el-button>
               </template>
@@ -119,12 +163,7 @@
           />
           <el-form inline>
             <el-form-item label="生成配置">
-              <el-select
-                v-model="wizardConfigId"
-                placeholder="请选择生成配置"
-                filterable
-                style="width: 320px"
-              >
+              <el-select v-model="wizardConfigId" placeholder="请选择生成配置" filterable style="width: 320px">
                 <el-option
                   v-for="config in configs"
                   :key="config.id"
@@ -135,10 +174,20 @@
             </el-form-item>
             <el-form-item>
               <el-checkbox v-model="wizardOverwrite" style="margin-right: 12px">覆盖同任务目录已有产物</el-checkbox>
-              <el-button type="primary" :loading="wizardPreflightLoading" @click="handleWizardPreflight" v-permission="PERMISSIONS.system.generator_preflight">
+              <el-button
+                type="primary"
+                :loading="wizardPreflightLoading"
+                @click="handleWizardPreflight"
+                v-permission="PERMISSIONS.system.generator_preflight"
+              >
                 结构预检
               </el-button>
-              <el-button type="primary" :loading="wizardPreviewLoading" @click="handleWizardPreview" v-permission="PERMISSIONS.system.generator_preview">
+              <el-button
+                type="primary"
+                :loading="wizardPreviewLoading"
+                @click="handleWizardPreview"
+                v-permission="PERMISSIONS.system.generator_preview"
+              >
                 预览
               </el-button>
               <el-button
@@ -162,7 +211,13 @@
             <el-descriptions-item label="目标表数">{{ wizardPreflight.tableCount }}</el-descriptions-item>
             <el-descriptions-item label="模板数">{{ wizardPreflight.templateCount }}</el-descriptions-item>
           </el-descriptions>
-          <el-table v-if="wizardPreflight?.issues?.length" :data="wizardPreflight.issues" border size="small" style="margin-bottom: 12px">
+          <el-table
+            v-if="wizardPreflight?.issues?.length"
+            :data="wizardPreflight.issues"
+            border
+            size="small"
+            style="margin-bottom: 12px"
+          >
             <el-table-column prop="level" label="级别" width="90">
               <template #default="{ row }">
                 <el-tag :type="row.level === 'ERROR' ? 'danger' : 'warning'" size="small">{{ row.level }}</el-tag>
@@ -206,13 +261,7 @@
               </el-table>
               <div v-for="file in wizardPreview.files" :key="file.relativePath" class="preview-block">
                 <div class="preview-path">{{ file.relativePath }}</div>
-                <el-input
-                  type="textarea"
-                  :model-value="file.contentPreview"
-                  readonly
-                  :rows="6"
-                  class="code-preview"
-                />
+                <el-input type="textarea" :model-value="file.contentPreview" readonly :rows="6" class="code-preview" />
               </div>
             </el-collapse-item>
           </el-collapse>
@@ -271,9 +320,7 @@
         <el-table-column label="操作" width="220">
           <template #default="{ row }">
             <el-button link type="primary" @click="handleViewColumns(row)">查看字段</el-button>
-            <el-button link type="primary" @click="handleConfigFromTable(row)">
-              生成配置
-            </el-button>
+            <el-button link type="primary" @click="handleConfigFromTable(row)"> 生成配置 </el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -303,7 +350,12 @@
         </el-form-item>
         <el-form-item label="表名" prop="tableName">
           <el-select v-model="configForm.tableName" placeholder="请选择表" filterable>
-            <el-option v-for="table in tables" :key="table.tableName" :label="table.tableName" :value="table.tableName" />
+            <el-option
+              v-for="table in tables"
+              :key="table.tableName"
+              :label="table.tableName"
+              :value="table.tableName"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="模块名" prop="moduleName">
@@ -370,10 +422,17 @@
         <el-descriptions-item label="进度" :span="3">
           <el-progress
             :percentage="taskProgress.progressPercent"
-            :status="taskProgress.status === 'FAILED' ? 'exception' : taskProgress.status === 'COMPLETED' ? 'success' : undefined"
+            :status="
+              taskProgress.status === 'FAILED'
+                ? 'exception'
+                : taskProgress.status === 'COMPLETED'
+                  ? 'success'
+                  : undefined
+            "
           />
           <span style="margin-left: 8px">
-            已处理 {{ taskProgress.processedCount }} / 总数 {{ taskProgress.totalCount }}，失败 {{ taskProgress.failedCount }}
+            已处理 {{ taskProgress.processedCount }} / 总数 {{ taskProgress.totalCount }}，失败
+            {{ taskProgress.failedCount }}
           </span>
         </el-descriptions-item>
         <el-descriptions-item v-if="taskProgress.errorMessage" label="错误信息" :span="3">

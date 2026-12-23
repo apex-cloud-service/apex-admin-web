@@ -69,12 +69,7 @@ describe('办公平台审批 API', () => {
   })
 
   it('待审批：只上送 approverId，返回裸数组按平台筛选后客户端分页', async () => {
-    request.get.mockResolvedValueOnce([
-      approval('a1'),
-      approval('a2', 'DINGTALK'),
-      approval('a3'),
-      approval('a4'),
-    ])
+    request.get.mockResolvedValueOnce([approval('a1'), approval('a2', 'DINGTALK'), approval('a3'), approval('a4')])
     const result = await getPendingApprovals({
       platform: 'FEISHU',
       approverId: 'u-200',
@@ -92,9 +87,9 @@ describe('办公平台审批 API', () => {
   })
 
   it('待审批缺少 approverId 时直接拒绝，不发请求', async () => {
-    await expect(
-      getPendingApprovals({ approverId: '  ', pageNum: 1, pageSize: 10 }),
-    ).rejects.toThrow('审批人ID不能为空')
+    await expect(getPendingApprovals({ approverId: '  ', pageNum: 1, pageSize: 10 })).rejects.toThrow(
+      '审批人ID不能为空',
+    )
     expect(request.get).not.toHaveBeenCalled()
   })
 
@@ -121,8 +116,7 @@ describe('办公平台审批 API', () => {
   it('我发起的全量查询保留完整数组，供已办区块独立分页', async () => {
     const all = [approval('x1'), approval('x2')]
     request.get.mockResolvedValueOnce(all)
-    await expect(listMyInitiatedApprovals({ initiatorId: '42', pageNum: 1, pageSize: 1 }))
-      .resolves.toEqual(all)
+    await expect(listMyInitiatedApprovals({ initiatorId: '42', pageNum: 1, pageSize: 1 })).resolves.toEqual(all)
     expect(request.get).toHaveBeenCalledWith('/api/office/approvals/initiated', {
       initiatorId: '42',
     })

@@ -16,7 +16,9 @@
       <el-table-column prop="id" label="ID" width="70" />
       <el-table-column prop="dictName" label="类型名称" min-width="140" />
       <el-table-column prop="dictType" label="类型编码" min-width="160">
-        <template #default="{ row }"><el-tag>{{ row.dictType }}</el-tag></template>
+        <template #default="{ row }"
+          ><el-tag>{{ row.dictType }}</el-tag></template
+        >
       </el-table-column>
       <el-table-column prop="remark" label="备注" min-width="160" show-overflow-tooltip />
       <el-table-column label="状态" width="90">
@@ -79,12 +81,7 @@
         <el-table-column label="操作" width="180">
           <template #default="{ row }">
             <el-button link type="primary" size="small" @click="openDataDialog(row)">编辑</el-button>
-            <el-button
-              link
-              :type="row.status === 1 ? 'danger' : 'success'"
-              size="small"
-              @click="toggleDataStatus(row)"
-            >
+            <el-button link :type="row.status === 1 ? 'danger' : 'success'" size="small" @click="toggleDataStatus(row)">
               {{ row.status === 1 ? '停用' : '启用' }}
             </el-button>
             <el-button link type="danger" size="small" @click="removeData(row)">删除</el-button>

@@ -90,9 +90,16 @@
             <div v-for="net in activeNetworks" :key="net.name" class="network-item">
               <div class="network-name">{{ net.name }}</div>
               <div class="network-stats">
-                <span>错误率: <b :class="getErrorRateClass(net.errorRate)">{{ (net.errorRate * 100).toFixed(3) }}%</b></span>
-                <span>丢包: <b>{{ net.rxDropped + net.txDropped }}</b></span>
-                <span>带宽: <b>{{ (net.bandwidthUtilization * 100).toFixed(1) }}%</b></span>
+                <span
+                  >错误率:
+                  <b :class="getErrorRateClass(net.errorRate)">{{ (net.errorRate * 100).toFixed(3) }}%</b></span
+                >
+                <span
+                  >丢包: <b>{{ net.rxDropped + net.txDropped }}</b></span
+                >
+                <span
+                  >带宽: <b>{{ (net.bandwidthUtilization * 100).toFixed(1) }}%</b></span
+                >
               </div>
             </div>
           </div>
@@ -119,11 +126,24 @@
               :width="120"
             />
             <div class="kv-list">
-              <div><span>驱动</span><b>{{ middleware?.mysql?.driver || '-' }}</b></div>
-              <div><span>活动连接</span><b>{{ middleware?.mysql?.activeConnections ?? '-' }} / {{ middleware?.mysql?.maxConnections ?? '-' }}</b></div>
-              <div><span>空闲连接</span><b>{{ middleware?.mysql?.idleConnections ?? '-' }}</b></div>
-              <div><span>累计请求</span><b>{{ middleware?.mysql?.totalRequests ?? '-' }}</b></div>
-              <div><span>累计错误</span><b>{{ middleware?.mysql?.totalErrors ?? '-' }}</b></div>
+              <div>
+                <span>驱动</span><b>{{ middleware?.mysql?.driver || '-' }}</b>
+              </div>
+              <div>
+                <span>活动连接</span
+                ><b
+                  >{{ middleware?.mysql?.activeConnections ?? '-' }} / {{ middleware?.mysql?.maxConnections ?? '-' }}</b
+                >
+              </div>
+              <div>
+                <span>空闲连接</span><b>{{ middleware?.mysql?.idleConnections ?? '-' }}</b>
+              </div>
+              <div>
+                <span>累计请求</span><b>{{ middleware?.mysql?.totalRequests ?? '-' }}</b>
+              </div>
+              <div>
+                <span>累计错误</span><b>{{ middleware?.mysql?.totalErrors ?? '-' }}</b>
+              </div>
             </div>
           </div>
         </el-card>
@@ -138,10 +158,18 @@
               {{ redisHealthy ? '健康' : '不可用' }}
             </el-tag>
             <div class="kv-list">
-              <div><span>节点数</span><b>{{ middleware?.redis?.nodes ?? '-' }}</b></div>
-              <div><span>活跃会话</span><b>{{ middleware?.redis?.activeSessions ?? '-' }}</b></div>
-              <div><span>IP 黑名单</span><b>{{ middleware?.redis?.ipBlacklistSize ?? '-' }}</b></div>
-              <div><span>Token 黑名单</span><b>{{ middleware?.redis?.tokenBlacklistSize ?? '-' }}</b></div>
+              <div>
+                <span>节点数</span><b>{{ middleware?.redis?.nodes ?? '-' }}</b>
+              </div>
+              <div>
+                <span>活跃会话</span><b>{{ middleware?.redis?.activeSessions ?? '-' }}</b>
+              </div>
+              <div>
+                <span>IP 黑名单</span><b>{{ middleware?.redis?.ipBlacklistSize ?? '-' }}</b>
+              </div>
+              <div>
+                <span>Token 黑名单</span><b>{{ middleware?.redis?.tokenBlacklistSize ?? '-' }}</b>
+              </div>
             </div>
           </div>
         </el-card>
@@ -153,13 +181,21 @@
           <template #header>消息中间件</template>
           <div class="middleware-body">
             <el-tag :type="mqAvailable ? 'success' : 'info'" size="large">
-              {{ mqAvailable ? (middleware?.mq?.type || 'RocketMQ') : '未接入' }}
+              {{ mqAvailable ? middleware?.mq?.type || 'RocketMQ' : '未接入' }}
             </el-tag>
             <div class="kv-list">
-              <div><span>NameServer</span><b>{{ middleware?.mq?.nameServer || '-' }}</b></div>
-              <div><span>生产组</span><b>{{ middleware?.mq?.producerGroup || '-' }}</b></div>
-              <div><span>生产者状态</span><b>{{ middleware?.mq?.producerStatus || '-' }}</b></div>
-              <div><span>Topic 数</span><b>{{ middleware?.mq?.topics ?? '-' }}</b></div>
+              <div>
+                <span>NameServer</span><b>{{ middleware?.mq?.nameServer || '-' }}</b>
+              </div>
+              <div>
+                <span>生产组</span><b>{{ middleware?.mq?.producerGroup || '-' }}</b>
+              </div>
+              <div>
+                <span>生产者状态</span><b>{{ middleware?.mq?.producerStatus || '-' }}</b>
+              </div>
+              <div>
+                <span>Topic 数</span><b>{{ middleware?.mq?.topics ?? '-' }}</b>
+              </div>
             </div>
           </div>
         </el-card>
@@ -228,7 +264,7 @@
               </el-tag>
             </div>
           </template>
-          
+
           <div class="gateway-metrics">
             <div class="metric-card">
               <div class="metric-label">当前 QPS</div>
@@ -367,7 +403,10 @@ const overviewCards = computed(() => [
   { label: '堆内存', value: `${Math.round((overview.value.heapUsedPercent ?? 0) * 100)}%` },
   { label: 'CPU', value: `${Math.round((overview.value.cpuUsage ?? 0) * 100)}%` },
   { label: '线程数', value: overview.value.threadCount ?? '-' },
-  { label: '活跃会话', value: Number.isNaN(overview.value.activeSessions as number) ? '-' : overview.value.activeSessions ?? '-' },
+  {
+    label: '活跃会话',
+    value: Number.isNaN(overview.value.activeSessions as number) ? '-' : (overview.value.activeSessions ?? '-'),
+  },
 ])
 
 const mysqlPercent = computed(() => {
@@ -412,7 +451,7 @@ const successRateClass = computed(() => {
 })
 
 const activeNetworks = computed(() => {
-  return system.value?.network?.filter(n => n.available && n.up) || []
+  return system.value?.network?.filter((n) => n.available && n.up) || []
 })
 
 /* ==================== 图表 ==================== */
@@ -495,8 +534,21 @@ function renderCpuChart(): void {
       axisLine: { lineStyle: { color } },
     },
     series: [
-      { name: '进程 CPU', type: 'line', smooth: true, showSymbol: false, data: cpuHistory.map((p) => Math.round(p.process * 100)), areaStyle: { opacity: 0.12 } },
-      { name: '系统 CPU', type: 'line', smooth: true, showSymbol: false, data: cpuHistory.map((p) => Math.round(p.system * 100)) },
+      {
+        name: '进程 CPU',
+        type: 'line',
+        smooth: true,
+        showSymbol: false,
+        data: cpuHistory.map((p) => Math.round(p.process * 100)),
+        areaStyle: { opacity: 0.12 },
+      },
+      {
+        name: '系统 CPU',
+        type: 'line',
+        smooth: true,
+        showSymbol: false,
+        data: cpuHistory.map((p) => Math.round(p.system * 100)),
+      },
     ],
   })
 }
@@ -549,9 +601,19 @@ function renderDiskChart(): void {
       axisLabel: { rotate: 30, color },
       axisLine: { lineStyle: { color } },
     },
-    yAxis: { type: 'value', axisLabel: { formatter: (v: number) => formatBytes(v) }, axisLine: { lineStyle: { color } } },
+    yAxis: {
+      type: 'value',
+      axisLabel: { formatter: (v: number) => formatBytes(v) },
+      axisLine: { lineStyle: { color } },
+    },
     series: [
-      { name: '已用', type: 'bar', stack: 'disk', itemStyle: { color: '#e6a23c' }, data: disks.map((d) => d.total - d.free) },
+      {
+        name: '已用',
+        type: 'bar',
+        stack: 'disk',
+        itemStyle: { color: '#e6a23c' },
+        data: disks.map((d) => d.total - d.free),
+      },
       { name: '可用', type: 'bar', stack: 'disk', itemStyle: { color: '#67c23a' }, data: disks.map((d) => d.usable) },
     ],
   })
@@ -570,9 +632,20 @@ function renderNetChart(): void {
     legend: { data: ['接收', '发送'], textStyle: { color } },
     grid: { left: 50, right: 16, top: 30, bottom: 24 },
     xAxis: { type: 'category', data: netHistory.map((p) => p.time), axisLine: { lineStyle: { color } } },
-    yAxis: { type: 'value', axisLabel: { formatter: (v: number) => formatBytes(v) }, axisLine: { lineStyle: { color } } },
+    yAxis: {
+      type: 'value',
+      axisLabel: { formatter: (v: number) => formatBytes(v) },
+      axisLine: { lineStyle: { color } },
+    },
     series: [
-      { name: '接收', type: 'line', smooth: true, showSymbol: false, data: netHistory.map((p) => p.rx), areaStyle: { opacity: 0.12 } },
+      {
+        name: '接收',
+        type: 'line',
+        smooth: true,
+        showSymbol: false,
+        data: netHistory.map((p) => p.rx),
+        areaStyle: { opacity: 0.12 },
+      },
       { name: '发送', type: 'line', smooth: true, showSymbol: false, data: netHistory.map((p) => p.tx) },
     ],
   })
@@ -662,47 +735,47 @@ function renderBizChart(): void {
 function renderNetQualityChart(): void {
   if (!netQualityChartRef.value || !activeNetworks.value.length) return
   const chart = initChart(netQualityChartRef.value)
-  
-  const names = activeNetworks.value.map(n => n.name)
-  const errorRates = activeNetworks.value.map(n => (n.errorRate * 100).toFixed(3))
-  const bandwidthUtils = activeNetworks.value.map(n => (n.bandwidthUtilization * 100).toFixed(2))
-  
+
+  const names = activeNetworks.value.map((n) => n.name)
+  const errorRates = activeNetworks.value.map((n) => (n.errorRate * 100).toFixed(3))
+  const bandwidthUtils = activeNetworks.value.map((n) => (n.bandwidthUtilization * 100).toFixed(2))
+
   chart.setOption({
     tooltip: {
       trigger: 'axis',
-      axisPointer: { type: 'shadow' }
+      axisPointer: { type: 'shadow' },
     },
     legend: {
       data: ['错误率 (%)', '带宽利用率 (%)'],
-      textStyle: { color: axisColor() }
+      textStyle: { color: axisColor() },
     },
     grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
     xAxis: {
       type: 'category',
       data: names,
-      axisLabel: { color: axisColor() }
+      axisLabel: { color: axisColor() },
     },
     yAxis: {
       type: 'value',
       axisLabel: {
         formatter: '{value}%',
-        color: axisColor()
-      }
+        color: axisColor(),
+      },
     },
     series: [
       {
         name: '错误率 (%)',
         type: 'bar',
         data: errorRates,
-        itemStyle: { color: '#f56c6c' }
+        itemStyle: { color: '#f56c6c' },
       },
       {
         name: '带宽利用率 (%)',
         type: 'bar',
         data: bandwidthUtils,
-        itemStyle: { color: '#409eff' }
-      }
-    ]
+        itemStyle: { color: '#409eff' },
+      },
+    ],
   })
 }
 

@@ -33,10 +33,7 @@ export const lightTheme: ThemeColors = {
   textSecondary: '#606266',
   border: '#DCDFE6',
   background: '#FFFFFF',
-  chartColors: [
-    '#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de',
-    '#3ba272', '#fc8452', '#9a60b4', '#ea7ccc'
-  ]
+  chartColors: ['#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de', '#3ba272', '#fc8452', '#9a60b4', '#ea7ccc'],
 }
 
 /**
@@ -52,10 +49,7 @@ export const darkTheme: ThemeColors = {
   textSecondary: '#C0C4CC',
   border: '#4C4D4F',
   background: '#141414',
-  chartColors: [
-    '#4992ff', '#7cffb2', '#fddd60', '#ff6e76', '#58d9f9',
-    '#05c091', '#ff8a45', '#8d48e3', '#dd79ff'
-  ]
+  chartColors: ['#4992ff', '#7cffb2', '#fddd60', '#ff6e76', '#58d9f9', '#05c091', '#ff8a45', '#8d48e3', '#dd79ff'],
 }
 
 /**
@@ -86,33 +80,33 @@ export function getTheme(): ThemeColors {
  */
 export function getBaseChartOption(): EChartsOption {
   const theme = getTheme()
-  
+
   return {
     color: theme.chartColors,
     backgroundColor: 'transparent',
     textStyle: {
       color: theme.text,
-      fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+      fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
     },
     title: {
       textStyle: {
         color: theme.text,
         fontSize: 16,
-        fontWeight: 600
+        fontWeight: 600,
       },
       subtextStyle: {
         color: theme.textSecondary,
-        fontSize: 12
-      }
+        fontSize: 12,
+      },
     },
     legend: {
       textStyle: {
         color: theme.text,
-        fontSize: 12
+        fontSize: 12,
       },
       pageTextStyle: {
-        color: theme.text
-      }
+        color: theme.text,
+      },
     },
     tooltip: {
       backgroundColor: theme.background,
@@ -120,10 +114,10 @@ export function getBaseChartOption(): EChartsOption {
       borderWidth: 1,
       textStyle: {
         color: theme.text,
-        fontSize: 12
+        fontSize: 12,
       },
       shadowBlur: 10,
-      shadowColor: 'rgba(0, 0, 0, 0.1)'
+      shadowColor: 'rgba(0, 0, 0, 0.1)',
     },
     grid: {
       borderColor: theme.border,
@@ -131,42 +125,42 @@ export function getBaseChartOption(): EChartsOption {
       left: '3%',
       right: '4%',
       bottom: '3%',
-      top: '15%'
+      top: '15%',
     },
     xAxis: {
       axisLine: {
         lineStyle: {
-          color: theme.border
-        }
+          color: theme.border,
+        },
       },
       axisLabel: {
         color: theme.textSecondary,
-        fontSize: 11
+        fontSize: 11,
       },
       splitLine: {
         lineStyle: {
           color: theme.border,
-          type: 'dashed'
-        }
-      }
+          type: 'dashed',
+        },
+      },
     },
     yAxis: {
       axisLine: {
         lineStyle: {
-          color: theme.border
-        }
+          color: theme.border,
+        },
       },
       axisLabel: {
         color: theme.textSecondary,
-        fontSize: 11
+        fontSize: 11,
       },
       splitLine: {
         lineStyle: {
           color: theme.border,
-          type: 'dashed'
-        }
-      }
-    }
+          type: 'dashed',
+        },
+      },
+    },
   }
 }
 
@@ -175,34 +169,32 @@ export function getBaseChartOption(): EChartsOption {
  * 仅 textStyle/title/legend/tooltip/grid 五个键逐键合并；其余键（series/xAxis/yAxis/color 等）
  * 由 customOption 整体覆盖基础值，需保留基础项时须在 customOption 中显式带上
  */
-export function mergeChartOption(
-  customOption: EChartsOption
-): EChartsOption {
+export function mergeChartOption(customOption: EChartsOption): EChartsOption {
   const baseOption = getBaseChartOption()
-  
+
   return {
     ...baseOption,
     ...customOption,
     textStyle: {
       ...baseOption.textStyle,
-      ...(customOption.textStyle || {})
+      ...(customOption.textStyle || {}),
     },
     title: {
       ...baseOption.title,
-      ...(customOption.title || {})
+      ...(customOption.title || {}),
     },
     legend: {
       ...baseOption.legend,
-      ...(customOption.legend || {})
+      ...(customOption.legend || {}),
     },
     tooltip: {
       ...baseOption.tooltip,
-      ...(customOption.tooltip || {})
+      ...(customOption.tooltip || {}),
     },
     grid: {
       ...baseOption.grid,
-      ...(customOption.grid || {})
-    }
+      ...(customOption.grid || {}),
+    },
   }
 }
 
@@ -213,17 +205,17 @@ export const presetCharts = {
   /**
    * 折线图配置
    */
-  line: (data: { xData: string[], series: Array<{ name: string, data: number[] }> }): EChartsOption => {
+  line: (data: { xData: string[]; series: Array<{ name: string; data: number[] }> }): EChartsOption => {
     return mergeChartOption({
       xAxis: {
         type: 'category',
         data: data.xData,
-        boundaryGap: false
+        boundaryGap: false,
       },
       yAxis: {
-        type: 'value'
+        type: 'value',
       },
-      series: data.series.map(item => ({
+      series: data.series.map((item) => ({
         name: item.name,
         type: 'line',
         data: item.data,
@@ -231,46 +223,46 @@ export const presetCharts = {
         symbol: 'circle',
         symbolSize: 6,
         lineStyle: {
-          width: 2
+          width: 2,
         },
         emphasis: {
           focus: 'series',
           itemStyle: {
-            borderWidth: 2
-          }
-        }
-      }))
+            borderWidth: 2,
+          },
+        },
+      })),
     })
   },
 
   /**
    * 柱状图配置
    */
-  bar: (data: { xData: string[], series: Array<{ name: string, data: number[] }> }): EChartsOption => {
+  bar: (data: { xData: string[]; series: Array<{ name: string; data: number[] }> }): EChartsOption => {
     return mergeChartOption({
       xAxis: {
         type: 'category',
-        data: data.xData
+        data: data.xData,
       },
       yAxis: {
-        type: 'value'
+        type: 'value',
       },
-      series: data.series.map(item => ({
+      series: data.series.map((item) => ({
         name: item.name,
         type: 'bar',
         data: item.data,
         barMaxWidth: 40,
         emphasis: {
-          focus: 'series'
-        }
-      }))
+          focus: 'series',
+        },
+      })),
     })
   },
 
   /**
    * 饼图配置
    */
-  pie: (data: Array<{ name: string, value: number }>): EChartsOption => {
+  pie: (data: Array<{ name: string; value: number }>): EChartsOption => {
     return mergeChartOption({
       series: [
         {
@@ -280,28 +272,28 @@ export const presetCharts = {
           itemStyle: {
             borderRadius: 8,
             borderColor: getTheme().background,
-            borderWidth: 2
+            borderWidth: 2,
           },
           label: {
             show: true,
             formatter: '{b}: {d}%',
-            fontSize: 12
+            fontSize: 12,
           },
           emphasis: {
             label: {
               show: true,
               fontSize: 14,
-              fontWeight: 'bold'
+              fontWeight: 'bold',
             },
             itemStyle: {
               shadowBlur: 10,
               shadowOffsetX: 0,
-              shadowColor: 'rgba(0, 0, 0, 0.5)'
-            }
+              shadowColor: 'rgba(0, 0, 0, 0.5)',
+            },
           },
-          data
-        }
-      ]
+          data,
+        },
+      ],
     })
   },
 
@@ -327,49 +319,49 @@ export const presetCharts = {
               color: [
                 [0.3, theme.success],
                 [0.7, theme.warning],
-                [1, theme.danger]
-              ]
-            }
+                [1, theme.danger],
+              ],
+            },
           },
           pointer: {
             length: '75%',
-            width: 4
+            width: 4,
           },
           axisTick: {
             length: 8,
             lineStyle: {
-              color: 'auto'
-            }
+              color: 'auto',
+            },
           },
           splitLine: {
             length: 12,
             lineStyle: {
-              color: 'auto'
-            }
+              color: 'auto',
+            },
           },
           axisLabel: {
             color: theme.textSecondary,
             fontSize: 10,
-            distance: -50
+            distance: -50,
           },
           title: {
             show: true,
             offsetCenter: [0, '70%'],
             fontSize: 14,
-            color: theme.text
+            color: theme.text,
           },
           detail: {
             fontSize: 24,
             offsetCenter: [0, '40%'],
             valueAnimation: true,
             formatter: '{value}%',
-            color: theme.text
+            color: theme.text,
           },
-          data: [{ value, name: title }]
-        }
-      ]
+          data: [{ value, name: title }],
+        },
+      ],
     })
-  }
+  },
 }
 
 /**
@@ -382,5 +374,5 @@ export default {
   getTheme,
   getBaseChartOption,
   mergeChartOption,
-  presetCharts
+  presetCharts,
 }

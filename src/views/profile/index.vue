@@ -27,12 +27,7 @@
         <span v-if="!identity?.roles?.length">-</span>
       </el-descriptions-item>
       <el-descriptions-item label="权限">
-        <el-button
-          link
-          type="primary"
-          :disabled="!identity?.permissions?.length"
-          @click="permissionVisible = true"
-        >
+        <el-button link type="primary" :disabled="!identity?.permissions?.length" @click="permissionVisible = true">
           {{ identity?.permissions?.length ?? 0 }} 个（点击查看明细）
         </el-button>
       </el-descriptions-item>
@@ -55,13 +50,7 @@
             <span class="group-count">{{ group.codes.length }} 项</span>
           </div>
           <div class="group-codes">
-            <el-tag
-              v-for="code in group.codes"
-              :key="code"
-              size="small"
-              class="code-tag"
-              type="success"
-            >
+            <el-tag v-for="code in group.codes" :key="code" size="small" class="code-tag" type="success">
               {{ code }}
             </el-tag>
           </div>

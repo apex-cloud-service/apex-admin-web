@@ -141,7 +141,11 @@ export async function mockBackend(page: Page, options: { menus?: unknown } = {})
   )
   // 具体端点（后注册优先生效）：身份链路与常用列表端点给出可消费的形状
   await page.route(/\/api\/v1\/auth\/captcha/, (route) =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: ok({ captchaId: 'e2e-cap', image: 'iVBORw0KGgo=' }) }),
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: ok({ captchaId: 'e2e-cap', image: 'iVBORw0KGgo=' }),
+    }),
   )
   await page.route(/\/auth\/v1\/login/, (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(LOGIN_RESULT) }),
@@ -157,10 +161,18 @@ export async function mockBackend(page: Page, options: { menus?: unknown } = {})
     }),
   )
   await page.route(/\/api\/v1\/auth\/roles\/my/, (route) =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: ok([{ id: 1, code: 'admin', name: '管理员' }]) }),
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: ok([{ id: 1, code: 'admin', name: '管理员' }]),
+    }),
   )
   await page.route(/\/api\/v1\/auth\/permissions\/my/, (route) =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: ok([{ id: 1, code: 'system:user:list', name: '用户查询' }]) }),
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: ok([{ id: 1, code: 'system:user:list', name: '用户查询' }]),
+    }),
   )
   await page.route(/\/admin-api\/v1\/menus/, (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: ok(options.menus ?? MENUS) }),

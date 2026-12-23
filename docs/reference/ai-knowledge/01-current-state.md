@@ -12,7 +12,7 @@
 | 接口层 | `src/api` **41 个业务文件**（另有 32 个 `*.test.ts` 契约测试文件），无统一 `index.ts` |
 | 状态 | `src/stores` 4 个：`user` / `permission` / `app` / `office` |
 | 复用 | `src/composables` 7 个（`useCrud` / `useTableConfig` / `useFormDraft` / `useBreakpoint` / `useAgenda` 等）+ `src/components`（分页、全局搜索、空态、上传、`pro/SchemaPage.vue`） |
-| 测试 | 单元 **90 个**：`src/api/` 32 个 `*.test.ts` 契约测试文件（同名覆盖 31 个模块，`platform.test.ts` 跨模块触达 8 个模块）+ 58 个 `*.spec.ts`；另有 **10 个** Playwright E2E spec / 33 用例（`e2e/`，接口层打桩、仅 Chromium）；**2026-12-23 实测 798 用例全绿**（`reports/unit/test-results.json`，含 ESLint/Prettier 门禁） |
+| 测试 | 单元 **90 个**：`src/api/` 32 个 `*.test.ts` 契约测试文件（同名覆盖 31 个模块，`platform.test.ts` 跨模块触达 8 个模块）+ 58 个 `*.spec.ts`；另有 **10 个** Playwright E2E spec / 33 用例（`e2e/`，接口层打桩；Chromium 全量 + Firefox 冒烟）；**2026-12-23 实测 798 用例全绿**（`reports/unit/test-results.json`，含 ESLint/Prettier 门禁） |
 | 文档 | `docs/` 下 **146 个 Markdown**（文件合计 286）+ 图表资产 **48 对** `.mmd`/`.svg`（根下 48 对，`_legacy/` 另 22 对；14 个一级目录，含 `diagrams/`、`delivery/` 与治理六目录） |
 | 工作树 | 12-23 FE-040 全量评审整改 F1–F3 已入库（末次提交 `f3c6b79`）；12-23 实测工作树仅本次记忆卡与现状快照校准待提交，其余干净 |
 

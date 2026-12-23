@@ -7,11 +7,11 @@ import { useWindowSize } from '@vueuse/core'
 
 /** 各断点的最小宽度阈值（单位 px） */
 export interface Breakpoints {
-  xs: number  // 超小屏（手机）
-  sm: number  // 小屏（手机横屏）
-  md: number  // 中屏（平板）
-  lg: number  // 大屏（桌面）
-  xl: number  // 超大屏（大桌面）
+  xs: number // 超小屏（手机）
+  sm: number // 小屏（手机横屏）
+  md: number // 中屏（平板）
+  lg: number // 大屏（桌面）
+  xl: number // 超大屏（大桌面）
   xxl: number // 超超大屏（4K）
 }
 
@@ -21,7 +21,7 @@ const defaultBreakpoints: Breakpoints = {
   md: 768,
   lg: 1024,
   xl: 1280,
-  xxl: 1920
+  xxl: 1920,
 }
 
 /**
@@ -47,9 +47,7 @@ export function useBreakpoint(customBreakpoints?: Partial<Breakpoints>) {
   const isMobile = computed(() => width.value < breakpoints.md)
 
   // 是否为平板
-  const isTablet = computed(() => 
-    width.value >= breakpoints.md && width.value < breakpoints.lg
-  )
+  const isTablet = computed(() => width.value >= breakpoints.md && width.value < breakpoints.lg)
 
   // 是否为桌面
   const isDesktop = computed(() => width.value >= breakpoints.lg)
@@ -62,18 +60,10 @@ export function useBreakpoint(customBreakpoints?: Partial<Breakpoints>) {
 
   // 是否为小屏（手机）
   const isXs = computed(() => width.value < breakpoints.sm)
-  const isSm = computed(() => 
-    width.value >= breakpoints.sm && width.value < breakpoints.md
-  )
-  const isMd = computed(() => 
-    width.value >= breakpoints.md && width.value < breakpoints.lg
-  )
-  const isLg = computed(() => 
-    width.value >= breakpoints.lg && width.value < breakpoints.xl
-  )
-  const isXl = computed(() => 
-    width.value >= breakpoints.xl && width.value < breakpoints.xxl
-  )
+  const isSm = computed(() => width.value >= breakpoints.sm && width.value < breakpoints.md)
+  const isMd = computed(() => width.value >= breakpoints.md && width.value < breakpoints.lg)
+  const isLg = computed(() => width.value >= breakpoints.lg && width.value < breakpoints.xl)
+  const isXl = computed(() => width.value >= breakpoints.xl && width.value < breakpoints.xxl)
   const isXxl = computed(() => width.value >= breakpoints.xxl)
 
   // 大于等于某个断点
@@ -88,9 +78,7 @@ export function useBreakpoint(customBreakpoints?: Partial<Breakpoints>) {
 
   // 在两个断点之间
   const between = (min: keyof Breakpoints, max: keyof Breakpoints) => {
-    return computed(() => 
-      width.value >= breakpoints[min] && width.value < breakpoints[max]
-    )
+    return computed(() => width.value >= breakpoints[min] && width.value < breakpoints[max])
   }
 
   return {
@@ -122,6 +110,6 @@ export function useBreakpoint(customBreakpoints?: Partial<Breakpoints>) {
     between,
 
     // 断点配置
-    breakpoints
+    breakpoints,
   }
 }
