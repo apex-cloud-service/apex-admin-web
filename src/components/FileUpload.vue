@@ -51,6 +51,7 @@
 </template>
 
 <script setup lang="ts">
+import { logger } from '@/utils/logger'
 import { ref, computed } from 'vue'
 import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import { Plus, Upload } from '@element-plus/icons-vue'
@@ -169,7 +170,7 @@ const handleSuccess: UploadProps['onSuccess'] = (response, uploadFile: UploadUse
  * 上传失败回调
  */
 const handleError: UploadProps['onError'] = (error: Error) => {
-  console.error('上传失败：', error)
+  logger.error('上传失败：', error)
   ElMessage.error('上传失败，请重试')
 }
 

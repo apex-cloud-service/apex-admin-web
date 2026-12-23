@@ -10,6 +10,7 @@
  *   - TTFB (Time To First Byte) - 首字节时间（随页面 load 上报）
  */
 
+import { logger } from '@/utils/logger'
 /** 带 processingStart 字段的性能条目（FID 计算需要，标准类型未覆盖） */
 interface PerformanceEntryWithProcessing extends PerformanceEntry {
   processingStart?: number
@@ -46,7 +47,7 @@ export class PerformanceMonitor {
     const observer = new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
         if (entry.name === 'first-contentful-paint') {
-          console.log('FCP:', entry.startTime)
+          logger.debug('FCP:', entry.startTime)
         }
       }
     })
@@ -58,7 +59,7 @@ export class PerformanceMonitor {
     const observer = new PerformanceObserver((list) => {
       const entries = list.getEntries()
       const lastEntry = entries[entries.length - 1]
-      console.log('LCP:', lastEntry.startTime)
+      logger.debug('LCP:', lastEntry.startTime)
     })
     observer.observe({ entryTypes: ['largest-contentful-paint'] })
   }
@@ -70,7 +71,7 @@ export class PerformanceMonitor {
         const entryWithProcessing = entry as PerformanceEntryWithProcessing
         if (entryWithProcessing.processingStart !== undefined) {
           const fid = entryWithProcessing.processingStart - entry.startTime
-          console.log('FID:', fid)
+          logger.debug('FID:', fid)
         }
       }
     })
@@ -84,7 +85,7 @@ export class PerformanceMonitor {
     const domReadyTime = timing.domContentLoadedEventEnd - timing.navigationStart
     const ttfb = timing.responseStart - timing.navigationStart
 
-    console.log('页面加载性能:', {
+    logger.debug('页面加载性能:', {
       pageLoadTime,
       domReadyTime,
       ttfb

@@ -132,6 +132,7 @@
 </template>
 
 <script setup lang="ts">
+import { logger } from '@/utils/logger'
 import { ref } from 'vue'
 import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import FileUpload from '@/components/FileUploadEnhanced.vue'
@@ -163,7 +164,7 @@ const deleting = ref(false)
  * 示例1：上传成功
  */
 const handleUpload1Success = (result: FileUploadResult): void => {
-  console.log('示例1 上传成功：', result)
+  logger.debug('示例1 上传成功：', result)
   upload1Result.value = result
   ElMessage.success(`上传成功：${result.objectName}`)
 }
@@ -172,7 +173,7 @@ const handleUpload1Success = (result: FileUploadResult): void => {
  * 示例1：删除文件
  */
 const handleUpload1Remove = (file: UploadUserFile): void => {
-  console.log('示例1 删除文件：', file)
+  logger.debug('示例1 删除文件：', file)
   upload1Result.value = null
 }
 
@@ -180,7 +181,7 @@ const handleUpload1Remove = (file: UploadUserFile): void => {
  * 示例2：上传成功
  */
 const handleUpload2Success = (result: FileUploadResult): void => {
-  console.log('示例2 上传成功：', result)
+  logger.debug('示例2 上传成功：', result)
   upload2Results.value.push(result)
   ElMessage.success(`上传成功：${result.objectName}`)
 }
@@ -189,7 +190,7 @@ const handleUpload2Success = (result: FileUploadResult): void => {
  * 示例2：删除文件
  */
 const handleUpload2Remove = (file: UploadUserFile): void => {
-  console.log('示例2 删除文件：', file)
+  logger.debug('示例2 删除文件：', file)
   const index = upload2Results.value.findIndex(r => r.url === file.url)
   if (index > -1) {
     upload2Results.value.splice(index, 1)
@@ -200,7 +201,7 @@ const handleUpload2Remove = (file: UploadUserFile): void => {
  * 示例3：上传成功
  */
 const handleUpload3Success = (result: FileUploadResult): void => {
-  console.log('示例3 上传成功：', result)
+  logger.debug('示例3 上传成功：', result)
   upload3Result.value = result
   ElMessage.success(`上传成功：${result.objectName}`)
 }
@@ -209,7 +210,7 @@ const handleUpload3Success = (result: FileUploadResult): void => {
  * 示例3：删除文件
  */
 const handleUpload3Remove = (file: UploadUserFile): void => {
-  console.log('示例3 删除文件：', file)
+  logger.debug('示例3 删除文件：', file)
   upload3Result.value = null
 }
 
@@ -217,7 +218,7 @@ const handleUpload3Remove = (file: UploadUserFile): void => {
  * 示例4：上传成功
  */
 const handleUpload4Success = (result: FileUploadResult): void => {
-  console.log('示例4 上传成功（已压缩）：', result)
+  logger.debug('示例4 上传成功（已压缩）：', result)
   upload4Result.value = result
   ElMessage.success(`上传成功（已压缩）：${result.objectName}`)
 }
@@ -226,7 +227,7 @@ const handleUpload4Success = (result: FileUploadResult): void => {
  * 示例4：删除文件
  */
 const handleUpload4Remove = (file: UploadUserFile): void => {
-  console.log('示例4 删除文件：', file)
+  logger.debug('示例4 删除文件：', file)
   upload4Result.value = null
 }
 
@@ -234,7 +235,7 @@ const handleUpload4Remove = (file: UploadUserFile): void => {
  * 示例5：上传成功
  */
 const handleUpload5Success = (result: FileUploadResult): void => {
-  console.log('示例5 上传成功（已裁剪）：', result)
+  logger.debug('示例5 上传成功（已裁剪）：', result)
   upload5Result.value = result
   ElMessage.success(`上传成功（已裁剪）：${result.objectName}`)
 }
@@ -243,7 +244,7 @@ const handleUpload5Success = (result: FileUploadResult): void => {
  * 示例5：删除文件
  */
 const handleUpload5Remove = (file: UploadUserFile): void => {
-  console.log('示例5 删除文件：', file)
+  logger.debug('示例5 删除文件：', file)
   upload5Result.value = null
 }
 
@@ -251,7 +252,7 @@ const handleUpload5Remove = (file: UploadUserFile): void => {
  * 示例6：上传成功
  */
 const handleUpload6Success = (result: FileUploadResult): void => {
-  console.log('示例6 上传成功（粘贴上传）：', result)
+  logger.debug('示例6 上传成功（粘贴上传）：', result)
   upload6Result.value = result
   ElMessage.success(`上传成功（粘贴上传）：${result.objectName}`)
 }
@@ -260,7 +261,7 @@ const handleUpload6Success = (result: FileUploadResult): void => {
  * 示例6：删除文件
  */
 const handleUpload6Remove = (file: UploadUserFile): void => {
-  console.log('示例6 删除文件：', file)
+  logger.debug('示例6 删除文件：', file)
   upload6Result.value = null
 }
 
@@ -302,7 +303,7 @@ const handleDeleteFile = async (): Promise<void> => {
     upload1Ref.value?.clearFiles()
     upload1Result.value = null
   } catch (error) {
-    console.error('删除文件失败：', error)
+    logger.error('删除文件失败：', error)
     showError(error, '删除文件失败')
   } finally {
     deleting.value = false

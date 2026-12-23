@@ -5,6 +5,8 @@
  * 持久化统一走 utils/storage.ts（键前缀 TABLE_CONFIG_KEY_PREFIX 收敛于 settings.ts），
  * 禁止在本文件直接调用 localStorage。
  */
+
+import { logger } from '@/utils/logger'
 import { nextTick, ref, watch, type Ref } from 'vue'
 import { readJSON, writeJSON, removeItem } from '@/utils/storage'
 import { TABLE_CONFIG_KEY_PREFIX } from '@/settings'
@@ -100,10 +102,10 @@ export function useTableConfig(
    */
   const saveConfig = (): boolean => {
     if (writeJSON(storageKey, config.value)) {
-      console.log(`[表格配置] 已保存: ${tableKey}`)
+      logger.debug(`[表格配置] 已保存: ${tableKey}`)
       return true
     }
-    console.warn(`[表格配置] 保存失败: ${tableKey}`)
+    logger.warn(`[表格配置] 保存失败: ${tableKey}`)
     return false
   }
 
@@ -138,11 +140,11 @@ export function useTableConfig(
       config.value.sortBy = saved.sortBy
       config.value.sortOrder = saved.sortOrder
     } catch (error) {
-      console.error('[表格配置] 加载结构异常:', error)
+      logger.error('[表格配置] 加载结构异常:', error)
       return false
     }
 
-    console.log(`[表格配置] 已加载: ${tableKey}`)
+    logger.debug(`[表格配置] 已加载: ${tableKey}`)
     return true
   }
 
@@ -153,7 +155,7 @@ export function useTableConfig(
   const resetConfig = () => {
     config.value = createDefaultConfig()
     removeItem(storageKey)
-    console.log(`[表格配置] 已重置: ${tableKey}`)
+    logger.debug(`[表格配置] 已重置: ${tableKey}`)
   }
 
   /**
@@ -222,12 +224,12 @@ export function useTableConfig(
     try {
       imported = JSON.parse(configStr)
     } catch (error) {
-      console.error('[表格配置] 导入失败: JSON 无法解析', error)
+      logger.error('[表格配置] 导入失败: JSON 无法解析', error)
       return false
     }
 
     if (!isTableConfig(imported)) {
-      console.error('[表格配置] 导入失败: 结构不符合 TableConfig')
+      logger.error('[表格配置] 导入失败: 结构不符合 TableConfig')
       return false
     }
 
@@ -241,7 +243,7 @@ export function useTableConfig(
 
     // 先保存候选配置；随后赋值会触发深度 watch，用抑制标志跳过该次重复写入
     if (!writeJSON(storageKey, nextConfig)) {
-      console.warn(`[表格配置] 导入保存失败: ${tableKey}`)
+      logger.warn(`[表格配置] 导入保存失败: ${tableKey}`)
       return false
     }
     // watch 默认异步 flush：标志须保持到下一次调度结束，而不是赋值同步返回即复位

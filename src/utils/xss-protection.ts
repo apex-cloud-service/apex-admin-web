@@ -3,6 +3,7 @@
  * 提供 HTML 内容清理和 XSS 攻击防护
  */
 
+import { logger } from '@/utils/logger'
 /**
  * HTML 实体编码映射
  */
@@ -188,7 +189,7 @@ export function sanitizeJson(input: string): unknown {
     
     return cleanValue(parsed)
   } catch (error) {
-    console.error('[JSON 清理] 解析失败:', error)
+    logger.error('[JSON 清理] 解析失败:', error)
     return null
   }
 }

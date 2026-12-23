@@ -150,6 +150,7 @@
 </template>
 
 <script setup lang="ts">
+import { logger } from '@/utils/logger'
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus/es/components/message/index.mjs'
@@ -193,7 +194,7 @@ const loadDetail = async () => {
   try {
     detail.value = await getWorkflowInstanceDetail(id)
   } catch (error) {
-    console.error('加载流程实例详情失败:', error)
+    logger.error('加载流程实例详情失败:', error)
   } finally {
     loading.value = false
   }

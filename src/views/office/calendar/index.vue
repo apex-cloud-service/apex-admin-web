@@ -265,6 +265,7 @@
 </template>
 
 <script setup lang="ts">
+import { logger } from '@/utils/logger'
 import { PERMISSIONS } from '@/constants/permissions'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
@@ -392,7 +393,7 @@ const loadAllEvents = async () => {
     })
     allEvents.value = res.list
   } catch (error) {
-    console.error('加载月度事件失败:', error)
+    logger.error('加载月度事件失败:', error)
   }
 }
 

@@ -155,6 +155,7 @@
 </template>
 
 <script setup lang="ts">
+import { logger } from '@/utils/logger'
 /**
  * 增强版文件上传组件逻辑
  * - 基于 el-upload 完成基础上传，扩展压缩/裁剪/粘贴/进度能力
@@ -349,7 +350,7 @@ const compressImage = (file: File): Promise<File> => {
             
             const originalSize = (file.size / 1024).toFixed(2)
             const compressedSize = (compressedFile.size / 1024).toFixed(2)
-            console.log(`图片压缩: ${originalSize}KB → ${compressedSize}KB`)
+            logger.debug(`图片压缩: ${originalSize}KB → ${compressedSize}KB`)
             
             resolve(compressedFile)
           },
@@ -450,7 +451,7 @@ const handleCropperConfirm = async (): Promise<void> => {
     
     await uploadProcessedFile(croppedFile)
   } catch (error) {
-    console.error('裁剪失败：', error)
+    logger.error('裁剪失败：', error)
     showError(error, '裁剪失败')
   } finally {
     cropping.value = false
@@ -592,7 +593,7 @@ const uploadByChunks = async (file: File): Promise<void> => {
       expiresIn: 0,
     })
   } catch (error) {
-    console.error('分片上传失败：', error)
+    logger.error('分片上传失败：', error)
     uploadStatus.value = 'exception'
     uploadProgressText.value = '上传失败'
     setTimeout(() => {
@@ -648,7 +649,7 @@ const beforeUpload: UploadProps['beforeUpload'] = async (rawFile: UploadRawFile)
 
     return processedFile
   } catch (error) {
-    console.error('文件处理失败：', error)
+    logger.error('文件处理失败：', error)
     showError(error, '文件处理失败')
     return false
   }
@@ -731,7 +732,7 @@ const handleSuccess: UploadProps['onSuccess'] = (response, uploadFile: UploadUse
  * @param error 上传错误对象
  */
 const handleError: UploadProps['onError'] = (error: Error): void => {
-  console.error('上传失败：', error)
+  logger.error('上传失败：', error)
   
   uploadStatus.value = 'exception'
   uploadProgressText.value = '上传失败'

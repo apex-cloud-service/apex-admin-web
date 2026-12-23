@@ -97,6 +97,7 @@
 </template>
 
 <script setup lang="ts">
+import { logger } from '@/utils/logger'
 import { ref, onMounted, onUnmounted, watch } from 'vue'
 import { TrendCharts, Loading, Bell, Timer } from '@element-plus/icons-vue'
 import * as echarts from '@/utils/echarts'
@@ -141,7 +142,7 @@ const loadStatistics = async () => {
     statistics.value = await getWorkflowStatistics()
     renderPieChart()
   } catch (error) {
-    console.error('加载统计数据失败:', error)
+    logger.error('加载统计数据失败:', error)
   }
 }
 
@@ -153,7 +154,7 @@ const loadTrend = async () => {
     trend.value = await getWorkflowTrend(trendDays.value)
     renderLineChart()
   } catch (error) {
-    console.error('加载趋势数据失败:', error)
+    logger.error('加载趋势数据失败:', error)
   }
 }
 

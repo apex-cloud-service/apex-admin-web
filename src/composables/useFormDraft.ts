@@ -5,6 +5,8 @@
  * 持久化统一走 utils/storage.ts（键前缀 DRAFT_KEY_PREFIX 收敛于 settings.ts），
  * 禁止在本文件直接调用 localStorage。
  */
+
+import { logger } from '@/utils/logger'
 import { watch, onMounted, onBeforeUnmount, type Ref } from 'vue'
 import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { readJSON, writeJSON, readRaw, writeRaw, removeItem, hasItem } from '@/utils/storage'
@@ -52,7 +54,7 @@ export function useFormDraft<T extends Record<string, unknown>>(
     const saved = writeJSON(storageKey, form.value)
     const stamped = writeRaw(timestampKey, Date.now().toString())
     if (saved && stamped) {
-      console.log(`[草稿] 已保存: ${formKey}`)
+      logger.debug(`[草稿] 已保存: ${formKey}`)
     }
   }
 
@@ -76,7 +78,7 @@ export function useFormDraft<T extends Record<string, unknown>>(
       return null
     }
 
-    console.log(`[草稿] 已加载: ${formKey}`)
+    logger.debug(`[草稿] 已加载: ${formKey}`)
     return draftStr
   }
 
@@ -105,7 +107,7 @@ export function useFormDraft<T extends Record<string, unknown>>(
     removeItem(storageKey)
     removeItem(timestampKey)
     isDirty = false
-    console.log(`[草稿] 已清除: ${formKey}`)
+    logger.debug(`[草稿] 已清除: ${formKey}`)
   }
 
   /**

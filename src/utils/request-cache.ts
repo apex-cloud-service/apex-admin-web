@@ -14,6 +14,7 @@
  * 定时器到期也核对条目身份，避免误删同 key 的新值。
  */
 
+import { logger } from '@/utils/logger'
 interface CacheItem<T> {
   data: T
   timestamp: number
@@ -218,7 +219,7 @@ export async function cachedRequest<T>(
   // 检查缓存
   const cached = globalCache.get<T>(key)
   if (cached !== null) {
-    console.log(`[请求缓存] 命中: ${key}`)
+    logger.debug(`[请求缓存] 命中: ${key}`)
     return cached
   }
 
@@ -226,13 +227,13 @@ export async function cachedRequest<T>(
   if (dedupe) {
     const pending = globalCache.getPendingRequest<T>(key)
     if (pending) {
-      console.log(`[请求去重] 等待进行中的请求: ${key}`)
+      logger.debug(`[请求去重] 等待进行中的请求: ${key}`)
       return pending
     }
   }
 
   // 执行请求
-  console.log(`[请求缓存] 未命中，发起请求: ${key}`)
+  logger.debug(`[请求缓存] 未命中，发起请求: ${key}`)
   // 记录失效快照：期间若被 clearCache/clearAllCache 失效，响应不得回填
   const snapshot = globalCache.snapshot(key)
   const promise = requestFn()
@@ -274,9 +275,9 @@ export async function prefetchRequest<T>(
       return
     }
     globalCache.set(key, data, ttl)
-    console.log(`[预加载] 成功: ${key}`)
+    logger.debug(`[预加载] 成功: ${key}`)
   } catch (error) {
-    console.error(`[预加载] 失败: ${key}`, error)
+    logger.error(`[预加载] 失败: ${key}`, error)
   }
 }
 

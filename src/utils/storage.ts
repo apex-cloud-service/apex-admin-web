@@ -12,6 +12,7 @@
  *   - UI 偏好类键名（前缀/完整键）统一收敛在 settings.ts 本地存储键分组
  */
 
+import { logger } from '@/utils/logger'
 /** ========== 原始字符串读写 ========== */
 
 /**
@@ -24,7 +25,7 @@ export function readRaw(key: string): string | null {
   try {
     return localStorage.getItem(key)
   } catch (error) {
-    console.error(`[storage] 读取失败: ${key}`, error)
+    logger.error(`[storage] 读取失败: ${key}`, error)
     return null
   }
 }
@@ -41,7 +42,7 @@ export function writeRaw(key: string, value: string): boolean {
     localStorage.setItem(key, value)
     return true
   } catch (error) {
-    console.error(`[storage] 写入失败: ${key}`, error)
+    logger.error(`[storage] 写入失败: ${key}`, error)
     return false
   }
 }
@@ -61,7 +62,7 @@ export function readJSON<T>(key: string): T | null {
     return JSON.parse(raw) as T
   } catch (error) {
     // 数据损坏视为不存在，交由调用方回退默认值
-    console.error(`[storage] JSON 解析失败: ${key}`, error)
+    logger.error(`[storage] JSON 解析失败: ${key}`, error)
     return null
   }
 }
@@ -78,7 +79,7 @@ export function writeJSON(key: string, value: unknown): boolean {
     return writeRaw(key, JSON.stringify(value))
   } catch (error) {
     // 序列化失败（循环引用等）
-    console.error(`[storage] JSON 序列化失败: ${key}`, error)
+    logger.error(`[storage] JSON 序列化失败: ${key}`, error)
     return false
   }
 }
@@ -94,7 +95,7 @@ export function removeItem(key: string): void {
   try {
     localStorage.removeItem(key)
   } catch (error) {
-    console.error(`[storage] 删除失败: ${key}`, error)
+    logger.error(`[storage] 删除失败: ${key}`, error)
   }
 }
 

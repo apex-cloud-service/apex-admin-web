@@ -12,6 +12,8 @@
  * - 不改动 `utils/request.ts`、认证/租户/权限语义。
  * - 所有错误仍走 `showError`，与既有页面一致。
  */
+
+import { logger } from '@/utils/logger'
 import { computed, reactive, ref, type Ref } from 'vue'
 import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
@@ -108,7 +110,7 @@ export function useCrudPage<T, P>(schema: PageSchema<T, P>) {
           const check = VALIDATORS[r.validator]
           if (!check) {
             // fail-loud：未注册的校验器名不能静默放行（否则等于没校验）
-            console.warn(`[useCrudPage] 未知校验器「${r.validator}」，字段 ${field.prop} 该校验已被跳过`)
+            logger.warn(`[useCrudPage] 未知校验器「${r.validator}」，字段 ${field.prop} 该校验已被跳过`)
           } else {
             base.validator = (_rule: unknown, value: unknown, callback: (error?: Error) => void) => {
               if (check(value)) {

@@ -4,6 +4,8 @@
  * 封装常见的列表查询、创建、更新、删除逻辑，减少重复代码。
  * 适配统一分页口径（PageQuery{page, size} + PageResponse{list, total}）。
  */
+
+import { logger } from '@/utils/logger'
 import { ref, type Ref } from 'vue'
 import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { ElMessage } from 'element-plus/es/components/message/index.mjs'
@@ -84,7 +86,7 @@ export function useCrud<T>(api: CrudApi<T>, options: UseCrudOptions = {}) {
       list.value = res.list
       total.value = res.total
     } catch (error) {
-      console.error('查询失败:', error)
+      logger.error('查询失败:', error)
       throw error
     } finally {
       loading.value = false
@@ -103,7 +105,7 @@ export function useCrud<T>(api: CrudApi<T>, options: UseCrudOptions = {}) {
       await query()
       return result
     } catch (error) {
-      console.error('创建失败:', error)
+      logger.error('创建失败:', error)
       throw error
     }
   }
@@ -121,7 +123,7 @@ export function useCrud<T>(api: CrudApi<T>, options: UseCrudOptions = {}) {
       await query()
       return result
     } catch (error) {
-      console.error('更新失败:', error)
+      logger.error('更新失败:', error)
       throw error
     }
   }
@@ -154,7 +156,7 @@ export function useCrud<T>(api: CrudApi<T>, options: UseCrudOptions = {}) {
       if (error === 'cancel') {
         return
       }
-      console.error('删除失败:', error)
+      logger.error('删除失败:', error)
       throw error
     }
   }
@@ -189,7 +191,7 @@ export function useCrud<T>(api: CrudApi<T>, options: UseCrudOptions = {}) {
       if (error === 'cancel') {
         return
       }
-      console.error('批量删除失败:', error)
+      logger.error('批量删除失败:', error)
       throw error
     }
   }

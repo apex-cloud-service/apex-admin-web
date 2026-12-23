@@ -77,6 +77,7 @@
 </template>
 
 <script setup lang="ts">
+import { logger } from '@/utils/logger'
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { Search, Refresh } from '@element-plus/icons-vue'
@@ -109,7 +110,7 @@ const loadList = async () => {
     list.value = res.records
     total.value = res.total
   } catch (error) {
-    console.error('加载流程实例列表失败:', error)
+    logger.error('加载流程实例列表失败:', error)
   } finally {
     loading.value = false
   }

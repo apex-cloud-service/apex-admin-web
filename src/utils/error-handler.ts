@@ -2,6 +2,8 @@
  * 错误处理工具
  * 提供统一的错误处理和用户提示
  */
+
+import { logger } from '@/utils/logger'
 import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import { ElNotification } from 'element-plus/es/components/notification/index.mjs'
 
@@ -107,7 +109,7 @@ export function handleError(error: unknown, options: ErrorHandlerOptions = {}): 
 
   // 打印到控制台
   if (opts.logToConsole) {
-    console.error('[错误处理]', error)
+    logger.error('[错误处理]', error)
   }
 
   // 自定义处理器
@@ -281,7 +283,7 @@ export async function retryRequest<T>(
         ? delay * Math.pow(2, i)
         : delay
 
-      console.log(`[重试] 第 ${i + 1} 次重试，等待 ${waitTime}ms...`)
+      logger.debug(`[重试] 第 ${i + 1} 次重试，等待 ${waitTime}ms...`)
       
       // 等待后重试
       await new Promise(resolve => setTimeout(resolve, waitTime))

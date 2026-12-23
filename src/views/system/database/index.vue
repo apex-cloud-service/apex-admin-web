@@ -274,6 +274,7 @@
 </template>
 
 <script setup lang="ts">
+import { logger } from '@/utils/logger'
 /**
  * 数据库配置页逻辑
  * - 配置采集：填写连接参数 → 测试连接 → 生成 YAML/env/docker-compose 部署配置
@@ -441,7 +442,7 @@ const fetchCurrentDb = async () => {
   try {
     currentDb.value = await getCurrentDatabaseInfo()
   } catch (error) {
-    console.error('获取当前数据库信息失败:', error)
+    logger.error('获取当前数据库信息失败:', error)
   }
 }
 

@@ -5,6 +5,8 @@
  * - 动态路由：由后端菜单树驱动生成（见 buildDynamicRoutes）
  * - 全局守卫：未登录跳登录页；已登录但身份未加载时拉取身份并生成动态路由
  */
+
+import { logger } from '@/utils/logger'
 import { shallowReactive } from 'vue'
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { getToken } from '@/utils/auth'
@@ -151,7 +153,7 @@ export async function setupDynamicRoutes(): Promise<void> {
     dynamicRoutesAdded = true
   } catch {
     removeRoutes.reverse().forEach((remove) => remove())
-    console.warn('[router] 动态路由生成失败，已降级为静态路由')
+    logger.warn('[router] 动态路由生成失败，已降级为静态路由')
   }
 }
 

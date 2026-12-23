@@ -226,6 +226,7 @@
 </template>
 
 <script setup lang="ts">
+import { logger } from '@/utils/logger'
 /**
  * 增强版上传组件演示页逻辑
  * - 四个示例场景分别对应不同 props 组合，展示压缩/裁剪/拖拽/批量能力
@@ -291,7 +292,7 @@ const featureComparison = [
  * @param result 上传结果（存储路径与访问 URL）
  */
 const handleUpload1Success = (result: FileUploadResult) => {
-  console.log('示例1上传成功：', result)
+  logger.debug('示例1上传成功：', result)
   upload1Results.value.push(result)
 }
 
@@ -300,7 +301,7 @@ const handleUpload1Success = (result: FileUploadResult) => {
  * @param result 上传结果（存储路径与访问 URL）
  */
 const handleUpload2Success = (result: FileUploadResult) => {
-  console.log('示例2上传成功：', result)
+  logger.debug('示例2上传成功：', result)
   upload2Result.value = result
 }
 
@@ -309,7 +310,7 @@ const handleUpload2Success = (result: FileUploadResult) => {
  * @param result 上传结果（存储路径与访问 URL）
  */
 const handleUpload3Success = (result: FileUploadResult) => {
-  console.log('示例3上传成功：', result)
+  logger.debug('示例3上传成功：', result)
   upload3Results.value.push(result)
 }
 
@@ -318,7 +319,7 @@ const handleUpload3Success = (result: FileUploadResult) => {
  * @param result 上传结果（存储路径与访问 URL）
  */
 const handleUpload4Success = (result: FileUploadResult) => {
-  console.log('示例4上传成功：', result)
+  logger.debug('示例4上传成功：', result)
   upload4Result.value = result
 }
 
@@ -363,7 +364,7 @@ const showStatistics = () => {
     duration: 3000
   })
 
-  console.log('上传统计：', {
+  logger.debug('上传统计：', {
     示例1: upload1Results.value.length,
     示例2: upload2Result.value ? 1 : 0,
     示例3: upload3Results.value.length,

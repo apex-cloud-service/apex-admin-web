@@ -26,7 +26,7 @@ function entryList(entries: Array<Record<string, unknown>>): PerformanceObserver
 beforeEach(() => {
   recorded = []
   loadListeners = []
-  vi.spyOn(console, 'log').mockImplementation(() => {})
+  vi.spyOn(console, 'debug').mockImplementation(() => {})
 
   const ObserverStub = class {
     callback: PerformanceObserverCallback
@@ -77,14 +77,14 @@ describe('PerformanceMonitor', () => {
     PerformanceMonitor.init()
     recorded[0].callback(entryList([{ name: 'first-contentful-paint', startTime: 123.4 }]), {} as PerformanceObserver)
 
-    expect(console.log).toHaveBeenCalledWith('FCP:', 123.4)
+    expect(console.debug).toHaveBeenCalledWith('[apex-admin-web]', 'FCP:', 123.4)
   })
 
   it('非 FCP 命名的 paint 条目不上报', () => {
     PerformanceMonitor.init()
     recorded[0].callback(entryList([{ name: 'other-paint', startTime: 5 }]), {} as PerformanceObserver)
 
-    expect(console.log).not.toHaveBeenCalledWith('FCP:', 5)
+    expect(console.debug).not.toHaveBeenCalledWith('[apex-admin-web]', 'FCP:', 5)
   })
 
   it('LCP 取最后一条条目', () => {
@@ -97,7 +97,7 @@ describe('PerformanceMonitor', () => {
       {} as PerformanceObserver,
     )
 
-    expect(console.log).toHaveBeenCalledWith('LCP:', 99)
+    expect(console.debug).toHaveBeenCalledWith('[apex-admin-web]', 'LCP:', 99)
   })
 
   it('FID 按 processingStart - startTime 计算', () => {
@@ -107,7 +107,7 @@ describe('PerformanceMonitor', () => {
       {} as PerformanceObserver,
     )
 
-    expect(console.log).toHaveBeenCalledWith('FID:', 52)
+    expect(console.debug).toHaveBeenCalledWith('[apex-admin-web]', 'FID:', 52)
   })
 
   it('无 processingStart 的输入条目不上报 FID', () => {
@@ -117,7 +117,7 @@ describe('PerformanceMonitor', () => {
       {} as PerformanceObserver,
     )
 
-    expect(console.log).not.toHaveBeenCalledWith('FID:', expect.anything())
+    expect(console.debug).not.toHaveBeenCalledWith('[apex-admin-web]', 'FID:', expect.anything())
   })
 
   it('页面 load 后上报加载耗时（TTFB/DOM 就绪/整体加载）', () => {
@@ -135,7 +135,7 @@ describe('PerformanceMonitor', () => {
     PerformanceMonitor.init()
     loadListeners[0](new Event('load'))
 
-    expect(console.log).toHaveBeenCalledWith('页面加载性能:', {
+    expect(console.debug).toHaveBeenCalledWith('[apex-admin-web]', '页面加载性能:', {
       pageLoadTime: 120,
       domReadyTime: 50,
       ttfb: 10,
