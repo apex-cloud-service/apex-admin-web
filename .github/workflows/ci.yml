@@ -134,8 +134,18 @@ jobs:
       - name: 安装依赖
         run: npm ci
 
-      - name: 单元/组件测试
-        run: npx vitest run
+      - name: 单元/组件测试（生成机器可读报告）
+        run: npm run test:report
+
+      - name: 上传测试与覆盖率报告（CI artifact）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-test-reports
+          path: |
+            reports/unit
+            reports/coverage
+          if-no-files-found: warn
 
   dependency-audit:
     name: 生产依赖漏洞审计（信息性）

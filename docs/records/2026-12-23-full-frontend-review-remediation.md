@@ -15,7 +15,7 @@
    - CI 新增信息性 `dependency-audit` job（`npm audit --omit=dev --audit-level=high`，`continue-on-error: true`）；
    - `npm run test:report` 刷新 `reports/unit/*` 与 `reports/coverage/coverage-summary.json`；
    - 交付文档基线回填为 `1b87dd9`，数量更新为 90 文件 / 798 用例，覆盖率行 77.7% / 分支 68.05%；
-   - E2E 浏览器范围维持 Chromium（`playwright.config.ts` 仅 chromium project），已在交付文档范围声明，Firefox/WebKit 纳入后续 FE-041 迭代。
+   - E2E 浏览器范围：Chromium 全量 10 spec / 33 用例 + Firefox 冒烟 project（`npm run test:e2e:firefox`，匹配 `auth`/`pro-page`，2026-12-23 实测 6 passed）；WebKit 矩阵仍登记 FE-041。
 4. **后续登记**：FE-041（P3）巨型 SFC 拆分与 E2E 浏览器矩阵扩展，状态「待规划」。
 
 ## 验证证据
@@ -44,3 +44,12 @@
 ## 回滚方式
 
 按提交分别 `git revert`：F1（工具链）、F2（logger 替换）、F3（高亮抽离与报告刷新）、文档基线提交；互不依赖业务语义。
+
+
+## 补充（2026-12-23 整改缺口闭合）
+
+- 生成型报告已移出版本库：`reports/unit/test-results.{json,xml}`、`reports/coverage/coverage-summary.json`、`reports/e2e/e2e-results.xml` 执行 `git rm --cached`（本地文件保留，继续由 `npm run test:report` / `npx playwright test` 生成）；`.gitignore` 改为仅放行 `reports/README.md` 与各分层目录 `.gitkeep`。
+- CI `test` job 改为 `npm run test:report` 生成报告，并新增 `actions/upload-artifact@v4` 上传 `frontend-test-reports`（`reports/unit`、`reports/coverage`），与方案 F3「改 CI artifact 归档、不再跟踪裸生成物」一致。
+
+- Prettier 门禁已全量覆盖：`prettier --write` 格式化 `src/**/*.{ts,vue}` 与 `e2e/**/*.ts`（178 文件仅格式变更），`format:check` 脚本扩为全量校验；`lint` 0 error、`check:comments` 通过、`build` 通过、`vitest` 90 文件 / 798 用例全过。
+- Firefox 冒烟：`playwright.config.ts` 新增 `firefox` project（`testMatch: /(auth|pro-page)\.spec\.ts$/`），新增 `npm run test:e2e:firefox`；本机 `npx playwright install firefox` 后实测 `npx playwright test --project=firefox` **6 passed（40.6s）**。

@@ -48,19 +48,18 @@ coverage-html/
 # HTML、lcov 等生成物体积大且可随时重建，不入库。
 # E2E（Playwright）JUnit 结果与单元测试同口径入库；lighthouse/stress 生成物不入库。
 reports/*
-# 入库白名单：目录说明 + 机器可读汇总件（其余全部可重建、不入库）
+# 入库白名单：目录说明与分层占位（.gitkeep）；机器可读测试/覆盖率汇总改由 CI artifact 归档，
+# 本地由 `npm run test:report` / `test:e2e` 生成，不再入库（2026-12-23 全量评审整改 F3 补口）。
 !reports/README.md
-# e2e/ 目录本体需放行，否则 reports/* 忽略目录后无法进入其白名单文件
 !reports/e2e/
 reports/e2e/*
-!reports/e2e/e2e-results.xml
-!reports/unit/test-results.xml
-!reports/unit/test-results.json
+!reports/e2e/.gitkeep
+!reports/unit/
+reports/unit/*
+!reports/unit/.gitkeep
 !reports/coverage/
 reports/coverage/*
-!reports/coverage/coverage-summary.json
-# lighthouse/stress 目录本体入库（.gitkeep 占位，供文档门禁校验分层），
-# 测试生成物仍不入库
+!reports/coverage/.gitkeep
 !reports/lighthouse/
 reports/lighthouse/*
 !reports/lighthouse/.gitkeep

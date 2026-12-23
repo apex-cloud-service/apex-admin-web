@@ -11,10 +11,10 @@
 | DOM 测试环境 | happy-dom ^20.14.5（`environment: 'happy-dom'`，`globals: true`；`e2e/` 已排除，归 Playwright） |
 | 组件测试 | @vue/test-utils ^2.5.0（已用于 `Pagination`/`FileUpload`/`EmptyState`/`FileUploadEnhanced`/`GlobalSearch`/`NotificationCenter`/`ProTable` 与 `v-permission` 指令） |
 | 全局准备 | [src/test/setup.ts](../../src/test/setup.ts)：mock `ResizeObserver` 与 `window.matchMedia`（Element Plus / ECharts 依赖） |
-| E2E | Playwright ^1.63.0：`playwright.config.ts` + `e2e/`（`npm run test:e2e`）；webServer 起 Vite 开发服务，后端接口在用例内经 `page.route` 打桩，不依赖真实后端；首次运行须 `npx playwright install chromium` |
+| E2E | Playwright ^1.63.0：`playwright.config.ts` + `e2e/`（`npm run test:e2e`）；webServer 起 Vite 开发服务，后端接口在用例内经 `page.route` 打桩，不依赖真实后端；首次运行须 `npx playwright install chromium firefox`；默认 Chromium 跑全量 10 spec / 33 用例，`npm run test:e2e:firefox` 为 Firefox 冒烟 project（auth / pro-page，2026-12-23 实测 6 passed） |
 | 性能/压测 | `npm run test:perf`（Lighthouse desktop，构建产物基线口径）、`npm run test:stress`（autocannon 静态服务两档并发）；业务接口压测属后端/网关范畴 |
 | 覆盖率 | v8 provider（`@vitest/coverage-v8`），报告 text/json/html/lcov（`npm run test:coverage`） |
-| 报告产物 | `npm run test:report` 输出 JUnit XML + JSON 到 `reports/unit/`、覆盖率（text/html/lcov + `coverage-summary.json` 摘要）到 `reports/coverage/`；脚本末尾调用 `scripts/quality/normalize-test-report.mjs` 归一化路径与主机名；机器可读结果（含 `e2e-results.xml`）入库，HTML/lcov/lighthouse/stress 生成物不入库 |
+| 报告产物 | `npm run test:report` 输出 JUnit XML + JSON 到 `reports/unit/`、覆盖率（text/html/lcov + `coverage-summary.json` 摘要）到 `reports/coverage/`；脚本末尾调用 `scripts/quality/normalize-test-report.mjs` 归一化路径与主机名；机器可读结果与 HTML/lcov/lighthouse/stress 生成物均不入库；CI `test` job 以 artifact `frontend-test-reports` 归档（`.gitignore` 仅保留 `reports/README.md` 与各分层 `.gitkeep`） |
 | CI | 已配置 [.github/workflows/ci.yml](../../.github/workflows/ci.yml)：`docs-and-rules`（治理脚本 + 台账校验）、`build`（vue-tsc + vite build + check:registry）与 `test`（`npx vitest run`）三个 job，Node 24；单测已入 CI，E2E 仍为本地执行，未纳入 CI |
 
 ## 2. 常用命令
@@ -23,7 +23,7 @@
 npm run test            # watch 模式运行全部用例
 npm run test:ui         # Vitest UI 面板
 npm run test:coverage   # 覆盖率报告（v8，输出 coverage/）
-npm run test:report     # 单次运行 + JUnit/JSON 输出 reports/unit/、HTML/lcov 输出 reports/coverage/（归一化后仅机器可读结果入库）
+npm run test:report     # 单次运行 + JUnit/JSON 输出 reports/unit/、HTML/lcov 输出 reports/coverage/（归一化后生成产物不入库，CI artifact 归档）
 npx vitest run          # CI 式单次运行（不 watch）
 npx vitest run src/utils/__tests__/request.spec.ts   # 指定文件
 npm run test:e2e        # Playwright E2E（9 个 spec / 21 条打桩用例）

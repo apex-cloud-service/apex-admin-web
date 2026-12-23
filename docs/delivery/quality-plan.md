@@ -35,7 +35,7 @@
 | --- | --- | --- |
 | `docs-and-rules` | 文档治理自检、断链检查、红线扫描、治理脚本自测、记忆台账校验（按提交范围） | 全部以 `--strict` 运行，命中即失败；CI 覆盖 `verify-docs` / `check-doc-refs` / `audit-frontend-rules` / `selftest` / `check-memory-sync`，`check-doc-layout` 与 `check-diagram-assets` 由本地/交付前门禁（`apex-preflight.sh` 与验收 A5）承担 |
 | `build` | `npm ci` → `npm run check:registry` → `npm run build` | Node 24（Vitest 5 要求） |
-| `test` | `npm ci` → `npx vitest run` | 单测门禁；E2E 仍为本地执行（并行冷启动 flakiness + Chromium 依赖，未纳入 CI） |
+| `test` | `npm ci` → `npm run test:report` → 上传 artifact `frontend-test-reports` | 单测门禁并归档机器可读报告（`reports/unit`、`reports/coverage`，不入库）；E2E 仍为本地执行（`npm run test:e2e` Chromium 全量 + `npm run test:e2e:firefox` Firefox 冒烟，未纳入 CI） |
 
 触发：`push` 到 `master` / `test` / `dev`；`pull_request` 到 `master` / `test`；支持手动 `workflow_dispatch`。
 
@@ -45,7 +45,7 @@
 
 | 项 | 值 | 证据 |
 | --- | --- | --- |
-| 单元/组件测试 | 90 文件 / 798 用例全绿（2026-12-23 复跑） | `reports/unit/test-results.json`、`npm run test:report` |
+| 单元/组件测试 | 90 文件 / 798 用例全绿（2026-12-23 复跑） | `npm run test:report` 本地生成 `reports/unit/test-results.json`（不入库，CI artifact 归档） |
 | E2E | 10 spec / 33 用例（接口层打桩；含低代码设计器/运行期数据源与 CRUD/403；2026-12-23 复跑） | `e2e/`、`reports/e2e/e2e-results.xml` |
 | 覆盖率（默认 `src` 口径） | 行 81.16% | `reports/coverage/coverage-summary.json` |
 | 覆盖率（全量口径） | 行 20.83% | [测试指南](../reference/testing.md) §覆盖率；[测试报告（2026-12-03）](../archived/project-reports/test-report-2026-12-03.md)（`coverage-summary.json` 为默认口径，不含全量统计） |
