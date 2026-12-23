@@ -47,7 +47,7 @@
           <span class="hit-score">相关度 {{ (item.score * 100).toFixed(1) }}%</span>
         </div>
         <!-- highlight 为索引引擎返回的高亮片段；无高亮时回退正文截断 -->
-        <div class="hit-content" v-html="renderHighlight(item)"></div>
+        <div class="hit-content" v-html="renderHighlightHtml(item)"></div>
       </div>
 
       <Pagination v-if="(result?.total ?? 0) > 0" :total="result?.total ?? 0" @change="handlePageChange" />
@@ -59,9 +59,10 @@
 import { onMounted, reactive, ref } from 'vue'
 import { Search } from '@element-plus/icons-vue'
 import { listKbSpaces, searchKnowledge } from '@/api/knowledge'
-import type { KbSearchItem, KbSearchResult, KnowledgeSpace } from '@/types'
+import type { KbSearchResult, KnowledgeSpace } from '@/types'
 import { showError } from '@/utils/request'
 import Pagination from '@/components/Pagination.vue'
+import { renderHighlightHtml } from '@/utils/knowledge-highlight'
 
 const loading = ref(false)
 const searched = ref(false)
@@ -109,25 +110,6 @@ function handlePageChange(page: number, size: number): void {
   void handleSearch()
 }
 
-/**
- * 渲染索引引擎返回的高亮片段，缺少高亮时回退正文；超过 320 个字符时截断并追加省略号。
- * 转义内容后仅恢复 <em> 标签，不直接信任服务端 HTML；检索响应为 JSON，不是 SSE。
- * @param item 检索命中条目（highlight 可为空）
- * @returns 仅允许 <em> 高亮标记的 HTML 片段
- */
-function renderHighlight(item: KbSearchItem): string {
-  const source = item.highlight && item.highlight.trim().length > 0 ? item.highlight : item.content
-  const truncated = source.length > 320 ? `${source.slice(0, 320)}…` : source
-  // 转义全部 HTML 后仅放行服务端 <em> 标记
-  const escaped = truncated
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-  return escaped
-    .replace(/&lt;em&gt;/g, '<em>')
-    .replace(/&lt;\/em&gt;/g, '</em>')
-}
 
 onMounted(() => {
   void fetchSpaces()

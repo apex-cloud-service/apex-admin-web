@@ -136,3 +136,22 @@ jobs:
 
       - name: 单元/组件测试
         run: npx vitest run
+
+  dependency-audit:
+    name: 生产依赖漏洞审计（信息性）
+    runs-on: ubuntu-latest
+    # 信息性门禁：漏洞报告归档供人工评估，不阻断合并（保持现有依赖锁定不被升级打断）
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 审计生产依赖（high 及以上）
+        run: npm audit --omit=dev --audit-level=high
