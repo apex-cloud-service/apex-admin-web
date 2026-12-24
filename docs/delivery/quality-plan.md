@@ -2,7 +2,7 @@
 
 > **版本**：v1.0
 > **核对日期**：2026-12-24
-> **代码基线**：`dev` 分支 · 代码提交 `fce820b` · 版本 `1.3.0`（2026-12-24 FE-041 巨型 SFC 拆分与浏览器矩阵后回填）
+> **代码基线**：`dev` 分支 · 代码提交 `a0ef3d8` · 版本 `1.3.0`（2026-12-24 FE-042 依赖安全修复后回填）
 > **维护者**：Apex Admin Web Team
 
 本文档定义判定「前端交付是否合格」的门禁、范围与证据要求。命令与覆盖率口径的完整说明见 [测试指南](../reference/testing.md)，报告落点见 [reports/README.md](../../reports/README.md)。
@@ -49,9 +49,10 @@
 | --- | --- | --- |
 | 单元/组件测试 | 90 文件 / 798 用例全绿（2026-12-24 复跑） | `npm run test:report` 本地生成 `reports/unit/test-results.json`（不入库，CI artifact 归档） |
 | E2E | Chromium 全量 10 spec / 33 用例 + Firefox/WebKit 冒烟各 11 用例（接口层打桩；2026-12-24 复跑） | `e2e/`（CI artifact `frontend-e2e-report`） |
-| 覆盖率（默认 `src` 口径） | 行 81.16% | `reports/coverage/coverage-summary.json` |
+| 覆盖率（默认 `src` 口径） | 行 77.62% / 语句 75.87% / 分支 68.15% / 函数 67.14%（2026-12-24 复跑） | `reports/coverage/coverage-summary.json` |
 | 覆盖率（全量口径） | 行 20.83% | [测试指南](../reference/testing.md) §覆盖率；[测试报告（2026-12-03）](../archived/project-reports/test-report-2026-12-03.md)（`coverage-summary.json` 为默认口径，不含全量统计） |
 | 构建 | `npm run build` 成功（约 35.92s，2026-12-24 实测） | 本批执行记录 |
+| 依赖审计 | 生产依赖 0 high / 0 critical；1 moderate（`echarts` 5.6.0，登记 R-17） | `npm audit --omit=dev --audit-level=high --registry=https://registry.npmjs.org`；CI artifact `frontend-dependency-audit`（`reports/audit/audit.json`） |
 | 治理自检 | 7 个治理脚本 0 项 + `governance-selftest.sh` 33/0 | `docs/specs/project-governance.md` §9.4；`docs/records/2026-12-05-delivery-readiness-remediation.md` §7 |
 
 > 数值随基线变化；复核时以当次命令输出与 `reports/` 汇总件为准，不在本文档长期冻结。

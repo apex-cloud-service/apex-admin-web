@@ -2,7 +2,7 @@
 
 > **版本**：v1.0
 > **核对日期**：2026-12-24
-> **代码基线**：`dev` 分支 · 代码提交 `fce820b` · 版本 `1.3.0`（2026-12-24 FE-041 巨型 SFC 拆分与浏览器矩阵后回填）
+> **代码基线**：`dev` 分支 · 代码提交 `a0ef3d8` · 版本 `1.3.0`（2026-12-24 FE-042 依赖安全修复后回填）
 > **维护者**：Apex Admin Web Team
 
 记录交付相关已知风险、影响、应对与当前状态。**未关闭风险不得在验收结论中隐去。**
@@ -25,7 +25,7 @@
 | ID | 风险 | 影响 | 应对 | 状态 |
 | --- | --- | --- | --- | --- |
 | R-01 | 仓库无 ESLint/Prettier，风格仅靠 `.editorconfig` 与人工评审 | 不同提交风格漂移；机械问题依赖评审发现 | 2026-12-23 已接入 ESLint 9 flat config + Prettier + `check:comments`（`npm run lint`/`format:check`/`check:comments`，CI build job 执行）；FE-041 拆分文件已全量格式化复核 | 关闭（2026-12-23） |
-| R-02 | 覆盖率全量口径低（行 20.83%，默认口径 81.16%） | 未测分支在改动时易回归 | 契约测试覆盖 32/41 个 API 模块；新增公共工具按评审要求补单测（见 [质量与验证计划](./quality-plan.md)） | 缓解中 |
+| R-02 | 覆盖率全量口径低（行 20.83%，默认口径 81.16%；2026-12-24 默认口径复跑 77.62%） | 未测分支在改动时易回归 | 契约测试覆盖 32/41 个 API 模块；新增公共工具按评审要求补单测（见 [质量与验证计划](./quality-plan.md)） | 缓解中 |
 | R-03 | E2E 全部为接口层打桩，无真实浏览器 + 后端全链路 | 联调类缺陷（网关路由、SSE/WS、跨域）无法在 CI 暴露 | 部署后执行 `scripts/verify/post-deploy-check.sh`（C1–C13）；联调记录留 `docs/records/` | 缓解中 |
 | R-04 | 真实网关、租户环境、第三方平台（飞书/钉钉/企微）不可复跑 | 相关结论无法由他人独立复验 | 按治理规范 §4.6，三重引用变更记录 + 记忆台账 + 评审结论；未覆盖边界写入交接包 | 接受 |
 | R-05 | 已知能力缺口：业务侧无租户切换器；`office` store 无调用点；代码生成器历史回滚无前端入口（后端无端点）；IoT 设备影子 `desired` 写入后端未实现 | 功能范围小于预期 | 不写入已交付范围；在需求追踪矩阵 §3 登记 | 开放（依赖后端） |
@@ -39,6 +39,7 @@
 | R-13 | 历史记录（`docs/records/`、台账）含本地隔离环境测试口令（非生产凭据） | 客户交付若包含内部留痕会暴露测试信息 | 客户交付包按 [交付物清单](./deliverables.md) §5 边界排除 `docs/records/`、`docs/reviews/`、`docs/tasks/`、`docs/archived/`；内部包不外发 | 缓解中 |
 | R-14 | 联调栈在单机 6C/8GiB 上跑 9 个 JVM 会超内存：`system-service` 被 OOM 杀（exit 137）、`office-service` 冷启动达 565s，进而 `permissions` 500 与业务断言失败，易被误判为产品缺陷 | 误判产品有缺陷、反复排查浪费时间 | 联调栈堆收紧至 `-Xmx384m` 并限元空间/直接内存、等价类串行 GC；`wait_port` 窗口 360→720s；JAR 一律用 `dist/` 完整产物；网关 `circuitbreaker` 覆盖放宽慢调用阈值。详见[执行记录 §7.7](../records/2026-12-05-delivery-readiness-remediation.md) | 缓解中 |
 | R-15 | 网关闭合保护（`CircuitBreaker` + `FallbackHandler`）会把下游慢响应当成 503/3007 返回，前端只能看到「服务不可用」，与业务 403/500 难以区分 | 排障时误判为业务接口故障或权限问题 | 网关日志 `网关熔断降级触发 uri=… cause=…` 区分 `CallNotPermittedException`（熔断 OPEN）与 `TimeoutException`（下游真慢）；前端 `showError` 对 403 追加能力运营引导（3007 不追加）；联调 README 增诊断小节 | 缓解中 |
+| R-17 | 生产依赖 `echarts` 5.6.0 存在 moderate XSS 公告（GHSA-fgmj-fm8m-jvvx），修复版本 6.1.0 为跨主版本升级 | 若后续引入不可信数据驱动 tooltip/图表选项且未转义，存在 XSS 风险；跨主版本升级可能改变默认主题与渲染行为 | 当前图表配置均为静态可控选项，不渲染不可信 HTML；`npm audit --omit=dev --audit-level=high` 已无 high/critical；待 ECharts 6 专项升级评估并回归可视化页面后移除本风险 | 开放（2026-12-24 登记） |
 | R-16 | 受保护接口返回**无业务码纯 403**：**2026-12-07 独立 R5 复核更正**——真实成因是联调前置三处缺失（JWKS 检查提前退出致旧 reader token 残留、`AUTH_CENTER_AUTHORIZATION_READER_USER_ID` 默认空串致授权端点恒 401、重启命令漏容器名 `_1` 后缀致服务从未真正重启），**不是**先前记录的「租户上下文跨调度器丢失」。R5 用修复前后真实 `TokenServiceImpl` 做 A/B 对照，两版在 `findByJti` 处均能读到租户；回退该后端改动后联调仍 `Connector list: passed` / `EXIT=0`，证明其为非必要项。 | 无业务码 403 无法区分是令牌、租户、超时还是配置问题，排障成本极高 | 本仓三处前置已修（`5d232f6` / `25ee66b` / `46960c4`，后者为最终闭环点）；后端保留可观测性加固（403/401 日志分流、拒绝原因日志、出站诊断开关默认关闭）。详见[执行记录 §5.1](../records/2026-12-05-delivery-readiness-remediation.md) 与 [后端 R5 复核记录](https://github.com/apex-cloud-service/apex-scaffold/blob/dev/docs/reviews/2026-12-07-be092-r5-review.md) | 已闭环（2026-12-07，归因经 R5 复核更正） |
 
 ---

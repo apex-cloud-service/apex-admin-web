@@ -42,3 +42,4 @@
 | 2026-12-05 | [2026-12-05-api-route-audit.md](./2026-12-05-api-route-audit.md) | 前端 API 导出与后端路由索引静态对照（348 函数：185 静态匹配 + 157 动态匹配 + 6 纯工具；待复核 0） |
 | 2026-12-19 | [2026-12-19-lowcode-visual-designer-delivery.md](./2026-12-19-lowcode-visual-designer-delivery.md) | FE-039 低代码可视化设计器、运行期 dataSource 适配器、低代码路由权限与 403、单测/E2E/交付文档同步（独立 R5 待指派） |
 | 2026-12-24 | [2026-12-24-fe041-split-large-components-and-browser-matrix.md](./2026-12-24-fe041-split-large-components-and-browser-matrix.md) | FE-041 巨型 SFC/schema 拆分（6 文件至 508–758 行）+ WebKit/CI 浏览器矩阵 |
+| 2026-12-24 | [2026-12-24-fe042-dependency-security-remediation.md](./2026-12-24-fe042-dependency-security-remediation.md) | FE-042 生产依赖安全修复：axios/follow-redirects/source-map-js 高危升级（0 high / 1 moderate echarts 登记 R-17） |
