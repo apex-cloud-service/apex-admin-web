@@ -1,8 +1,8 @@
 # 质量与验证计划
 
 > **版本**：v1.0
-> **核对日期**：2026-12-19
-> **代码基线**：`dev` 分支 · 代码提交 `1b87dd9` · 版本 `1.3.0`（2026-12-23 全量评审整改 F1–F3 后回填）
+> **核对日期**：2026-12-24
+> **代码基线**：`dev` 分支 · 代码提交 `fce820b` · 版本 `1.3.0`（2026-12-24 FE-041 巨型 SFC 拆分与浏览器矩阵后回填）
 > **维护者**：Apex Admin Web Team
 
 本文档定义判定「前端交付是否合格」的门禁、范围与证据要求。命令与覆盖率口径的完整说明见 [测试指南](../reference/testing.md)，报告落点见 [reports/README.md](../../reports/README.md)。
@@ -37,12 +37,13 @@
 | `build` | `npm ci` → `npm run check:registry` → `npm run build` | Node 24（Vitest 5 要求） |
 | `test` | `npm ci` → `npm run test:report` → 上传 artifact `frontend-test-reports` | 单测门禁并归档机器可读报告（`reports/unit`、`reports/coverage`，不入库） |
 | `e2e` | `npx playwright install --with-deps chromium firefox webkit` → Chromium 全量 + Firefox/WebKit 冒烟 → 上传 artifact `frontend-e2e-report` | 浏览器矩阵已纳入 CI；Firefox/WebKit 冒烟 `--workers=2` |
+| `dependency-audit`（信息性） | `npm audit --omit=dev --audit-level=high` → 生成 `reports/audit/audit.json` → 上传 artifact `frontend-dependency-audit` | 漏洞报告归档供人工评估，不阻断合并（`continue-on-error: true`） |
 
 触发：`push` 到 `master` / `test` / `dev`；`pull_request` 到 `master` / `test`；支持手动 `workflow_dispatch`。
 
 ---
 
-## 3. 当前基线（2026-12-19 复核）
+## 3. 当前基线（2026-12-24 复核）
 
 | 项 | 值 | 证据 |
 | --- | --- | --- |
@@ -50,8 +51,8 @@
 | E2E | Chromium 全量 10 spec / 33 用例 + Firefox/WebKit 冒烟各 11 用例（接口层打桩；2026-12-24 复跑） | `e2e/`（CI artifact `frontend-e2e-report`） |
 | 覆盖率（默认 `src` 口径） | 行 81.16% | `reports/coverage/coverage-summary.json` |
 | 覆盖率（全量口径） | 行 20.83% | [测试指南](../reference/testing.md) §覆盖率；[测试报告（2026-12-03）](../archived/project-reports/test-report-2026-12-03.md)（`coverage-summary.json` 为默认口径，不含全量统计） |
-| 构建 | `npm run build` 成功（约 54.3s，2026-12-05 实测） | 本批执行记录 |
-| 治理自检 | 6 个脚本 0 项 + `governance-selftest.sh` 33/0 | `docs/specs/project-governance.md` §9.4；`docs/records/2026-12-05-delivery-readiness-remediation.md` §7 |
+| 构建 | `npm run build` 成功（约 35.92s，2026-12-24 实测） | 本批执行记录 |
+| 治理自检 | 7 个治理脚本 0 项 + `governance-selftest.sh` 33/0 | `docs/specs/project-governance.md` §9.4；`docs/records/2026-12-05-delivery-readiness-remediation.md` §7 |
 
 > 数值随基线变化；复核时以当次命令输出与 `reports/` 汇总件为准，不在本文档长期冻结。
 

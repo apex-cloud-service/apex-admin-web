@@ -1,8 +1,8 @@
 # 验收方案
 
 > **版本**：v1.0
-> **核对日期**：2026-12-19
-> **代码基线**：`dev` 分支 · 代码提交 `1b87dd9` · 版本 `1.3.0`（2026-12-23 全量评审整改 F1–F3 后回填）
+> **核对日期**：2026-12-24
+> **代码基线**：`dev` 分支 · 代码提交 `fce820b` · 版本 `1.3.0`（2026-12-24 FE-041 巨型 SFC 拆分与浏览器矩阵后回填）
 > **维护者**：Apex Admin Web Team
 
 本文档定义交付验收项、判定标准、证据要求与准出条件。部署操作细节见 [部署使用指南](../guides/deployment.md)，自动化核验脚本为 `scripts/verify/post-deploy-check.sh`。
@@ -30,7 +30,7 @@
 | A15 | 功能冒烟 | 登录、系统管理、租户、监控、工作流、办公（含 WS）、个人中心页面可达且列表有数据 | 部署指南 §10 第 3–18 项 | 是 |
 | A16 | 性能基线 | Lighthouse 报告生成，分数不低于约定基线（同比对照） | `reports/lighthouse/report.report.json` | 否 |
 | A17 | 压力基线 | autocannon 压测结果生成并留档 | `reports/stress/stress-results.json` | 否 |
-| A18 | 依赖安全 | 无高危可利用漏洞；例外登记风险 | `npm run audit`、[风险登记册](./risk-register.md) | 是 |
+| A18 | 依赖安全 | 无高危可利用漏洞；例外登记风险 | `npm run audit`、CI artifact `frontend-dependency-audit`（`reports/audit/audit.json`）、[风险登记册](./risk-register.md) | 是 |
 | A19 | 低代码设计器与运行期数据源 | 表单/页面设计器可可视化增删改字段并保存（`schemaJson` 随版本提交）；已发布页面按白名单 `dataSource` 加载真实数据并完成新增/编辑/删除 | `e2e/lowcode.spec.ts`、`src/views/lowcode/__tests__/designers.spec.ts`、`src/components/pro/__tests__/*` | 是 |
 | A20 | 低代码路由权限 | 动态菜单缺页面权限码时直达低代码路由跳转 403；无权限不渲染页面 | `e2e/lowcode.spec.ts`、`src/router/__tests__/permissionGuard.spec.ts` | 是 |
 

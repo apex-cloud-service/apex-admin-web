@@ -41,7 +41,7 @@ src/
 └── test/         Vitest 全局准备
 ```
 
-业务目录：`dashboard` `system` `monitor` `data` `office` `workflow` `integration` `iot` `knowledge` `lowcode` `oauth2` `profile` `public` `login` `demo` `error`。单元测试文件 **90 个**（32 个 `src/api/*.test.ts` 契约测试文件 + 58 个 `*.spec.ts` 单测，含 `components/pro/__tests__` 7 文件、迁移页等价性测试 9 页与 `useCrudPage`/`Pagination` 回归）；**2026-12-23 实测 798 用例全绿**（`reports/unit/test-results.json`）。另有 Playwright E2E **10 个 spec / 33 条用例**（`npm run test:e2e`，接口层打桩；Chromium 全量 + Firefox 冒烟 `npm run test:e2e:firefox` + WebKit 冒烟 `npm run test:e2e:webkit`，冒烟各 11 用例）、CI（`.github/workflows/ci.yml`：治理 + 构建 + 规范检查 + 单测 + `e2e` 浏览器矩阵 job + 信息性依赖审计，ESLint/Prettier 门禁已接入）、Lighthouse（`test:perf`）与 autocannon 压测（`test:stress`）。
+业务目录：`dashboard` `system` `monitor` `data` `office` `workflow` `integration` `iot` `knowledge` `lowcode` `oauth2` `profile` `public` `login` `demo` `error`。单元测试文件 **90 个**（32 个 `src/api/*.test.ts` 契约测试文件 + 58 个 `*.spec.ts` 单测，含 `components/pro/__tests__` 7 文件、迁移页等价性测试 9 页与 `useCrudPage`/`Pagination` 回归）；**2026-12-23 实测 798 用例全绿**（`reports/unit/test-results.json`）。另有 Playwright E2E **10 个 spec / 33 条用例**（`npm run test:e2e`，接口层打桩；Chromium 全量 + Firefox 冒烟 `npm run test:e2e:firefox` + WebKit 冒烟 `npm run test:e2e:webkit`，冒烟各 11 用例）、CI（`.github/workflows/ci.yml`：治理 + 构建 + 规范检查 + 单测 + `e2e` 浏览器矩阵 job + 信息性依赖审计（`reports/audit` 作为 `frontend-dependency-audit` artifact 归档），ESLint/Prettier 门禁已接入）、Lighthouse（`test:perf`）与 autocannon 压测（`test:stress`）。
 
 文档与图表：`docs/` 共 14 个一级目录（含 `diagrams/`、`delivery/`）；图表资产 **48 对 `.mmd`+`.svg`**（43 现行 + 5 历史证据），旧件 22 对在 `docs/diagrams/_legacy/`（勿引用）；`docs/` 文件总数 287（md 147）。交付管理八件套 + 版本发布说明见 `docs/delivery/`；脚本 9 个子目录，总索引 `scripts/README.md`。
 

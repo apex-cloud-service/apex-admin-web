@@ -1,8 +1,8 @@
 # 交付交接清单
 
 > **版本**：v1.0
-> **核对日期**：2026-12-19
-> **代码基线**：`dev` 分支 · 代码提交 `1b87dd9` · 版本 `1.3.0`（2026-12-23 全量评审整改 F1–F3 后回填）
+> **核对日期**：2026-12-24
+> **代码基线**：`dev` 分支 · 代码提交 `fce820b` · 版本 `1.3.0`（2026-12-24 FE-041 巨型 SFC 拆分与浏览器矩阵后回填）
 > **维护者**：Apex Admin Web Team
 
 用于交付前、交付中、交付后的逐项核对。**任一项未勾选须写明原因并进入 [风险登记册](./risk-register.md)。**
@@ -17,11 +17,11 @@
 - [ ] `npm run build` 0 error，`dist/` 产物完整
 - [ ] `npm run check:registry` 通过
 - [ ] `npx vitest run` 全绿（基线 90 文件 / 798 用例）
-- [ ] `npm run test:e2e` 全绿（基线 10 spec / 33 用例）
+- [ ] 浏览器矩阵全绿：Chromium 全量 10 spec / 33 用例 + Firefox 冒烟 11 用例 + WebKit 冒烟 11 用例（`npm run test:e2e` / `test:e2e:firefox` / `test:e2e:webkit`）
 - [ ] `reports/unit`、`reports/coverage`、`reports/e2e` 汇总件已重新生成
-- [ ] 6 个治理脚本 `--strict` 均 0 项 + `governance-selftest.sh` 通过
+- [ ] 7 个治理脚本 `--strict` 均 0 项 + `governance-selftest.sh` 通过
 - [ ] `bash scripts/governance/audit-frontend-rules.sh --strict` 无阻断
-- [ ] 依赖安全扫描完成（`npm run audit`），漏洞已登记
+- [ ] 依赖安全扫描完成（`npm run audit` 或 CI artifact `frontend-dependency-audit`），漏洞已登记
 - [ ] [交付物清单](./deliverables.md) §6 十项完整性校验全部通过
 - [ ] 交付文档集（本目录八件套）内容与本基线一致
 - [ ] `docs/README.md` 索引与目录实际内容一致
@@ -85,4 +85,4 @@
 
 ---
 
-**最后更新**：2026-12-19
+**最后更新**：2026-12-24

@@ -15,7 +15,7 @@
 | 性能/压测 | `npm run test:perf`（Lighthouse desktop，构建产物基线口径）、`npm run test:stress`（autocannon 静态服务两档并发）；业务接口压测属后端/网关范畴 |
 | 覆盖率 | v8 provider（`@vitest/coverage-v8`），报告 text/json/html/lcov（`npm run test:coverage`） |
 | 报告产物 | `npm run test:report` 输出 JUnit XML + JSON 到 `reports/unit/`、覆盖率（text/html/lcov + `coverage-summary.json` 摘要）到 `reports/coverage/`；脚本末尾调用 `scripts/quality/normalize-test-report.mjs` 归一化路径与主机名；机器可读结果与 HTML/lcov/lighthouse/stress 生成物均不入库；CI `test` job 以 artifact `frontend-test-reports` 归档（`.gitignore` 仅保留 `reports/README.md` 与各分层 `.gitkeep`） |
-| CI | 已配置 [.github/workflows/ci.yml](../../.github/workflows/ci.yml)：`docs-and-rules`（治理脚本 + 台账校验）、`build`（vue-tsc + vite build + check:registry）、`test`（`npm run test:report` + artifact）与 `e2e`（Chromium 全量 + Firefox/WebKit 冒烟，上传 `reports/e2e` artifact）四个门禁 job + 信息性 `dependency-audit`，Node 24；单测与 E2E 均已入 CI |
+| CI | 已配置 [.github/workflows/ci.yml](../../.github/workflows/ci.yml)：`docs-and-rules`（治理脚本 + 台账校验）、`build`（vue-tsc + vite build + check:registry）、`test`（`npm run test:report` + artifact）与 `e2e`（Chromium 全量 + Firefox/WebKit 冒烟，上传 `reports/e2e` artifact）四个门禁 job + 信息性 `dependency-audit`（生产依赖审计，上传 `reports/audit` artifact `frontend-dependency-audit`），Node 24；单测与 E2E 均已入 CI |
 
 ## 2. 常用命令
 
