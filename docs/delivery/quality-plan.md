@@ -29,13 +29,14 @@
 
 ## 2. CI 结构与触发
 
-`.github/workflows/ci.yml` 三个 job：
+`.github/workflows/ci.yml` 四个门禁 job（另含信息性 `dependency-audit`）：
 
 | Job | 内容 | 说明 |
 | --- | --- | --- |
 | `docs-and-rules` | 文档治理自检、断链检查、红线扫描、治理脚本自测、记忆台账校验（按提交范围） | 全部以 `--strict` 运行，命中即失败；CI 覆盖 `verify-docs` / `check-doc-refs` / `audit-frontend-rules` / `selftest` / `check-memory-sync`，`check-doc-layout` 与 `check-diagram-assets` 由本地/交付前门禁（`apex-preflight.sh` 与验收 A5）承担 |
 | `build` | `npm ci` → `npm run check:registry` → `npm run build` | Node 24（Vitest 5 要求） |
-| `test` | `npm ci` → `npm run test:report` → 上传 artifact `frontend-test-reports` | 单测门禁并归档机器可读报告（`reports/unit`、`reports/coverage`，不入库）；E2E 仍为本地执行（`npm run test:e2e` Chromium 全量 + `npm run test:e2e:firefox` Firefox 冒烟，未纳入 CI） |
+| `test` | `npm ci` → `npm run test:report` → 上传 artifact `frontend-test-reports` | 单测门禁并归档机器可读报告（`reports/unit`、`reports/coverage`，不入库） |
+| `e2e` | `npx playwright install --with-deps chromium firefox webkit` → Chromium 全量 + Firefox/WebKit 冒烟 → 上传 artifact `frontend-e2e-report` | 浏览器矩阵已纳入 CI；Firefox/WebKit 冒烟 `--workers=2` |
 
 触发：`push` 到 `master` / `test` / `dev`；`pull_request` 到 `master` / `test`；支持手动 `workflow_dispatch`。
 
@@ -45,8 +46,8 @@
 
 | 项 | 值 | 证据 |
 | --- | --- | --- |
-| 单元/组件测试 | 90 文件 / 798 用例全绿（2026-12-23 复跑） | `npm run test:report` 本地生成 `reports/unit/test-results.json`（不入库，CI artifact 归档） |
-| E2E | 10 spec / 33 用例（接口层打桩；含低代码设计器/运行期数据源与 CRUD/403；2026-12-23 复跑） | `e2e/`、`reports/e2e/e2e-results.xml` |
+| 单元/组件测试 | 90 文件 / 798 用例全绿（2026-12-24 复跑） | `npm run test:report` 本地生成 `reports/unit/test-results.json`（不入库，CI artifact 归档） |
+| E2E | Chromium 全量 10 spec / 33 用例 + Firefox/WebKit 冒烟各 11 用例（接口层打桩；2026-12-24 复跑） | `e2e/`（CI artifact `frontend-e2e-report`） |
 | 覆盖率（默认 `src` 口径） | 行 81.16% | `reports/coverage/coverage-summary.json` |
 | 覆盖率（全量口径） | 行 20.83% | [测试指南](../reference/testing.md) §覆盖率；[测试报告（2026-12-03）](../archived/project-reports/test-report-2026-12-03.md)（`coverage-summary.json` 为默认口径，不含全量统计） |
 | 构建 | `npm run build` 成功（约 54.3s，2026-12-05 实测） | 本批执行记录 |
@@ -72,8 +73,8 @@
 1. **E2E 不覆盖真实后端**：全部用例在接口层打桩；真实网关、租户隔离、第三方平台（飞书/钉钉/企微）登录属不可复跑项，须同时引用变更记录、记忆台账与评审结论，不得表述为已验证。
 2. **覆盖率无强制阈值**：全量口径低（20.83%）是已知事实，登记为 [风险登记册](./risk-register.md) R-02，不用阈值掩盖。
 3. **性能与压测为基线参照**：Lighthouse 分数受机器与环境影响，只做同比对照，不作为绝对值准出条件。
-4. **无 ESLint/Prettier**：风格依赖 `.editorconfig` 与代码评审（R-05），不引入「格式化门禁」假象。
+4. **ESLint/Prettier 已接入**：`npm run lint`、`npm run format:check`、`npm run check:comments` 在本地与 CI build job 均执行，不再依赖人工目检。
 
 ---
 
-**最后更新**：2026-12-05
+**最后更新**：2026-12-24（FE-041：E2E 三浏览器矩阵入 CI、巨型 SFC 拆分）

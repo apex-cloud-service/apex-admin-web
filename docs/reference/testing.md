@@ -1,7 +1,7 @@
 # 测试指南
 
 > 报告目录规范见 [reports/README.md](../../reports/README.md)；
-> 依据 [vitest.config.ts](../../vitest.config.ts)、[playwright.config.ts](../../playwright.config.ts)、[package.json](../../package.json) 与 `src/**/__tests__/`、`src/api/*.test.ts`、`e2e/` 当前实现核对（2026-12-03）。历史全量执行结果见[测试报告（2026-11-05）](../archived/project-reports/test-report-2026-11-05.md)、[测试报告（2026-11-13）](../archived/project-reports/test-report-2026-11-13.md)与[测试报告（2026-12-03）](../archived/project-reports/test-report-2026-12-03.md)。
+> 依据 [vitest.config.ts](../../vitest.config.ts)、[playwright.config.ts](../../playwright.config.ts)、[package.json](../../package.json) 与 `src/**/__tests__/`、`src/api/*.test.ts`、`e2e/` 当前实现核对（2026-12-24）。历史全量执行结果见[测试报告（2026-11-05）](../archived/project-reports/test-report-2026-11-05.md)、[测试报告（2026-11-13）](../archived/project-reports/test-report-2026-11-13.md)与[测试报告（2026-12-03）](../archived/project-reports/test-report-2026-12-03.md)。
 
 ## 1. 技术选型与现状
 
@@ -11,11 +11,11 @@
 | DOM 测试环境 | happy-dom ^20.14.5（`environment: 'happy-dom'`，`globals: true`；`e2e/` 已排除，归 Playwright） |
 | 组件测试 | @vue/test-utils ^2.5.0（已用于 `Pagination`/`FileUpload`/`EmptyState`/`FileUploadEnhanced`/`GlobalSearch`/`NotificationCenter`/`ProTable` 与 `v-permission` 指令） |
 | 全局准备 | [src/test/setup.ts](../../src/test/setup.ts)：mock `ResizeObserver` 与 `window.matchMedia`（Element Plus / ECharts 依赖） |
-| E2E | Playwright ^1.63.0：`playwright.config.ts` + `e2e/`（`npm run test:e2e`）；webServer 起 Vite 开发服务，后端接口在用例内经 `page.route` 打桩，不依赖真实后端；首次运行须 `npx playwright install chromium firefox`；默认 Chromium 跑全量 10 spec / 33 用例，`npm run test:e2e:firefox` 为 Firefox 冒烟 project（auth / pro-page，2026-12-23 实测 6 passed） |
+| E2E | Playwright ^1.63.0：`playwright.config.ts` + `e2e/`（`npm run test:e2e`）；webServer 起 Vite 开发服务，后端接口在用例内经 `page.route` 打桩，不依赖真实后端；首次运行须 `npx playwright install chromium firefox webkit`；默认 Chromium 跑全量 10 spec / 33 用例，`npm run test:e2e:firefox` 与 `npm run test:e2e:webkit` 为 Firefox/WebKit 冒烟 project（auth / pro-page，2 文件各 11 用例，`--workers=2`） |
 | 性能/压测 | `npm run test:perf`（Lighthouse desktop，构建产物基线口径）、`npm run test:stress`（autocannon 静态服务两档并发）；业务接口压测属后端/网关范畴 |
 | 覆盖率 | v8 provider（`@vitest/coverage-v8`），报告 text/json/html/lcov（`npm run test:coverage`） |
 | 报告产物 | `npm run test:report` 输出 JUnit XML + JSON 到 `reports/unit/`、覆盖率（text/html/lcov + `coverage-summary.json` 摘要）到 `reports/coverage/`；脚本末尾调用 `scripts/quality/normalize-test-report.mjs` 归一化路径与主机名；机器可读结果与 HTML/lcov/lighthouse/stress 生成物均不入库；CI `test` job 以 artifact `frontend-test-reports` 归档（`.gitignore` 仅保留 `reports/README.md` 与各分层 `.gitkeep`） |
-| CI | 已配置 [.github/workflows/ci.yml](../../.github/workflows/ci.yml)：`docs-and-rules`（治理脚本 + 台账校验）、`build`（vue-tsc + vite build + check:registry）与 `test`（`npx vitest run`）三个 job，Node 24；单测已入 CI，E2E 仍为本地执行，未纳入 CI |
+| CI | 已配置 [.github/workflows/ci.yml](../../.github/workflows/ci.yml)：`docs-and-rules`（治理脚本 + 台账校验）、`build`（vue-tsc + vite build + check:registry）、`test`（`npm run test:report` + artifact）与 `e2e`（Chromium 全量 + Firefox/WebKit 冒烟，上传 `reports/e2e` artifact）四个门禁 job + 信息性 `dependency-audit`，Node 24；单测与 E2E 均已入 CI |
 
 ## 2. 常用命令
 
@@ -26,7 +26,9 @@ npm run test:coverage   # 覆盖率报告（v8，输出 coverage/）
 npm run test:report     # 单次运行 + JUnit/JSON 输出 reports/unit/、HTML/lcov 输出 reports/coverage/（归一化后生成产物不入库，CI artifact 归档）
 npx vitest run          # CI 式单次运行（不 watch）
 npx vitest run src/utils/__tests__/request.spec.ts   # 指定文件
-npm run test:e2e        # Playwright E2E（9 个 spec / 21 条打桩用例）
+npm run test:e2e        # Playwright E2E（Chromium 全量 10 spec / 33 条打桩用例）
+npm run test:e2e:firefox # Firefox 冒烟（auth / pro-page，11 用例，--workers=2）
+npm run test:e2e:webkit  # WebKit 冒烟（auth / pro-page，11 用例，--workers=2）
 npm run test:perf       # Lighthouse（构建 + vite preview + 报告到 reports/lighthouse/）
 npm run test:stress     # 压测（vite preview + autocannon，报告到 reports/stress/，需已构建）
 ```
@@ -35,7 +37,7 @@ npm run test:stress     # 压测（vite preview + autocannon，报告到 reports
 
 ## 3. 现有用例清单
 
-共 **71 个测试文件、610 个用例**（2026-12-03 实测 `npx vitest run` 全绿：31 个 `*.test.ts` + 40 个 `*.spec.ts`），分布于 `src/**/__tests__/`（工具、常量、Store、组件、指令、路由）与 `src/api/`（业务 API 契约）。`*.spec.ts` 分布：`utils/__tests__` 18、`components/__tests__` 6 + `components/pro/__tests__` 1（ProTable）、`composables/__tests__` 6、`stores/__tests__` 4、`router`/`directives` 各 1、`constants/__tests__` 1（权限常量）、`views/knowledge` 2。下表为 2026-11-05 基线时已存在的用例；此后新增的 43 文件 / 389 用例与逐文件用例数见[测试报告（2026-11-13）](../archived/project-reports/test-report-2026-11-13.md) §3 与[测试报告（2026-12-03）](../archived/project-reports/test-report-2026-12-03.md)：
+共 **90 个测试文件、798 个用例**（2026-12-23 实测 `npx vitest run` 全绿：32 个 `*.test.ts` + 58 个 `*.spec.ts`；2026-12-24 FE-041 拆分后复跑仍 90 文件 / 798 用例全绿），分布于 `src/**/__tests__/`（工具、常量、Store、组件、指令、路由）与 `src/api/`（业务 API 契约）。`*.spec.ts` 分布：`utils/__tests__` 18、`components/__tests__` 6 + `components/pro/__tests__` 1（ProTable）、`composables/__tests__` 6、`stores/__tests__` 4、`router`/`directives` 各 1、`constants/__tests__` 1（权限常量）、`views/knowledge` 2。下表为 2026-11-05 基线时已存在的用例；此后新增的 43 文件 / 389 用例与逐文件用例数见[测试报告（2026-11-13）](../archived/project-reports/test-report-2026-11-13.md) §3 与[测试报告（2026-12-03）](../archived/project-reports/test-report-2026-12-03.md)：
 
 | 用例文件 | 用例数 | 覆盖内容 |
 |----------|-------|---------|
@@ -125,7 +127,7 @@ npm run test:report      # 输出到 reports/unit/（JUnit + JSON）与 reports/
 - Pinia：用例中先 `createPinia()` 并 `setActivePinia()` 再使用 store；
 - Element Plus 组件：单测中优先 mock 组件或直接测逻辑层，避免渲染整棵组件树拖慢用例；
 - E2E 打桩口径：`e2e/` 用例 mock 的是 HTTP 接口层，不覆盖真实后端联调、OAuth 跳转与 Nginx 反代验证（后者用 `npm run verify:deploy`）；
-- E2E 建议独占执行：与重负载任务并行时出现过间歇超时（见测试报告 §7）。
+- E2E 建议独占执行：与重负载任务并行时出现过间歇超时（见测试报告 §7）；多浏览器引擎并行（尤其 WebKit）须限制 `--workers=2`，Firefox/WebKit 脚本已内置。
 
 ## 7. 关联文档
 
@@ -134,4 +136,4 @@ npm run test:report      # 输出到 reports/unit/（JUnit + JSON）与 reports/
 
 ---
 
-**最后更新**：2026-12-03（对齐实测：71 文件 / 610 用例、E2E 9 spec、CI 已配置 ci.yml）
+**最后更新**：2026-12-24（对齐实测：90 文件 / 798 用例、E2E 10 spec / 33 用例 + Firefox/WebKit 冒烟各 11 用例、CI 已含 e2e job）

@@ -25,6 +25,7 @@
 - [版本发布说明 1.3.0](delivery/release-notes-1.3.0.md) — 范围、变更、验证证据、已知限制、升级与产物校验
 - [FE-039 低代码可视化设计器与路由权限交付记录](records/2026-12-19-lowcode-visual-designer-delivery.md) — 可视化设计器、运行期 dataSource 适配器、403 权限与验证证据
 - [2026-12-19 低代码与交付规范评审](reviews/2026-12-19-delivery-and-lowcode-review.md) — 低代码能力与交付物现状评估及整改结论
+- [FE-041 巨型 SFC 拆分与浏览器矩阵记录](records/2026-12-24-fe041-split-large-components-and-browser-matrix.md) — 6 文件拆分、WebKit/Firefox 冒烟与 CI e2e job
 
 ### 本次联调
 
@@ -349,6 +350,7 @@ bash scripts/governance/__tests__/governance-selftest.sh          # 治理脚本
 - [2026-12-14 中台/DDD 模板化重构交付记录](records/2026-12-14-middle-platform-review-delivery.md) — W0–W6 逐波证据、未跑项与后端联动记录（含 §18/§19 续作）
 - [2026-12-18 低代码平台前端设计器与运行时渲染交付记录](records/2026-12-18-lowcode-designer-delivery.md) — FE-038：改动清单、验证证据、未验证项与回滚方式（含首轮 E2E flaky 记录；§9 R0 关闭记录 2026-12-19）
 - [2026-12-18 低代码平台前端设计器与运行时渲染独立 R5 复核记录](reviews/2026-12-18-lowcode-designer-and-renderer-r5-review.md) — FE-038：**APPROVE_WITH_NITS**（0 必须修 + 5 建议修已采纳；2026-12-19 R0 关闭）
+- [2026-12-24 巨型 SFC 拆分与 E2E 浏览器矩阵记录](records/2026-12-24-fe041-split-large-components-and-browser-matrix.md) — FE-041：6 个 800+ 行文件拆分至 508–758 行，WebKit 冒烟纳入 CI
 
 **reviews**
 
