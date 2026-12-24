@@ -484,663 +484,81 @@
 
 <script setup lang="ts">
 import { PERMISSIONS } from '@/constants/permissions'
-import { ref, reactive, onMounted, onBeforeUnmount, watch } from 'vue'
-import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
-import { ElMessage } from 'element-plus/es/components/message/index.mjs'
-import type { FormInstance, FormRules } from 'element-plus'
 import { Plus, Loading } from '@element-plus/icons-vue'
-import {
-  listDataSources,
-  createDataSource,
-  updateDataSource,
-  deleteDataSource,
-  testDataSourceConnection,
-  listTables,
-  listGeneratorConfigs,
-  createGeneratorConfig,
-  updateGeneratorConfig,
-  deleteGeneratorConfig,
-  generateCode,
-  getTableColumns,
-  listGenerateHistory,
-  listGenTemplates,
-  preflightGenerate,
-  previewGenerate,
-  submitGenTask,
-  getGenTaskProgress,
-  cancelGenTask,
-  listGenTaskArtifacts,
-  downloadGenArtifact,
-  type DataSource,
-  type TableInfo,
-  type ColumnInfo,
-  type GeneratorConfig,
-  type GenerateHistory,
-  type GenTemplateCatalogItem,
-  type GenPreflightResult,
-  type GenPreviewResult,
-  type GenTaskProgress,
-  type GenArtifact,
-} from '@/api/generator'
-import type { PageQuery } from '@/types'
-import { showError } from '@/utils/request'
+import { useGeneratorManagement } from './useGeneratorManagement'
+import { useGeneratorWizard } from './useGeneratorWizard'
 
-// 当前激活的标签页
-const activeTab = ref('datasource')
-// 数据源列表加载状态
-const loading = ref(false)
-// 数据源列表
-const datasources = ref<DataSource[]>([])
+const {
+  activeTab,
+  loading,
+  datasources,
+  dbTypeTagMap,
+  datasourceDialogVisible,
+  datasourceFormRef,
+  datasourceForm,
+  datasourceRules,
+  tablesDialogVisible,
+  tables,
+  tablesLoading,
+  configLoading,
+  configs,
+  configQuery,
+  configTotal,
+  configDialogVisible,
+  configFormRef,
+  configForm,
+  configRules,
+  historyDialogVisible,
+  historyLoading,
+  history,
+  historyQuery,
+  historyTotal,
+  historyConfigLabel,
+  handleAddDataSource,
+  handleEditDataSource,
+  submitDataSource,
+  handleTestConnection,
+  handleViewTables,
+  columnsDialogVisible,
+  columnsLoading,
+  columnsTableName,
+  columns,
+  handleViewColumns,
+  handleDeleteDataSource,
+  loadConfigs,
+  handleAddConfig,
+  handleEditConfig,
+  handleDatasourceChange,
+  handleConfigFromTable,
+  submitConfig,
+  handleDeleteConfig,
+  handleGenerate,
+  handleShowHistory,
+  loadHistory,
+} = useGeneratorManagement()
 
-// 数据库类型对应的标签颜色映射
-const dbTypeTagMap: Record<string, string> = {
-  mysql: 'primary',
-  postgresql: 'success',
-  oracle: 'warning',
-  sqlserver: 'info',
-}
-
-// 数据源对话框状态
-const datasourceDialogVisible = ref(false)
-const datasourceFormRef = ref<FormInstance>()
-// 数据源表单数据
-const datasourceForm = reactive<Partial<DataSource>>({
-  name: '',
-  dbType: 'mysql',
-  host: '',
-  port: 3306,
-  database: '',
-  username: '',
-  password: '',
-  status: 1,
-})
-
-// 数据源表单验证规则
-const datasourceRules: FormRules = {
-  name: [{ required: true, message: '请输入数据源名称', trigger: 'blur' }],
-  dbType: [{ required: true, message: '请选择数据库类型', trigger: 'change' }],
-  host: [{ required: true, message: '请输入主机地址', trigger: 'blur' }],
-  port: [{ required: true, message: '请输入端口', trigger: 'blur' }],
-  database: [{ required: true, message: '请输入数据库名', trigger: 'blur' }],
-  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
-}
-
-// 数据表对话框状态
-const tablesDialogVisible = ref(false)
-const tables = ref<TableInfo[]>([])
-const tablesLoading = ref(false)
-const currentDatasourceId = ref<number>()
-
-// 生成配置相关状态
-const configLoading = ref(false)
-const configs = ref<GeneratorConfig[]>([])
-const configQuery = reactive<PageQuery>({ page: 1, size: 10 })
-const configTotal = ref(0)
-
-const configDialogVisible = ref(false)
-const configFormRef = ref<FormInstance>()
-const configForm = reactive<Partial<GeneratorConfig>>({
-  datasourceId: undefined,
-  tableName: '',
-  moduleName: '',
-  packageName: '',
-  author: '',
-  tablePrefix: '',
-  businessName: '',
-  className: '',
-  functionName: '',
-})
-
-const configRules: FormRules = {
-  datasourceId: [{ required: true, message: '请选择数据源', trigger: 'change' }],
-  tableName: [{ required: true, message: '请选择表名', trigger: 'change' }],
-  moduleName: [{ required: true, message: '请输入模块名', trigger: 'blur' }],
-  packageName: [{ required: true, message: '请输入包名', trigger: 'blur' }],
-  businessName: [{ required: true, message: '请输入业务名称', trigger: 'blur' }],
-  className: [{ required: true, message: '请输入类名', trigger: 'blur' }],
-  functionName: [{ required: true, message: '请输入功能名称', trigger: 'blur' }],
-}
-
-const historyDialogVisible = ref(false)
-const historyLoading = ref(false)
-const history = ref<GenerateHistory[]>([])
-const historyQuery = reactive<PageQuery>({ page: 1, size: 10 })
-const historyTotal = ref(0)
-/** 当前查看历史记录的生成配置 */
-const historyConfig = ref<GeneratorConfig | null>(null)
-/** 历史弹窗标题用的配置标识 */
-const historyConfigLabel = ref('')
-
-/**
- * 加载数据源列表
- */
-async function loadDataSources() {
-  loading.value = true
-  try {
-    datasources.value = await listDataSources()
-  } catch (error) {
-    showError(error, '加载数据源失败')
-  } finally {
-    loading.value = false
-  }
-}
-
-/**
- * 打开新增数据源对话框
- */
-function handleAddDataSource() {
-  Object.assign(datasourceForm, {
-    id: undefined,
-    name: '',
-    dbType: 'mysql',
-    host: '',
-    port: 3306,
-    database: '',
-    username: '',
-    password: '',
-    status: 1,
-  })
-  datasourceDialogVisible.value = true
-}
-
-/**
- * 打开编辑数据源对话框
- */
-function handleEditDataSource(row: DataSource) {
-  Object.assign(datasourceForm, { ...row, password: '' })
-  datasourceDialogVisible.value = true
-}
-
-/**
- * 提交数据源表单(新增或编辑)
- */
-async function submitDataSource() {
-  if (!datasourceFormRef.value) return
-  await datasourceFormRef.value.validate()
-  try {
-    if (datasourceForm.id) {
-      await updateDataSource(datasourceForm.id, datasourceForm as DataSource)
-      ElMessage.success('更新成功')
-    } else {
-      await createDataSource(datasourceForm as DataSource)
-      ElMessage.success('创建成功')
-    }
-    datasourceDialogVisible.value = false
-    await loadDataSources()
-  } catch (error) {
-    showError(error, '操作失败')
-  }
-}
-
-/**
- * 测试数据源连接（按已保存的数据源 ID，由后端校验连通性）
- */
-async function handleTestConnection(row: DataSource) {
-  if (!row.id) return
-  try {
-    const ok = await testDataSourceConnection(row.id)
-    if (ok) {
-      ElMessage.success('连接成功')
-    } else {
-      ElMessage.error('连接失败')
-    }
-  } catch (error) {
-    showError(error, '测试连接失败')
-  }
-}
-
-/**
- * 查看数据源下的数据表列表（弹窗展示）
- * @param row 目标数据源行
- */
-async function handleViewTables(row: DataSource) {
-  if (!row.id) return
-  currentDatasourceId.value = row.id
-  tablesLoading.value = true
-  tablesDialogVisible.value = true
-  try {
-    tables.value = await listTables(row.id)
-  } catch (error) {
-    showError(error, '加载表列表失败')
-  } finally {
-    tablesLoading.value = false
-  }
-}
-
-/** 字段明细对话框可见性 */
-const columnsDialogVisible = ref(false)
-/** 字段明细加载中 */
-const columnsLoading = ref(false)
-/** 当前查看字段的表名 */
-const columnsTableName = ref('')
-/** 字段列表 */
-const columns = ref<ColumnInfo[]>([])
-
-/**
- * 查看数据表字段明细（复用表列表对话框所在数据源上下文）
- * @param row 目标表行
- */
-async function handleViewColumns(row: TableInfo) {
-  if (!currentDatasourceId.value) return
-  columnsTableName.value = row.tableName
-  columnsLoading.value = true
-  columnsDialogVisible.value = true
-  try {
-    columns.value = await getTableColumns(currentDatasourceId.value, row.tableName)
-  } catch (error) {
-    showError(error, '加载字段明细失败')
-  } finally {
-    columnsLoading.value = false
-  }
-}
-
-/**
- * 删除数据源（二次确认后删除并刷新列表）
- * @param row 目标数据源行
- */
-async function handleDeleteDataSource(row: DataSource) {
-  if (!row.id) return
-  await ElMessageBox.confirm('确认删除该数据源?', '提示', { type: 'warning' })
-  try {
-    await deleteDataSource(row.id)
-    ElMessage.success('删除成功')
-    await loadDataSources()
-  } catch (error) {
-    showError(error, '删除失败')
-  }
-}
-
-/**
- * 分页加载生成配置列表
- */
-async function loadConfigs() {
-  configLoading.value = true
-  try {
-    const result = await listGeneratorConfigs(configQuery)
-    configs.value = result.list || []
-    configTotal.value = result.total
-  } catch (error) {
-    showError(error, '加载配置失败')
-  } finally {
-    configLoading.value = false
-  }
-}
-
-/**
- * 打开新建生成配置弹窗（表单恢复默认值）
- */
-function handleAddConfig() {
-  Object.assign(configForm, {
-    id: undefined,
-    datasourceId: undefined,
-    tableName: '',
-    moduleName: '',
-    packageName: '',
-    author: '',
-    tablePrefix: '',
-    businessName: '',
-    className: '',
-    functionName: '',
-  })
-  configDialogVisible.value = true
-}
-
-/**
- * 打开编辑生成配置弹窗（回填所选行）
- * @param row 目标配置行
- */
-function handleEditConfig(row: GeneratorConfig) {
-  Object.assign(configForm, row)
-  configDialogVisible.value = true
-}
-
-/**
- * 配置表单数据源变更时联动刷新可选表列表
- * @param datasourceId 新选中的数据源 ID
- */
-async function handleDatasourceChange(datasourceId: number) {
-  currentDatasourceId.value = datasourceId
-  try {
-    tables.value = await listTables(datasourceId)
-  } catch (error) {
-    showError(error, '加载表列表失败')
-  }
-}
-
-/**
- * 从表列表弹窗快捷创建配置：按表名推导业务名/类名预填表单
- * @param table 所选数据表信息
- */
-async function handleConfigFromTable(table: TableInfo) {
-  const tableName = table.tableName
-  // 去掉表前缀并把下划线命名转为大驼峰，如 sys_user_role → UserRole
-  const businessName = tableName.replace(/^[a-z]+_/i, '').replace(/_([a-z])/g, (_, c) => c.toUpperCase())
-  const className = businessName.charAt(0).toUpperCase() + businessName.slice(1)
-
-  Object.assign(configForm, {
-    datasourceId: currentDatasourceId.value,
-    tableName,
-    businessName,
-    className,
-    functionName: table.tableComment || className,
-  })
-  tablesDialogVisible.value = false
-  configDialogVisible.value = true
-}
-
-/**
- * 提交生成配置：按有无 id 区分创建/更新，成功后刷新列表
- */
-async function submitConfig() {
-  if (!configFormRef.value) return
-  await configFormRef.value.validate()
-  try {
-    if (configForm.id) {
-      await updateGeneratorConfig(configForm.id, configForm as GeneratorConfig)
-      ElMessage.success('更新成功')
-    } else {
-      await createGeneratorConfig(configForm as GeneratorConfig)
-      ElMessage.success('创建成功')
-    }
-    configDialogVisible.value = false
-    await loadConfigs()
-  } catch (error) {
-    showError(error, '操作失败')
-  }
-}
-
-/**
- * 删除生成配置（二次确认后删除并刷新列表）
- * @param row 目标配置行
- */
-async function handleDeleteConfig(row: GeneratorConfig) {
-  if (!row.id) return
-  await ElMessageBox.confirm('确认删除该配置?', '提示', { type: 'warning' })
-  try {
-    await deleteGeneratorConfig(row.id)
-    ElMessage.success('删除成功')
-    await loadConfigs()
-  } catch (error) {
-    showError(error, '删除失败')
-  }
-}
-
-/**
- * 执行代码生成（确认后按配置生成全部文件）
- * @param row 目标配置行
- */
-async function handleGenerate(row: GeneratorConfig) {
-  if (!row.id) return
-  await ElMessageBox.confirm('确认生成代码?', '提示', { type: 'info' })
-  try {
-    const files = await generateCode(row.id)
-    const okCount = files.filter((f) => f.success !== false).length
-    const failCount = files.length - okCount
-    ElMessage.success(`代码生成完成，成功 ${okCount} 个文件${failCount > 0 ? `，失败 ${failCount} 个` : ''}`)
-  } catch (error) {
-    showError(error, '生成失败')
-  }
-}
-
-/**
- * 打开指定配置的生成历史弹窗
- * @param row 目标配置行
- */
-async function handleShowHistory(row: GeneratorConfig) {
-  if (!row.id) return
-  historyConfig.value = row
-  historyConfigLabel.value = `${row.tableName}（${row.functionName || row.className || `#${row.id}`}）`
-  historyDialogVisible.value = true
-  historyQuery.page = 1
-  await loadHistory()
-}
-
-/**
- * 分页加载当前配置的代码生成历史
- */
-async function loadHistory() {
-  if (!historyConfig.value?.id) return
-  historyLoading.value = true
-  try {
-    const result = await listGenerateHistory(historyConfig.value.id, historyQuery)
-    history.value = result.list || []
-    historyTotal.value = result.total
-  } catch (error) {
-    showError(error, '加载历史记录失败')
-  } finally {
-    historyLoading.value = false
-  }
-}
-
-// 挂载时加载数据源与生成配置
-onMounted(() => {
-  loadDataSources()
-  loadConfigs()
-})
-
-// ------------------------------------------------------------------ 生成向导与异步任务
-
-/** 向导选中的生成配置 */
-const wizardConfigId = ref<number>()
-/** 预检结果 */
-const wizardPreflight = ref<GenPreflightResult | null>(null)
-/** 预检加载中 */
-const wizardPreflightLoading = ref(false)
-/** 预览结果（携带预览令牌） */
-const wizardPreview = ref<GenPreviewResult | null>(null)
-/** 预览加载中 */
-const wizardPreviewLoading = ref(false)
-/** 是否覆盖同任务目录内已有产物 */
-const wizardOverwrite = ref(false)
-/** 提交任务加载中 */
-const wizardSubmitting = ref(false)
-/** 模板目录 */
-const templates = ref<GenTemplateCatalogItem[]>([])
-/** 向导折叠面板展开项 */
-const wizardCollapse = ref<string[]>([])
-
-/** 任务进度对话框可见性 */
-const taskDialogVisible = ref(false)
-/** 当前查看的任务进度 */
-const taskProgress = ref<GenTaskProgress | null>(null)
-/** 是否正在轮询进度 */
-const taskPolling = ref(false)
-/** 取消任务加载中 */
-const taskCancelLoading = ref(false)
-/** 任务产物列表 */
-const taskArtifacts = ref<GenArtifact[]>([])
-/** 进度轮询定时器 */
-let pollTimer: ReturnType<typeof setInterval> | undefined
-
-/** 任务状态 → 标签样式 */
-const taskStatusTagMap: Record<string, string> = {
-  PENDING: 'info',
-  RUNNING: 'primary',
-  COMPLETED: 'success',
-  FAILED: 'danger',
-  CANCELED: 'warning',
-}
-
-// 切到向导页签时按需加载模板目录
-watch(activeTab, (tab) => {
-  if (tab === 'wizard' && templates.value.length === 0) {
-    loadTemplates()
-  }
-})
-
-/**
- * 加载模板目录（内置模板只读共享）
- */
-async function loadTemplates() {
-  try {
-    templates.value = await listGenTemplates()
-  } catch (error) {
-    showError(error, '加载模板目录失败')
-  }
-}
-
-/**
- * 执行结构预检：校验配置、数据源、模板与表可达性
- */
-async function handleWizardPreflight() {
-  if (!wizardConfigId.value) {
-    ElMessage.warning('请先选择生成配置')
-    return
-  }
-  wizardPreflightLoading.value = true
-  try {
-    wizardPreflight.value = await preflightGenerate(wizardConfigId.value)
-  } catch (error) {
-    showError(error, '预检失败')
-  } finally {
-    wizardPreflightLoading.value = false
-  }
-}
-
-/**
- * 执行纯渲染预览：不写盘，返回绑定输入摘要的预览令牌
- */
-async function handleWizardPreview() {
-  if (!wizardConfigId.value) {
-    ElMessage.warning('请先选择生成配置')
-    return
-  }
-  wizardPreviewLoading.value = true
-  try {
-    wizardPreview.value = await previewGenerate(wizardConfigId.value)
-    if (!wizardCollapse.value.includes('preview')) {
-      wizardCollapse.value.push('preview')
-    }
-  } catch (error) {
-    showError(error, '预览失败')
-  } finally {
-    wizardPreviewLoading.value = false
-  }
-}
-
-/**
- * 提交异步生成任务：须先预览取得令牌，任务受理后打开进度对话框
- */
-async function handleWizardSubmit() {
-  if (!wizardConfigId.value || !wizardPreview.value?.previewToken) {
-    ElMessage.warning('请先预览取得预览令牌')
-    return
-  }
-  wizardSubmitting.value = true
-  try {
-    const result = await submitGenTask({
-      configId: wizardConfigId.value,
-      previewToken: wizardPreview.value.previewToken,
-      overwrite: wizardOverwrite.value,
-    })
-    ElMessage.success(`任务已受理：${result.taskId}`)
-    openTaskDialog(result.taskId)
-  } catch (error) {
-    showError(error, '提交任务失败')
-  } finally {
-    wizardSubmitting.value = false
-  }
-}
-
-/**
- * 打开任务进度对话框并开始轮询
- * @param taskId 任务 ID
- */
-function openTaskDialog(taskId: number) {
-  taskDialogVisible.value = true
-  taskArtifacts.value = []
-  taskProgress.value = null
-  startPolling(taskId)
-}
-
-/**
- * 立即查询并每 2 秒轮询任务进度；非 PENDING/RUNNING 时停止并加载产物，
- * 查询失败时停止并提示，不自动重试。关闭任务弹窗不会停止轮询；
- * 页面卸载清除定时器，不取消已发出的请求。
- * @param taskId 任务 ID
- */
-function startPolling(taskId: number) {
-  stopPolling()
-  taskPolling.value = true
-  const poll = async () => {
-    try {
-      const progress = await getGenTaskProgress(taskId)
-      taskProgress.value = progress
-      if (!['PENDING', 'RUNNING'].includes(progress.status)) {
-        stopPolling()
-        await loadTaskArtifacts(taskId)
-      }
-    } catch (error) {
-      stopPolling()
-      showError(error, '查询任务进度失败')
-    }
-  }
-  void poll()
-  pollTimer = setInterval(poll, 2000)
-}
-
-/**
- * 停止进度轮询
- */
-function stopPolling() {
-  if (pollTimer) {
-    clearInterval(pollTimer)
-    pollTimer = undefined
-  }
-  taskPolling.value = false
-}
-
-/**
- * 加载任务产物清单（用于按产物 ID 下载）
- * @param taskId 任务 ID
- */
-async function loadTaskArtifacts(taskId: number) {
-  try {
-    taskArtifacts.value = await listGenTaskArtifacts(taskId)
-  } catch (error) {
-    showError(error, '加载任务产物失败')
-  }
-}
-
-/**
- * 取消当前任务（PENDING 直接取消，RUNNING 在下一项推进时停止）
- */
-async function handleTaskCancel() {
-  if (!taskProgress.value) return
-  await ElMessageBox.confirm('确认取消该任务?', '提示', { type: 'warning' })
-  taskCancelLoading.value = true
-  try {
-    await cancelGenTask(taskProgress.value.id)
-    ElMessage.success('取消请求已提交')
-  } catch (error) {
-    showError(error, '取消失败')
-  } finally {
-    taskCancelLoading.value = false
-  }
-}
-
-/**
- * 下载产物文件（触发浏览器保存）
- * @param row 目标产物行
- */
-async function handleDownloadArtifact(row: GenArtifact) {
-  try {
-    const blob = await downloadGenArtifact(row.id)
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = row.fileName || `artifact-${row.id}`
-    link.click()
-    URL.revokeObjectURL(url)
-  } catch (error) {
-    showError(error, '下载产物失败')
-  }
-}
-
-// 离开页面前停止轮询，避免定时器泄漏
-onBeforeUnmount(() => {
-  stopPolling()
-})
+const {
+  wizardConfigId,
+  wizardPreflight,
+  wizardPreflightLoading,
+  wizardPreview,
+  wizardPreviewLoading,
+  wizardOverwrite,
+  wizardSubmitting,
+  templates,
+  wizardCollapse,
+  taskDialogVisible,
+  taskProgress,
+  taskPolling,
+  taskCancelLoading,
+  taskArtifacts,
+  taskStatusTagMap,
+  handleWizardPreflight,
+  handleWizardPreview,
+  handleWizardSubmit,
+  handleTaskCancel,
+  handleDownloadArtifact,
+} = useGeneratorWizard(activeTab)
 </script>
 
 <style scoped lang="scss">

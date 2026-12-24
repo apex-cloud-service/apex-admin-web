@@ -407,3 +407,5 @@ memory: docs/reference/ai-knowledge/04-change-memory.md#231
 memory: docs/reference/ai-knowledge/04-change-memory.md#232
 | 233 | 2026-12-24 | 技术债 | **FE-041-2 监控大盘 SFC 拆分**：`index.vue`（1217→508 行）抽出图表渲染 composable `useDashboardCharts.ts`、格式化纯函数 `dashboardFormat.ts`，并将 304 行样式迁至 `dashboard.css`；模板与数据加载逻辑不变 | 本条提交 | `npm run build` 通过；`npx vitest run` 全量通过；`npm run lint` / `format:check` 通过；E2E 冒烟见后续提交 | 仅监控大盘页面内部拆分；ECharts 渲染、轮询与样式不变 |
 memory: docs/reference/ai-knowledge/04-change-memory.md#233
+| 234 | 2026-12-24 | 技术债 | **FE-041-3 代码生成器 SFC 拆分**：`index.vue`（1181→608 行）抽出数据源/配置/历史管理 composable `useGeneratorManagement.ts` 与向导/异步任务 composable `useGeneratorWizard.ts`；模板与对话框交互不变 | 本条提交 | `npm run build` 通过；`npx vitest run` 全量通过；`npm run lint` / `format:check` 通过 | 仅代码生成器页面内部拆分；接口调用、表单校验与任务轮询行为不变 |
+memory: docs/reference/ai-knowledge/04-change-memory.md#234
