@@ -411,3 +411,5 @@ memory: docs/reference/ai-knowledge/04-change-memory.md#233
 memory: docs/reference/ai-knowledge/04-change-memory.md#234
 | 235 | 2026-12-24 | 技术债 | **FE-041-4 认证配置 SFC 拆分**：`index.vue`（945→495 行）按 JWT/权限码/在线会话/安全策略四个页签抽出 composable，模板与权限码控制不变 | 本条提交 | `npm run build` 通过；`npx vitest run` 全量通过；`npm run lint` / `format:check` 通过 | 仅认证配置页面内部拆分；页签交互、接口与校验不变 |
 memory: docs/reference/ai-knowledge/04-change-memory.md#235
+| 236 | 2026-12-24 | 技术债 | **FE-041-5 组织架构 SFC 拆分**：`index.vue`（904→401 行）抽出部门管理、员工列表/详情、同步历史/任务/向导三个 composable 与展示格式化工具 `orgFormat.ts`；模板与标签页交互不变 | 本条提交 | `npm run build` 通过；`npx vitest run` 全量通过；`npm run lint` / `format:check` 通过 | 仅组织架构页面内部拆分；部门/员工/同步行为不变 |
+memory: docs/reference/ai-knowledge/04-change-memory.md#236

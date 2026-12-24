@@ -394,340 +394,85 @@
 
 <script setup lang="ts">
 import { PERMISSIONS } from '@/constants/permissions'
-import { computed, onMounted, reactive, ref } from 'vue'
-import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
-import { ElMessage } from 'element-plus/es/components/message/index.mjs'
-import type { FormInstance, FormRules } from 'element-plus'
+import { ref, onMounted } from 'vue'
+import { PLATFORM_NAMES } from '@/api/office-platform'
 import Pagination from '@/components/Pagination.vue'
-import { showError } from '@/utils/request'
-import {
-  PLATFORM_NAMES,
-  createOrgDepartment,
-  deleteOrgDepartment,
-  getOrgEmployee,
-  listOrgDepartments,
-  listOrgEmployees,
-  listOrgMappings,
-  listOrgSyncHistory,
-  listOrgSyncTasks,
-  triggerOrgSync,
-  updateOrgDepartment,
-  type OrgDepartmentPayload,
-} from '@/api/office-platform'
-import {
-  executeOrgSync,
-  preflightOrgSync,
-  previewOrgSync,
-  retryWizardSyncTask,
-  type SyncPreviewResult,
-} from '@/api/office-sync-wizard'
-import type { OrgSyncRequest } from '@/types'
-import type { OrganizationMapping, OrgDepartment, OrgEmployee, OrgSyncHistory, OrgSyncTask } from '@/types'
+import { formatTime, platformName, syncStatusTagType } from './orgFormat'
+import { useOrgDepartments } from './useOrgDepartments'
+import { useOrgEmployees } from './useOrgEmployees'
+import { useOrgSync } from './useOrgSync'
+import type { OrgDepartment } from '@/types'
 
 // 当前激活的标签页
 const activeTab = ref('org')
 
-// ==================== 部门 ====================
-const deptLoading = ref(false)
-const departments = ref<OrgDepartment[]>([])
-const deptPage = ref(1)
-const deptSize = ref(10)
-const deptTotal = ref(0)
-const deptStatusFilter = ref<string>()
-const deptOptions = ref<OrgDepartment[]>([])
+const {
+  deptLoading,
+  departments,
+  deptTotal,
+  deptStatusFilter,
+  deptOptions,
+  deptFormRef,
+  deptSaving,
+  deptDialog,
+  deptRules,
+  parentOptions,
+  openDeptDialog,
+  submitDept,
+  handleDeleteDept,
+  loadDepartments,
+  loadDeptOptions,
+  onDeptFilterChange,
+  onDeptPageChange,
+} = useOrgDepartments()
 
-// ==================== 员工 ====================
-const employeeLoading = ref(false)
-const employees = ref<OrgEmployee[]>([])
-const employeePage = ref(1)
-const employeeSize = ref(10)
-const employeeTotal = ref(0)
-const employeeDeptId = ref<number>()
-const employeeDeptName = ref('')
+const {
+  employeeLoading,
+  employees,
+  employeePage,
+  employeeTotal,
+  employeeDeptId,
+  employeeDeptName,
+  employeeDetailVisible,
+  employeeDetail,
+  showEmployeeDetail,
+  loadEmployees,
+  onEmployeeFilterChange,
+  onEmployeePageChange,
+} = useOrgEmployees(deptOptions)
 
-// ==================== 同步历史 ====================
-const historyLoading = ref(false)
-const syncHistories = ref<OrgSyncHistory[]>([])
-const historyPage = ref(1)
-const historySize = ref(10)
-const historyTotal = ref(0)
-const historySourceFilter = ref<string>()
-const historyStatusFilter = ref<string>()
-
-// ==================== 同步操作 ====================
-const syncing = ref(false)
-const syncForm = reactive<OrgSyncRequest>({
-  platform: 'FEISHU',
-  syncType: 'DEPARTMENT',
-  fullSync: false,
-})
-
-// ==================== 同步向导（预检/预览/执行） ====================
-const wizardLoading = ref(false)
-const wizardForm = reactive<{ platform: string; syncType: 'DEPARTMENT' | 'MEMBER' }>({
-  platform: 'FEISHU',
-  syncType: 'DEPARTMENT',
-})
-const wizardReady = ref(false)
-const wizardMessage = ref('')
-const wizardPreview = ref<SyncPreviewResult | null>(null)
-const taskLoading = ref(false)
-const syncTasks = ref<OrgSyncTask[]>([])
-const taskPage = ref(1)
-const taskSize = ref(10)
-const taskTotal = ref(0)
-const taskPlatformFilter = ref<string>()
-const mappingLoading = ref(false)
-const mappings = ref<OrganizationMapping[]>([])
-const mappingPlatformFilter = ref<string>()
-
-/** 平台标识 → 中文名称（未知标识原样展示） */
-function platformName(platform?: string): string {
-  if (!platform) return '-'
-  return PLATFORM_NAMES[platform as keyof typeof PLATFORM_NAMES] || platform
-}
-
-// ==================== 部门管理 ====================
-const deptFormRef = ref<FormInstance>()
-const deptSaving = ref(false)
-const deptDialog = reactive<{ visible: boolean; id?: number; form: OrgDepartmentPayload }>({
-  visible: false,
-  id: undefined,
-  form: {
-    deptCode: '',
-    deptName: '',
-    parentId: 0,
-    sortOrder: 0,
-    leaderName: undefined,
-    phone: undefined,
-    email: undefined,
-    status: 'ACTIVE',
-  },
-})
-/** 部门必填校验（后端 DTO 无校验注解，编码在租户内唯一） */
-const deptRules: FormRules = {
-  deptCode: [{ required: true, message: '请输入部门编码', trigger: 'blur' }],
-  deptName: [{ required: true, message: '请输入部门名称', trigger: 'blur' }],
-}
-
-/** 上级部门可选项（编辑时排除自身，避免自引用） */
-const parentOptions = computed(() => deptOptions.value.filter((dept) => dept.id !== deptDialog.id))
-
-/**
- * 按父部门推导 deptLevel/deptPath（后端照抄存储，不计算）。
- */
-function deriveDeptFields(): { deptLevel: number; deptPath: string } {
-  const parent = deptOptions.value.find((dept) => dept.id === deptDialog.form.parentId)
-  const code = deptDialog.form.deptCode
-  if (parent) {
-    const level = (parent.deptLevel ?? 1) + 1
-    const path = parent.deptPath ? `${parent.deptPath}/${code}` : `${parent.deptCode}/${code}`
-    return { deptLevel: level, deptPath: path }
-  }
-  return { deptLevel: 1, deptPath: code }
-}
-
-/** 打开部门对话框（无参为新增） */
-function openDeptDialog(row?: OrgDepartment): void {
-  Object.assign(deptDialog.form, {
-    deptCode: row?.deptCode ?? '',
-    deptName: row?.deptName ?? '',
-    parentId: row?.parentId ?? 0,
-    sortOrder: row?.sortOrder ?? 0,
-    leaderName: row?.leaderName,
-    phone: row?.phone,
-    email: row?.email,
-    status: row?.status ?? 'ACTIVE',
-  })
-  deptDialog.id = row?.id
-  deptDialog.visible = true
-}
-
-/** 提交部门新增/编辑 */
-async function submitDept(): Promise<void> {
-  if (!deptFormRef.value) return
-  await deptFormRef.value.validate()
-  deptSaving.value = true
-  try {
-    const payload: OrgDepartmentPayload = {
-      ...deptDialog.form,
-      ...deriveDeptFields(),
-    }
-    if (deptDialog.id) {
-      await updateOrgDepartment(deptDialog.id, payload)
-      ElMessage.success('部门已更新')
-    } else {
-      await createOrgDepartment(payload)
-      ElMessage.success('部门已创建')
-    }
-    deptDialog.visible = false
-    await Promise.all([loadDepartments(), loadDeptOptions()])
-  } catch (error) {
-    showError(error, '保存部门失败')
-  } finally {
-    deptSaving.value = false
-  }
-}
-
-/** 删除部门（后端无级联检查，提示用户关注子部门与员工） */
-async function handleDeleteDept(row: OrgDepartment): Promise<void> {
-  try {
-    await ElMessageBox.confirm(`确认删除部门「${row.deptName}」？删除不影响其子部门与员工，请自行处理归属。`, '提示', {
-      type: 'warning',
-    })
-  } catch {
-    return
-  }
-  try {
-    await deleteOrgDepartment(row.id)
-    ElMessage.success('部门已删除')
-    await Promise.all([loadDepartments(), loadDeptOptions()])
-  } catch (error) {
-    showError(error, '删除部门失败')
-  }
-}
-
-// ==================== 员工详情 ====================
-const employeeDetailVisible = ref(false)
-const employeeDetail = ref<OrgEmployee | null>(null)
-
-/** 打开员工详情抽屉（拉取详情接口，取全量字段） */
-async function showEmployeeDetail(row: OrgEmployee): Promise<void> {
-  try {
-    employeeDetail.value = await getOrgEmployee(row.id)
-    employeeDetailVisible.value = true
-  } catch (error) {
-    showError(error, '加载员工详情失败')
-  }
-}
-
-/** 同步状态 → 标签样式 */
-function syncStatusTagType(status?: string): 'info' | 'success' | 'warning' | 'danger' {
-  switch (status) {
-    case 'SUCCESS':
-      return 'success'
-    case 'FAILED':
-      return 'danger'
-    case 'RUNNING':
-      return 'warning'
-    default:
-      return 'info'
-  }
-}
-
-/** 时间戳 → 本地化展示 */
-function formatTime(time?: string): string {
-  if (!time) return '-'
-  return new Date(time).toLocaleString('zh-CN')
-}
-
-/** 加载部门当前页 */
-async function loadDepartments(): Promise<void> {
-  deptLoading.value = true
-  try {
-    const result = await listOrgDepartments({
-      pageNum: deptPage.value,
-      pageSize: deptSize.value,
-      status: deptStatusFilter.value,
-    })
-    departments.value = result.list || []
-    deptTotal.value = result.total
-  } catch (error) {
-    showError(error, '加载部门列表失败')
-  } finally {
-    deptLoading.value = false
-  }
-}
-
-/** 加载部门下拉选项（员工过滤用，一次取 200 条） */
-async function loadDeptOptions(): Promise<void> {
-  try {
-    const result = await listOrgDepartments({ pageNum: 1, pageSize: 200 })
-    deptOptions.value = result.list || []
-  } catch {
-    deptOptions.value = []
-  }
-}
-
-/** 加载员工当前页 */
-async function loadEmployees(): Promise<void> {
-  employeeLoading.value = true
-  try {
-    const result = await listOrgEmployees({
-      pageNum: employeePage.value,
-      pageSize: employeeSize.value,
-      deptId: employeeDeptId.value,
-    })
-    employees.value = result.list || []
-    employeeTotal.value = result.total
-  } catch (error) {
-    showError(error, '加载员工列表失败')
-  } finally {
-    employeeLoading.value = false
-  }
-}
-
-/** 加载同步历史当前页 */
-async function loadHistories(): Promise<void> {
-  historyLoading.value = true
-  try {
-    const result = await listOrgSyncHistory({
-      pageNum: historyPage.value,
-      pageSize: historySize.value,
-      syncSource: historySourceFilter.value,
-      syncStatus: historyStatusFilter.value,
-    })
-    syncHistories.value = result.list || []
-    historyTotal.value = result.total
-  } catch (error) {
-    showError(error, '加载同步历史失败')
-  } finally {
-    historyLoading.value = false
-  }
-}
-
-/** 加载同步任务当前页（后端为 page/size 口径，返回数组无总数） */
-async function loadTasks(): Promise<void> {
-  taskLoading.value = true
-  try {
-    const list = await listOrgSyncTasks({
-      platform: taskPlatformFilter.value,
-      page: taskPage.value,
-      size: taskSize.value,
-    })
-    syncTasks.value = list
-    taskTotal.value = list.length
-  } catch (error) {
-    showError(error, '加载同步任务失败')
-  } finally {
-    taskLoading.value = false
-  }
-}
-
-/** 加载平台映射列表 */
-async function loadMappings(): Promise<void> {
-  mappingLoading.value = true
-  try {
-    mappings.value = await listOrgMappings(mappingPlatformFilter.value)
-  } catch (error) {
-    showError(error, '加载平台映射失败')
-  } finally {
-    mappingLoading.value = false
-  }
-}
-
-/** 部门过滤变化（重置页码） */
-function onDeptFilterChange(): void {
-  deptPage.value = 1
-  loadDepartments()
-}
-
-/** 部门分页变化 */
-function onDeptPageChange(page: number, size: number): void {
-  deptPage.value = page
-  deptSize.value = size
-  loadDepartments()
-}
+const {
+  historyLoading,
+  syncHistories,
+  historyTotal,
+  historySourceFilter,
+  historyStatusFilter,
+  syncing,
+  syncForm,
+  wizardLoading,
+  wizardForm,
+  wizardReady,
+  wizardMessage,
+  wizardPreview,
+  taskLoading,
+  syncTasks,
+  taskTotal,
+  taskPlatformFilter,
+  mappingLoading,
+  mappings,
+  mappingPlatformFilter,
+  loadMappings,
+  onHistoryFilterChange,
+  onHistoryPageChange,
+  onTaskFilterChange,
+  onTaskPageChange,
+  handleTriggerSync,
+  handleWizardPreflight,
+  handleWizardPreview,
+  handleWizardExecute,
+  handleWizardRetry,
+  handleTabChange,
+} = useOrgSync()
 
 /** 点击部门行 → 过滤该部门员工 */
 function handleDeptRowClick(row: OrgDepartment): void {
@@ -735,138 +480,6 @@ function handleDeptRowClick(row: OrgDepartment): void {
   employeeDeptName.value = row.deptName
   employeePage.value = 1
   loadEmployees()
-}
-
-/** 员工过滤变化（重置页码） */
-function onEmployeeFilterChange(): void {
-  employeeDeptName.value = deptOptions.value.find((dept) => dept.id === employeeDeptId.value)?.deptName || ''
-  employeePage.value = 1
-  loadEmployees()
-}
-
-/** 员工分页变化 */
-function onEmployeePageChange(page: number, size: number): void {
-  employeePage.value = page
-  employeeSize.value = size
-  loadEmployees()
-}
-
-/** 历史过滤变化（重置页码） */
-function onHistoryFilterChange(): void {
-  historyPage.value = 1
-  loadHistories()
-}
-
-/** 历史分页变化 */
-function onHistoryPageChange(page: number, size: number): void {
-  historyPage.value = page
-  historySize.value = size
-  loadHistories()
-}
-
-/** 任务过滤变化（重置页码） */
-function onTaskFilterChange(): void {
-  taskPage.value = 1
-  loadTasks()
-}
-
-/** 任务分页变化 */
-function onTaskPageChange(page: number, size: number): void {
-  taskPage.value = page
-  taskSize.value = size
-  loadTasks()
-}
-
-/** 触发组织同步 */
-async function handleTriggerSync(): Promise<void> {
-  syncing.value = true
-  try {
-    const result = await triggerOrgSync({ ...syncForm })
-    if (result.success) {
-      ElMessage.success(result.message || `同步任务已提交（任务ID ${result.taskId ?? '-'}）`)
-    } else {
-      ElMessage.warning(result.message || '同步任务提交未成功')
-    }
-    taskPage.value = 1
-    await Promise.all([loadTasks(), loadHistories()])
-  } catch (error) {
-    showError(error, '触发同步失败')
-  } finally {
-    syncing.value = false
-  }
-}
-
-/** 同步向导：预检（确认必要配置是否就绪） */
-async function handleWizardPreflight(): Promise<void> {
-  wizardLoading.value = true
-  wizardPreview.value = null
-  try {
-    const result = await preflightOrgSync(wizardForm.platform)
-    wizardReady.value = result.ready
-    wizardMessage.value = result.ready
-      ? '预检通过，可以执行同步'
-      : `预检未通过，缺少：${result.missingItems.join('、') || '未知项'}`
-  } catch (error) {
-    wizardReady.value = false
-    showError(error, '预检失败')
-  } finally {
-    wizardLoading.value = false
-  }
-}
-
-/** 同步向导：预览（估算变更规模，不落库） */
-async function handleWizardPreview(): Promise<void> {
-  wizardLoading.value = true
-  try {
-    wizardPreview.value = await previewOrgSync(wizardForm.platform, wizardForm.syncType)
-  } catch (error) {
-    showError(error, '预览失败')
-  } finally {
-    wizardLoading.value = false
-  }
-}
-
-/** 同步向导：执行（创建同步任务） */
-async function handleWizardExecute(): Promise<void> {
-  wizardLoading.value = true
-  try {
-    const result = await executeOrgSync({ ...wizardForm, fullSync: false })
-    if (result.success) {
-      ElMessage.success(result.message || `同步任务已提交（任务ID ${result.taskId ?? '-'}）`)
-    } else {
-      ElMessage.warning(result.message || '同步任务提交未成功')
-    }
-    taskPage.value = 1
-    await Promise.all([loadTasks(), loadHistories()])
-  } catch (error) {
-    showError(error, '执行同步失败')
-  } finally {
-    wizardLoading.value = false
-  }
-}
-
-/** 重试失败的同步任务（向导创建的任务） */
-async function handleWizardRetry(row: OrgSyncTask): Promise<void> {
-  try {
-    const result = await retryWizardSyncTask(row.id)
-    if (result.success) {
-      ElMessage.success('重试已提交')
-    } else {
-      ElMessage.warning(result.message || '重试提交未成功')
-    }
-    await loadTasks()
-  } catch (error) {
-    showError(error, '重试失败')
-  }
-}
-
-/** Tab 切换时按需加载 */
-function handleTabChange(tab: string | number): void {
-  if (tab === 'history' && syncHistories.value.length === 0) loadHistories()
-  if (tab === 'sync' && syncTasks.value.length === 0) {
-    loadTasks()
-    loadMappings()
-  }
 }
 
 onMounted(() => {
