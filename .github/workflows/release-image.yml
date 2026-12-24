@@ -34,8 +34,38 @@ env:
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
+  verify:
+    name: 发布前完整校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 路由注册表校验
+        run: npm run check:registry
+
+      - name: 代码规范与格式校验
+        run: |
+          npm run lint
+          npm run check:comments
+          npm run format:check
+
+      - name: 单元测试
+        run: npm run test:report
+
+      - name: 生产构建
+        run: npm run build
+
   build-push:
     name: 构建并推送镜像
+    needs: verify
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

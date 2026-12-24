@@ -10,7 +10,7 @@
 # ------------------------------------------------------------
 # 1. Build Stage（安装依赖 + 类型校验 + 打包）
 # ------------------------------------------------------------
-FROM public.ecr.aws/docker/library/node:22-alpine AS build
+FROM public.ecr.aws/docker/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS build
 
 # 生产环境变量（build 期注入，默认留空走相对路径）
 ARG VITE_API_BASE_URL=""
@@ -29,7 +29,7 @@ RUN npm run build
 # ------------------------------------------------------------
 # 2. Runtime Stage（仅含 Nginx + 静态产物）
 # ------------------------------------------------------------
-FROM public.ecr.aws/docker/library/nginx:1.27-alpine
+FROM public.ecr.aws/docker/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
 
 # 时区
 ENV TZ="Asia/Shanghai"
