@@ -147,6 +147,37 @@ jobs:
             reports/coverage
           if-no-files-found: warn
 
+  e2e:
+    name: E2E（Chromium 全量 + Firefox/WebKit 冒烟）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 安装浏览器（Chromium / Firefox / WebKit）
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: 运行 E2E 浏览器矩阵
+        run: |
+          npm run test:e2e -- --project=chromium --workers=2
+          npm run test:e2e:firefox
+          npm run test:e2e:webkit
+
+      - name: 上传 E2E 报告（CI artifact）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-e2e-report
+          path: reports/e2e
+          if-no-files-found: warn
+
   dependency-audit:
     name: 生产依赖漏洞审计（信息性）
     runs-on: ubuntu-latest

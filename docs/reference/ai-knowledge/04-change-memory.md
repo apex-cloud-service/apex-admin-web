@@ -415,3 +415,5 @@ memory: docs/reference/ai-knowledge/04-change-memory.md#235
 memory: docs/reference/ai-knowledge/04-change-memory.md#236
 | 237 | 2026-12-24 | 技术债 | **FE-041-6 FileUploadEnhanced 拆分**：`FileUploadEnhanced.vue`（883→775 行）抽出图片压缩纯函数模块 `fileUploadEnhanced.ts` 与外部样式 `fileUploadEnhanced.css`，props/emits/expose 与上传链路不变 | 本条提交 | `npx vitest run src/components/__tests__/FileUploadEnhanced.spec.ts` 全量通过；`npm run build`、`npm run lint`、`format:check` 通过 | 仅增强上传组件内部拆分；压缩、裁剪与分片上传行为不变 |
 memory: docs/reference/ai-knowledge/04-change-memory.md#237
+| 238 | 2026-12-24 | 技术债 | **FE-041-7 WebKit 浏览器矩阵与 CI**：`playwright.config.ts` 新增 `webkit` project（与 Firefox 相同的 `auth`/`pro-page` 冒烟范围），新增 `npm run test:e2e:webkit`，Firefox/WebKit 冒烟脚本统一 `--workers=2` 规避多引擎并发超时；CI 新增 `e2e` job 分项目运行 Chromium 全量 + Firefox/WebKit 冒烟并上传 `reports/e2e` artifact | 本条提交 | `npx playwright install webkit` 后 `npm run test:e2e:webkit` 全绿（11 passed，--workers=2 约 43s）；Chromium/Firefox 复跑见记录 | 仅测试配置与 CI 编排；不改业务代码与打包产物 |
+memory: docs/reference/ai-knowledge/04-change-memory.md#238

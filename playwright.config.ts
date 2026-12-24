@@ -3,7 +3,7 @@
  * ------------------------------------------------------------------
  * 集成测试（真实浏览器）：webServer 起 Vite 开发服务器，
  * 后端接口在用例内经 page.route 打桩，不依赖真实后端。
- * 运行前须执行 `npx playwright install chromium` 安装浏览器。
+ * 运行前须执行 `npx playwright install chromium firefox webkit` 安装浏览器。
  */
 import { defineConfig, devices } from '@playwright/test'
 
@@ -36,6 +36,12 @@ export default defineConfig({
       // Firefox 冒烟：覆盖登录与动态菜单两条核心链路，全量用例仍以 Chromium 为准
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
+      testMatch: /(auth|pro-page)\.spec\.ts$/,
+    },
+    {
+      // WebKit 冒烟：与 Firefox 同一组核心链路，覆盖 Safari/WebKit 引擎兼容性
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'] },
       testMatch: /(auth|pro-page)\.spec\.ts$/,
     },
   ],
