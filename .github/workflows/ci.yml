@@ -195,4 +195,15 @@ jobs:
         run: npm ci
 
       - name: 审计生产依赖（high 及以上）
-        run: npm audit --omit=dev --audit-level=high
+        run: |
+          mkdir -p reports/audit
+          npm audit --omit=dev --audit-level=high --json > reports/audit/audit.json || true
+          npm audit --omit=dev --audit-level=high
+
+      - name: 上传依赖审计报告（CI artifact）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dependency-audit
+          path: reports/audit
+          if-no-files-found: warn

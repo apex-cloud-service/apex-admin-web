@@ -421,3 +421,5 @@ memory: docs/reference/ai-knowledge/04-change-memory.md#238
 memory: docs/reference/ai-knowledge/04-change-memory.md#239
 | 240 | 2026-12-24 | 文档/任务 | **FE-041 任务盘关闭**：`docs/tasks/project-tasks.md` FE-041 状态「待规划」→「已完成」，回填 7 个代码/测试提交与文档提交哈希、6 文件拆分后行数、单测/E2E/治理验证结果与记录链接 | 本条提交 | 任务盘行；`bash scripts/governance/verify-docs.sh --strict` 通过（0 项） | 仅任务盘与台账；无代码改动 |
 memory: docs/reference/ai-knowledge/04-change-memory.md#240
+| 241 | 2026-12-24 | CI/文档 | **评审 P3-F2 收口**：CI `dependency-audit`（信息性，`continue-on-error: true`）在 `npm audit --omit=dev --audit-level=high` 基础上生成 `reports/audit/audit.json`，并新增 `actions/upload-artifact@v4` 上传 artifact `frontend-dependency-audit`（`if: always()`），使漏洞报告真正归档可追溯 | 本条提交 | YAML 解析通过（6 个 job：docs-and-rules/arch-baseline/build/test/e2e/dependency-audit）；`git diff --check` 通过 | 仅 CI 工作流；不改依赖版本与业务代码 |
+memory: docs/reference/ai-knowledge/04-change-memory.md#241
