@@ -491,160 +491,80 @@
 
 <script setup lang="ts">
 import { PERMISSIONS } from '@/constants/permissions'
-import { ref, reactive, onMounted } from 'vue'
-import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
-import { ElMessage } from 'element-plus/es/components/message/index.mjs'
-import type { FormInstance, FormRules } from 'element-plus'
+import { ref, onMounted } from 'vue'
 import { Plus, Refresh, SwitchButton } from '@element-plus/icons-vue'
-import {
-  getJwtConfig,
-  updateJwtConfig,
-  testJwtConfig,
-  listPermissions,
-  createPermission,
-  updatePermission,
-  deletePermission,
-  syncPermissions,
-  listOnlineUsers,
-  forceLogout,
-  batchForceLogout,
-  getSessionConfig,
-  updateSessionConfig,
-  listLoginAttempts,
-  getSecurityPolicy,
-  updateSecurityPolicy,
-  type JwtConfig,
-  type JwtTestResult,
-  type Permission,
-  type AuthConfigSessionUser,
-  type SessionConfig,
-  type LoginAttempt,
-  type SecurityPolicy,
-} from '@/api/auth-config'
-import type { PageQuery } from '@/types'
-import { showError } from '@/utils/request'
+import { useAuthJwtConfig } from './useAuthJwtConfig'
+import { useAuthPermissions } from './useAuthPermissions'
+import { useAuthOnlineSessions } from './useAuthOnlineSessions'
+import { useAuthSecurityPolicy } from './useAuthSecurityPolicy'
 
 // 当前激活的标签页
 const activeTab = ref('jwt')
 
-// ==================== JWT配置 ====================
-// JWT配置加载状态
-const jwtLoading = ref(false)
-const jwtFormRef = ref<FormInstance>()
-// JWT配置数据
-const jwtConfig = reactive<Partial<JwtConfig>>({
-  secret: '',
-  accessTokenExpiration: 3600,
-  refreshTokenExpiration: 604800,
-  issuer: '',
-  audience: '',
-  refreshWindowSeconds: 300,
-  enableRefreshTokenRotation: true,
-  validateIssuer: false,
-  validateAudience: false,
-})
+const {
+  jwtLoading,
+  jwtFormRef,
+  jwtConfig,
+  jwtRules,
+  loadJwtConfig,
+  saveJwtConfig,
+  jwtTestVisible,
+  jwtTestLoading,
+  jwtTestExpiresIn,
+  jwtTestResult,
+  handleJwtTest,
+} = useAuthJwtConfig()
 
-// JWT配置表单验证规则
-const jwtRules: FormRules = {
-  secret: [
-    { required: true, pattern: /^(?!\*+$).*\S.*$/, message: '请输入新的JWT密钥，不能使用脱敏值', trigger: 'blur' },
-  ],
-  accessTokenExpiration: [{ required: true, message: '请输入访问令牌过期时间', trigger: 'blur' }],
-  refreshTokenExpiration: [{ required: true, message: '请输入刷新令牌过期时间', trigger: 'blur' }],
-  refreshWindowSeconds: [{ required: true, message: '请输入刷新窗口', trigger: 'blur' }],
-}
+const {
+  permissionLoading,
+  permissions,
+  permissionQuery,
+  permissionTotal,
+  permissionDialogVisible,
+  permissionFormRef,
+  permissionForm,
+  permissionRules,
+  loadPermissions,
+  resetPermissionQuery,
+  handleSyncPermissions,
+  handleAddPermission,
+  handleEditPermission,
+  submitPermission,
+  handleDeletePermission,
+} = useAuthPermissions()
 
-// ==================== 权限码管理 ====================
-// 权限列表加载状态
-const permissionLoading = ref(false)
-const permissions = ref<Permission[]>([])
-// 权限查询条件
-const permissionQuery = reactive<PageQuery & { type?: number }>({
-  page: 1,
-  size: 10,
-})
-const permissionTotal = ref(0)
-const permissionDialogVisible = ref(false)
-const permissionFormRef = ref<FormInstance>()
-// 权限表单数据
-const permissionForm = reactive<Partial<Permission>>({
-  code: '',
-  name: '',
-  description: '',
+const {
+  onlineLoading,
+  onlineUsers,
+  onlineQuery,
+  onlineTotal,
+  selectedSessions,
+  sessionLoading,
+  sessionFormRef,
+  sessionConfig,
+  sessionRules,
+  loadOnlineUsers,
+  handleSelectionChange,
+  handleForceLogout,
+  handleBatchLogout,
+  loadSessionConfig,
+  saveSessionConfig,
+} = useAuthOnlineSessions()
 
-  type: 2,
-  status: 1,
-})
-
-const permissionRules: FormRules = {
-  code: [{ required: true, message: '请输入权限码', trigger: 'blur' }],
-  name: [{ required: true, message: '请输入权限名称', trigger: 'blur' }],
-
-  type: [{ required: true, message: '请选择类型', trigger: 'change' }],
-}
-
-const onlineLoading = ref(false)
-const onlineUsers = ref<AuthConfigSessionUser[]>([])
-const onlineQuery = reactive<PageQuery>({ page: 1, size: 10 })
-const onlineTotal = ref(0)
-const selectedSessions = ref<string[]>([])
-
-const sessionLoading = ref(false)
-const sessionFormRef = ref<FormInstance>()
-const sessionConfig = reactive<Partial<SessionConfig>>({
-  maxConcurrentSessions: 5,
-  sessionTimeout: 1800,
-  preventLogin: false,
-  enableSessionFixationProtection: true,
-  enableRememberMe: false,
-  rememberMeDuration: 86400,
-  enableActivityTracking: true,
-  cleanupInterval: 300,
-})
-
-const sessionRules: FormRules = {
-  rememberMeDuration: [
-    { required: true, type: 'number', min: 86400, message: '记住我时长至少86400秒', trigger: 'change' },
-  ],
-  cleanupInterval: [{ required: true, type: 'number', min: 60, message: '清理间隔至少60秒', trigger: 'change' }],
-  maxConcurrentSessions: [{ required: true, message: '请输入最大并发会话数', trigger: 'blur' }],
-  sessionTimeout: [{ required: true, message: '请输入会话超时时间', trigger: 'blur' }],
-}
-
-const securityLoading = ref(false)
-const securityFormRef = ref<FormInstance>()
-const securityPolicy = reactive<Partial<SecurityPolicy>>({
-  loginFailureLockThreshold: 5,
-  accountLockDuration: 1800,
-  passwordMinLength: 8,
-  passwordRequireUppercase: true,
-  passwordRequireLowercase: true,
-  passwordRequireDigit: true,
-  passwordRequireSpecialChar: false,
-  passwordExpirationDays: 90,
-  passwordHistoryLimit: 5,
-  enableCaptcha: true,
-  captchaThreshold: 3,
-  enableIpWhitelist: false,
-  ipWhitelist: '',
-  enableTwoFactorAuth: false,
-})
-
-const securityRules: FormRules = {
-  passwordHistoryLimit: [{ required: true, type: 'number', min: 0, message: '请输入密码历史数量', trigger: 'change' }],
-  captchaThreshold: [{ required: true, type: 'number', min: 0, message: '请输入验证码触发次数', trigger: 'change' }],
-  loginFailureLockThreshold: [{ required: true, message: '请输入最大登录尝试次数', trigger: 'blur' }],
-  accountLockDuration: [{ required: true, message: '请输入锁定时长', trigger: 'blur' }],
-  passwordMinLength: [{ required: true, message: '请输入密码最小长度', trigger: 'blur' }],
-}
-
-const attemptLoading = ref(false)
-const loginAttempts = ref<LoginAttempt[]>([])
-const attemptQuery = reactive<PageQuery & { username?: string; status?: number }>({
-  page: 1,
-  size: 10,
-})
-const attemptTotal = ref(0)
+const {
+  securityLoading,
+  securityFormRef,
+  securityPolicy,
+  securityRules,
+  attemptLoading,
+  loginAttempts,
+  attemptQuery,
+  attemptTotal,
+  loadSecurityPolicy,
+  saveSecurityPolicy,
+  loadLoginAttempts,
+  resetAttemptQuery,
+} = useAuthSecurityPolicy()
 
 /**
  * 格式化时长显示
@@ -657,259 +577,6 @@ function formatDuration(seconds: number | undefined): string {
   if (seconds < 3600) return `${Math.floor(seconds / 60)}分钟`
   if (seconds < 86400) return `${Math.floor(seconds / 3600)}小时`
   return `${Math.floor(seconds / 86400)}天`
-}
-
-/**
- * 加载JWT配置
- */
-async function loadJwtConfig() {
-  jwtLoading.value = true
-  try {
-    const config = await getJwtConfig()
-    Object.assign(jwtConfig, config, { secret: '' })
-  } catch (error) {
-    showError(error, '加载JWT配置失败')
-  } finally {
-    jwtLoading.value = false
-  }
-}
-
-/**
- * 保存JWT配置
- */
-async function saveJwtConfig() {
-  if (!jwtFormRef.value) return
-  await jwtFormRef.value.validate()
-  try {
-    await updateJwtConfig(jwtConfig as JwtConfig)
-    jwtConfig.secret = ''
-    ElMessage.success('保存成功')
-  } catch (error) {
-    showError(error, '保存失败')
-  }
-}
-
-/** JWT 配置测试弹窗可见性 */
-const jwtTestVisible = ref(false)
-/** JWT 配置测试进行中 */
-const jwtTestLoading = ref(false)
-/** 测试 Token 有效期（秒） */
-const jwtTestExpiresIn = ref(300)
-/** 测试结果 */
-const jwtTestResult = ref<JwtTestResult | null>(null)
-
-/**
- * 测试 JWT 配置：按当前已保存配置生成并验证测试 Token
- */
-async function handleJwtTest() {
-  jwtTestLoading.value = true
-  try {
-    jwtTestResult.value = await testJwtConfig({ expiresIn: jwtTestExpiresIn.value })
-    ElMessage.success('JWT 配置测试完成')
-  } catch (error) {
-    showError(error, 'JWT 配置测试失败')
-  } finally {
-    jwtTestLoading.value = false
-  }
-}
-
-/** 按筛选条件分页加载权限码列表 */
-async function loadPermissions() {
-  permissionLoading.value = true
-  try {
-    const result = await listPermissions(permissionQuery)
-    permissions.value = result.list || []
-    permissionTotal.value = result.total
-  } catch (error) {
-    showError(error, '加载权限失败')
-  } finally {
-    permissionLoading.value = false
-  }
-}
-
-/** 清空类型筛选并重新加载权限列表 */
-function resetPermissionQuery() {
-  permissionQuery.type = undefined
-  loadPermissions()
-}
-
-/** 触发后端权限扫描，提示新增/废弃权限数量（后端不执行增删）并刷新列表 */
-async function handleSyncPermissions() {
-  try {
-    const result = await syncPermissions()
-    ElMessage.success(
-      `扫描完成：发现 ${result.addedPermissions.length} 个新增权限、${result.removedPermissions.length} 个废弃权限（未执行增删）`,
-    )
-    await loadPermissions()
-  } catch (error) {
-    showError(error, '同步失败')
-  }
-}
-
-/** 重置表单（默认按钮类型 type=2）并打开权限新增弹窗 */
-function handleAddPermission() {
-  Object.assign(permissionForm, {
-    id: undefined,
-    code: '',
-    name: '',
-    description: '',
-
-    type: 2,
-    status: 1,
-  })
-  permissionDialogVisible.value = true
-}
-
-/** 回填所选权限并打开编辑弹窗 */
-function handleEditPermission(row: Permission) {
-  Object.assign(permissionForm, row)
-  permissionDialogVisible.value = true
-}
-
-/** 校验并提交权限表单（按有无 id 区分创建/更新），成功后刷新列表 */
-async function submitPermission() {
-  if (!permissionFormRef.value) return
-  await permissionFormRef.value.validate()
-  try {
-    if (permissionForm.id) {
-      await updatePermission(permissionForm.id, permissionForm as Permission)
-      ElMessage.success('更新成功')
-    } else {
-      await createPermission(permissionForm as Permission)
-      ElMessage.success('创建成功')
-    }
-    permissionDialogVisible.value = false
-    await loadPermissions()
-  } catch (error) {
-    showError(error, '操作失败')
-  }
-}
-
-/** 确认后删除权限并刷新列表 */
-async function handleDeletePermission(row: Permission) {
-  if (!row.id) return
-  await ElMessageBox.confirm('确认删除该权限?', '提示', { type: 'warning' })
-  try {
-    await deletePermission(row.id)
-    ElMessage.success('删除成功')
-    await loadPermissions()
-  } catch (error) {
-    showError(error, '删除失败')
-  }
-}
-
-/** 按筛选条件分页加载在线用户列表 */
-async function loadOnlineUsers() {
-  onlineLoading.value = true
-  try {
-    const result = await listOnlineUsers(onlineQuery)
-    onlineUsers.value = result.list || []
-    onlineTotal.value = result.total
-  } catch (error) {
-    showError(error, '加载在线用户失败')
-  } finally {
-    onlineLoading.value = false
-  }
-}
-
-/** 记录勾选行的用户 ID，供按用户强退会话；不是 sessionId 会话唯一标识。 */
-function handleSelectionChange(val: AuthConfigSessionUser[]) {
-  selectedSessions.value = val.map((v) => v.id)
-}
-
-/** 确认后强制单个用户下线并刷新列表 */
-async function handleForceLogout(row: AuthConfigSessionUser) {
-  await ElMessageBox.confirm('确认强制该用户下线?', '提示', { type: 'warning' })
-  try {
-    await forceLogout(row.id)
-    ElMessage.success('强制下线成功')
-    await loadOnlineUsers()
-  } catch (error) {
-    showError(error, '强制下线失败')
-  }
-}
-
-/** 确认后批量强制勾选用户下线并刷新列表 */
-async function handleBatchLogout() {
-  await ElMessageBox.confirm(`确认强制选中的${selectedSessions.value.length}个用户下线?`, '提示', { type: 'warning' })
-  try {
-    await batchForceLogout(selectedSessions.value)
-    ElMessage.success('批量强制下线成功')
-    await loadOnlineUsers()
-  } catch (error) {
-    showError(error, '批量强制下线失败')
-  }
-}
-
-/** 加载会话配置 */
-async function loadSessionConfig() {
-  sessionLoading.value = true
-  try {
-    const config = await getSessionConfig()
-    Object.assign(sessionConfig, config)
-  } catch (error) {
-    showError(error, '加载会话配置失败')
-  } finally {
-    sessionLoading.value = false
-  }
-}
-
-/** 校验并保存会话配置 */
-async function saveSessionConfig() {
-  if (!sessionFormRef.value) return
-  await sessionFormRef.value.validate()
-  try {
-    await updateSessionConfig(sessionConfig as SessionConfig)
-    ElMessage.success('保存成功')
-  } catch (error) {
-    showError(error, '保存失败')
-  }
-}
-
-/** 加载安全策略配置 */
-async function loadSecurityPolicy() {
-  securityLoading.value = true
-  try {
-    const policy = await getSecurityPolicy()
-    Object.assign(securityPolicy, policy)
-  } catch (error) {
-    showError(error, '加载安全策略失败')
-  } finally {
-    securityLoading.value = false
-  }
-}
-
-/** 校验并保存安全策略配置 */
-async function saveSecurityPolicy() {
-  if (!securityFormRef.value) return
-  await securityFormRef.value.validate()
-  try {
-    await updateSecurityPolicy(securityPolicy as SecurityPolicy)
-    ElMessage.success('保存成功')
-  } catch (error) {
-    showError(error, '保存失败')
-  }
-}
-
-/** 按筛选条件分页加载登录尝试记录 */
-async function loadLoginAttempts() {
-  attemptLoading.value = true
-  try {
-    const result = await listLoginAttempts(attemptQuery)
-    loginAttempts.value = result.list || []
-    attemptTotal.value = result.total
-  } catch (error) {
-    showError(error, '加载登录记录失败')
-  } finally {
-    attemptLoading.value = false
-  }
-}
-
-/** 清空账号/状态筛选并重新加载登录记录 */
-function resetAttemptQuery() {
-  attemptQuery.username = undefined
-  attemptQuery.status = undefined
-  loadLoginAttempts()
 }
 
 onMounted(() => {

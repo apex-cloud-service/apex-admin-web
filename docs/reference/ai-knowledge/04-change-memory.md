@@ -409,3 +409,5 @@ memory: docs/reference/ai-knowledge/04-change-memory.md#232
 memory: docs/reference/ai-knowledge/04-change-memory.md#233
 | 234 | 2026-12-24 | 技术债 | **FE-041-3 代码生成器 SFC 拆分**：`index.vue`（1181→608 行）抽出数据源/配置/历史管理 composable `useGeneratorManagement.ts` 与向导/异步任务 composable `useGeneratorWizard.ts`；模板与对话框交互不变 | 本条提交 | `npm run build` 通过；`npx vitest run` 全量通过；`npm run lint` / `format:check` 通过 | 仅代码生成器页面内部拆分；接口调用、表单校验与任务轮询行为不变 |
 memory: docs/reference/ai-knowledge/04-change-memory.md#234
+| 235 | 2026-12-24 | 技术债 | **FE-041-4 认证配置 SFC 拆分**：`index.vue`（945→495 行）按 JWT/权限码/在线会话/安全策略四个页签抽出 composable，模板与权限码控制不变 | 本条提交 | `npm run build` 通过；`npx vitest run` 全量通过；`npm run lint` / `format:check` 通过 | 仅认证配置页面内部拆分；页签交互、接口与校验不变 |
+memory: docs/reference/ai-knowledge/04-change-memory.md#235
