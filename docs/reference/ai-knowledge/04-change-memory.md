@@ -413,3 +413,5 @@ memory: docs/reference/ai-knowledge/04-change-memory.md#234
 memory: docs/reference/ai-knowledge/04-change-memory.md#235
 | 236 | 2026-12-24 | 技术债 | **FE-041-5 组织架构 SFC 拆分**：`index.vue`（904→401 行）抽出部门管理、员工列表/详情、同步历史/任务/向导三个 composable 与展示格式化工具 `orgFormat.ts`；模板与标签页交互不变 | 本条提交 | `npm run build` 通过；`npx vitest run` 全量通过；`npm run lint` / `format:check` 通过 | 仅组织架构页面内部拆分；部门/员工/同步行为不变 |
 memory: docs/reference/ai-knowledge/04-change-memory.md#236
+| 237 | 2026-12-24 | 技术债 | **FE-041-6 FileUploadEnhanced 拆分**：`FileUploadEnhanced.vue`（883→775 行）抽出图片压缩纯函数模块 `fileUploadEnhanced.ts` 与外部样式 `fileUploadEnhanced.css`，props/emits/expose 与上传链路不变 | 本条提交 | `npx vitest run src/components/__tests__/FileUploadEnhanced.spec.ts` 全量通过；`npm run build`、`npm run lint`、`format:check` 通过 | 仅增强上传组件内部拆分；压缩、裁剪与分片上传行为不变 |
+memory: docs/reference/ai-knowledge/04-change-memory.md#237

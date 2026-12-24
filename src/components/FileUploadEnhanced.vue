@@ -135,6 +135,7 @@
 
 <script setup lang="ts">
 import { logger } from '@/utils/logger'
+import { compressImage } from './fileUploadEnhanced'
 /**
  * 增强版文件上传组件逻辑
  * - 基于 el-upload 完成基础上传，扩展压缩/裁剪/粘贴/进度能力
@@ -276,75 +277,7 @@ const uploadProgressText = ref('')
 
 /** ========== 文件处理 ========== */
 
-/**
- * 压缩图片（canvas 重绘）
- *
- * 未启用压缩或非图片时原样返回；按两维限制中较小的缩放比例等比限缩，
- * 不放大原图，再按 compressQuality 导出同类型 File。
- *
- * @param file 原始图片文件
- * @returns 压缩后的文件（失败时 reject）
- */
-const compressImage = (file: File): Promise<File> => {
-  return new Promise((resolve, reject) => {
-    if (!props.enableCompress || !file.type.startsWith('image/')) {
-      resolve(file)
-      return
-    }
-
-    const reader = new FileReader()
-    reader.onload = (e: ProgressEvent<FileReader>) => {
-      const img = new Image()
-      img.onload = () => {
-        const canvas = document.createElement('canvas')
-        let width = img.width
-        let height = img.height
-
-        const scale = Math.min(1, props.compressMaxWidth / width, props.compressMaxHeight / height)
-        width = Math.max(1, Math.floor(width * scale))
-        height = Math.max(1, Math.floor(height * scale))
-
-        canvas.width = width
-        canvas.height = height
-        const ctx = canvas.getContext('2d')
-        if (!ctx) {
-          reject(new Error('无法获取 canvas context'))
-          return
-        }
-
-        ctx.fillStyle = '#fff'
-        ctx.fillRect(0, 0, width, height)
-        ctx.drawImage(img, 0, 0, width, height)
-
-        canvas.toBlob(
-          (blob) => {
-            if (!blob) {
-              reject(new Error('图片压缩失败'))
-              return
-            }
-            const compressedFile = new File([blob], file.name, {
-              type: file.type,
-              lastModified: Date.now(),
-            })
-
-            const originalSize = (file.size / 1024).toFixed(2)
-            const compressedSize = (compressedFile.size / 1024).toFixed(2)
-            logger.debug(`图片压缩: ${originalSize}KB → ${compressedSize}KB`)
-
-            resolve(compressedFile)
-          },
-          file.type,
-          props.compressQuality,
-        )
-      }
-      img.onerror = () => reject(new Error('图片加载失败'))
-      img.src = e.target?.result as string
-    }
-    reader.onerror = () => reject(new Error('文件读取失败'))
-    reader.readAsDataURL(file)
-  })
-}
-
+/** 压缩图片（实现见 `./fileUploadEnhanced` 纯函数模块） */
 /**
  * 打开裁剪对话框（cropperjs 初始化）
  *
@@ -605,7 +538,12 @@ const beforeUpload: UploadProps['beforeUpload'] = async (rawFile: UploadRawFile)
     let processedFile: File = rawFile
 
     if (props.enableCompress && rawFile.type.startsWith('image/')) {
-      processedFile = await compressImage(rawFile)
+      processedFile = await compressImage(rawFile, {
+        enableCompress: props.enableCompress,
+        compressMaxWidth: props.compressMaxWidth,
+        compressMaxHeight: props.compressMaxHeight,
+        compressQuality: props.compressQuality,
+      })
     }
 
     // 大小以处理后的文件为准：压缩后可能已低于单发上限
@@ -817,67 +755,4 @@ defineExpose({
 })
 </script>
 
-<style scoped>
-.file-upload-enhanced {
-  outline: none;
-}
-
-.el-upload__tip {
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
-  margin-top: 8px;
-  line-height: 1.5;
-}
-
-.preview-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 300px;
-}
-
-.cropper-container {
-  width: 100%;
-}
-
-.cropper-wrapper {
-  width: 100%;
-  height: 500px;
-  overflow: hidden;
-}
-
-.cropper-wrapper img {
-  max-width: 100%;
-}
-
-.progress-container {
-  padding: 20px;
-}
-
-.progress-text {
-  margin-top: 16px;
-  text-align: center;
-  font-size: 14px;
-  color: var(--el-text-color-regular);
-}
-
-:deep(.el-upload-dragger) {
-  padding: 40px;
-}
-
-:deep(.el-icon--upload) {
-  font-size: 67px;
-  color: var(--el-text-color-placeholder);
-  margin-bottom: 16px;
-}
-
-:deep(.el-upload__text) {
-  color: var(--el-text-color-regular);
-  font-size: 14px;
-}
-
-:deep(.el-upload__text em) {
-  color: var(--el-color-primary);
-  font-style: normal;
-}
-</style>
+<style scoped src="./fileUploadEnhanced.css"></style>
