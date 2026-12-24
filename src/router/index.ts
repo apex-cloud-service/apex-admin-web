@@ -13,7 +13,7 @@ import { getToken } from '@/utils/auth'
 import { useUserStore } from '@/stores/user'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { buildDynamicRoutes } from '@/router/dynamic'
-import { canAccessLowcodeRoute } from '@/router/permissionGuard'
+import { canAccessLowcodeRoute, canAccessRoute } from '@/router/permissionGuard'
 
 /** 静态路由（不参与权限控制） */
 export const staticRoutes: RouteRecordRaw[] = [
@@ -191,7 +191,12 @@ router.beforeEach(async (to) => {
     typeof to.meta.perms === 'string' ? to.meta.perms : undefined,
     userStore.permissions,
   )
-  if (!lowcodeAllowed) {
+  const routeAllowed = canAccessRoute(
+    typeof to.meta.perms === 'string' ? to.meta.perms : undefined,
+    userStore.permissions,
+    userStore.permissionsLoaded,
+  )
+  if (!lowcodeAllowed || !routeAllowed) {
     return { path: '/403', replace: true }
   }
   return true

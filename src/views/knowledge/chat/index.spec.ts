@@ -16,7 +16,10 @@ const api = vi.hoisted(() => ({
 }))
 vi.mock('@/api/knowledge', () => api)
 vi.mock('@/utils/auth', () => ({ getToken: () => 'test-token' }))
-vi.mock('@/utils/request', () => ({ showError: vi.fn() }))
+vi.mock('@/utils/request', () => ({
+  showError: vi.fn(),
+  authorizedFetch: (input: RequestInfo | URL, init?: RequestInit) => fetch(input, init),
+}))
 
 const Card = defineComponent({
   setup(_, { slots }) {

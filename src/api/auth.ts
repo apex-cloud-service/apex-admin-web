@@ -7,7 +7,8 @@
  * 登录/刷新走认证中心（apex-auth-service，网关 /auth/v1/**）：
  * - POST /auth/v1/login 签发 RS256 访问令牌（claims 含 tokenType/userId/tenantId，
  *   供各业务服务共享 JWKS 独立验签），响应为裸 LoginResponse（不包 Result）；
- * - POST /auth/v1/refresh 以一次性刷新令牌轮换新令牌对，响应为裸 TokenPair；
+ * - 刷新令牌仅通过 HttpOnly Cookie（apex_refresh_token）下发与携带，响应体不返回；
+ * - POST /auth/v1/refresh 凭 Cookie 中的一次性刷新令牌轮换新令牌对并重签 Cookie，响应为裸 TokenPair；
  * - 两者失败时后端返回 HTTP 401/403 与纯文本原因，由 request.ts 转换为 ApiError。
  * 图形验证码仍取自 system（GET /api/v1/auth/captcha），认证中心登录不校验验证码字段。
  */
@@ -117,14 +118,13 @@ export async function getMyPermissions(): Promise<string[]> {
 }
 
 /**
- * 刷新访问令牌（POST /auth/v1/refresh，刷新令牌一次性消费后轮换）。
+ * 刷新访问令牌（POST /auth/v1/refresh，凭 HttpOnly Cookie 中的一次性刷新令牌轮换并重签 Cookie）。
  * 供 utils/request.ts 的 401 单飞刷新使用；调用成功不自动持久化令牌，页面不应另建刷新机制。
- * deviceId/platform 仍随请求提交，但当前后端只消费 refreshToken，设备信息沿用旧令牌记录。
- * @param refreshToken 当前持有的刷新令牌，不应对同一令牌并行请求刷新
- * @returns 裸 TokenPair（accessToken/refreshToken/tokenType/expiresIn），有效期单位为秒
+ * deviceId/platform 仍随请求提交，设备信息沿用旧令牌记录。
+ * @returns 裸 TokenPair（accessToken/tokenType/expiresIn），有效期单位为秒；刷新令牌仅在 Cookie 中
  */
-export function refreshToken(refreshToken: string): Promise<LoginResult> {
-  return post<LoginResult>('/auth/v1/refresh', { refreshToken, deviceId: 'apex-admin-web', platform: 'web' })
+export function refreshToken(): Promise<LoginResult> {
+  return post<LoginResult>('/auth/v1/refresh', { deviceId: 'apex-admin-web', platform: 'web' })
 }
 
 /** ========== 系统角色与权限管理 ========== */

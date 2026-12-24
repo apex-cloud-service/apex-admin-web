@@ -1,16 +1,16 @@
 /**
  * 认证工具函数
  * ------------------------------------------------------------------
- * 封装 Token 和用户身份信息的本地存储管理。
+ * 封装令牌和用户身份信息的本地存储管理。
+ * 刷新令牌仅通过 HttpOnly Cookie 由浏览器自动携带，前端不读取、不存储。
  *
  * 存储键：
  *   - apex.admin.token - 访问令牌（有效期较短，如 2 小时）
- *   - apex.admin.refresh-token - 刷新令牌（有效期较长，如 7 天）
  *   - apex.admin.identity - 用户身份信息（缓存用户信息和权限）
  *   - apex.admin.tenant-id - 当前租户 ID（登录响应返回 tenantId 时记录）
  */
 
-import { TOKEN_KEY, REFRESH_TOKEN_KEY, IDENTITY_KEY, TENANT_ID_KEY } from '@/settings'
+import { TOKEN_KEY, IDENTITY_KEY, TENANT_ID_KEY } from '@/settings'
 import type { UserIdentity } from '@/types'
 
 /**
@@ -36,31 +36,6 @@ export function setToken(token: string): void {
  */
 export function removeToken(): void {
   localStorage.removeItem(TOKEN_KEY)
-}
-
-/**
- * 获取刷新令牌
- *
- * @returns 刷新令牌字符串，不存在返回空字符串
- */
-export function getRefreshToken(): string {
-  return localStorage.getItem(REFRESH_TOKEN_KEY) || ''
-}
-
-/**
- * 保存刷新令牌
- *
- * @param token 刷新令牌
- */
-export function setRefreshToken(token: string): void {
-  localStorage.setItem(REFRESH_TOKEN_KEY, token)
-}
-
-/**
- * 移除刷新令牌
- */
-export function removeRefreshToken(): void {
-  localStorage.removeItem(REFRESH_TOKEN_KEY)
 }
 
 /**
@@ -127,7 +102,6 @@ export function removeIdentity(): void {
  */
 export function clearSession(): void {
   removeToken()
-  removeRefreshToken()
   removeIdentity()
   removeTenantId()
 }

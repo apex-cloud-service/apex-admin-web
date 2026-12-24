@@ -69,13 +69,12 @@ describe('auth api', () => {
     expect(await getMyPermissions()).toEqual([])
   })
 
-  it('刷新令牌携带 deviceId 与 platform', async () => {
+  it('刷新令牌不传请求体刷新令牌（依赖 HttpOnly Cookie）且携带 deviceId 与 platform', async () => {
     request.post.mockResolvedValue({ accessToken: 'new' })
 
-    await refreshToken('refresh-x')
+    await refreshToken()
 
     expect(request.post).toHaveBeenCalledWith('/auth/v1/refresh', {
-      refreshToken: 'refresh-x',
       deviceId: 'apex-admin-web',
       platform: 'web',
     })

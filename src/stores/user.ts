@@ -8,7 +8,6 @@ import { ref, computed } from 'vue'
 import {
   getToken,
   setToken,
-  setRefreshToken,
   clearSession,
   setIdentity,
   getIdentity,
@@ -46,6 +45,9 @@ export const useUserStore = defineStore('user', () => {
 
   /** 当前用户权限码集合（按钮级权限判断依据） */
   const permissions = ref<string[]>([])
+
+  /** 权限接口是否成功加载；失败时为 false，前端按 fail-closed 隐藏操作入口 */
+  const permissionsLoaded = ref(false)
 
   /** 会话是否已加载完成（登录后身份初始化） */
   const initialized = ref(false)
@@ -87,7 +89,7 @@ export const useUserStore = defineStore('user', () => {
 
   /**
    * 写入会话令牌并加载身份（登录与 MFA 二步共用）。
-   * 先清除旧租户标识再保存响应中的 tenantId；未返回 refreshToken 时保留已有刷新令牌。
+   * 刷新令牌由后端写入 HttpOnly Cookie，前端只保存访问令牌。
    * 身份请求失败不会撤销已写入的会话；调用方收到拒绝后自行决定恢复或清理。
    * @param result 含正式令牌的登录响应
    * @returns 身份、权限与 initialized 状态更新完成
@@ -95,7 +97,6 @@ export const useUserStore = defineStore('user', () => {
   async function applyLoginResult(result: LoginResult): Promise<void> {
     token.value = result.accessToken
     setToken(result.accessToken)
-    if (result.refreshToken) setRefreshToken(result.refreshToken)
     // 刷新租户记录：先清除上次会话残留，避免新令牌租户与旧请求头不一致（403）
     removeTenantId()
     if (result.tenantId) setTenantId(result.tenantId)
@@ -105,17 +106,22 @@ export const useUserStore = defineStore('user', () => {
 
   /**
    * 拉取并合并当前用户信息、角色码与权限码（登录与页面刷新共用）。
-   * 三个请求并行：角色或权限请求失败降级为空数组，用户信息失败则拒绝并保留当前状态。
-   * 仅在用户信息成功返回后更新 identity、permissions 与 initialized；空权限数组不代表已授权，
-   * 当前前端权限检查会对空数组放行，服务端接口仍须独立鉴权。
+   * 用户信息失败则拒绝并保留当前状态；角色请求失败降级为空数组；权限请求失败时
+   * 权限集合为空且 permissionsLoaded=false，前端按 fail-closed 隐藏操作入口，服务端仍须独立鉴权。
    * @returns 身份合并并持久化完成；权限与角色来自各自的“我的”接口
    */
   async function loadIdentity(): Promise<void> {
-    const [info, roles, perms] = await Promise.all([
+    const [infoResult, rolesResult, permsResult] = await Promise.allSettled([
       getCurrentUserInfo(),
-      getMyRoles().catch(() => [] as string[]),
-      getMyPermissions().catch(() => [] as string[]),
+      getMyRoles(),
+      getMyPermissions(),
     ])
+    if (infoResult.status === 'rejected') {
+      throw infoResult.reason
+    }
+    const info = infoResult.value
+    const roles = rolesResult.status === 'fulfilled' ? rolesResult.value : []
+    const perms = permsResult.status === 'fulfilled' ? permsResult.value : []
     identity.value = {
       ...info,
       // 兼容 username；缺失时依次回退 nickName、phone、空串
@@ -128,6 +134,7 @@ export const useUserStore = defineStore('user', () => {
     }
     setIdentity(identity.value)
     permissions.value = perms
+    permissionsLoaded.value = permsResult.status === 'fulfilled'
     initialized.value = true
   }
 
@@ -154,6 +161,7 @@ export const useUserStore = defineStore('user', () => {
     token.value = ''
     identity.value = null
     permissions.value = []
+    permissionsLoaded.value = false
     initialized.value = false
   }
 
@@ -163,6 +171,7 @@ export const useUserStore = defineStore('user', () => {
     token,
     identity,
     permissions,
+    permissionsLoaded,
     initialized,
     login,
     verifyMfaChallenge,

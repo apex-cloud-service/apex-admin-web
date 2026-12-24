@@ -53,7 +53,7 @@ describe('user store', () => {
   })
 
   it('登录写入令牌、租户并加载权限', async () => {
-    authApi.login.mockResolvedValue({ accessToken: 'access', refreshToken: 'refresh', tenantId: 'acme' })
+    authApi.login.mockResolvedValue({ accessToken: 'access', tenantId: 'acme' })
     const store = useUserStore()
 
     await store.login({ username: 'u', password: 'p', captchaId: 'c', captchaCode: '1' })
@@ -102,6 +102,7 @@ describe('user store', () => {
 
     expect(store.identity?.roles).toEqual([])
     expect(store.permissions).toEqual([])
+    expect(store.permissionsLoaded).toBe(false)
     expect(store.initialized).toBe(true)
   })
 

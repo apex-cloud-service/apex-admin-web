@@ -14,6 +14,7 @@
  */
 
 import { apiUrl } from '@/utils/api-base'
+import { authorizedFetch } from '@/utils/request'
 
 /** 通知推送回调（收到 notification 事件时触发，携带通知正文） */
 export type NotificationPushListener = (content: string) => void
@@ -89,18 +90,18 @@ async function connect(): Promise<void> {
   abortController = controller
   try {
     const { getToken } = await import('@/utils/auth')
-    const token = getToken()
-    if (!token || disposed || listeners.size === 0) {
+    if (!getToken() || disposed || listeners.size === 0) {
       // 未登录或已无人订阅：放弃本次建连，交由退避重试（登录后自动恢复）
       throw new Error('无可用令牌')
     }
-    const response = await fetch(apiUrl('/api/v1/notifications/stream'), {
+    // authorizedFetch 在 401 时复用 Axios 同一单飞刷新并重放一次
+    const response = await authorizedFetch(apiUrl('/api/v1/notifications/stream'), {
       // Accept 须携带 text/event-stream：后端按此头豁免 30s 全局响应超时
-      headers: { Authorization: `Bearer ${token}`, Accept: 'text/event-stream' },
+      headers: { Accept: 'text/event-stream' },
       signal: controller.signal,
     })
     if (!response.ok || !response.body) {
-      // 401/5xx：按断线退避；令牌过期由业务请求的刷新链路恢复后重连自愈
+      // 5xx/网络错误：按断线退避重试
       throw new Error(`SSE 建连失败: ${response.status}`)
     }
     reconnectDelay = RECONNECT_DELAY_MIN

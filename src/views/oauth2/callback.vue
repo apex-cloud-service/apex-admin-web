@@ -27,7 +27,7 @@ import { onMounted, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import { exchangeToken, consumeAuthorization } from '@/api/oauth2'
-import { setToken, setRefreshToken, removeRefreshToken } from '@/utils/auth'
+import { setToken } from '@/utils/auth'
 import { useUserStore } from '@/stores/user'
 
 const router = useRouter()
@@ -77,13 +77,9 @@ onMounted(async () => {
       ...context,
     })
 
-    // 保存会话令牌（refreshToken 仅在返回时保存）
+    // 保存会话令牌（刷新令牌由后端写入 HttpOnly Cookie，前端不落存储）
     setToken(result.accessToken)
     userStore.token = result.accessToken
-    removeRefreshToken()
-    if (result.refreshToken) {
-      setRefreshToken(result.refreshToken)
-    }
 
     // 加载用户身份（用户信息/角色/权限码），失败则整体回滚到登录页
     await userStore.loadIdentity()

@@ -2,7 +2,7 @@
  * 权限状态单元测试
  * ------------------------------------------------------------------
  * 覆盖 hasPermission 的判定口径：
- * - 空权限码与空权限集合放行
+ * - 空权限码放行；权限未加载或集合为空时 fail-closed
  * - 单码命中、逗号多码任一命中
  * - 查询权限码的逗号片段按 trim 处理；权限集合本身按原值精确匹配
  */
@@ -22,13 +22,17 @@ describe('permission store', () => {
     expect(store.hasPermission('')).toBe(true)
   })
 
-  it('权限集合为空时放行', () => {
+  it('权限未加载或集合为空时 fail-closed', () => {
     const store = usePermissionStore()
-    expect(store.hasPermission('system:user:create')).toBe(true)
+    expect(store.hasPermission('system:user:create')).toBe(false)
+    const userStore = useUserStore()
+    userStore.permissionsLoaded = true
+    expect(store.hasPermission('system:user:create')).toBe(false)
   })
 
   it('单码精确匹配', () => {
     const userStore = useUserStore()
+    userStore.permissionsLoaded = true
     userStore.permissions = ['system:user:create']
     const store = usePermissionStore()
     expect(store.hasPermission('system:user:create')).toBe(true)
@@ -37,6 +41,7 @@ describe('permission store', () => {
 
   it('逗号分隔多码满足任一即可并裁剪空格', () => {
     const userStore = useUserStore()
+    userStore.permissionsLoaded = true
     userStore.permissions = ['system:user:update']
     const store = usePermissionStore()
     expect(store.hasPermission('system:user:create, system:user:update')).toBe(true)

@@ -87,8 +87,7 @@ import { Delete } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { deleteConversation, getConversationMessages, listConversations } from '@/api/knowledge'
 import type { KbCitation, KbConversation, KbMessage } from '@/types'
-import { showError } from '@/utils/request'
-import { getToken } from '@/utils/auth'
+import { authorizedFetch, showError } from '@/utils/request'
 import { apiUrl } from '@/utils/api-base'
 import { createSseParser } from '@/utils/notification-stream'
 
@@ -198,10 +197,9 @@ async function handleAsk(): Promise<void> {
     assistantMessage.content += `[回答失败] ${message}`
   }
   try {
-    const response = await fetch(apiUrl('/api/v1/kb/chat/ask'), {
+    const response = await authorizedFetch(apiUrl('/api/v1/kb/chat/ask'), {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${getToken()}`,
         Accept: 'text/event-stream',
         'Content-Type': 'application/json',
       },

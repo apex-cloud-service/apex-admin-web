@@ -49,7 +49,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import { Loading, CircleCloseFilled, Clock } from '@element-plus/icons-vue'
 import { officeCallback, PLATFORM_NAMES, type OfficePlatform } from '@/api/office-platform'
-import { setToken, setRefreshToken, removeRefreshToken } from '@/utils/auth'
+import { setToken } from '@/utils/auth'
 import { useUserStore } from '@/stores/user'
 
 const route = useRoute()
@@ -93,10 +93,6 @@ const handleCallback = async () => {
     // 拦截器经 getToken() 读取不到，会导致后续请求缺失 Bearer Token
     setToken(result.accessToken)
     userStore.token = result.accessToken
-    removeRefreshToken()
-    if (result.refreshToken) {
-      setRefreshToken(result.refreshToken)
-    }
 
     // 加载用户身份（用户信息/角色/权限码，与 oauth2 回调页保持同一入口）
     await userStore.loadIdentity()

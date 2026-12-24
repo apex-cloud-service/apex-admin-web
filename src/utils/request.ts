@@ -12,7 +12,7 @@
 import axios, { type AxiosRequestConfig, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
 import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import { CODE_UNAUTHORIZED, RESULT_SUCCESS } from '@/settings'
-import { getRefreshToken, getToken, setRefreshToken, setToken, clearSession, getTenantId } from '@/utils/auth'
+import { getToken, setToken, clearSession, getTenantId } from '@/utils/auth'
 import { refreshToken } from '@/api/auth'
 import type { Result } from '@/types'
 
@@ -36,6 +36,8 @@ let refreshPromise: Promise<string> | null = null
 const service = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '',
   timeout: 30000,
+  // 刷新令牌通过 HttpOnly Cookie 自动携带（含跨域部署场景）
+  withCredentials: true,
 })
 
 /** 请求拦截：注入 Bearer Token 与租户标识 */
@@ -64,6 +66,55 @@ function handleUnauthorized(): void {
   if (!window.location.pathname.startsWith('/login')) {
     window.location.href = `/login?redirect=${encodeURIComponent(current)}`
   }
+}
+
+/**
+ * 单飞刷新访问令牌：并发 401 共用同一刷新请求，完成后释放。
+ * @returns 新的访问令牌
+ */
+export function refreshAccessTokenOnce(): Promise<string> {
+  if (!refreshPromise) {
+    refreshPromise = refreshToken()
+      .then((result) => {
+        if (!result.accessToken) throw new Error('刷新响应缺少访问令牌')
+        setToken(result.accessToken)
+        return result.accessToken
+      })
+      .finally(() => {
+        refreshPromise = null
+      })
+  }
+  return refreshPromise
+}
+
+/**
+ * 携带访问令牌的原生 fetch：适用于 SSE/流式响应等无法走 Axios 的场景。
+ * 遇 401 时复用单例刷新且仅重放一次；刷新失败或仍 401 时清理会话并抛出错误。
+ * @param input 请求地址（调用方负责拼接 apiUrl）
+ * @param init fetch 配置
+ * @returns 原始 Response，由调用方处理流式响应体
+ */
+export async function authorizedFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+  const execute = async (token: string | null): Promise<Response> => {
+    const headers = new Headers(init.headers)
+    if (token) headers.set('Authorization', `Bearer ${token}`)
+    return fetch(input, { ...init, headers })
+  }
+  let response = await execute(getToken())
+  if (response.status === CODE_UNAUTHORIZED) {
+    try {
+      const newToken = await refreshAccessTokenOnce()
+      response = await execute(newToken)
+    } catch {
+      handleUnauthorized()
+      throw new ApiError('登录状态已失效，请重新登录', CODE_UNAUTHORIZED)
+    }
+  }
+  if (response.status === CODE_UNAUTHORIZED) {
+    handleUnauthorized()
+    throw new ApiError('登录状态已失效，请重新登录', CODE_UNAUTHORIZED)
+  }
+  return response
 }
 
 /**
@@ -115,22 +166,10 @@ service.interceptors.response.use(
       path === '/auth/v1/login' ||
       path === '/auth/v1/refresh' ||
       path === '/oauth2/token'
-    if (status === CODE_UNAUTHORIZED && config && !config.authRetried && !authEndpoint && getRefreshToken()) {
+    if (status === CODE_UNAUTHORIZED && config && !config.authRetried && !authEndpoint) {
       config.authRetried = true
-      if (!refreshPromise) {
-        refreshPromise = refreshToken(getRefreshToken())
-          .then((result) => {
-            if (!result.accessToken) throw new Error('刷新响应缺少访问令牌')
-            setToken(result.accessToken)
-            if (result.refreshToken) setRefreshToken(result.refreshToken)
-            return result.accessToken
-          })
-          .finally(() => {
-            refreshPromise = null
-          })
-      }
       try {
-        const newToken = await refreshPromise
+        const newToken = await refreshAccessTokenOnce()
         config.headers.Authorization = `Bearer ${newToken}`
       } catch {
         handleUnauthorized()
@@ -154,7 +193,7 @@ service.interceptors.response.use(
 
 /**
  * 通用请求方法：解包业务响应，兼容认证中心令牌等裸响应。
- * HTTP 401 仅在存在刷新令牌、未重放且不属于排除端点时刷新；业务 code 不触发刷新。
+ * HTTP 401 在未重放且不属于排除端点时尝试凭 HttpOnly Cookie 单飞刷新；业务 code 不触发刷新。
  * @param config Axios 请求配置
  * @returns 数字 code=0 时返回 Result.data；无数字 code 时返回原始 response.data
  * @throws ApiError 业务失败、HTTP 失败或网络错误；刷新成功后的重放仍保留其自身错误语义

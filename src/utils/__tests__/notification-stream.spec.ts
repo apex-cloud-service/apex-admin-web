@@ -97,7 +97,7 @@ describe('subscribeNotificationPush', () => {
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe('/api/v1/notifications/stream')
-    expect(init.headers.Authorization).toBe('Bearer token-1')
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer token-1')
     unsubscribe()
   })
 

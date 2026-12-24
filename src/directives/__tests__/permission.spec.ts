@@ -2,7 +2,7 @@
  * 按钮权限指令单元测试
  * ------------------------------------------------------------------
  * 覆盖 v-permission 的放行与移除语义：
- * - 空权限码与空权限集合放行
+ * - 空权限码放行；权限未加载或集合为空时 fail-closed
  * - 单码命中、逗号多码任一命中放行
  * - 未命中时元素从 DOM 移除
  */
@@ -34,13 +34,14 @@ describe('v-permission 指令', () => {
     expect(wrapper.find('#target').exists()).toBe(true)
   })
 
-  it('权限集合为空时放行（未配置视为不限制）', () => {
+  it('权限未加载或集合为空时 fail-closed 移除元素', () => {
     const wrapper = mount(createButton('system:user:create'))
-    expect(wrapper.find('#target').exists()).toBe(true)
+    expect(wrapper.find('#target').exists()).toBe(false)
   })
 
   it('拥有权限码时保留元素', () => {
     const userStore = useUserStore()
+    userStore.permissionsLoaded = true
     userStore.permissions = ['system:user:create']
     const wrapper = mount(createButton('system:user:create'))
     expect(wrapper.find('#target').exists()).toBe(true)
@@ -48,6 +49,7 @@ describe('v-permission 指令', () => {
 
   it('缺少权限码时移除元素', () => {
     const userStore = useUserStore()
+    userStore.permissionsLoaded = true
     userStore.permissions = ['system:user:delete']
     const wrapper = mount(createButton('system:user:create'))
     expect(wrapper.find('#target').exists()).toBe(false)
@@ -55,6 +57,7 @@ describe('v-permission 指令', () => {
 
   it('逗号分隔的多码满足任一即可', () => {
     const userStore = useUserStore()
+    userStore.permissionsLoaded = true
     userStore.permissions = ['system:user:delete']
     const wrapper = mount(createButton('system:user:create,system:user:delete'))
     expect(wrapper.find('#target').exists()).toBe(true)

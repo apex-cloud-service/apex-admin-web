@@ -19,9 +19,7 @@ vi.mock('@/api/auth', () => ({ refreshToken: vi.fn() }))
 vi.mock('element-plus/es/components/message/index.mjs', () => ({ ElMessage: { error: vi.fn() } }))
 vi.mock('@/utils/auth', () => ({
   getToken: () => 'test-access',
-  getRefreshToken: () => 'test-refresh',
   setToken: vi.fn(),
-  setRefreshToken: vi.fn(),
   clearSession: vi.fn(),
   getTenantId: vi.fn(() => ''),
   setTenantId: vi.fn(),
@@ -30,7 +28,6 @@ vi.mock('@/utils/auth', () => ({
   getIdentity: vi.fn(() => null),
   removeIdentity: vi.fn(),
   removeToken: vi.fn(),
-  removeRefreshToken: vi.fn(),
 }))
 it('持续 401 时最多刷新一次并重放一次', async () => {
   vi.mocked(refreshToken).mockResolvedValue({ accessToken: 'test-new-access' })

@@ -22,6 +22,7 @@ export interface CaptchaVO {
 export interface LoginResult {
   /** 正式登录时的访问令牌；MFA 挑战响应实际不返回该字段，调用方须先检查 mfaRequired */
   accessToken: string
+  /** 已废弃：刷新令牌仅经 HttpOnly Cookie 下发，响应体不再返回，前端不读取不存储 */
   refreshToken?: string
   tokenType?: string
   /** 访问令牌有效期，单位秒 */

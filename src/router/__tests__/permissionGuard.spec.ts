@@ -2,7 +2,7 @@
  * 低代码页面路由权限判定测试
  */
 import { describe, expect, it } from 'vitest'
-import { canAccessLowcodeRoute } from '../permissionGuard'
+import { canAccessLowcodeRoute, canAccessRoute } from '../permissionGuard'
 
 describe('canAccessLowcodeRoute', () => {
   it('非低代码页面或未声明权限码时放行', () => {
@@ -18,5 +18,13 @@ describe('canAccessLowcodeRoute', () => {
 
   it('权限集为空时 fail-closed', () => {
     expect(canAccessLowcodeRoute(true, 'lowcode:page:read', [])).toBe(false)
+  })
+
+  it('通用路由权限在权限未加载、集合为空或未命中时 fail-closed', () => {
+    expect(canAccessRoute('system:user:list', ['system:user:list'], true)).toBe(true)
+    expect(canAccessRoute('system:user:list', ['system:user:list'], false)).toBe(false)
+    expect(canAccessRoute('system:user:list', [], true)).toBe(false)
+    expect(canAccessRoute('system:user:list', ['system:user:delete'], true)).toBe(false)
+    expect(canAccessRoute('', [], false)).toBe(true)
   })
 })
