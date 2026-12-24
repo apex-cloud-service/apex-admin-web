@@ -405,3 +405,5 @@ memory: docs/reference/ai-knowledge/04-change-memory.md#230
 memory: docs/reference/ai-knowledge/04-change-memory.md#231
 | 232 | 2026-12-24 | 技术债 | **FE-041-1 schema.ts 拆分**：`src/components/pro/schema.ts`（1103→508 行）保留类型与字段契约定义，纯解析/白名单校验函数移至 `schemaParser.ts`，原导出名通过 `schema.ts` 再导出保持所有调用方与单测不变 | 本条提交 | `npm run build` 通过；`npx vitest run` 全量 90 文件 798 用例通过；`npm run lint` 与 `format:check` 通过 | 仅前端 schema 模块内部文件拆分；导出签名、解析行为与低代码渲染不变 |
 memory: docs/reference/ai-knowledge/04-change-memory.md#232
+| 233 | 2026-12-24 | 技术债 | **FE-041-2 监控大盘 SFC 拆分**：`index.vue`（1217→508 行）抽出图表渲染 composable `useDashboardCharts.ts`、格式化纯函数 `dashboardFormat.ts`，并将 304 行样式迁至 `dashboard.css`；模板与数据加载逻辑不变 | 本条提交 | `npm run build` 通过；`npx vitest run` 全量通过；`npm run lint` / `format:check` 通过；E2E 冒烟见后续提交 | 仅监控大盘页面内部拆分；ECharts 渲染、轮询与样式不变 |
+memory: docs/reference/ai-knowledge/04-change-memory.md#233
