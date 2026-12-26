@@ -15,7 +15,7 @@
  *   （且 `get/post/put/delete/patch` 五个键中 289 个为 null —— 是 SpringDoc 占位骨架），
  *   而实际注册路由 469 条。用它做「零手写」会漏掉 78% 的端点，故**不作为数据源**。
  *
- * 与 `scripts/integration/api-route-audit.mjs` 的分工
+ * 与 `scripts/test/integration/api-route-audit.mjs` 的分工
  *   · audit 脚本：已有的前端 api 函数 → 后端路由**对照审计**（查契约漂移）。
  *   · 本脚本：后端路由 → **生成**前端缺失的调用骨架（查缺口并补）。
  *   两者复用同一份文档解析口径（方法列 / 路径列 / Router / Handler），不互相替代。

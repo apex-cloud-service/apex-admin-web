@@ -30,9 +30,9 @@
 
 ### 1.3 现状总览
 
-![现状实况与成熟度矩阵](../diagrams/mp-review-01-current-state.svg)
+![现状实况与成熟度矩阵](../diagrams/attachments/reviews/01-current-state.svg)
 
-> 图源：[mp-review-01-current-state.mmd](../diagrams/mp-review-01-current-state.mmd)
+> 图源：[01-current-state.mmd](../diagrams/attachments/reviews/01-current-state.mmd)
 
 ---
 
@@ -94,9 +94,9 @@
 2. `apex.component.auth.interfaces-enabled` / `workflow` / `file` 三处是**死配置**——开关存在、配置类体内无扫描逻辑、改值不改变任何装配行为（`AuthComponentAutoConfiguration` 注释自认「不再扫描不存在的包」）；
 3. `apex-boot-all` 组合部署必须为两类落位写不同适配。
 
-![interfaces 落位 before/after](../diagrams/mp-review-03-interfaces-placement.svg)
+![interfaces 落位 before/after](../diagrams/attachments/reviews/03-interfaces-placement.svg)
 
-> 图源：[mp-review-03-interfaces-placement.mmd](../diagrams/mp-review-03-interfaces-placement.mmd)
+> 图源：[03-interfaces-placement.mmd](../diagrams/attachments/reviews/03-interfaces-placement.mmd)
 
 **本方案不预设裁决结果。** 统一到「运行模块」或「业务库」各有理由（前者让业务库真正与协议解耦，后者让 `apex-boot-all` 能按域装配协议层）。裁决必须走 ADR-002，并在 `config/architecture-baseline.json` 登记后才改变校验预期。
 
@@ -120,39 +120,39 @@
 
 ## 4. 目标架构
 
-![目标态中台分层与模板化闭环](../diagrams/mp-review-02-target-arch.svg)
+![目标态中台分层与模板化闭环](../diagrams/attachments/reviews/02-target-arch.svg)
 
-> 图源：[mp-review-02-target-arch.mmd](../diagrams/mp-review-02-target-arch.mmd)
+> 图源：[02-target-arch.mmd](../diagrams/attachments/reviews/02-target-arch.mmd)
 
 ### 4.1 后端不变的部分
 
 拓扑、库划分、通信方式、认证与租户语义、469 条路由全部不变。变的是「新增一个模块的唯一姿势」：
 
-![新增一个业务模块的全链路](../diagrams/mp-review-04-new-module-flow.svg)
+![新增一个业务模块的全链路](../diagrams/attachments/reviews/04-new-module-flow.svg)
 
-> 图源：[mp-review-04-new-module-flow.mmd](../diagrams/mp-review-04-new-module-flow.mmd)
+> 图源：[04-new-module-flow.mmd](../diagrams/attachments/reviews/04-new-module-flow.mmd)
 
 ### 4.2 前端目标态：schema 是唯一事实源
 
-![schema → 渲染器 → DOM 的运行时序](../diagrams/mp-review-05-schema-render.svg)
+![schema → 渲染器 → DOM 的运行时序](../diagrams/attachments/reviews/05-schema-render.svg)
 
-> 图源：[mp-review-05-schema-render.mmd](../diagrams/mp-review-05-schema-render.mmd)
+> 图源：[05-schema-render.mmd](../diagrams/attachments/reviews/05-schema-render.mmd)
 
 关键约束：**schema 在构建期（TS 文件、入库、受 `vue-tsc` 与 CI 校验）**，不是运行期从后端拉的元数据。这一点已由业主确认为「构建期 schema」路线，本方案不实现运行期元数据表与设计器 UI。
 
 ### 4.3 页面迁移判据
 
-![页面迁移决策树](../diagrams/mp-review-06-page-migration-tree.svg)
+![页面迁移决策树](../diagrams/attachments/reviews/06-page-migration-tree.svg)
 
-> 图源：[mp-review-06-page-migration-tree.mmd](../diagrams/mp-review-06-page-migration-tree.mmd)
+> 图源：[06-page-migration-tree.mmd](../diagrams/attachments/reviews/06-page-migration-tree.mmd)
 
 判据是**可表达性**，不是行数：能落入 8 种内置控件 + 状态机行操作的就套 schema，需要向导/多标签/富文本/上传/图表联动的一律保留手写并列入清单。
 
 ### 4.4 三方对齐：菜单 → 路由 → 权限码
 
-![菜单、路由、权限码三方对齐](../diagrams/mp-review-07-perm-route-align.svg)
+![菜单、路由、权限码三方对齐](../diagrams/attachments/reviews/07-perm-route-align.svg)
 
-> 图源：[mp-review-07-perm-route-align.mmd](../diagrams/mp-review-07-perm-route-align.mmd)
+> 图源：[07-perm-route-align.mmd](../diagrams/attachments/reviews/07-perm-route-align.mmd)
 
 ---
 
@@ -263,9 +263,9 @@
 
 ## 8. 回滚方案
 
-![分波次实施与回滚路径](../diagrams/mp-review-08-wave-rollback.svg)
+![分波次实施与回滚路径](../diagrams/attachments/reviews/08-wave-rollback.svg)
 
-> 图源：[mp-review-08-wave-rollback.mmd](../diagrams/mp-review-08-wave-rollback.mmd)
+> 图源：[08-wave-rollback.mmd](../diagrams/attachments/reviews/08-wave-rollback.mmd)
 
 | 波次 | 回滚方式 |
 | --- | --- |
@@ -311,9 +311,9 @@
 
 ## 10. 契约不变的对拍验收链路
 
-![契约不变的对拍验收链路](../diagrams/mp-review-09-contract-diff.svg)
+![契约不变的对拍验收链路](../diagrams/attachments/reviews/09-contract-diff.svg)
 
-> 图源：[mp-review-09-contract-diff.mmd](../diagrams/mp-review-09-contract-diff.mmd)
+> 图源：[09-contract-diff.mmd](../diagrams/attachments/reviews/09-contract-diff.mmd)
 
 ---
 

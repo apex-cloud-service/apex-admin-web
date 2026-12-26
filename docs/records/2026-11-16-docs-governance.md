@@ -35,8 +35,8 @@
 
 | 原位置 | 目标位置 | 数量 | 校验结果 |
 | --- | --- | --- | --- |
-| `.workbuddy/knowledge/` | `docs/reference/ai-knowledge/` | 4 | 逐文件 SHA-256 全一致 |
-| `.zcode/plans/` | `docs/archived/ai-sessions/zcode-plans/` | 6 | 逐文件 SHA-256 全一致 |
+| `.workbuddy/knowledge/` | `docs/reference/ai-knowledge` | 4 | 逐文件 SHA-256 全一致 |
+| `.zcode/plans/` | `docs/archive/ai-sessions/zcode-plans` | 6 | 逐文件 SHA-256 全一致 |
 
 - 迁移后仅修 1 处相对链接：`README.md` 中 `../MEMORY-CARD.md` → `../../../MEMORY-CARD.md`。
 - 同步回改 `MEMORY-CARD.md` 第 117 行知识库指针为 `docs/reference/ai-knowledge/README.md`。
@@ -81,7 +81,7 @@
 # 全部回滚（未提交状态）
 cd /Users/work/apex-admin-web
 git restore AGENTS.md docs/README.md MEMORY-CARD.md .gitignore
-rm -rf docs/tasks docs/specs docs/plans docs/records docs/reviews docs/notes docs/reference docs/archived scripts/governance .githooks
+rm -rf docs/tasks docs/specs docs/plans docs/records docs/reviews docs/notes docs/reference docs/archive/legacy-docs scripts/governance .githooks
 git config --unset core.hooksPath
 # 私有目录正文如需恢复，按 baseline 清单核对后从对应 MIGRATED.md 指回的目标目录拷回
 ```

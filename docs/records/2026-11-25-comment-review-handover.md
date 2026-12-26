@@ -42,7 +42,7 @@
 | 验证 | 结果 | 范围/限制 |
 | --- | --- | --- |
 | `bash scripts/dev/apex-preflight.sh --fast` | `OK=11 WARN=3 FAIL=0` | 警告为工作区已有差异，以及 fast 模式跳过远端/治理检查 |
-| `node scripts/quality/check-comments.mjs` | 退出 0，221 文件通过 | 仅注释存在性；不是 JSDoc 标签或内容真实性验证 |
+| `node scripts/ci/quality/check-comments.mjs` | 退出 0，221 文件通过 | 仅注释存在性；不是 JSDoc 标签或内容真实性验证 |
 | `npx vue-tsc --noEmit` | 退出 0 | 没有放宽类型配置或忽略错误 |
 | `npx vitest run --reporter=dot` | 退出 0，**68 文件 / 546 用例通过**，19.88 秒 | 未写入共享 reports/；不将其解释为真实后端联调或新增逻辑缺陷已被修复 |
 | `git diff --check` | 退出 0 | 新增示例注释的行尾空格曾命中，已修正后复跑 |
@@ -79,7 +79,7 @@ a9c2350ff5059da73947c6b35b43cbceea16fd3fc986e4b75cc0617a00a5e188
 | P2 | `src/views/system/tenant-package/index.vue` | 全量展示/开关回填按数量估算，未验证编码成员；修复属于业务逻辑，另行立卡 |
 | P2 | `src/utils/error-handler.ts#retryRequest` | 与 request.ts 使用不同 ApiError 构造器；不可将现有工具视为已接入的统一安全重试机制 |
 | P2 | `e2e/tenant.spec.ts`、`office-approval.spec.ts`、`workflow.spec.ts` | 历史状态/DTO 与未消费 completed 打桩需独立整改；当前断言只覆盖实际展示/Tab，不证明完整契约 |
-| P2 | `scripts/verify/post-deploy-check.sh` | 单路径 GET、整链路 413、无 Origin 的 curl 握手不能证明全部内部路由安全、Nginx 限制来源或浏览器白名单；输出字符串也需另项收窄 |
+| P2 | `scripts/test/verify/post-deploy-check.sh` | 单路径 GET、整链路 413、无 Origin 的 curl 握手不能证明全部内部路由安全、Nginx 限制来源或浏览器白名单；输出字符串也需另项收窄 |
 | P3 | 各测试标题与覆盖说明 | 少量标题声称的“单飞/状态/停止读取/保留数据”等超过实际断言；本次保持可执行测试标题不变，已补注释说明，后续应补断言或独立改标题 |
 
 不借本任务修业务、不宣布上述问题完成，也不把未经目标后端核验的部署断言判成已证实的后端缺陷。
@@ -165,14 +165,14 @@ a9c2350ff5059da73947c6b35b43cbceea16fd3fc986e4b75cc0617a00a5e188
 - 不触碰任务大盘、不提交 git。
 
 ## 验证（每批结束跑 1~3，全部批次结束跑全量）
-1. `node scripts/quality/check-comments.mjs` → 全绿（当前 4 处违规应清零）。
+1. `node scripts/ci/quality/check-comments.mjs` → 全绿（当前 4 处违规应清零）。
 2. `npx vue-tsc --noEmit` → 0 error。
 3. `npx vitest run` → 全部通过（当前基线 546 用例）。
 4. `git diff` 抽查确认非注释行零变更（对照 FE-027 R5 的复核口径）。
 5. `bash scripts/governance/audit-frontend-rules.sh` 无新增告警。
 
 ## 关键参考
-- 规范：`docs/reference/comment-style.md`；检查器：`scripts/quality/check-comments.mjs`
+- 规范：`docs/reference/comment-style.md`；检查器：`scripts/ci/quality/check-comments.mjs`
 - 上一轮审计记录：`docs/records/2026-11-18-comment-quality-audit.md`、复核 `docs/reviews/2026-11-18-fe026-028-review.md`
 - 基线提交：`38e23fc`（FE-027）；基线后变更：`62855d2`/`52a4e5c`/`71d8230`
 ```

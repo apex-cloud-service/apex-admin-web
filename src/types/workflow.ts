@@ -213,7 +213,7 @@ export interface WorkflowTask {
  *
  * **当前本类型在全仓无引用**（工作流实例详情页未展示审批历史），属预留契约。
  * 保留是因为后端确有该记录结构；若后续确认后端不提供该端点，应连同
- * `docs/api/` 说明一并移除，不要留成「定义了但永远不用」的死类型。
+ * `docs/03-api` 说明一并移除，不要留成「定义了但永远不用」的死类型。
  */
 export interface WorkflowTaskApprovalRecord {
   /** 记录ID */

@@ -67,9 +67,12 @@ fi
 # 4. AGENTS.md 附录 A 完整性
 # 前端基线 2026-11-18 更新（台账 #46）：TaskActions 删除按 AGENTS.md §10 维护条款同步 §7.3/§7.2，
 # 附录 A 由 712 行变为 700 行，哈希经复核后有意更新；此后该区域仍冻结，改动须走台账登记。
+# 2026-12-26 目录规范 v2（FE-043）：附录 A 中 7 类被移动路径（docs/guides、docs/architecture、docs/api、
+# docs/archived、scripts/database、scripts/quality、scripts/verify）改写为新路径，行数不变，哈希按治理重钉，
+# 留痕见 docs/records/2026-12-26-ai-project-layout-reorg.md。
 if [ -f AGENTS.md ]; then
   if [ "$REPO" = "backend" ]; then H_LINES=306; H_EXPECT="aa0c25fcc3d4b32a79981efb4e01534ae68449fb320d37037263d4668d8960ed"
-  else H_LINES=700; H_EXPECT="9e9f3cda9cd00e8eab7aff3da8eadb95fe998cb12d75931939f6328862611aa3"; fi
+  else H_LINES=700; H_EXPECT="e96bbdbcb67f03428870f1a0e43dd263a656db91f027fba52c40979f43c88416"; fi
   H_ACTUAL="$(tail -n ${H_LINES} AGENTS.md | shasum -a 256 | awk '{print $1}')"
   if [ "$H_ACTUAL" = "$H_EXPECT" ]; then pass "AGENTS.md 附录 A 未被改动"; else fail "AGENTS.md 附录 A 哈希变化（实际 ${H_ACTUAL}），原文区不得改动"; fi
 else

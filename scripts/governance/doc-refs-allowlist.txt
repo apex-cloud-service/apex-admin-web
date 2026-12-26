@@ -7,7 +7,7 @@ docs/records/2026-11-16-docs-governance.md
 
 # —— 迁移说明与来源证明（本身就描述旧路径） ——
 docs/reference/ai-knowledge/PROVENANCE.md
-docs/archived/ai-sessions/zcode-plans/README.md
+docs/archive/ai-sessions/zcode-plans/README.md
 
 # —— 根入口与变更日志（含历史沿革说明） ——
 MEMORY-CARD.md

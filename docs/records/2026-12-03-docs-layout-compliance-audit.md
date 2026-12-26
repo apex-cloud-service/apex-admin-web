@@ -7,11 +7,11 @@
 
 | # | 原路径 | 新路径 | 迁移理由（一句话） |
 | --- | --- | --- | --- |
-| 1 | `docs/guides/auth-tenant-adaptation.md` | `docs/reviews/auth-tenant-adaptation.md` | 正文是评审结论（标题自证「评审」），职责 ≠ 指南目录 |
-| 2 | `docs/guides/config-maintenance-coverage.md` | `docs/reference/config-maintenance-coverage.md` | 正文是持续维护的覆盖基线说明，职责 ≠ 指南目录 |
+| 1 | `docs/01-guides/auth-tenant-adaptation.md` | `docs/reviews/auth-tenant-adaptation.md` | 正文是评审结论（标题自证「评审」），职责 ≠ 指南目录 |
+| 2 | `docs/01-guides/config-maintenance-coverage.md` | `docs/reference/config-maintenance-coverage.md` | 正文是持续维护的覆盖基线说明，职责 ≠ 指南目录 |
 
 - 迁移方式：`git mv`（保留历史，可单独 `git revert`）；文件名不变（旧名不复用，规范 §3.2 条件 4）。
-- 指针：新增 `docs/guides/MIGRATED.md`（原目录可发现性，规范 §3.3）。
+- 指针：新增 `docs/01-guides/MIGRATED.md`（原目录可发现性，规范 §3.3）。
 - 未做整目录搬迁；除上述 2 文件外全仓零移动（审计确认其余文件职责相符）。
 
 ## 2. 引用更新清单（同批完成，活文档全量）
@@ -21,13 +21,13 @@
 | `README.md` | §关键约定 L153 链接改 `docs/reviews/auth-tenant-adaptation.md` |
 | `AGENTS.md` | §租户适配路径 L154 改 `docs/reviews/auth-tenant-adaptation.md` |
 | `docs/README.md` | 「开发指南」移出 2 条；「评审」小节 +1（reviews/auth-tenant-adaptation.md）；「参考文档」+1（reference/config-maintenance-coverage.md） |
-| `docs/guides/README.md` | 删除 2 条旧索引；新增 MIGRATED.md 登记行 + 「已迁出」小节；用途边界补「评审 → reviews、参考基线 → reference」 |
+| `docs/01-guides/README.md` | 删除 2 条旧索引；新增 MIGRATED.md 登记行 + 「已迁出」小节；用途边界补「评审 → reviews、参考基线 → reference」 |
 | `docs/reviews/README.md` | 索引 +1（2026-10-26 auth-tenant-adaptation.md，注明归位来源） |
 | `docs/reference/README.md` | 索引 +1（config-maintenance-coverage.md，注明归位来源） |
 | `docs/reference/config-maintenance-coverage.md` | 文内配套评审链接改 `../reviews/auth-tenant-adaptation.md`，文首注归位说明 |
-| `docs/architecture/auth-and-routing.md` | L28 链接改 `../reviews/auth-tenant-adaptation.md` |
+| `docs/02-architecture/auth-and-routing.md` | L28 链接改 `../reviews/auth-tenant-adaptation.md` |
 
-历史豁免（规范 §3.6，白名单已覆盖，未改动）：`CHANGELOG.md`、`MEMORY-CARD.md` 历史条目、`docs/archived/**`（均为行内代码路径）。
+历史豁免（规范 §3.6，白名单已覆盖，未改动）：`CHANGELOG.md`、`MEMORY-CARD.md` 历史条目、`docs/archive/legacy-docs**`（均为行内代码路径）。
 
 ## 3. 配置审计结论（只核不动）
 

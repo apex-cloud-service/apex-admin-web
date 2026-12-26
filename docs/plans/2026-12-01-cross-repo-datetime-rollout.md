@@ -16,7 +16,7 @@
 ## 实施
 1. **接管 BE-073 的 system 收敛到本任务范围。** 在主仓与隔离工作区核对 V92 的 MySQL/PostgreSQL 脚本一致性，把 V92 与 `OAuth2RouterConfig` 开关翻转（两处 `matchIfMissing`）纳入 BE-078 写入范围；不修改历史迁移、不执行 `repair`。更新任务卡：BE-078 扩为「auth V66 + system V92 退役 + 接口兼容 + 前端页签」，续租并由独立 R5 复核最终 diff。
 2. **system 终态门禁。** 新增真实双库迁移测试（仿 `AuthDatetimeMigrationIntegrationTest` 的 `filesystem:` 定位），验证 V91 存量库跑 V92 后：五张表与 `v_token_health` 不存在、`information_schema` 中该类业务 `TIMESTAMP` 列为 0、`flyway_schema_history` 连续到 92 且 checksum 未变、重复 `migrate` 零动作；PostgreSQL 仅验证对象消失、保留原生 `timestamp` 不加改型。补 V92 幂等（`IF EXISTS`）与「已应用 V92 再跑」用例。
-3. **前端页签改造。** 把 `views/system/auth` 的「OAuth2配置」页签改为只读下线提示（保留历史数据入口说明、移除读写按钮），或在确认 `/api/v1/open-apps/**` 语义后改为跳转开放平台页；同步 `src/api/auth-config.ts` 的 `listOAuth2Clients` 等函数标注弃用、`docs/api/README.md` 契约说明与测试。移除后端 `AuthConfigRouter` 的 OAuth2 客户端别名路由前先确认无其他消费者；若不删路由则保持只读并在 V92 后由 `OAuth2RouterConfig` 开关关闭。
+3. **前端页签改造。** 把 `views/system/auth` 的「OAuth2配置」页签改为只读下线提示（保留历史数据入口说明、移除读写按钮），或在确认 `/api/v1/open-apps/**` 语义后改为跳转开放平台页；同步 `src/api/auth-config.ts` 的 `listOAuth2Clients` 等函数标注弃用、`docs/03-api/README.md` 契约说明与测试。移除后端 `AuthConfigRouter` 的 OAuth2 客户端别名路由前先确认无其他消费者；若不删路由则保持只读并在 V92 后由 `OAuth2RouterConfig` 开关关闭。
 4. **补齐隔离联调。** 修正上一轮三类启动缺陷并复跑：网关 `GATEWAY_DB_*` R2DBC 指向隔离库、auth `spring.r2dbc` 与 JDBC 同库、system `APEX_DATA_ENCRYPTION_KEY`/`SECURITY_CONFIG_ENCRYPTION_KEY` 32 字节、auth 临时 RSA 密钥；用已校验的产物副本启动，不边构建边跑。定位 auth 403（IP 访问控制在 V62 表缺失或查询异常时 fail-closed）与网关 503 后，再跑登录、刷新、会话日期字段、日志查询与办公时间查询。
 5. **门禁与文档。** `check-flyway-timestamp-usage.sh` 增加「V92 后 system 终态零列」的可复跑验收入口（真实库，不靠静态扫描）；更新 `docs/05-operations/ci-cd-y2038-integration.md`、`docs/03-api/API_ROUTES.md`、两仓 `docs/records/`、台账与任务盘；两仓 `verify-docs.sh --strict`。
 

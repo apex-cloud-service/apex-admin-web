@@ -12,13 +12,13 @@
 | 3 | `reports/README.md` | 新建：6 个子目录 × 生成命令 × 是否入库 + 校验命令 |
 | 4 | `playwright.config.ts` | junit 输出改 `reports/e2e/e2e-results.xml` |
 | 5 | `package.json` | `test:report` 的 junit/json 改 `reports/unit/`；`audit` 改 `reports/audit/audit.html` |
-| 6 | `scripts/quality/normalize-test-report.mjs` | 归一化目标路径改 `reports/unit/` |
+| 6 | `scripts/ci/quality/normalize-test-report.mjs` | 归一化目标路径改 `reports/unit/` |
 | 7 | `.gitignore` | 白名单改新路径，并放行 `reports/README.md` |
 | 8 | `docs/{architecture,features,guides,reference}/README.md` | 新建（收什么/不收什么/索引/维护约定） |
 | 9 | `docs/README.md` | 新增「🗂 目录总览」13 行 + 三条归置规则 |
 | 10 | `scripts/governance/check-doc-layout.sh` | 新建：5 条断言（docs README / 白名单 / 总览覆盖 / 根目录洁净 / reports 分层） |
 | 11 | `scripts/governance/verify-docs.sh`、`README.md §8` | 接入第 10 项 + 说明 |
-| 12 | `docs/architecture/overview.md`、`docs/reference/testing.md` | 旧报告路径改新路径（活文档） |
+| 12 | `docs/02-architecture/overview.md`、`docs/reference/testing.md` | 旧报告路径改新路径（活文档） |
 | 13 | `docs/plans/README.md` | 登记本方案 |
 
 ## 2. 验收证据
@@ -46,9 +46,9 @@ npx playwright test                             # 12 passed；junit 落到 repor
 
 | 未做 | 原因 |
 | --- | --- |
-| 改归档报告里的旧路径 | `docs/archived/` 是历史快照，规范 §3.6 不改正文；新 `reports/README.md` 已注明旧路径不作现状依据 |
+| 改归档报告里的旧路径 | `docs/archive/legacy-docs` 是历史快照，规范 §3.6 不改正文；新 `reports/README.md` 已注明旧路径不作现状依据 |
 | 迁移 `.workbuddy/`、`.zcode/` | 未跟踪、已忽略；规范 §4.2 禁止跨 AI 改他人私有目录 |
-| 拆分 `docs/api/*.md` 为子目录 | 已有按业务域的 `docs/api/README.md` 索引，物理拆分收益低、断链风险高 |
+| 拆分 `docs/03-api*.md` 为子目录 | 已有按业务域的 `docs/03-api/README.md` 索引，物理拆分收益低、断链风险高 |
 
 ## 5. 影响面
 

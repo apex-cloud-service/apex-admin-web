@@ -58,7 +58,7 @@
 
 ## 已知风险
 
-交付相关风险与状态见 [风险登记册](docs/delivery/risk-register.md)。
+交付相关风险与状态见 [风险登记册](docs/07-commercial/delivery/risk-register.md)。
 
 ---
 

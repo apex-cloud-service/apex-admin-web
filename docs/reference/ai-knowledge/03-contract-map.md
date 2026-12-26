@@ -7,8 +7,8 @@
 
 | 想查什么 | 权威文档 | 本篇定位 |
 | --- | --- | --- |
-| 逐个接口的路径/方法/参数/响应字段 | [`docs/api/README.md`](../../api/README.md)（35 个业务域小节，含 §1.3 分页口径） | 本篇只做「前端文件 ↔ 后端契约」的**速查映射**，不复制接口清单 |
-| 认证链路、领域模型、状态机 | [`docs/architecture/overview.md`](../../architecture/overview.md)、[`auth-and-routing.md`](../../architecture/auth-and-routing.md)、[`domain-and-state-diagrams.md`](../../architecture/domain-and-state-diagrams.md) | 本篇只给入口链接 |
+| 逐个接口的路径/方法/参数/响应字段 | [`docs/03-api/README.md`](../../03-api/README.md)（35 个业务域小节，含 §1.3 分页口径） | 本篇只做「前端文件 ↔ 后端契约」的**速查映射**，不复制接口清单 |
+| 认证链路、领域模型、状态机 | [`docs/02-architecture/overview.md`](../../02-architecture/overview.md)、[`auth-and-routing.md`](../../02-architecture/auth-and-routing.md)、[`domain-and-state-diagrams.md`](../../02-architecture/domain-and-state-diagrams.md) | 本篇只给入口链接 |
 | 结论是否重复 | 见 [`docs/reviews/2026-11-16-doc-dedup-audit.md`](../../reviews/2026-11-16-doc-dedup-audit.md)（2026-11-16 复核：0 重复段落） | — |
 
 ## 1. 路径前缀总览
@@ -64,7 +64,7 @@
 
 ### 2.1 分页口径对照（2026-11-16 逐文件核对）
 
-> 权威定义见 [`docs/api/README.md` §1.3](../../api/README.md)。下表把「三套并存」落到**每个 `src/api` 文件**，改动前后端任一侧时按行核对，不要跨行套用。
+> 权威定义见 [`docs/03-api/README.md` §1.3](../../03-api/README.md)。下表把「三套并存」落到**每个 `src/api` 文件**，改动前后端任一侧时按行核对，不要跨行套用。
 > 判定方式：抽取各文件的分页参数声明与响应字段读取（`grep` 结果，不含 `*.test.ts`）。
 
 | `src/api/*.ts` | 请求参数口径 | 响应字段口径 | 风险点 |
@@ -97,12 +97,12 @@
 - `office-approval.ts` / `office-platform.ts` / `office-calendar.ts` / `office-document.ts` 为 11-05 按业务域拆分的结果（原 `office.ts` / `office-new.ts` 已移除）；绑定查询口径仍是数组与真实分页并存，属历史差异，不是 bug。
 - `stores/office.ts` 无调用点；`generator` 历史回滚无入口 —— 属未接线能力。
 
-## 5. 与 `docs/api/README.md` 的核对记录（2026-11-16）
+## 5. 与 `docs/03-api/README.md` 的核对记录（2026-11-16）
 
 | 核对项 | 方法 | 结果 |
 | --- | --- | --- |
-| 业务域覆盖 | `docs/api/README.md` 的 `### 2.x` 小节数（35） vs `src/api/*.ts` 非测试文件数（40） | 40 个前端文件全部能在 §2 找到归属小节；差的 5 个是跨域文件（`platform.ts` 复用管理端、`auth.ts` 含登录+验证码、`sso.ts`/`oauth2.ts` 同节说明、`file.ts` 与 `file-share.ts` 同节） |
-| 分页口径 | 逐文件抽取参数/响应字段，与 `docs/api/README.md` §1.3 三套口径比对 | **一致**：`/api/v2/workflow-definitions` 与待办用 `pageNum/pageSize`；系统/监控多模块用 `page/size`；数组响应分支在文档中已显式声明 |
+| 业务域覆盖 | `docs/03-api/README.md` 的 `### 2.x` 小节数（35） vs `src/api/*.ts` 非测试文件数（40） | 40 个前端文件全部能在 §2 找到归属小节；差的 5 个是跨域文件（`platform.ts` 复用管理端、`auth.ts` 含登录+验证码、`sso.ts`/`oauth2.ts` 同节说明、`file.ts` 与 `file-share.ts` 同节） |
+| 分页口径 | 逐文件抽取参数/响应字段，与 `docs/03-api/README.md` §1.3 三套口径比对 | **一致**：`/api/v2/workflow-definitions` 与待办用 `pageNum/pageSize`；系统/监控多模块用 `page/size`；数组响应分支在文档中已显式声明 |
 | 分页响应字段（复核修正） | 逐页核对页面读取代码（`views/office/approval/index.vue` 读 `result.list`） | 办公审批待办/我发起均为 `list/total`；§2.1 初稿写作 `records`，已按源码更正（此项即为本轮核对的价值点） |
 | 端点数 | 抽查 12 条高频端点（登录、当前用户、用户分页、角色、菜单、租户、工作流实例/待办、办公审批 approve、绑定分页、知识库检索、消息收件箱）逐条比对方法+路径 | 12/12 一致 |
 | 已知差异 | 见 §4 | 未新增差异；`operations.ts` 根路径、`office` 绑定数组/分页并存仍是原有记录项 |

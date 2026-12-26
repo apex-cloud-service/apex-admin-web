@@ -36,7 +36,7 @@
 | 路由 | `src/router/dynamic.ts` | 新增 `toPublishedPageRoutes(pages, existingPaths)`：路径补前导 `/`、name `lowcode-page-${code}`、component 指向 `render.vue`、meta `{title,icon,perms,pageCode,hidden:false}`；`buildDynamicRoutes` 调 `listPublishedPages()`（非数组/抛错兜底 `[]`，不阻断菜单路由） |
 | 权限 | `src/constants/permissions.ts` | lowcode 域 10 个权限码 |
 | 生成器/类型 | `scripts/build/gen-view-registry.mjs`、`components.d.ts` | allowlist 增 `lowcode/render`；`SchemaPage` 自动注册 |
-| 报告归一化 | `scripts/quality/normalize-test-report.mjs`、`scripts/quality/README.md` | `normalizeJunit` 剔除 `<system-out>`/`<system-err>`；单元测试 XML 由 11,692,329 字节降至 171,066 字节 |
+| 报告归一化 | `scripts/ci/quality/normalize-test-report.mjs`、`scripts/ci/quality/README.md` | `normalizeJunit` 剔除 `<system-out>`/`<system-err>`；单元测试 XML 由 11,692,329 字节降至 171,066 字节 |
 | 基线 | `config/architecture-baseline.json` | `testBaseline`：`testFiles=86`、`testCases=776`、`e2eSpecs=10`、`e2eCases=29`、`baselineDate=2026-12-18`；`migrationScripts` 92→94、6→7；`pagesTotal` 65→70；`pagesLines` 24985→26041；`viewRegistryEntries` 51→55；`schemaRenderer.files` 增 `SchemaPage.vue`；`consumers` 增两个列表页、`consumerCount` 9→11 |
 | 单测 | `src/api/lowcode.test.ts`、`src/components/pro/__tests__/schema-deserialize.spec.ts`、`SchemaPage.spec.ts`、`src/views/lowcode/__tests__/{lowcode-lists,render,designers}.spec.ts`、`src/router/__tests__/dynamic.spec.ts`、`src/constants/__tests__/permissions.spec.ts` | 新增/扩展（共 86 文件 / 776 用例） |
 | E2E | `e2e/lowcode.spec.ts` | 5 例：表单管理 2、表单设计器 1、已发布页面渲染 2；在 `mockBackend` 之后覆盖 `/api/v1/auth/permissions/my` 返回含 `lowcode:form:*`/`lowcode:page:*` 权限码 |
@@ -100,7 +100,7 @@ npm run test:e2e
 
 - 新增 5 个视图 + `SchemaPage.vue` + `src/api/lowcode.ts`；`components.d.ts` 因 `SchemaPage` 自动注册新增条目。
 - `router/dynamic.ts` 的 `buildDynamicRoutes` 新增已发布页面拉取；请求失败/空值兜底 `[]`，不阻断菜单路由（单测覆盖）。
-- `config/architecture-baseline.json` 计数同步变化；`scripts/quality/normalize-test-report.mjs` 变更影响后续所有 `test:report` 产物（仅去除控制台日志块，不改变用例计数与失败判定）。
+- `config/architecture-baseline.json` 计数同步变化；`scripts/ci/quality/normalize-test-report.mjs` 变更影响后续所有 `test:report` 产物（仅去除控制台日志块，不改变用例计数与失败判定）。
 - 不改认证/租户/令牌刷新、不改 `vite.config.ts`、不改后端契约与迁移。
 - 未纳入本次提交（他人未提交改动，保留工作区）：`MEMORY-CARD.md`、`docs/reference/ai-knowledge/01-current-state.md`。
 
@@ -114,7 +114,7 @@ npm run test:e2e
 
 ## 6. 已知问题与修复记录
 
-1. **单元测试报告膨胀**：`npm run test:report` 后 `reports/unit/test-results.xml` 从 147,173 字节涨至 11,692,329 字节，全部来自 `<system-err>` 中 2680 条 `[Vue warn]`；`--silent` 无法抑制。修复：在 `scripts/quality/normalize-test-report.mjs` 的 `normalizeJunit` 中剔除 `<system-out>`/`<system-err>` 块并更新 `scripts/quality/README.md`；重跑后报告 171,066 字节，XML 可解析，JSON 计数不变。
+1. **单元测试报告膨胀**：`npm run test:report` 后 `reports/unit/test-results.xml` 从 147,173 字节涨至 11,692,329 字节，全部来自 `<system-err>` 中 2680 条 `[Vue warn]`；`--silent` 无法抑制。修复：在 `scripts/ci/quality/normalize-test-report.mjs` 的 `normalizeJunit` 中剔除 `<system-out>`/`<system-err>` 块并更新 `scripts/ci/quality/README.md`；重跑后报告 171,066 字节，XML 可解析，JSON 计数不变。
 2. **`vue-tsc` 3 处类型错误**：见 §3.2 说明，均已修复后重建通过。
 3. **E2E 首轮 flaky**：见 §3.3 说明；未改用例。
 4. **权限 mock 导致操作不可见**：`hasPermission` 仅在权限列表为空时 fail-open；E2E 需在 `mockBackend` 之后覆盖 `/api/v1/auth/permissions/my` 返回 lowcode 权限码（Playwright 后注册 route 优先），已在 `e2e/lowcode.spec.ts` 落地。
@@ -133,7 +133,7 @@ npm run test:e2e
 | # | 改动 | 文件 |
 | --- | --- | --- |
 | 1 | 标量数组校验允许元素为 `null`，与后端 `SchemaJsonValidator.requireScalar` 对齐 | `src/components/pro/schema.ts` |
-| 2 | 报告归一化输出统一单一末尾换行 | `scripts/quality/normalize-test-report.mjs` |
+| 2 | 报告归一化输出统一单一末尾换行 | `scripts/ci/quality/normalize-test-report.mjs` |
 | 3 | 对接后端 BE-114 乐观锁：DTO 增 `lockVersion?`，请求增 `version?`；设计器保存编辑态回传 `version: currentLockVersion`，列表页由行 `lockVersion` 映射回传 | `src/api/lowcode.ts`、`src/views/lowcode/{form,page,form-designer,page-designer}/index.vue` |
 | 4 | 设计器单测期望 payload 增 `version`（表单 3 / 页面 2） | `src/views/lowcode/__tests__/designers.spec.ts` |
 | 5 | 任务盘补全局集成租约 `WAITING` 与 R5 状态；新增 R5 复核记录并登记 README | `docs/tasks/project-tasks.md`、`docs/reviews/2026-12-18-lowcode-designer-and-renderer-r5-review.md`、`docs/{README,records/README,reviews/README}.md` |
@@ -156,6 +156,6 @@ npm run test:e2e
   - 前端：`df49974`（功能）、`af45f53`（首轮文档）、`2c1ae24`（R5 建议修功能）、`0f8c364`（R5 复核记录与整改证据文档）、本次关闭文档提交（台账 #221）。
   - 后端 BE-114：`993e1c3a`（功能）、`058351ec`（首轮文档）、`5599feea`（R5 首轮整改：by-code 仅已发布、乐观锁全链、MySQL V94 授权主键、S1–S5）、`be250cc5`（首轮评审与整改证据文档）、`0f9861a3`（BE-114 关闭文档，台账 #289）及随后后端计划验证清单收尾文档提交（台账 #290）。
 - **关闭前治理校验**（2026-12-19 复跑）：`bash scripts/governance/verify-docs.sh --strict`、`check-doc-refs.sh --strict`、`check-doc-layout.sh`、`check-arch-baseline.sh --strict`、`check-diagram-assets.sh`、`audit-frontend-rules.sh --strict`、`git diff --check` 全部退出 0；暂存区含台账文件且提交信息带 `memory: docs/reference/ai-knowledge/04-change-memory.md#221` 时 `check-memory-sync.sh --strict` 通过。功能与测试证据沿用 §3、§8（单测 86 文件/776 用例、`npm run build` exit 0、E2E 10 spec/29 用例、`check:registry`/`check:comments` exit 0），本次关闭仅改文档，未改代码。
-- **关闭条件核对**：R5 结论（§8）✓、集成 commit（本节）✓、治理校验（本节）✓、`docs/records/` 记录与索引（本记录 + `docs/records/README.md`）✓、台账条目（#221）✓、回滚方式（§7）✓。
+- **关闭条件核对**：R5 结论（§8）✓、集成 commit（本节）✓、治理校验（本节）✓、`docs/records` 记录与索引（本记录 + `docs/records/README.md`）✓、台账条目（#221）✓、回滚方式（§7）✓。
 - **未验证项**：保持 §5 所列，不因关闭而改变。
 - **回滚**：按 §7；本次关闭文档提交可 `git revert <本次关闭文档提交>`，不得 `reset --hard`、不得 `push -f`。

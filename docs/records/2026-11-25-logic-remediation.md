@@ -156,7 +156,7 @@ connectors 403 的真实根因有三层，全部已定位并处置：
 
 ## Context
 
-上一轮注释评审（[交接记录](/Users/work/apex-admin-web/docs/records/2026-11-25-comment-review-handover.md)）只改注释，§5 单列了 12 类未修逻辑/脚本/测试问题；R5 复核另留 2 条已采纳建议；文档治理还留有 1 条历史计划私有路径告警和 1 处 `: any` 技术债。用户现要求**修复上述所有问题**，并补做此前未运行的生产构建、E2E 与真实后端联调。
+上一轮注释评审（[交接记录](./2026-11-25-comment-review-handover.md)）只改注释，§5 单列了 12 类未修逻辑/脚本/测试问题；R5 复核另留 2 条已采纳建议；文档治理还留有 1 条历史计划私有路径告警和 1 处 `: any` 技术债。用户现要求**修复上述所有问题**，并补做此前未运行的生产构建、E2E 与真实后端联调。
 
 当前 `dev` 工作区有 117 个已修改文件 + 1 个未跟踪交接记录（上一轮注释交付），必须原样保留，不能回退或覆盖。用户已授权：本会话担任主控维护任务大盘/记忆台账；接管本次修复涉及文件的写入范围与隔离联调租约；FE-029/FE-030 保持开放、不挪用其未完成项。仍不提交、不推送、不部署。
 
@@ -168,8 +168,8 @@ connectors 403 的真实根因有三层，全部已定位并处置：
    - `src/components/EmptyState.vue`、`src/composables/{useFormDraft,useTableConfig}.ts`
    - `src/views/system/tenant-package/index.vue`、`src/utils/tenant-package.ts`
    - 对应 `*.spec.ts` / `*.test.ts`、`e2e/*.spec.ts`、`e2e/helpers.ts`
-   - `scripts/governance/*`、`scripts/verify/post-deploy-check.sh`、`.github/workflows/ci.yml`、`.githooks/*`
-   - `docs/tasks/project-tasks.md`、`docs/records/`、`docs/reviews/`、`docs/README.md` 及索引
+   - `scripts/governance*`、`scripts/test/verify/post-deploy-check.sh`、`.github/workflows/ci.yml`、`.githooks/*`
+   - `docs/tasks/project-tasks.md`、`docs/records`、`docs/reviews`、`docs/README.md` 及索引
 3. **租约说明**：FE-032 单写者为本会话，独立 R5 由未参与实施的上下文承担；FE-029/FE-030 不关闭、不改其验收标准；本次不触碰 `reports/**` 共享产物（验证用临时/独立输出）。
 4. 追加 **04-change-memory.md** 条目（append-only，六字段），并修复历史计划私有路径告警（按规范加「原文未入库」标注或白名单，不删历史正文）。
 
@@ -223,11 +223,11 @@ connectors 403 的真实根因有三层，全部已定位并处置：
 12. **`.github/workflows/ci.yml`**
     - 文档治理、断链、红线改为 `--strict`；记忆校验改为 `--range` 模式（PR 用 `origin/${{ github.base_ref }}...HEAD`，push 用 `HEAD^..HEAD`），必要时 `fetch-depth: 0`。
     - 保留 build job；确保 CI 不会因“未暂存”静默跳过。
-13. **`scripts/verify/post-deploy-check.sh`**
+13. **`scripts/test/verify/post-deploy-check.sh`**
     - C6 探测多个内部路径（overview/notify/iot）并逐条判定；输出只声明实际探测结果。
     - C8 413 只报“链路返回 413”，不归因 Nginx；增加响应头证据；C8b 同样。
     - C11 WS 握手增加 `Origin: <BASE_URL origin>`，403 文案不再假设 allowed-origins 一定缺失。
-    - 更新 `docs/guides/deployment.md` 中对检查项的描述（如涉及）。
+    - 更新 `docs/01-guides/deployment.md` 中对检查项的描述（如涉及）。
 14. **新增脚本自测** `scripts/governance/__tests__/governance-selftest.sh`：在临时 git 仓库验证 `--msg` 缺值、末行标记、条目不存在、`--range`、strict 退出码；不触碰真实仓库。
 
 ## 四、E2E 与测试断言修复
@@ -252,7 +252,7 @@ connectors 403 的真实根因有三层，全部已定位并处置：
 
 18. 新增 `docs/records/2026-11-25-logic-remediation.md`：范围、逐项修复、验证、未验证边界、回滚。
 19. `docs/reviews/2026-11-25-fe031-032-review.md`：独立 R5 结论（绑定最终 source diff SHA256）。
-20. 扫描 `docs/reviews/` 既有评审中的开放建议：能落地的代码/文档项全部修复；外部环境依赖项（reader 授权材料、后端 JAR/镜像、真实租户凭据）列入阻塞清单，绝不伪造通过。
+20. 扫描 `docs/reviews` 既有评审中的开放建议：能落地的代码/文档项全部修复；外部环境依赖项（reader 授权材料、后端 JAR/镜像、真实租户凭据）列入阻塞清单，绝不伪造通过。
 21. 更新 `docs/README.md`、`docs/records/README.md`、`docs/tasks/project-tasks.md`、`04-change-memory.md`；FE-031 关闭、FE-032 待复核→R5 通过后关闭。
 
 ## 六、验证（按顺序，全部留证据）
@@ -263,7 +263,7 @@ connectors 403 的真实根因有三层，全部已定位并处置：
 4. `npm run build` → 成功（含 vue-tsc，生产构建）。
 5. `PLAYWRIGHT_USE_PREVIEW=1 npm run test:e2e -- --workers=2` → 全绿（mock E2E，真实浏览器）。
 6. `bash scripts/governance/__tests__/governance-selftest.sh`、`verify-docs.sh --strict`、`check-doc-refs.sh --strict`、`check-doc-layout.sh --strict`、`audit-frontend-rules.sh --strict`、`check-memory-sync.sh --strict --range HEAD^..HEAD`（临时仓库模拟）、`git diff --check` 全通过。
-7. **隔离容器验证**：`bash scripts/integration/podman-verify.sh --frontend-test`（容器内单测+生产构建+mock Chromium E2E）。
+7. **隔离容器验证**：`bash scripts/test/integration/podman-verify.sh --frontend-test`（容器内单测+生产构建+mock Chromium E2E）。
 8. **真实后端联调**：检查 `BACKEND_ROOT`、后端 JAR、本地镜像、`VERIFY_AUTHORIZATION_CONFIG_DIR`、Podman 可用性；条件具备则跑 `browser-auth-smoke.mjs` 基础/`--business`/`--governance-reads` 等只读链路；条件缺失则记录精确阻塞项与已完成的 mock/静态证据，不宣称真实联调通过。
 9. 最终 source diff SHA256 固定，交独立 R5 只读复核；R5 无必修项后由主控关闭 FE-032。
 

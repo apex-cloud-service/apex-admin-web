@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | 1 | `schema.ts` 标量数组默认值拒绝 `null`，与标量放行 `null`、后端 `requireScalar` 允许 `null` 不一致 | 已对齐：`d.every((v) => isScalar(v))` |
 | 2 | `activeValue`/`inactiveValue` 校验需确认仅接受非 null 标量且与 `ProForm`/`useCrudPage` 默认值语义一致 | 已核对：`expectScalar(..., false)` 拒绝 `null`，类型 `string \| number \| boolean` 与 `ProForm` 绑定一致；无需改动 |
-| 3 | `scripts/quality/normalize-test-report.mjs` 归一化后未处理末尾空白/换行，产物体积与 diff 易抖动 | 已改：`trimEnd().concat('\n')` 输出单一末尾换行 |
+| 3 | `scripts/ci/quality/normalize-test-report.mjs` 归一化后未处理末尾空白/换行，产物体积与 diff 易抖动 | 已改：`trimEnd().concat('\n')` 输出单一末尾换行 |
 | 4 | 后端 BE-114 R5 整改引入乐观锁后，前端更新请求未回传 `version`，保存草稿将报「乐观锁版本号不能为空」 | 已对接：`FormSchemaDTO`/`PageSchemaDTO` 补 `lockVersion`，请求补 `version`；两个设计器保存编辑态回传 `version: currentLockVersion`，两个列表页由行 `lockVersion` 映射回传；单测同步断言 |
 | 5 | `docs/tasks/project-tasks.md` FE-038 租约段缺全局集成租约状态，独立 R5 仍写「未指派」 | 已补全局集成租约 `WAITING`，更新 R5 状态并新增本复核记录，登记 `docs/README.md`/`docs/records/README.md`/`docs/reviews/README.md` |
 

@@ -31,9 +31,9 @@
 | 权限码 | `v-permission` **137 处 / 25 文件 / 94 个不同权限码，全部内联字符串**，无集中常量表 | grep `v-permission="'...'"` |
 | 路由注册 | `VIEW_REGISTRY` **51 条硬编码**；新增页面必须手改 `router/dynamic.ts:21-73`；键与视图路径可不对齐（`integration/connector/index` → `connector.vue:66`） | `src/router/dynamic.ts` |
 
-![现状：页面逐份复制的扩展成本](../diagrams/specs-2026-11-29-frontend-template-driven-architecture-01.svg)
+![现状：页面逐份复制的扩展成本](../diagrams/attachments/specs/2026-11-29-frontend-template-driven-architecture-01.svg)
 
-> 图源：[specs-2026-11-29-frontend-template-driven-architecture-01.mmd](../diagrams/specs-2026-11-29-frontend-template-driven-architecture-01.mmd)
+> 图源：[2026-11-29-frontend-template-driven-architecture-01.mmd](../diagrams/attachments/specs/2026-11-29-frontend-template-driven-architecture-01.mmd)
 
 ### 性能与治理事实（与 FE-030 的分工说明）
 
@@ -56,9 +56,9 @@
 5. **可测性**：随模板化落地，为配置驱动渲染器与配置本身补组件测试与 schema 快照测试，使页面级回归不再依赖人工点击。
 6. **不影响现有行为**：认证、租户头、令牌刷新、分页契约、上传链路、动态菜单语义零变更。
 
-![目标态：schema 声明 + 渲染器 + 共享层](../diagrams/specs-2026-11-29-frontend-template-driven-architecture-02.svg)
+![目标态：schema 声明 + 渲染器 + 共享层](../diagrams/attachments/specs/2026-11-29-frontend-template-driven-architecture-02.svg)
 
-> 图源：[specs-2026-11-29-frontend-template-driven-architecture-02.mmd](../diagrams/specs-2026-11-29-frontend-template-driven-architecture-02.mmd)
+> 图源：[2026-11-29-frontend-template-driven-architecture-02.mmd](../diagrams/attachments/specs/2026-11-29-frontend-template-driven-architecture-02.mmd)
 
 ## 影响面
 

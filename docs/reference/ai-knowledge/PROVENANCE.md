@@ -23,4 +23,4 @@
 
 1. 本目录是**唯一副本**，`.workbuddy/knowledge/` 不再存放正文。
 2. 更新内容直接修改本目录文件，并同步 `docs/records/` 留痕。
-3. 涉及架构结论的变更，应升级为 `docs/specs/` 方案或 `docs/reference/` 正式参考文档。
+3. 涉及架构结论的变更，应升级为 `docs/specs/` 方案或 `docs/reference` 正式参考文档。

@@ -20,12 +20,12 @@
 
 | 文件 | 原目录 → 新目录 | 依据 | 处置 |
 | --- | --- | --- | --- |
-| `auth-tenant-adaptation.md` | `docs/guides/` → `docs/reviews/` | 正文为「统一权限认证与多租户前端适配**评审**」（2026-10-26），评审结论应归 `docs/reviews/`（规范 §3.1） | `git mv` + 全部活引用更新 + [MIGRATED.md 指针](../guides/MIGRATED.md) |
-| `config-maintenance-coverage.md` | `docs/guides/` → `docs/reference/` | 正文为「功能配置与数据维护能力**覆盖说明**」持续维护基线，应归 `docs/reference/`（规范 §3.1） | 同上 |
+| `auth-tenant-adaptation.md` | `docs/01-guides` → `docs/reviews/` | 正文为「统一权限认证与多租户前端适配**评审**」（2026-10-26），评审结论应归 `docs/reviews/`（规范 §3.1） | `git mv` + 全部活引用更新 + [MIGRATED.md 指针](../01-guides/MIGRATED.md) |
+| `config-maintenance-coverage.md` | `docs/01-guides` → `docs/reference/` | 正文为「功能配置与数据维护能力**覆盖说明**」持续维护基线，应归 `docs/reference/`（规范 §3.1） | 同上 |
 
 两文件**只移动不改名**（§3.4 命名规范只约束新产出；改名放大链接改动面，违背最小变更）。迁移清单与引用更新明细见[迁移留痕](../records/2026-12-03-docs-layout-compliance-audit.md)。
 
-不迁移项（审计确认职责相符）：`docs/guides/` 其余 5 篇均为操作性指南；`docs/specs|plans|records|reviews|tasks|notes|api|architecture|features|archived|diagrams|reference` 各文件与目录职责一致；`scripts/` 各子目录文件与 README 描述一致（`scripts/database/archive/` 历史件已在 README 登记）。
+不迁移项（审计确认职责相符）：`docs/01-guides` 其余 5 篇均为操作性指南；`docs/specs|plans|records|reviews|tasks|notes|api|architecture|features|archived|diagrams|reference` 各文件与目录职责一致；`scripts/` 各子目录文件与 README 描述一致（`scripts/data/archive` 历史件已在 README 登记）。
 
 ## 3. 配置文件一致性审计（只核不动）
 
@@ -34,7 +34,7 @@
 | `.env.example`（4 键）↔ `src/env.d.ts`（4 键）↔ 运行时使用 | ✅ 一致；`VITE_API_PROXY_TARGET` 仅 `vite.config.ts`（dev 代理）使用，其余 3 键在 `src/` 经 `import.meta.env` 使用 |
 | `package.json` scripts ↔ `scripts/README.md` + 各子目录 README ↔ `AGENTS.md` §2 ↔ `.github/workflows/ci.yml` | ✅ 四方一致；CI 引用的治理脚本与 npm scripts 全部真实存在 |
 | `.githooks/`（commit-msg / pre-commit / pre-push） | ✅ 规范 §5.2/§8 有说明（`git config core.hooksPath .githooks`，pre-commit 只警告不阻断） |
-| `container/nginx.conf`、`Containerfile`、`.containerignore` | ✅ 文件存在且被 `docs/guides/deployment.md` 引用，路径可达 |
+| `container/nginx.conf`、`Containerfile`、`.containerignore` | ✅ 文件存在且被 `docs/01-guides/deployment.md` 引用，路径可达 |
 | AI 私有目录（.workbuddy/.zcode 等） | ✅ 被 `.gitignore` 整体忽略，符合规范 §4/§5 |
 
 ## 4. 验证证据

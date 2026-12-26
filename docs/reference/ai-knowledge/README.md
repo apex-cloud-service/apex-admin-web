@@ -44,5 +44,5 @@
 
 ## 权威边界（FE-001，2026-11-16）
 
-- 接口契约以 [`docs/api/README.md`](../../api/README.md) 为准；架构与状态机以 [`docs/architecture/overview.md`](../../architecture/overview.md) 为准。
+- 接口契约以 [`docs/03-api/README.md`](../../03-api/README.md) 为准；架构与状态机以 [`docs/02-architecture/overview.md`](../../02-architecture/overview.md) 为准。
 - 本目录 `01–05` 只做**上手速查与映射**，不承载可替代上述两处的正文；发现重复时保留权威处正文、其余改为链接（复核结论见 [`docs/reviews/2026-11-16-doc-dedup-audit.md`](../../reviews/2026-11-16-doc-dedup-audit.md)）。

@@ -64,7 +64,7 @@ ls .workbuddy/knowledge .zcode/plans 2>/dev/null
 | 项 | 做法 | 结果 |
 | --- | --- | --- |
 | 剩余 `any`（29 → 0） | 13 处 `catch (error: any)` 去注解（`showError(error, …)` 本就吃 `unknown`）；`office/callback.vue` 把 `err` 归一成 `errMsg`；两个上传组件按 `Result{code,msg,data}` 收窄；`validate-rules.ts` 用 `NonNullable<FormItemRule['validator']>`；`TaskActions` 去掉 `(user: any)` 并把转办/委派载荷改 `string` | `grep -rnE ": any\b" src` = **0**；`npm run build` 通过（40.09s） |
-| 图表资产（0 → 27 对） | 27 个内嵌 Mermaid 块抽成 `docs/diagrams/*.mmd`，`mmdc 10.9.1` 导出同名 `.svg`，正文改引用 SVG 并保留「图源」链接；新增 `check-diagram-assets.sh` 接入 `verify-docs.sh` 第 9 项 | 27/27 配对，缺失 0；`docs/diagrams/README.md` 27 行清单；`docs/diagrams/` 合计 740K |
+| 图表资产（0 → 27 对） | 27 个内嵌 Mermaid 块抽成 `docs/diagrams*.mmd`，`mmdc 10.9.1` 导出同名 `.svg`，正文改引用 SVG 并保留「图源」链接；新增 `check-diagram-assets.sh` 接入 `verify-docs.sh` 第 9 项 | 27/27 配对，缺失 0；`docs/diagrams/README.md` 27 行清单；`docs/diagrams` 合计 740K |
 | 契约一致性修正 | 转办/委派载荷 `newAssigneeId`/`delegateToId`：`number` → `string`（`AdminUser.id` 本为 string），`PendingTasks` 的 `reassignUserId` 同步 | 消除「声明 number、运行时传 string」的隐性不一致；不做 `Number()` 转换，避免大整数丢精度 |
 
 > 第三批只有一处「改语义」的改动（载荷字段类型），其余是类型注解、文档资产与脚本；构建与 E2E 均复跑通过。

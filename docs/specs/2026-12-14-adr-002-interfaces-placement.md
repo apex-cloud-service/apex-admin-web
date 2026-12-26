@@ -2,7 +2,7 @@
 
 > **状态：已执行（方案乙）**——业主 2026-12-15 授权按推荐方案推进；后端 W1 搬迁完成（178 文件，见 `apex-scaffold/docs/records/2026-12-15-adr002-interface-placement-migration.md`），`interfaces-enabled` 开关真实化完成（2026-12-16，见 `2026-12-16-w2-generator-rewrite.md` §3.5）。原文保留为决策依据。
 > **决策日期**：2026-12-14（拟）
-> **关联**：[中台/DDD 评审方案](../specs/2026-12-14-middle-platform-ddd-template-review.md) §3 缺口 A
+> **关联**：[中台/DDD 评审方案](2026-12-14-middle-platform-ddd-template-review.md) §3 缺口 A
 > **影响**：后端 `apex-scaffold`；前端契约不受影响（本 ADR 不改变任何 HTTP 路径）
 
 ---

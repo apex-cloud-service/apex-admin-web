@@ -19,7 +19,7 @@ bash scripts/governance/verify-docs.sh --strict   # 有问题 exit 1（可接 CI
 | 3 | 治理规范 | `AGENTS.md` 含第 0 章；`docs/README.md` 含治理索引 |
 | 4 | 私有目录边界 | `.workbuddy/knowledge`、`.zcode/plans` 等不得存放 >10 行业务正文（`MIGRATED.md` 与指针文件除外） |
 | 5 | 文档规模快照 | 输出 `docs` 文件数与 md/svg/mmd 数量 |
-| 6 | 迁入索引可达 | `docs/reference/ai-knowledge/README.md`、`docs/archived/ai-sessions/zcode-plans/README.md` 存在 |
+| 6 | 迁入索引可达 | `docs/reference/ai-knowledge/README.md`、`docs/archive/ai-sessions/zcode-plans/README.md` 存在 |
 | 8 | 活文档断链 | 调 `check-doc-refs.sh`；私有路径残留与相对链接断链必须为 0 |
 | 9 | 图表资产配对 | 调 `check-diagram-assets.sh`；`.mmd` 必须有同名 `.svg`（根下 48 对） |
 | 10 | 目录结构 | 调 `check-doc-layout.sh`；一级目录 README、总览覆盖、根目录散落、reports 分层、scripts 子目录 README、同层文档登记 |
@@ -47,7 +47,7 @@ bash scripts/governance/audit-frontend-rules.sh --strict   # 有阻断项 exit 1
 
 ## 3. 与 pre-commit 的关系
 
-`.githooks/pre-commit` 在提交涉及 `docs/`、`AGENTS.md`、`scripts/governance/`、`.githooks/` 时自动跑 `verify-docs.sh`，
+`.githooks/pre-commit` 在提交涉及 `docs/`、`AGENTS.md`、`scripts/governance`、`.githooks/` 时自动跑 `verify-docs.sh`，
 另做「图表删除告警」与「>5MB 大文件提醒」。**永不阻断提交**。
 
 ```bash
@@ -70,7 +70,7 @@ git config --unset core.hooksPath     # 临时关闭
 | 接入 | `verify-docs.sh` 第 8 项 |
 | 严格模式 | `bash scripts/governance/check-doc-refs.sh --strict` |
 
-**为什么新增**：跨仓指针（`apex-scaffold/.trae/documents/...`）失效、`docs/archived/` 相对层级写错，旧自检都发现不了。
+**为什么新增**：跨仓指针（`apex-scaffold/.trae/documents...`）失效、`docs/archive/legacy-docs` 相对层级写错，旧自检都发现不了。
 
 
 ## 6. `check-memory-sync.sh`（记忆台账同步校验，2026-11-16 新增）
@@ -107,7 +107,7 @@ bash scripts/governance/check-diagram-assets.sh --strict   # CI
 重新导出（`mmdc` 10.9.1）：
 
 ```bash
-for f in docs/diagrams/*.mmd; do
+for f in docs/diagrams*.mmd; do
   npx -y @mermaid-js/mermaid-cli@10.9.1 -q -i "$f" -o "${f%.mmd}.svg" -b white
 done
 ```
@@ -153,7 +153,7 @@ bash scripts/governance/check-doc-layout.sh --strict   # CI
 | 断链检查器自测 | `bash scripts/governance/__tests__/doc-refs-selftest.sh`（7 项；含「未跟踪文件断链」专项回归——`check-doc-refs.py` 早期只扫已跟踪文件，会漏报新增文档的断链） |
 | API 生成器自测 | `bash scripts/governance/__tests__/gen-api-selftest.sh`（8 项；含「嵌套泛型漏检」「驼峰子串误匹配」两个真 bug 的回归——见 `scripts/build/gen-api-from-routes.mjs` 头注） |
 | 接入 | `.github/workflows/ci.yml` 的 `arch-baseline` job |
-| 变更约束 | 改基线 = 改架构预期，必须先走 `docs/specs/` 方案评审；**不允许为通过校验而放宽** |
+| 变更约束 | 改基线 = 改架构预期，必须先走 `docs/specs` 方案评审；**不允许为通过校验而放宽** |
 
 ## 11. 变更口径
 

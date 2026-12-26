@@ -8,7 +8,7 @@
 3. 结论（通过 / 有条件通过 / 驳回）与责任人
 4. 后续动作及对应任务 ID
 
-历史评审材料仍保留在 `docs/archived/project-reports/`，不搬迁。
+历史评审材料仍保留在 `docs/archive/project-reports`，不搬迁。
 
 ## 索引
 
@@ -35,6 +35,6 @@
 | 2026-11-17 | FE-026 联调修复复核要点 | 复核要点清单 | `apex-scaffold/docs/reviews/2026-11-17-integration-review-checklist.md` |
 
 配套整改方案：`apex-scaffold/docs/plans/2026-11-16-governance-alignment-plan.md`（待业主确认）。
-本仓相关整改项（历史记录，已完成）：`database-config.md:153` 死指针、`docs/archived/project-reports/` 3 条断链、规范 §9 任务范围——对应 [FE-015 整改记录](../records/2026-11-16-governance-alignment-remediation.md)。
+本仓相关整改项（历史记录，已完成）：`database-config.md:153` 死指针、`docs/archive/project-reports` 3 条断链、规范 §9 任务范围——对应 [FE-015 整改记录](../records/2026-11-16-governance-alignment-remediation.md)。
 
 > 上述跨仓路径属外部仓库，本仓不做可达性校验；正文以 apex-scaffold 当前版本为准。

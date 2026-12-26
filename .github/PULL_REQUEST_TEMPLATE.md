@@ -24,7 +24,7 @@
 - [ ] `bash scripts/governance/verify-docs.sh --strict` 0 项
 - [ ] `bash scripts/governance/check-doc-refs.sh --strict` 0 项
 - [ ] `bash scripts/governance/audit-frontend-rules.sh --strict` 无阻断
-- [ ] 文档已同步（接口 → `docs/api/README.md`；页面/路由 → `AGENTS.md` 与 `docs/architecture/auth-and-routing.md`；发版 → `CHANGELOG.md`）
+- [ ] 文档已同步（接口 → `docs/03-api/README.md`；页面/路由 → `AGENTS.md` 与 `docs/02-architecture/auth-and-routing.md`；发版 → `CHANGELOG.md`）
 - [ ] `docs/reference/ai-knowledge/04-change-memory.md` 已追加台账条目，提交信息末行含 `memory: 04-change-memory.md#<条目>`
 
 ## 通用检查

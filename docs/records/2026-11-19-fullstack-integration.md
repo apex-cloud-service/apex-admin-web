@@ -8,8 +8,8 @@
 
 - 前端镜像构建入口调整为 `Containerfile`、`.containerignore` 和 `container/`；构建脚本只调用 `podman build`。
 - 移除前端独立 Compose 定义；通过后端 `podman-compose.yml` 的 `apex-admin-web` 服务接入网关。
-- 新增 `scripts/integration/api-route-audit.mjs` 与 `scripts/integration/podman-smoke.sh`。
-- 生成 [API 路由静态对照报告](2026-11-19-api-route-matrix.md)，并修正联调方案中的过期 Compose 描述。
+- 新增 `scripts/test/integration/api-route-audit.mjs` 与 `scripts/test/integration/podman-smoke.sh`。
+- 生成 [API 路由静态对照报告](./2026-11-19-api-route-matrix.md)，并修正联调方案中的过期 Compose 描述。
 
 ## 验证证据
 
@@ -22,7 +22,7 @@
 - 新增只读模式的 Bash/Node 语法检查通过。FE-029 / BE-043 仍未达到全量验收，需部署方提供受控 reader 前置条件后继续；不得将 403 路由记为通过。
 - 随后按 `podman-compose` 重跑 `frontend-test` 时，临时容器在 `npm ci` 阶段运行超过 5 分钟仍无进展，没有进入 Vitest；仅停止本轮创建的 frontend-test 容器，确认其已自动移除。该轮不计前端回归结果；最近一次已通过的全量前端容器回归仍为 68 个文件/543 条用例、构建/type-check、模拟 Chromium 13/13。
 
-- `node scripts/integration/api-route-audit.mjs ../apex-scaffold docs/records/2026-11-19-api-route-matrix.md` 成功；覆盖 347 个导出函数，报告有 23 条后端源码路径未登记、3 条动态路由待人工核对、9 个无静态 HTTP 调用导出。仅为静态映射。
+- `node scripts/test/integration/api-route-audit.mjs ../apex-scaffold docs/records/2026-11-19-api-route-matrix.md` 成功；覆盖 347 个导出函数，报告有 23 条后端源码路径未登记、3 条动态路由待人工核对、9 个无静态 HTTP 调用导出。仅为静态映射。
 - `npx vue-tsc --noEmit` 通过；Podman 构建 `apex-admin-web:fe029-20261119` 成功（包括容器内 `npm run build`）。
 - `podman-compose -p apex-scaffold -f podman-compose.yml config --services` 通过；Podman Compose 隔离验证中的 `npm test -- --run` 为 68 个文件、533 个用例全部通过。
 - 临时项目 `apex-fe029-validation` 的 Nginx 配置测试、`apex-gateway` DNS、首页 HTTP 200、模拟 `/api/v1/health` HTTP 200 与 JSON `code=0/data.status=UP` 检查通过。此模拟仅验证反代/脚本，不是后端真实联调。临时服务已清理，未删除卷。
@@ -127,7 +127,7 @@
 
 ### 隔离栈启动与扩展浏览器复测
 
-- 上轮工具中断留有已停止容器与网络；工作流、文件、集成日志均显示执行了迁移，但未留有 HTTP 就绪或浏览器结果。按专属项目范围清理残留后，将隔离启动与探测固化为 `scripts/integration/podman-verify.sh` 和 `scripts/integration/podman-verify.yml`。JVM 从容器本地副本加载 JAR；不发布宿主端口，验证空库与 tmpfs 后才执行迁移和测试夹具。
+- 上轮工具中断留有已停止容器与网络；工作流、文件、集成日志均显示执行了迁移，但未留有 HTTP 就绪或浏览器结果。按专属项目范围清理残留后，将隔离启动与探测固化为 `scripts/test/integration/podman-verify.sh` 和 `scripts/test/integration/podman-verify.yml`。JVM 从容器本地副本加载 JAR；不发布宿主端口，验证空库与 tmpfs 后才执行迁移和测试夹具。
 - 首轮固化脚本实测 auth/system 迁移 22/91 条、失败 0；office、workflow、file 和 integration 端口全部就绪。Chromium 复验通过登录、身份/角色/权限/菜单初始化、刷新重放、字典类型和数据项 CRUD 及启停、通知收件箱、SSE 握手和 WS 双向心跳。未验证 SSE/WS 业务事件投递。
 - 同轮工作流待办和图片上传均 HTTP 503、`code=3007`，网关记录两次 `TimeoutException`；总览 HTTP 200 但三源降级。连接器及办公三项读取 HTTP 403。集成的权限快照和办公一样，需要可信 HTTPS 授权端点、已确认的共享身份命名空间和同租户专用 reader；不能将此结果计为功能通过。资源已清理，不删除卷。
 - 第二轮仅在隔离配置内为工作流和文件设置 12 秒网关 TimeLimiter，使用临时 RS256 公钥兜底，将总览单源窗口设为 8 秒。全部后端端口再次就绪，auth/system 迁移 22/91 条、失败 0。浏览器验证码和登录 HTTP 200，但未发出身份、角色、权限或菜单请求，未进入扩展业务用例；不能认定超时调整已修复问题。临时容器和网络已清理，未删卷。后续冒烟记录是否仍停留在登录页、是否显示错误提示，不读取登录正文，不输出提示原文。
@@ -185,7 +185,7 @@
 - 为扩大不依赖远端 reader 的真实浏览器覆盖，新增 `--system-reads` 定向入口，在专属 `apex-fe029-verify` Podman Compose 空库中检查系统用户分页、部门树和参数列表；不执行写入。MySQL `/var/lib/mysql` 为 tmpfs，auth/system 迁移分别 22/91 条成功、失败 0；两轮结束均已清理专属容器及网络，未删除卷。
 - 两轮真实 Chromium 均通过验证码、登录、身份、角色、权限和菜单初始化。部门树 `GET /admin-api/v1/depts` 与参数列表 `GET /admin-api/v1/configs` HTTP 200、业务码 0、页面表格渲染通过。用户列表首次请求查询参数错误后复核源码，发现后端契约为 `page/size`，而非通用 `pageNum/pageSize`；测试入口已修正参数并重跑，仍收到 HTTP 409。该 handler 要求 `staff:manage`；隔离管理员权限响应不含此权限，当前拒绝不作业务读取通过，也不修改角色/权限种子。
 - 静态约束检查：后端 `AdminUserManagementHandler` 明确要求 `staff:manage` 且 `GET /admin-api/v1/users` 接受 `page/size`。之前 `/api/v2/platform/tenants`、`/api/v2/workflow-definitions` 返回 403；办公/集成授权仍需部署方提供可信 HTTPS reader 配置。知识库 profile 未启动，文档摄取、检索和问答未验收；功能全量验收仍被外部授权前置阻断，FE-029/BE-043 保持执行中。
-- 新增系统只读浏览器入口及 README 说明。`node --check`（两份浏览器脚本）、`bash -n scripts/integration/podman-verify.sh`、`git diff --check` 通过；`audit-frontend-rules.sh --strict` 无阻断。`verify-docs.sh` 仍只有既存计划文档私有路径警告；`npm run type-check` 不存在（本仓实际 `build` 脚本包含 `vue-tsc --noEmit`）。未重跑全量前端回归，本轮改动均为测试脚本和文档；最近有效全量回归仍为 Vitest 68 文件/543 用例、构建/type-check、模拟 E2E 13/13 通过。
+- 新增系统只读浏览器入口及 README 说明。`node --check`（两份浏览器脚本）、`bash -n scripts/test/integration/podman-verify.sh`、`git diff --check` 通过；`audit-frontend-rules.sh --strict` 无阻断。`verify-docs.sh` 仍只有既存计划文档私有路径警告；`npm run type-check` 不存在（本仓实际 `build` 脚本包含 `vue-tsc --noEmit`）。未重跑全量前端回归，本轮改动均为测试脚本和文档；最近有效全量回归仍为 Vitest 68 文件/543 用例、构建/type-check、模拟 E2E 13/13 通过。
 - 影响面限于隔离联调脚本和文档；无生产配置、后端源码、持久化数据库或正式鉴权逻辑改动。可通过后续独立提交回滚本轮对应脚本和记录增补；本轮未创建提交。
 
 ### 2026-11-20 用户列表冲突诊断更正
@@ -196,12 +196,12 @@
 
 ### 2026-11-20 全量业务浏览器分组复测
 
-- 使用 `podman-compose` 运行 `scripts/integration/podman-verify.sh`，Podman Engine 5.8.9 / podman-compose 1.6.0。临时 MySQL `/var/lib/mysql` 确认为 tmpfs；auth/system Flyway 分别 22/91 条成功、0 条失败；office、workflow、file、integration、gateway 全部达到端口就绪。测试结束后专属容器及网络清理，不删除卷。
+- 使用 `podman-compose` 运行 `scripts/test/integration/podman-verify.sh`，Podman Engine 5.8.9 / podman-compose 1.6.0。临时 MySQL `/var/lib/mysql` 确认为 tmpfs；auth/system Flyway 分别 22/91 条成功、0 条失败；office、workflow、file、integration、gateway 全部达到端口就绪。测试结束后专属容器及网络清理，不删除卷。
 - 真实 Chromium 五个独立会话均通过验证码、登录、身份、角色、权限、菜单和动态菜单渲染。dashboard 中工作流待办、通知收件箱、SSE 握手、WebSocket 票据/101 升级及 ping/pong 心跳通过；总览 HTTP 200 且 file/workflow/integration 三源均 `UP`。真实刷新注入一次 401 后 auth refresh 与列表重放均 HTTP 200。
 - 字典类型/数据项真实创建、更新、停用、重新启用、删除全部 HTTP 200 且业务码 0；本轮 multipart 文件上传 HTTP 200 且业务码 0、页面 `objectName` 与服务端 `fileName` 一致；通知单条已读及全部已读 HTTP 200 且业务码 0。上一轮另已取得 RocketMQ 成功发布并由 Chromium 收到匹配随机 `notification` SSE 帧的证据。
 - 办公收件箱、审批待办、日历区间和连接器列表均 HTTP 403，因此本轮整体返回非零，不能计为全量通过。隔离 Compose 未配置可信 HTTPS 授权基址、同租户 reader token 和共享 user/tenant 命名空间；源码约束缺项时 fail-closed。不得将浏览器管理员令牌冒充专用 reader 或关闭校验。当前前端及后端 `.env` 示例/工作区配置未提供此类有效授权材料；需要部署方准备专用测试 reader 与可信 HTTPS 地址，且确认身份命名空间后才能正向复验。
 - 全前端容器回归通过：Vitest 68 个文件/543 条用例，生产构建（含 `vue-tsc --noEmit`）通过，模拟 Chromium E2E 13/13。静态 API 路由审计覆盖 347 个导出：184 个静态文档匹配、151 个动态文档匹配、9 个非 HTTP helper、3 个需人工审查的动态路径；静态匹配不等同运行时验证，其余未执行 API 不计全量验收。
-- `git diff --check`、`bash -n scripts/integration/podman-verify.sh` 通过。`verify-docs.sh` 有一条既存的计划文档私有目录路径警告；`check-memory-sync.sh` 因无暂存改动按脚本设计跳过。FE-029/BE-043 继续执行中，尚未满足 R5 复核和全量功能完成条件。
+- `git diff --check`、`bash -n scripts/test/integration/podman-verify.sh` 通过。`verify-docs.sh` 有一条既存的计划文档私有目录路径警告；`check-memory-sync.sh` 因无暂存改动按脚本设计跳过。FE-029/BE-043 继续执行中，尚未满足 R5 复核和全量功能完成条件。
 
 ### 2026-11-20 系统用户列表冲突根因定位与夹具修正
 
@@ -233,7 +233,7 @@
 
 ### 2026-11-21 前端回归复跑与联调入口加固
 
-- 通过统一脚本 `bash scripts/integration/podman-verify.sh --frontend-test` 在 Podman Compose 临时容器执行全前端回归：依赖按 lockfile 安装 640 packages；Vitest 68 个文件/543 条通过；`npm run build` 中 `vue-tsc --noEmit` 与 Vite 生产构建通过；模拟 Chromium E2E 13/13 通过。该结果不启动后端，不计为真实业务验收。
+- 通过统一脚本 `bash scripts/test/integration/podman-verify.sh --frontend-test` 在 Podman Compose 临时容器执行全前端回归：依赖按 lockfile 安装 640 packages；Vitest 68 个文件/543 条通过；`npm run build` 中 `vue-tsc --noEmit` 与 Vite 生产构建通过；模拟 Chromium E2E 13/13 通过。该结果不启动后端，不计为真实业务验收。
 - 前端测试入口新增 5 分钟依赖安装上限，避免 registry 停滞后无限等待；启动前必须确认隔离项目没有遗留容器/网络，查询失败即停止。结束后通过专属 Compose 项目清理，不删除卷；对 `run --rm` 自动移除的容器不再产生误导性清理告警。脚本语法和资源清理已验证。
 - 按名称查询发现 Playwright 镜像可用；Meilisearch `docker.io/getmeili/meilisearch:v1.10` 不在本地，Podman registry 拉取再次因 `registry-1.docker.io:443` 超时失败。未执行知识库服务启动、迁移、摄取或检索。没有 Docker 或 Docker Compose 操作。
 - 本轮不具备部署方可信 HTTPS 授权地址/JVM 信任材料、同租户 reader 配置和共享用户/租户命名空间确认；因此未重复发起已知会 403 的受保护接口请求，不以管理员凭据代替 reader。知识库问答模型配置也未提供。待部署方通过安全渠道配置所需材料后，再继续真实受保护读和知识库联调；不得在聊天或记录中粘贴 token。
@@ -245,7 +245,7 @@
 - `authorization.yml` 由部署方安全渠道维护，必须包含有效专用 reader 用户 ID、各业务域可信 HTTPS `base-url`、经部署方确认的共享用户/租户命名空间，以及按准确租户 ID 配置的 reader token 映射。truststore 使用约定口令 `changeit`；不得把 token 或信任材料写入仓库。当前没有可用部署材料，本轮只验证配置文档及 Compose YAML/脚本语法，没有加载、读取或输出真实凭据。
 - 新入口不改变后端授权逻辑，不将管理员令牌映射为 reader，也不自动配置知识库服务。Meilisearch 镜像仍需部署方通过安全渠道或可用 registry 预置；全量受保护 API 和知识库链路仍未通过，FE-029/BE-043 继续执行中。
 - 默认无秘密前端回归再次通过：Vitest 68 文件/543 用例、`vue-tsc --noEmit` 与生产构建、模拟 Chromium E2E 13/13。项目专属容器和网络已清理，不删卷。
-- `bash -n scripts/integration/podman-verify.sh`、两份 Compose YAML 解析、`git diff --check` 和 `audit-frontend-rules.sh --strict` 通过；`verify-docs.sh` 仍报告同一条既有私有路径警告。Podman 运行容器清单查询因审批服务暂时不可用未执行；回归入口自身报告专属资源清理成功。
+- `bash -n scripts/test/integration/podman-verify.sh`、两份 Compose YAML 解析、`git diff --check` 和 `audit-frontend-rules.sh --strict` 通过；`verify-docs.sh` 仍报告同一条既有私有路径警告。Podman 运行容器清单查询因审批服务暂时不可用未执行；回归入口自身报告专属资源清理成功。
 
 ### 2026-11-21 授权输入与 Meilisearch 再检查
 
@@ -256,35 +256,35 @@
 ### 2026-11-21 当前工作区版本全栈复验
 
 - 使用 Podman 构建当前前端镜像，并按后端固定 JDK `21.0.13.0+9-tem` / mvnd `2.0.0-rc-3` 重打 system、file、gateway 服务。后端 `-pl :apex-system-service,:apex-file-service,:apex-gateway -am package` BUILD SUCCESS；`apex-system` 1,807 项、`apex-gateway` 169 项测试均零失败。前端镜像构建中的 `npm run build`（含 `vue-tsc --noEmit`）成功。
-- 以当前镜像/JAR 运行 `bash scripts/integration/podman-verify.sh`：真实 Chromium 登录、身份/角色/权限/菜单、通知收件箱读取、通知 SSE 握手、站内信 WS 票据/101/ping-pong 通过；字典类型及数据项创建、编辑、停用、重新启用、删除通过；文件 multipart 上传返回 HTTP 200、业务码 0，页面对象键与服务端文件名一致；通知单条已读及全部已读通过。
+- 以当前镜像/JAR 运行 `bash scripts/test/integration/podman-verify.sh`：真实 Chromium 登录、身份/角色/权限/菜单、通知收件箱读取、通知 SSE 握手、站内信 WS 票据/101/ping-pong 通过；字典类型及数据项创建、编辑、停用、重新启用、删除通过；文件 multipart 上传返回 HTTP 200、业务码 0，页面对象键与服务端文件名一致；通知单条已读及全部已读通过。
 - 本轮 dashboard 的待办审批、办公日历、站内信请求返回 HTTP 503/业务码 3007；连接器列表 HTTP 503/业务码 3007；总览 file 与 integration 来源降级，workflow 待办亦出现 HTTP 503。网关日志摘要含 5 次 `TimeoutException`，system 含 2 次。验证码、登录、身份、角色、权限和菜单初始化正常。该轮退出非零，不能作为全量通过证据。
-- 前端完整容器回归 `bash scripts/integration/podman-verify.sh --frontend-test` 通过：Vitest 68 文件/543 项、`vue-tsc --noEmit` 与 Vite 生产构建、模拟 Chromium E2E 13/13。该回归不启动后端，也不替代真实 API 验收。
-- `node scripts/integration/api-route-audit.mjs ../apex-scaffold /tmp/fe029-api-route-matrix.md` 覆盖 347 个导出函数：184 个静态匹配、151 个动态匹配、9 个非 HTTP helper、3 个动态路由需人工复核。此为静态对照，不代表运行时通过。`audit-frontend-rules.sh --strict` 无阻断；`verify-docs.sh` 仍有一条既存断链/私有路径告警。
+- 前端完整容器回归 `bash scripts/test/integration/podman-verify.sh --frontend-test` 通过：Vitest 68 文件/543 项、`vue-tsc --noEmit` 与 Vite 生产构建、模拟 Chromium E2E 13/13。该回归不启动后端，也不替代真实 API 验收。
+- `node scripts/test/integration/api-route-audit.mjs ../apex-scaffold /tmp/fe029-api-route-matrix.md` 覆盖 347 个导出函数：184 个静态匹配、151 个动态匹配、9 个非 HTTP helper、3 个动态路由需人工复核。此为静态对照，不代表运行时通过。`audit-frontend-rules.sh --strict` 无阻断；`verify-docs.sh` 仍有一条既存断链/私有路径告警。
 - 后端 `source scripts/build/init-build-env.sh && mvnd -T4 -B -pl :apex-system-service,:apex-file-service,:apex-gateway -am spotless:check` BUILD SUCCESS；`bash scripts/governance/audit-backend-rules.sh --strict` 无阻断。前端 `bash scripts/governance/audit-frontend-rules.sh --strict` 无阻断，`git diff --check` 通过；记忆同步脚本因无暂存改动按设计跳过。
 - `VERIFY_AUTHORIZATION_CONFIG_DIR` 未设置。办公/集成及其它跨服务授权链路仍缺部署方可信 HTTPS auth 地址、专用同租户 reader 凭据与命名空间确认；知识库仍缺 Meilisearch 镜像与授权/模型配置。未关闭鉴权、未伪造 reader、未使用 Docker/Docker Compose。隔离 MySQL 使用 tmpfs；两次联调退出均清理本任务容器及网络、不删卷。FE-029/BE-043 保持执行中，等待前置材料并继续真实接口覆盖及独立 R5 复核。
 
 ### 2026-11-21 Podman 前端回归续跑
 
-- 首次在沙箱内调用 `bash scripts/integration/podman-verify.sh --frontend-test` 时，Podman socket 连接被环境策略拒绝；未启动容器。获本轮命令级授权后，在沙箱外重跑同一仓库脚本，仍仅使用 Podman Compose 的 `apex-fe029-verify` 隔离项目。
+- 首次在沙箱内调用 `bash scripts/test/integration/podman-verify.sh --frontend-test` 时，Podman socket 连接被环境策略拒绝；未启动容器。获本轮命令级授权后，在沙箱外重跑同一仓库脚本，仍仅使用 Podman Compose 的 `apex-fe029-verify` 隔离项目。
 - 镜像内按 lockfile 安装 640 packages；Vitest 68 个文件/543 条用例通过；`npm run build` 中 `vue-tsc --noEmit` 与 Vite 生产构建通过；模拟 Chromium E2E 13/13 通过。脚本退出码 0，并报告隔离容器和网络已移除、未删除卷。
 - 该验证未启动后端、不访问真实业务 API，也不覆盖登录后的受保护业务链路。部署方授权目录/共享命名空间确认、Meilisearch 镜像以及知识库临时空库迁移许可仍缺；FE-029 / BE-043 保持执行中，R5 复核未完成。未执行 Docker 或 Docker Compose 命令。
 
 ### 2026-11-21 最新前端镜像全栈复测
 
 - 复测发现隔离脚本默认使用过期标签 `localhost/apex-admin-web:fe029-20261119`，因此先前跑到的并非当前工作区前端；旧镜像导致上传 `sex` 参数仍返回 HTTP 400，通知面板读写断言超时。将默认标签改为当前构建产物 `localhost/apex-admin-web:latest`，并同步脚本说明。另移除下游端口探测失败被 `|| true` 吞掉的行为，确保服务未启动时联调立即失败。
-- 使用 `bash scripts/integration/podman-verify.sh` 经 `podman-compose` 重跑专属 `apex-fe029-verify` 栈。真实 Chromium 登录、身份/角色/权限/菜单、通知收件箱、刷新与列表重放、工作流待办、总览及 file/workflow/integration 三源 `UP`、SSE HTTP 200、站内信 WS 票据 HTTP 200/升级 101/ping-pong 均通过；字典类型和数据项创建/编辑/停用/启用/删除均 HTTP 200、业务码 0；普通 multipart 上传 HTTP 200、业务码 0，页面对象键与服务端响应一致；通知单条已读与全部已读 HTTP 200、业务码 0。
+- 使用 `bash scripts/test/integration/podman-verify.sh` 经 `podman-compose` 重跑专属 `apex-fe029-verify` 栈。真实 Chromium 登录、身份/角色/权限/菜单、通知收件箱、刷新与列表重放、工作流待办、总览及 file/workflow/integration 三源 `UP`、SSE HTTP 200、站内信 WS 票据 HTTP 200/升级 101/ping-pong 均通过；字典类型和数据项创建/编辑/停用/启用/删除均 HTTP 200、业务码 0；普通 multipart 上传 HTTP 200、业务码 0，页面对象键与服务端响应一致；通知单条已读与全部已读 HTTP 200、业务码 0。
 - 办公审批、日历、站内信和连接器在本轮返回 HTTP 403；`VERIFY_AUTHORIZATION_CONFIG_DIR` 未设置，符合授权材料缺失时 fail-closed 的预期，不能计为业务通过。之前观察到的网关 503/TimeoutException 本轮未复现；本轮脚本仍因受保护链路失败而退出非零。
 - 临时 auth/system Flyway 迁移分别 22/91 条成功、失败 0；MySQL 数据目录为 tmpfs。退出时专属容器与网络清理成功，未删除卷、未影响其他项目。前端脚本语法、浏览器脚本语法、`git diff --check` 和 `audit-frontend-rules.sh --strict` 通过；`verify-docs.sh` 仍有一条既存引用告警。FE-029/BE-043 继续执行中，待部署方提供可信 HTTPS reader、同租户凭据/命名空间确认和知识库依赖，再继续受保护 API 与知识库联调及独立 R5 复核。
 
 ### 2026-11-21 系统只读页面续测
 
-- 使用 `VERIFY_BROWSER_MODE=--system-reads bash scripts/integration/podman-verify.sh` 通过 Podman Compose 启动隔离栈。真实 Chromium 分别登录后读取系统用户 `GET /admin-api/v1/users?page=1&size=20`、部门树 `GET /admin-api/v1/depts`、系统参数 `GET /admin-api/v1/configs`，均 HTTP 200、业务码 0，且对应管理表格渲染通过。
+- 使用 `VERIFY_BROWSER_MODE=--system-reads bash scripts/test/integration/podman-verify.sh` 通过 Podman Compose 启动隔离栈。真实 Chromium 分别登录后读取系统用户 `GET /admin-api/v1/users?page=1&size=20`、部门树 `GET /admin-api/v1/depts`、系统参数 `GET /admin-api/v1/configs`，均 HTTP 200、业务码 0，且对应管理表格渲染通过。
 - 仅在空临时库确认 `SUPER_ADMIN` 已绑定后，为其已关联且启用的角色补齐 `data_scope=ALL` 测试夹具；不修改权限种子或正式数据。迁移仍为 auth/system 22/91 成功、失败 0；MySQL 为 tmpfs。脚本退出 0，专属容器和网络清理成功，未删除卷。
 - 该结果补充系统管理只读运行证据，不覆盖用户/部门/参数写操作，也不替代办公、集成、租户、流程定义等 reader 授权链路。FE-029/BE-043 继续执行中，R5 复核未完成。
 
 ### 2026-11-21 监控大盘只读续测
 
-- 使用 Podman 构建 `localhost/apex-admin-web:latest`；Containerfile 中 vue-tsc 与 Vite 生产构建成功。通过 `VERIFY_BROWSER_MODE=--monitor-reads bash scripts/integration/podman-verify.sh` 启动专属临时栈，auth/system 迁移 22/91 成功、失败 0，MySQL 使用 tmpfs。
+- 使用 Podman 构建 `localhost/apex-admin-web:latest`；Containerfile 中 vue-tsc 与 Vite 生产构建成功。通过 `VERIFY_BROWSER_MODE=--monitor-reads bash scripts/test/integration/podman-verify.sh` 启动专属临时栈，auth/system 迁移 22/91 成功、失败 0，MySQL 使用 tmpfs。
 - 真实 Chromium 登录及动态菜单初始化通过；监控大盘概览、系统、中间件、治理、业务五个 GET 均 HTTP 200、业务码 0，目标路由根节点可见，脚本退出码 0。卡片级 DOM 检查因所用选择器与 Element Plus 实际 DOM 不一致而未作为通过条件，故本轮不宣称每个卡片均单独验收。
 - 退出后专属 Podman 容器及网络清理完成，未删除卷；未使用 Docker/Docker Compose。FE-029/BE-043 保持执行中；office、integration 等 reader 授权链路、知识库依赖及独立 R5 复核仍待完成。
 
@@ -297,7 +297,7 @@
 
 ### 2026-11-21 连接器授权边界复测
 
-- 通过 `VERIFY_BROWSER_MODE=--integration-reads bash scripts/integration/podman-verify.sh` 使用 Podman Compose 重启专属临时栈；MySQL `/var/lib/mysql` 为 tmpfs，auth/system Flyway 分别 22/91 条成功、失败 0。真实 Chromium 登录、身份、角色、权限和菜单初始化通过；`GET /integration/v1/connectors` 返回 HTTP 403，属于缺少部署方 reader 配置时的 fail-closed 结果，不计为连接器业务通过。退出码 1 与该预期授权断言失败一致。
+- 通过 `VERIFY_BROWSER_MODE=--integration-reads bash scripts/test/integration/podman-verify.sh` 使用 Podman Compose 重启专属临时栈；MySQL `/var/lib/mysql` 为 tmpfs，auth/system Flyway 分别 22/91 条成功、失败 0。真实 Chromium 登录、身份、角色、权限和菜单初始化通过；`GET /integration/v1/connectors` 返回 HTTP 403，属于缺少部署方 reader 配置时的 fail-closed 结果，不计为连接器业务通过。退出码 1 与该预期授权断言失败一致。
 - 退出后确认 `apex-fe029-verify` 专属容器和网络均无残留，未删除卷。环境仍未设置 `VERIFY_AUTHORIZATION_CONFIG_DIR` 或知识库模型凭据；Podman 存在 `docker.io/getmeili/meilisearch:v1.12` 镜像对应的停止容器，本轮没有启动或使用它。受保护域和知识库仍需部署方真实授权配置、可用模型配置后复测；独立 R5 复核未完成。
 - `apex-preflight.sh --fast` 为 OK=11/WARN=3/FAIL=0；前端严格红线、Shell/Node 语法、`git diff --check` 通过。`verify-docs.sh` 保留一条既有文档引用告警。全程只用 Podman/Podman Compose，未运行 Docker 或 Docker Compose。
 
@@ -310,7 +310,7 @@
 ### 2026-11-21 监控冒烟根因修复
 
 - 追查 Chromium context 阶段失败，发现浏览器实际已创建 context，真正异常来自监控冒烟初始化引用未定义的 `monitorPaths`；旧阶段标签将其误报为 context 创建失败。修复为模块级共享监控路径，并在业务冒烟初始化前更新阶段标签；异常报告仅在未登录的 context 创建阶段输出限长错误原因。
-- 通过 `VERIFY_BROWSER_MODE=--monitor-reads bash scripts/integration/podman-verify.sh` 使用 Podman Compose 真实复测：Chromium 登录、身份、角色、权限、菜单通过；监控概览、系统、中间件、治理、业务五个 GET 均 HTTP 200/code 0，监控页根节点挂载通过。auth/system Flyway 22/91 成功、失败 0，MySQL 为 tmpfs，最终退出码 0。
+- 通过 `VERIFY_BROWSER_MODE=--monitor-reads bash scripts/test/integration/podman-verify.sh` 使用 Podman Compose 真实复测：Chromium 登录、身份、角色、权限、菜单通过；监控概览、系统、中间件、治理、业务五个 GET 均 HTTP 200/code 0，监控页根节点挂载通过。auth/system Flyway 22/91 成功、失败 0，MySQL 为 tmpfs，最终退出码 0。
 - Podman Compose 启动探针通过显式创建/关闭 browser context 与空白页。最终本轮专属容器及网络清理成功，未删除卷；Node/Shell 语法与前端严格红线通过。受保护 office/workflow/integration、知识库外部配置与依赖仍未就绪，FE-029/BE-043 继续执行中，独立 R5 复核未完成。
 
 ### 2026-11-21 完整业务组续测
@@ -321,13 +321,13 @@
 
 ### 2026-11-21 静态契约与前端回归续测
 
-- 通过 `node scripts/integration/api-route-audit.mjs ../apex-scaffold /tmp/fe029-api-route-matrix-latest.md` 对照 347 个前端 API 导出：184 项静态路径匹配、151 项参数化路径匹配、9 项非 HTTP helper、3 项动态路由需人工复核。人工对照前端调用、后端 router 与 API 路由契约后，IP 规则新增/启停及流程定义启停路径均一致；该审计仅为静态证据，不代表运行时通过。
-- 通过 `bash scripts/integration/podman-verify.sh --frontend-test` 在 Podman Compose 隔离容器中执行回归：Vitest 68 个文件/543 条用例通过，`vue-tsc --noEmit` 与 Vite 生产构建成功，模拟 Chromium E2E 13/13 通过。该模式不启动后端，不替代真实接口联调。
+- 通过 `node scripts/test/integration/api-route-audit.mjs ../apex-scaffold /tmp/fe029-api-route-matrix-latest.md` 对照 347 个前端 API 导出：184 项静态路径匹配、151 项参数化路径匹配、9 项非 HTTP helper、3 项动态路由需人工复核。人工对照前端调用、后端 router 与 API 路由契约后，IP 规则新增/启停及流程定义启停路径均一致；该审计仅为静态证据，不代表运行时通过。
+- 通过 `bash scripts/test/integration/podman-verify.sh --frontend-test` 在 Podman Compose 隔离容器中执行回归：Vitest 68 个文件/543 条用例通过，`vue-tsc --noEmit` 与 Vite 生产构建成功，模拟 Chromium E2E 13/13 通过。该模式不启动后端，不替代真实接口联调。
 - 部署授权目录仍未设置。Podman 确认 `docker.io/getmeili/meilisearch:v1.10` 镜像未缓存；本地仅有停止的 v1.12 容器，版本不符合该集成入口固定依赖，未擅自替换。前端回归容器和网络已清理、未删卷；知识库及受保护域等待部署方材料，FE-029/BE-043 与独立 R5 复核未完成。
 
 ### 2026-11-21 系统管理只读再验
 
-- 通过 `VERIFY_BROWSER_MODE=--system-reads bash scripts/integration/podman-verify.sh` 用 Podman Compose 隔离栈再次验证系统用户分页、部门树及系统参数页。真实 Chromium 登录、身份/角色/权限/动态菜单初始化通过；三个 GET 均 HTTP 200、业务码 0，页面表格断言通过，脚本退出码 0。
+- 通过 `VERIFY_BROWSER_MODE=--system-reads bash scripts/test/integration/podman-verify.sh` 用 Podman Compose 隔离栈再次验证系统用户分页、部门树及系统参数页。真实 Chromium 登录、身份/角色/权限/动态菜单初始化通过；三个 GET 均 HTTP 200、业务码 0，页面表格断言通过，脚本退出码 0。
 - auth/system Flyway 分别 22/91 成功、失败 0；MySQL 数据目录为 tmpfs，受限空库夹具确认管理员角色及 `ALL` 数据范围。退出后专属容器与网络清理完成，未删除卷。受保护 office/workflow/integration 与知识库前置仍缺，FE-029/BE-043 继续执行中，独立 R5 复核未完成。
 
 ### 2026-11-21 Meilisearch 镜像前置修复
@@ -337,14 +337,14 @@
 
 ### 2026-11-21 系统管理只读复验续跑
 
-- 通过 `VERIFY_BROWSER_MODE=--system-reads bash scripts/integration/podman-verify.sh` 使用 Podman Compose 启动隔离栈。真实 Chromium 登录、身份/角色/权限/菜单初始化通过；用户分页、部门树、系统参数三个 GET 均 HTTP 200、业务码 0，对应页面表格断言通过。auth/system Flyway 分别 22/91 条成功、失败 0，MySQL 数据目录为 tmpfs。
+- 通过 `VERIFY_BROWSER_MODE=--system-reads bash scripts/test/integration/podman-verify.sh` 使用 Podman Compose 启动隔离栈。真实 Chromium 登录、身份/角色/权限/菜单初始化通过；用户分页、部门树、系统参数三个 GET 均 HTTP 200、业务码 0，对应页面表格断言通过。auth/system Flyway 分别 22/91 条成功、失败 0，MySQL 数据目录为 tmpfs。
 - 脚本正常退出并报告专属容器与网络已移除、未删除卷；本轮仅执行只读页面验收及空库数据范围夹具，不触及持久化业务数据。`git diff --check`、联调入口 Bash 语法及 `audit-frontend-rules.sh --strict` 通过；文档自检仍有一条既有引用告警。
 - `VERIFY_AUTHORIZATION_CONFIG_DIR` 与知识库模型配置仍未注入，因此不发起受保护 office/integration 请求、不启动知识库服务。该轮补充只读证据，不代表全量 API 或写入/读回闭环完成；FE-029/BE-043 继续执行中，独立 R5 尚未完成。
 
 ### 2026-11-21 监控只读与前端回归续验
 
 - 先用提权只读查询确认 `apex-fe029-verify` 专属容器和网络无残留，再由 Podman Compose 启动监控只读栈。真实 Chromium 登录、身份/角色/权限/菜单初始化通过；监控概览、系统、中间件、治理、业务五个 GET 均 HTTP 200、业务码 0，监控页路由挂载通过。auth/system Flyway 分别 22/91 条成功、失败 0，MySQL 使用 tmpfs；脚本退出码 0 并报告专属容器与网络清理完成、未删除卷。
-- 随后通过 `bash scripts/integration/podman-verify.sh --frontend-test` 在 Podman Compose 容器中完成全前端回归：Vitest 68 个文件/543 条用例通过，`vue-tsc --noEmit` 与 Vite 生产构建通过，模拟 Chromium E2E 13/13 通过；退出码 0，专属资源已清理且未删除卷。
+- 随后通过 `bash scripts/test/integration/podman-verify.sh --frontend-test` 在 Podman Compose 容器中完成全前端回归：Vitest 68 个文件/543 条用例通过，`vue-tsc --noEmit` 与 Vite 生产构建通过，模拟 Chromium E2E 13/13 通过；退出码 0，专属资源已清理且未删除卷。
 - `VERIFY_AUTHORIZATION_CONFIG_DIR` 和知识库 embedding/chat 模型配置仍未设置；本轮未访问受保护域、未启动知识库服务，也未使用 Docker/Docker Compose。FE-029/BE-043 仍未完成全量受保护接口、知识库和业务写入/读回闭环；独立 R5 仍待执行。
 
 ### 2026-11-23 前端契约追踪矩阵续验

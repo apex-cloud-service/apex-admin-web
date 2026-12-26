@@ -182,7 +182,7 @@ export const tenantLifecycleSchema: PageSchema<TenantInfo, TenantSampleForm> = {
        *
        * 用 `nullable-number` 而非 `number`：后者空值会按 0 提交，
        * 而后端以 null 表示不限，0 与「不限」语义完全不同
-       * （`docs/delivery/risk-register.md` 与 `AGENTS.md` §10 均登记过该口径）。
+       * （`docs/07-commercial/delivery/risk-register.md` 与 `AGENTS.md` §10 均登记过该口径）。
        */
       prop: 'maxUsers',
       label: '最大用户数',

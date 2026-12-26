@@ -65,8 +65,8 @@ echo "== 6. 新增文档索引可达性 =="
 if [ -d docs/reference/ai-knowledge ]; then
   [ -f docs/reference/ai-knowledge/README.md ] && pass "ai-knowledge 索引存在" || warn "ai-knowledge 缺少 README"
 fi
-if [ -d docs/archived/ai-sessions/zcode-plans ]; then
-  [ -f docs/archived/ai-sessions/zcode-plans/README.md ] && pass "zcode-plans 索引存在" || warn "zcode-plans 缺少 README"
+if [ -d docs/archive/ai-sessions/zcode-plans ]; then
+  [ -f docs/archive/ai-sessions/zcode-plans/README.md ] && pass "zcode-plans 索引存在" || warn "zcode-plans 缺少 README"
 fi
 
 echo "== 8. 活文档私有路径与断链 =="

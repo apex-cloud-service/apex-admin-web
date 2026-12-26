@@ -38,9 +38,9 @@ npx vitest run     # Vitest 单次运行（`npm run test` 为 watch 模式，不
 
 | 改动 | 必须更新 |
 |------|---------|
-| 新增/修改接口 | [docs/api/README.md](docs/api/README.md)、AGENTS.md 模块清单 |
-| 新增页面/路由 | AGENTS.md（VIEW_REGISTRY、目录树）、[docs/architecture/auth-and-routing.md](docs/architecture/auth-and-routing.md) |
-| 认证/请求层行为变更 | [docs/architecture/auth-and-routing.md](docs/architecture/auth-and-routing.md)、AGENTS.md §4/§5 |
+| 新增/修改接口 | [docs/03-api/README.md](docs/03-api/README.md)、AGENTS.md 模块清单 |
+| 新增页面/路由 | AGENTS.md（VIEW_REGISTRY、目录树）、[docs/02-architecture/auth-and-routing.md](docs/02-architecture/auth-and-routing.md) |
+| 认证/请求层行为变更 | [docs/02-architecture/auth-and-routing.md](docs/02-architecture/auth-and-routing.md)、AGENTS.md §4/§5 |
 | 新增 store/composable/工具 | [docs/reference/toolkit.md](docs/reference/toolkit.md) |
 | 测试基础设施变更 | [docs/reference/testing.md](docs/reference/testing.md) |
 | 发版 | [CHANGELOG.md](CHANGELOG.md) |
@@ -59,7 +59,7 @@ npx vitest run     # Vitest 单次运行（`npm run test` 为 watch 模式，不
 
 - 不提交：`dist/`、`node_modules/`、本地环境文件（`.env`、`.env.development`、`.env.local`）、`*.bak` 备份文件；
 - `reports/` 仅提交机器可读结果：`unit/test-results.xml`、`unit/test-results.json`、`coverage/coverage-summary.json`、`e2e/e2e-results.xml`；
-  这四份由 `npm run test:report` / `npm run test:e2e` 生成后经 `scripts/quality/normalize-test-report.mjs` 归一化（绝对路径转仓库相对路径、主机名置为 localhost），提交前不要手工改回；
+  这四份由 `npm run test:report` / `npm run test:e2e` 生成后经 `scripts/ci/quality/normalize-test-report.mjs` 归一化（绝对路径转仓库相对路径、主机名置为 localhost），提交前不要手工改回；
   HTML、lcov 与 `coverage-final.json` 等生成物不入库（见 `.gitignore`），需要时本地重建；
 - 依赖变更需同时提交 `package.json` + `package-lock.json`；
 - 涉及密钥/密码的配置一律不进仓库（`VITE_*` 变量会进入前端产物，见 AGENTS.md §1）。

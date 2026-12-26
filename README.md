@@ -24,7 +24,7 @@ Apex Scaffold 管理后台前端（**前后端分离独立工程**）。
 | 代码生成器 | 数据源、表扫描、生成配置、向导（模板/预检/预览）与异步生成任务 | `/admin-api/v1/*` |
 | 个人中心 | 当前用户信息、我的角色与权限明细 | `/api/v1/user/info`、`/api/v1/auth/*/my` |
 
-完整接口清单见 [`docs/api/README.md`](docs/api/README.md)。
+完整接口清单见 [`docs/03-api/README.md`](docs/03-api/README.md)。
 
 核心机制：
 
@@ -121,7 +121,7 @@ npm run build
 ```
 apex-admin-web/
 ├── src/
-│   ├── api/            # 接口层（按业务域拆分，见 docs/api/README.md 全量清单）
+│   ├── api/            # 接口层（按业务域拆分，见 docs/03-api/README.md 全量清单）
 │   ├── types/          # 与后端 DTO 对齐的类型定义
 │   ├── utils/          # 请求封装(含401无感刷新) / 会话存取 / 校验 / 脱敏 / XSS防护等
 │   ├── stores/         # Pinia：用户会话 / 权限 / 应用 UI 状态 / 办公平台
@@ -237,10 +237,10 @@ flowchart LR
 
 ## 部署方式
 
-> 本仓库是独立前端工程，生产构建产物为 `dist/`，应访问实际配置的前端源站。后端是否仍托管 `static/admin/`、是否提供 `/admin` 短入口重定向，需以后端工程和目标环境核验。完整构建与部署说明见 **[`docs/guides/deployment.md`](docs/guides/deployment.md)**。
+> 本仓库是独立前端工程，生产构建产物为 `dist/`，应访问实际配置的前端源站。后端是否仍托管 `static/admin/`、是否提供 `/admin` 短入口重定向，需以后端工程和目标环境核验。完整构建与部署说明见 **[`docs/01-guides/deployment.md`](docs/01-guides/deployment.md)**。
 
-- **独立部署（推荐生产）**：`npm run build` 后将 `dist/` 交给 Nginx/静态服务器，反向代理 `/api`、`/admin-api`、`/auth/v1|v2`、`/integration/v1` 与 OAuth2 端点（`/oauth2/consent` 仅 POST）到后端，并为 `/api/v1/messages/ws`（WebSocket 升级）与 `/api/v1/notifications/stream`（SSE）单独配置转发；上线后可用 `npm run verify:deploy` 做端到端核验（详见 [`docs/guides/deployment.md`](docs/guides/deployment.md) §6、§10）。
-- **Podman Compose 联调**：按 `docs/guides/deployment.md` §7 在前端构建镜像，并由后端 `podman-compose.yml` 启动前端服务；反代目标为 `http://apex-gateway:8080`。
+- **独立部署（推荐生产）**：`npm run build` 后将 `dist/` 交给 Nginx/静态服务器，反向代理 `/api`、`/admin-api`、`/auth/v1|v2`、`/integration/v1` 与 OAuth2 端点（`/oauth2/consent` 仅 POST）到后端，并为 `/api/v1/messages/ws`（WebSocket 升级）与 `/api/v1/notifications/stream`（SSE）单独配置转发；上线后可用 `npm run verify:deploy` 做端到端核验（详见 [`docs/01-guides/deployment.md`](docs/01-guides/deployment.md) §6、§10）。
+- **Podman Compose 联调**：按 `docs/01-guides/deployment.md` §7 在前端构建镜像，并由后端 `podman-compose.yml` 启动前端服务；反代目标为 `http://apex-gateway:8080`。
 - **与后端网关同域**：前端走相对路径（`VITE_API_BASE_URL` 留空），由 Nginx 按 `/api/`、`/admin-api/`、`/auth/`、`/integration/`、`/oauth2/` 前缀分流到后端（详见 deployment.md §8）。
 
 ## 代码注释

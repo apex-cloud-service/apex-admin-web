@@ -35,7 +35,7 @@
 
 ## 3. 允许差异（不整改）
 
-前端 `docs` 无九个编号目录（现为 `api/architecture/archived/features/guides/...`），运维类内容落在 `docs/guides/` 且以 `github-branch-protection.md` 指向后端唯一正文 —— 均属规范 §3.2「既有目录继续有效」。
+前端 `docs` 无九个编号目录（现为 `api/architecture/archived/features/guides/...`），运维类内容落在 `docs/01-guides` 且以 `github-branch-protection.md` 指向后端唯一正文 —— 均属规范 §3.2「既有目录继续有效」。
 
 ## 4. 前端特有注意
 

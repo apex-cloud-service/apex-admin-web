@@ -15,27 +15,32 @@
 ### 0.2 文档收口：唯一存放位置 `docs/`
 
 1. 所有业务文档（需求、方案、计划、评审、变更记录、调研笔记、知识库）**只能**存放在 `docs/` 下。根目录只允许门面/许可类文件（`README.md`、`AGENTS.md`、`CHANGELOG.md`、`CONTRIBUTING.md`、`SECURITY.md`、`CODE_OF_CONDUCT.md`、`LICENSE`）以及一页式导航卡 `MEMORY-CARD.md`（只写结论与指针，不承载业务正文）。
-2. 标准子目录（本次新建，与既有目录并存，不替代、不搬迁既有文档）：
+2. 标准子目录（**AI 项目目录规范 v2**，2026-12-26 生效：`docs/` 一级目录固定为编号体系 + 规范六目录 + `reference/` + `diagrams/` + `archive/`）：
 
    | 目录 | 用途 | 唯一入口 |
    | --- | --- | --- |
-   | `docs/tasks/` | 任务大盘、迭代任务清单 | `docs/tasks/project-tasks.md` |
-   | `docs/specs/` | 需求规格、技术方案、接口契约设计 | `docs/specs/README.md` |
-   | `docs/plans/` | 实施计划、重构拆解计划、迁移计划 | `docs/plans/README.md` |
-   | `docs/records/` | 变更记录、改造留痕、缺陷复盘 | `docs/records/README.md` |
-   | `docs/reviews/` | 方案评审、代码评审、检查清单结果 | `docs/reviews/README.md` |
-   | `docs/notes/` | 调研、第三方对接、风险纪要、临时结论 | `docs/notes/README.md` |
-   | `docs/delivery/` | 交付管理：范围/交付物/需求追踪/质量验证/风险/变更控制/验收/交接/版本说明 | `docs/delivery/README.md` |
+   | `docs/tasks` | 任务大盘、迭代任务清单 | `docs/tasks/project-tasks.md` |
+   | `docs/specs` | 需求规格、技术方案、接口契约设计 | `docs/specs/README.md` |
+   | `docs/plans` | 实施计划、重构拆解计划、迁移计划 | `docs/plans/README.md` |
+   | `docs/records` | 变更记录、改造留痕、缺陷复盘 | `docs/records/README.md` |
+   | `docs/reviews` | 方案评审、代码评审、检查清单结果 | `docs/reviews/README.md` |
+   | `docs/notes` | 调研、第三方对接、风险纪要、临时结论 | `docs/notes/README.md` |
+   | `docs/01-guides` | 操作指南（部署、联调、Mock、分支保护等）；`features/` 为单功能实现说明 | `docs/01-guides/README.md` |
+   | `docs/02-architecture` | 总体架构、认证与路由、领域/状态机 | `docs/02-architecture/README.md` |
+   | `docs/03-api` | 按业务域整理的接口文档 | `docs/03-api/README.md` |
+   | `docs/07-commercial/delivery` | 交付管理：范围/交付物/需求追踪/质量验证/风险/变更控制/验收/交接/版本说明 | `docs/07-commercial/delivery/README.md` |
+   | `docs/reference` | 参考手册 + `ai-knowledge/` | `docs/reference/README.md` |
+   | `docs/diagrams` | 图表资产：按类型分子目录（`architecture/`、`flow/`、`sequence/`、`state/`、`attachments/` 等），`.mmd` + 同名 `.svg` 成对 | `docs/diagrams/README.md` |
+   | `docs/archive` | 归档总仓：`legacy-docs/`、`project-reports/`、`ai-sessions/`、`diagrams/`（只读） | `docs/archive/README.md` |
 
-   > `docs/delivery/` 是交付管理专用目录（2026-12-05 登记），与治理六目录并存、不替代；交付范围变更先改 `docs/delivery/delivery-scope.md`，再同步索引与记录。
+   > `docs/07-commercial/delivery` 是交付管理专用目录（2026-12-05 登记），与治理六目录并存、不替代；交付范围变更先改 `docs/07-commercial/delivery/delivery-scope.md`，再同步索引与记录。
 
-3. 既有目录（`docs/api`、`docs/architecture`、`docs/features`、`docs/guides`、`docs/reference`、`docs/archived`）**目录名与位置保持不变**（目录名被治理脚本与 CI 硬编码）；新产出按上表归位，属于既有分类的按既有分类存放。
-   - **受控归位**（2026-11-28 v1.3）：允许把**单个**错分类文档迁到职责目录，须同时满足五项——迁移理由写进 `docs/records/` 清单（原路径 → 新路径 → 理由）、同批改完全部引用、`check-doc-refs.sh --strict` 归 0、改名后旧名不复用（必要时留 `MIGRATED.md` 指针）、禁止「为整齐而批量移动整个目录」。详见 `docs/specs/project-governance.md` §3.2。
-4. 新增文档必须同步在 `docs/README.md` 索引登记；不允许「只建文件不登记」。
-5. 图表类资产（架构图、UML、时序图、业务流程图、状态机图）一律**成对保留源文件与导出件**（`.mmd` + 同名 `.svg`），禁止删除任何历史图。
-   - **正常更新**：新增 `_v2` 版本文件，`_v1` 保留，并在 `docs/records/` 说明差异。
-   - **全量重制**（2026-11-28 v1.3）：旧件整体迁入 `docs/diagrams/_legacy/` 成对保留，新版沿用原文件名重写（引用路径不变）；`_legacy/` 在 `docs/diagrams/README.md` 登记「历史件，勿引用」。详见 `docs/specs/project-governance.md` §3.5。
-   - **禁止**：为目录整齐移动图表文件；删除历史图。
+3. 2026-12-26 目录规范 v2 归并：原 `docs/guides/`→`docs/01-guides/`、`docs/features/`→`docs/01-guides/features/`、`docs/architecture/`→`docs/02-architecture/`、`docs/api/`→`docs/03-api/`、`docs/delivery/`→`docs/07-commercial/delivery/`、`docs/archived/`→`docs/archive/{legacy-docs,ai-sessions,project-reports}/`、`docs/diagrams/_legacy/`→`docs/archive/diagrams/`；**禁止回退旧目录或新增一级目录**（新增须同步 `scripts/governance/check-doc-layout.sh` 白名单与总览表）。新产出按上表归位；归档区只读，其路径与链接随目录结构同步维护、必须可达。
+4. 新增文档必须同步在 `docs/README.md` 索引登记；不允许「只建文件不登记」。各一级目录 README 必须登记同层全部 `.md`。
+5. 图表类资产（架构图、UML、时序图、业务流程图、状态机图）一律**成对保留源文件与导出件**（`.mmd` + 同名 `.svg`），禁止删除任何历史图；按类型分子目录存放、小写 kebab-case 语义命名（不带数字前缀），根目录禁止平铺 `*.svg`/`*.mmd`。
+   - **正常更新**：新增 `-v2` 后缀版本文件，旧版保留，并在 `docs/records` 说明差异。
+   - **全量重制**：旧件整体迁入 `docs/archive/diagrams/` 成对保留（只读历史件，正文不得引用），新版沿用语义文件名重写；索引见 `docs/diagrams/README.md` 与 `docs/archive/diagrams/README.md`。详见 `docs/specs/project-governance.md` §3.5。
+   - **禁止**：删除历史图；在 `docs/diagrams/` 根目录平铺图表。
 
 ### 0.3 多智能体隔离（目录边界）
 
@@ -49,7 +54,7 @@
    | --- | --- | --- | --- |
    | Trae | `.trae/` | 规则镜像、技能、缓存索引 | 方案、计划、报告、知识库正文 |
    | WorkBuddy | `.workbuddy/` | memory、automations、RAG/ops 脚本与索引 | 同上 |
-   | ZCode | `.zcode/` | 会话计划缓存、ignore 配置 | 同上（计划正文须进 `docs/plans/` 或 `docs/archived/ai-sessions/`） |
+   | ZCode | `.zcode/` | 会话计划缓存、ignore 配置 | 同上（计划正文须进 `docs/plans` 或 `docs/archive/ai-sessions`） |
    | Qoder | `.qoder/` | 配置、缓存 | 业务文档 |
    | Codex | `.codex/` | 配置、缓存 | 业务文档 |
    | Claude | `.claude/` | 配置、agents 定义 | 业务文档 |
@@ -68,7 +73,7 @@
 - 状态：`待规划｜执行中｜待复核｜已完成｜搁置`，无其他状态值。
 - 命名：`【Px】模块-动作对象｜关联单号（可选）`，例：`【P1】router-补齐 VIEW_REGISTRY 注册`。
 - 单任务单职责：一个会话只承接一件独立交付任务；新需求必须新建任务条目，禁止在同一会话叠加。
-- 完成判定（缺一不可）：代码/文档改动完成 → 本地自测或类型检查通过 → 符合附录 A 与第 0.5 节红线 → 文档与索引同步 → 记录写入 `docs/records/`。
+- 完成判定（缺一不可）：代码/文档改动完成 → 本地自测或类型检查通过 → 符合附录 A 与第 0.5 节红线 → 文档与索引同步 → 记录写入 `docs/records`。
 - 任务大盘维护权：主控智能体（默认 Trae）唯一可写；其余智能体只读，完成后回报主控更新状态。
 - 并行编排：主控须在派单时明确「唯一主写、写入范围、执行基线、复核人、依赖/互斥任务」；缺少任一项不得并行开工。执行完成后按 `docs/tasks/README.md` 的交接包模板回传。
 
@@ -79,14 +84,14 @@
 3. 接口调用必须复用 `src/api/` 域封装与 `src/utils/request.ts` 的 `request/get/post/put/del`；**禁止在页面新建 Axios 实例、禁止绕过拦截器直连**。
 4. 会话读写只允许 `src/utils/auth.ts`；**禁止在业务代码里直接出现 `access_token` 等存储键字符串**。
 5. 新增菜单驱动页面必须同步 `src/router/dynamic.ts` 的 `VIEW_REGISTRY`（文件存在 ≠ 路由可用）。
-6. 类型：禁止新增 `any` 兜底；接口 DTO 变更必须同步 `src/types/` 与 `docs/api/` 契约说明。
+6. 类型：禁止新增 `any` 兜底；接口 DTO 变更必须同步 `src/types/` 与 `docs/03-api` 契约说明。
 7. 注释：沿用 `docs/reference/comment-style.md`，不新增无意义注释、不写注释掉的死代码。
 8. 文档红线：不在源码里堆长文档；实现说明进 `docs/`。
 
 ### 0.6 变更纪律（保证「不影响功能」）
 
 1. 任何改动先在大盘登记任务，再动手；改造必须可评审、可回滚、可分批。
-2. 涉及路由注册、权限码、令牌刷新、租户头、分页口径、上传链路的功能改动，必须在 `docs/specs/` 先出方案，评审通过后再改代码。
+2. 涉及路由注册、权限码、令牌刷新、租户头、分页口径、上传链路的功能改动，必须在 `docs/specs` 先出方案，评审通过后再改代码。
 3. 一次提交只做一类改动（文档归位 / 脚本 / 功能），禁止「文档搬家 + 业务逻辑修改」混在一次提交。
 4. 提交前必须通过：`npm run type-check`（若脚本存在）、`npm run lint`（若脚本存在）、`npm test`（涉及逻辑改动时）。
 5. 不允许为通过检查而放宽 lint/tsc 配置或加 `// @ts-ignore`（除已在附录 A 记录的历史例外）。
@@ -115,14 +120,14 @@ bash scripts/governance/__tests__/governance-selftest.sh          # 治理脚本
 2. **分支模型**：`dev` 为日常开发分支，**所有改动在 `dev` 提交**；`master` 为生产、`test` 为验收，仅在发布时以 `--ff-only` 从 `dev` 合入（开启分支保护后改走 PR + Rebase and merge）；远端只保留 `dev`/`master`/`test`，`main` 已于 2026-11-16 删除。
 3. **许可**：MIT（根 `LICENSE` + `package.json` `"license": "MIT"`）。
 4. **工具链与预检**：开工先跑 `bash scripts/dev/apex-preflight.sh`（默认全量 / `--fast` / `--commit` / `--strict` 四模式），`FAIL>0` 不得提交。
-5. **分支保护**：`master`/`test` 目标规则与开启步骤见 `docs/guides/github-branch-protection.md`（唯一正文在后端 `docs/05-operations/github-branch-protection.md`）。
+5. **分支保护**：`master`/`test` 目标规则与开启步骤见 `docs/01-guides/github-branch-protection.md`（唯一正文在后端 `docs/05-operations/github-branch-protection.md`）。
 6. 本节与 `docs/specs/project-governance.md` §5.3/§5.4 同步维护；冲突以本文件为准。
 
 ---
 
 ### 0.9 当前容器构建入口（2026-11-19）
 
-当前前端容器构建使用 `Containerfile`、`.containerignore` 与 `container/`，镜像构建命令使用 Podman；全栈编排唯一入口为后端仓库 `podman-compose.yml`。附录 A 的旧部署描述仅为不可改写的历史原文，实际操作以本节、`docs/guides/deployment.md` 和执行脚本为准。
+当前前端容器构建使用 `Containerfile`、`.containerignore` 与 `container/`，镜像构建命令使用 Podman；全栈编排唯一入口为后端仓库 `podman-compose.yml`。附录 A 的旧部署描述仅为不可改写的历史原文，实际操作以本节、`docs/01-guides/deployment.md` 和执行脚本为准。
 
 ### 0.10 附录 A 事实勘误表（2026-11-28 增补）
 
@@ -150,7 +155,7 @@ bash scripts/governance/__tests__/governance-selftest.sh          # 治理脚本
 
 本文件是本仓库的开发入口，说明当前实现、模块边界、关键业务链路和变更约束。修改前先定位相关源码；文档与实现不一致时，以执行代码、类型定义和配置为依据，并同步修正文档。历史分析文档和文件头注释不能代替实现核对。
 
-**核对日期：2026-11-13。** 本次依据前端仓库（工作区 595bee8 + 测试整改）对全部文档、脚本、配置与代码实现的对照核对（中台整改与上线校验背景见 [上线检查清单](docs/archived/project-reports/frontend-middle-platform-go-live-checklist-2026-11-10.md)，前次前后端评审见 [评审报告](docs/archived/project-reports/frontend-backend-review-2026-11-08.md)）；图中的后端与第三方服务表示前端依赖的接口边界，不表示已审计其内部实现。
+**核对日期：2026-11-13。** 本次依据前端仓库（工作区 595bee8 + 测试整改）对全部文档、脚本、配置与代码实现的对照核对（中台整改与上线校验背景见 [上线检查清单](docs/archive/project-reports/frontend-middle-platform-go-live-checklist-2026-11-10.md)，前次前后端评审见 [评审报告](docs/archive/project-reports/frontend-backend-review-2026-11-08.md)）；图中的后端与第三方服务表示前端依赖的接口边界，不表示已审计其内部实现。
 
 ## 1. 开发入口与关键约束
 
@@ -158,10 +163,10 @@ bash scripts/governance/__tests__/governance-selftest.sh          # 治理脚本
 - 技术栈：Vue 3.5、Vite 6、TypeScript ~5.7、Vue Router 4、Pinia 2、Element Plus 2、Axios、ECharts 5、CropperJS 1。
 - 页面使用 `<script setup lang="ts">`；路径别名 `@` 指向 `src/`。
 - 常规接口在 `src/api/` 按业务域封装，复用 `src/utils/request.ts` 的 `request/get/post/put/del`，页面不新建 Axios 实例。
-- 新增菜单驱动页面必须同步 `src/router/dynamic.ts` 的 `VIEW_REGISTRY` 与后端菜单 `component` 字段；文件存在不等于路由已注册。后端菜单/权限种子脚本位于 `apex-system/src/main/resources/db/migration/{mysql,postgresql}/`（菜单 `path` 约定：目录用绝对路径如 `/platform`，子菜单用相对段如 `tenant`，由前端 `resolvePath` 与 Vue Router 共同拼接）；本仓库 `scripts/database/menu-init.sql` 仅是数据库配置页的手动菜单补充，不是后端正式种子。
+- 新增菜单驱动页面必须同步 `src/router/dynamic.ts` 的 `VIEW_REGISTRY` 与后端菜单 `component` 字段；文件存在不等于路由已注册。后端菜单/权限种子脚本位于 `apex-system/src/main/resources/db/migration/{mysql,postgresql}/`（菜单 `path` 约定：目录用绝对路径如 `/platform`，子菜单用相对段如 `tenant`，由前端 `resolvePath` 与 Vue Router 共同拼接）；本仓库 `scripts/data/menu-init.sql` 仅是数据库配置页的手动菜单补充，不是后端正式种子。
 - 普通列表通常用 `page/size` 和 `list/total`；工作流实例列表用 `pageNum/pageSize` 和 `records/total`，工作流待办任务用 `pageNum/pageSize` 但响应为 `PageResponse`，页面读 `list/total`。以具体 API 类型为准，不能全局替换。
 - 会话读写使用 `src/utils/auth.ts`，不可自行引入 `access_token` 等存储键。
-- 租户作用域由后端从令牌解析；前端仅在登录响应返回 `tenantId` 时记录（`apex.admin.tenant-id`）并附带 `X-Tenant-Id` 请求头，详见 `docs/guides/auth-tenant-adaptation.md`。平台运维侧的租户台账已提供 HTTP 端点 `/api/v2/platform/tenants`（前端封装了分页/创建/生命周期/配额，详情端点未在前端封装与使用），管理页见 `views/system/tenant/`；但**业务侧仍无租户切换器**，登录态绑定单一租户。后端开启 `apex.features.auth-center-permission` 时权限改由认证中心统一授权（带 ≤30s 短期缓存），前端权限码消费方式不变。
+- 租户作用域由后端从令牌解析；前端仅在登录响应返回 `tenantId` 时记录（`apex.admin.tenant-id`）并附带 `X-Tenant-Id` 请求头，详见 `docs/01-guides/auth-tenant-adaptation.md`。平台运维侧的租户台账已提供 HTTP 端点 `/api/v2/platform/tenants`（前端封装了分页/创建/生命周期/配额，详情端点未在前端封装与使用），管理页见 `views/system/tenant/`；但**业务侧仍无租户切换器**，登录态绑定单一租户。后端开启 `apex.features.auth-center-permission` 时权限改由认证中心统一授权（带 ≤30s 短期缓存），前端权限码消费方式不变。
 - 菜单展示、按钮展示和后端接口鉴权是三个不同层次。前端隐藏元素不能替代后端权限校验。
 - 不在浏览器配置中保存客户端密钥、数据库密码等秘密；`VITE_*` 会进入前端产物。
 - 优先复用现有组件、类型和工具；不把未接入的工具描述成全局机制。
@@ -756,16 +761,16 @@ flowchart TD
 | `npm run test:e2e` | Playwright 浏览器端集成测试（`playwright.config.ts` + `e2e/`；webServer 起 Vite 开发服务，后端接口在用例内经 `page.route` 打桩，不依赖真实后端；首次运行须 `npx playwright install chromium`） |
 | `npm run test:perf` | Lighthouse 性能测试（构建产物 `vite preview` 上运行 desktop 预设，报告落 `reports/lighthouse/`；无后端环境为静态加载基线口径） |
 | `npm run test:stress` | 静态服务压力测试（autocannon 对 `vite preview` 两档并发，结果落 `reports/stress/`；业务接口压测属后端/网关范畴） |
-| `npm run check:comments` | 注释规范检查（`scripts/quality/check-comments.mjs`，仅检查注释存在性，查不出注释与实现的一致性） |
+| `npm run check:comments` | 注释规范检查（`scripts/ci/quality/check-comments.mjs`，仅检查注释存在性，查不出注释与实现的一致性） |
 | `npm run generate:api` | openapi-generator-cli 生成 API 客户端（依赖 OpenAPI 描述源配置，当前非主链路） |
 | `npm run audit` / `npm run audit:fix` | npm 依赖安全审计与自动修复 |
 | `npm run preview` | 本地预览构建产物 |
-| `npm run verify:deploy` | 上线后验证（`scripts/verify/post-deploy-check.sh`；需 `BASE_URL`，缺失时退出码 2；可选 `API_BASE`/`TOKEN`/`TENANT_ID`/`INSECURE`/`SKIP_UPLOAD`/`SKIP_WS`；检查失败退出码 1） |
+| `npm run verify:deploy` | 上线后验证（`scripts/test/verify/post-deploy-check.sh`；需 `BASE_URL`，缺失时退出码 2；可选 `API_BASE`/`TOKEN`/`TENANT_ID`/`INSECURE`/`SKIP_UPLOAD`/`SKIP_WS`；检查失败退出码 1） |
 | `npm run analyze` | 构建并打开产物分析报告 |
 
 当前 package.json 没有 lint 或独立 typecheck 脚本；类型检查使用上述 vue-tsc 或 build 命令。不得记录不存在的 `npm run lint`。Vitest 使用 happy-dom 和 `src/test/setup.ts`（`e2e/` 目录已排除，归 Playwright 执行），覆盖率配置没有阈值。E2E 为打桩集成测试：`playwright.config.ts` 起真实浏览器（chromium）与 Vite 开发服务，覆盖未登录跳转、表单登录、退出清理、动态菜单渲染与 401 单飞刷新重放等核心链路；其 mock 的是 HTTP 接口层，不覆盖真实后端联调、OAuth 跳转与 Nginx 反代验证（后者用 `verify:deploy`）。
 
-截至 2026-11-15，共 66 个测试文件、486 个用例（`npx vitest run` 全绿）；E2E 3 文件 6 用例（`npx playwright test` 全绿，接口层打桩；登录/刷新打桩已对齐统一认证端点 `/auth/v1/login`、`/auth/v1/refresh` 与裸响应契约）。历史基线见 [测试报告（2026-11-05）](docs/archived/project-reports/test-report-2026-11-05.md)与 [测试报告（2026-11-13）](docs/archived/project-reports/test-report-2026-11-13.md)。39 个 API 模块全部有契约测试，断言函数以正确的 HTTP 方法/路径调用请求层并透传关键参数（如乐观锁 `version`、绑定分页 platform/status、租户分页 pageNum/pageSize）；工具层覆盖请求刷新（认证端点排除、单次重放、并发单飞、重放错误保留、授权类 403 提示引导）、OAuth2 PKCE/state、认证配置 API、SSE 通知流、`api-base` 地址拼接、套餐父链补全与载荷构造、脱敏/XSS/存储/校验规则/错误处理/请求缓存/WS 连接管理/ECharts 主题、`v-permission` 指令、`useCrud`/`useTableConfig`/`useAgenda`/`useFormDraft`/`useBreakpoint`、user/app/permission/office Store、动态路由菜单转换和 `Pagination`/`FileUpload`/`EmptyState`/`FileUploadEnhanced`/`GlobalSearch`/`NotificationCenter` 组件测试。
+截至 2026-11-15，共 66 个测试文件、486 个用例（`npx vitest run` 全绿）；E2E 3 文件 6 用例（`npx playwright test` 全绿，接口层打桩；登录/刷新打桩已对齐统一认证端点 `/auth/v1/login`、`/auth/v1/refresh` 与裸响应契约）。历史基线见 [测试报告（2026-11-05）](docs/archive/project-reports/test-report-2026-11-05.md)与 [测试报告（2026-11-13）](docs/archive/project-reports/test-report-2026-11-13.md)。39 个 API 模块全部有契约测试，断言函数以正确的 HTTP 方法/路径调用请求层并透传关键参数（如乐观锁 `version`、绑定分页 platform/status、租户分页 pageNum/pageSize）；工具层覆盖请求刷新（认证端点排除、单次重放、并发单飞、重放错误保留、授权类 403 提示引导）、OAuth2 PKCE/state、认证配置 API、SSE 通知流、`api-base` 地址拼接、套餐父链补全与载荷构造、脱敏/XSS/存储/校验规则/错误处理/请求缓存/WS 连接管理/ECharts 主题、`v-permission` 指令、`useCrud`/`useTableConfig`/`useAgenda`/`useFormDraft`/`useBreakpoint`、user/app/permission/office Store、动态路由菜单转换和 `Pagination`/`FileUpload`/`EmptyState`/`FileUploadEnhanced`/`GlobalSearch`/`NotificationCenter` 组件测试。
 
 覆盖率存在两个口径：默认配置不设 `coverage.include`，只统计被用例加载的模块（2026-11-13 行覆盖 77.35%）；强制 `--coverage.include='src/**/*.{ts,vue}'` 的全量口径行覆盖为 15.58%，差异全部来自 63 个页面组件无组件级用例（API/工具/组件层已全部有直接用例）。引用覆盖率须注明口径，不得以默认口径宣称整体覆盖水平。DOM 模拟测试与接口层打桩的 E2E 均不能替代真实后端联调、真实浏览器的 OAuth 跳转、剪贴板、Canvas、上传和 Nginx 反代验证（上线边界用 `verify:deploy`）。
 
@@ -832,11 +837,11 @@ flowchart TD
 ## 11. 参考资料与维护方式
 
 - [项目说明](README.md)
-- [架构概览](docs/architecture/overview.md)
-- [认证与路由](docs/architecture/auth-and-routing.md)
-- [领域模型与状态机图](docs/architecture/domain-and-state-diagrams.md)
-- [接口文档索引](docs/api/README.md)
-- [部署指南](docs/guides/deployment.md)
+- [架构概览](docs/02-architecture/overview.md)
+- [认证与路由](docs/02-architecture/auth-and-routing.md)
+- [领域模型与状态机图](docs/02-architecture/domain-and-state-diagrams.md)
+- [接口文档索引](docs/03-api/README.md)
+- [部署指南](docs/01-guides/deployment.md)
 - [测试说明](docs/reference/testing.md)
 - [工具说明](docs/reference/toolkit.md)
 - [注释规范](docs/reference/comment-style.md)

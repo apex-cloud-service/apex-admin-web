@@ -4,7 +4,7 @@
 # 构建: podman build -f Containerfile [--build-arg VITE_API_BASE_URL=...] -t apex-admin-web:latest .
 #   VITE_API_BASE_URL  生产后端网关地址；同域部署（Nginx 反代 /api、/admin-api）留空
 #   API_PROXY_PASS     前端 Nginx upstream（默认 http://apex-gateway:8080）
-# 运行与联调见 docs/guides/deployment.md §7
+# 运行与联调见 docs/01-guides/deployment.md §7
 # ============================================================
 
 # ------------------------------------------------------------

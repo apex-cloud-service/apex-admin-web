@@ -42,21 +42,21 @@ reports/                    # 按测试类型分层，名称固定
 | # | 动作 | 文件 |
 | --- | --- | --- |
 | 1 | `reports/` 按测试类型分层，3 个已入库报告 `git mv` 到 `e2e/`、`unit/` | `reports/{e2e,unit}/*` |
-| 2 | 同步输出路径：Playwright junit、`package.json` 的 `test:report`/`audit`、`normalize-test-report.mjs` | `playwright.config.ts`、`package.json`、`scripts/quality/normalize-test-report.mjs` |
+| 2 | 同步输出路径：Playwright junit、`package.json` 的 `test:report`/`audit`、`normalize-test-report.mjs` | `playwright.config.ts`、`package.json`、`scripts/ci/quality/normalize-test-report.mjs` |
 | 3 | `.gitignore` 白名单改为新路径，并放行 `reports/README.md` | `.gitignore` |
 | 4 | 新增 `reports/README.md`：子目录/生成命令/是否入库/校验命令 | `reports/README.md` |
 | 5 | 补齐 4 个缺失 README（`architecture`、`features`、`guides`、`reference`），每个写「收什么/不收什么/索引/维护约定」 | `docs/*/README.md` |
 | 6 | `docs/README.md` 新增「🗂 目录总览」：13 行 × 5 列 + 三条归置规则 | `docs/README.md` |
 | 7 | 新增目录结构自检脚本（5 条断言）并接入 `verify-docs.sh` 第 10 项 | `scripts/governance/check-doc-layout.sh`、`verify-docs.sh`、`scripts/governance/README.md §8` |
-| 8 | 活文档里的旧报告路径改新路径 | `docs/architecture/overview.md`、`docs/reference/testing.md` |
+| 8 | 活文档里的旧报告路径改新路径 | `docs/02-architecture/overview.md`、`docs/reference/testing.md` |
 
 ## 4. 明确「不做」的项与理由
 
 | 未做 | 理由 |
 | --- | --- |
-| 把 `docs/archived/project-reports/*`（历史测试报告）迁出或改名 | 规范 §3.6：归档不改正文；这些报告里的 `reports/test-results.xml` 属当时快照，已在新 `reports/README.md` 注明"旧路径不作为现状依据" |
+| 把 `docs/archive/project-reports*`（历史测试报告）迁出或改名 | 规范 §3.6：归档不改正文；这些报告里的 `reports/test-results.xml` 属当时快照，已在新 `reports/README.md` 注明"旧路径不作为现状依据" |
 | 迁移 `.workbuddy/`、`.zcode/` 等智能体私有目录 | 未跟踪、已忽略；规范 §4.2 禁止跨 AI 改他人私有目录，本轮只做边界校验 |
-| 把散落的 `docs/api/*.md` 拆成 per-域子目录 | 当前 40 个 api 文件已有 `docs/api/README.md` 按业务域索引，物理拆分收益低、断链风险高 |
+| 把散落的 `docs/03-api*.md` 拆成 per-域子目录 | 当前 40 个 api 文件已有 `docs/03-api/README.md` 按业务域索引，物理拆分收益低、断链风险高 |
 | 删除根目录 `MEMORY-CARD.md` | 属团队约定的门面速查卡（规范 §5.4 引用），保留 |
 
 ## 5. 校验（复制即用）

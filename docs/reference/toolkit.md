@@ -67,7 +67,7 @@
 
 - 位置：[src/mock/index.ts](../../src/mock/index.ts)；
 - 加载：[main.ts](../../src/main.ts) 仅在 `import.meta.env.DEV` 时动态 `import('./mock')`，生产构建不打包；
-- 内容：Mock.js 模拟文档/图表管理接口（50 条文档、30 条图表），详见 [Mock 数据服务指南](../guides/mock-data-service.md)。
+- 内容：Mock.js 模拟文档/图表管理接口（50 条文档、30 条图表），详见 [Mock 数据服务指南](../01-guides/mock-data-service.md)。
 
 ## 6. 演进约定
 

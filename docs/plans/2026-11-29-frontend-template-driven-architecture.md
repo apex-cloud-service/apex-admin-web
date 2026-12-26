@@ -11,9 +11,9 @@
 4. 不做「为整齐而批量重命名」；不为抽象牺牲复杂页可用性。
 5. 任何权限码、分页口径、认证语义变更一律暂停并另立规格。
 
-![波次依赖与门禁](../diagrams/plans-2026-11-29-frontend-template-driven-architecture-01.svg)
+![波次依赖与门禁](../diagrams/attachments/plans/2026-11-29-frontend-template-driven-architecture-01.svg)
 
-> 图源：[plans-2026-11-29-frontend-template-driven-architecture-01.mmd](../diagrams/plans-2026-11-29-frontend-template-driven-architecture-01.mmd)
+> 图源：[2026-11-29-frontend-template-driven-architecture-01.mmd](../diagrams/attachments/plans/2026-11-29-frontend-template-driven-architecture-01.mmd)
 
 ## 波次
 

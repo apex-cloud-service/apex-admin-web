@@ -6,11 +6,11 @@
 | 生效日期 | 2026-12-05 |
 | 适用范围 | apex-admin-web 全部目录、全部参与者（人 + 任意 AI 智能体） |
 | 权威关系 | 本文件与 `AGENTS.md` 第 0 章同源：`AGENTS.md` 为入口索引，本文件为可独立阅读的完整正文；技术事实以 `AGENTS.md` 附录 A 与代码为准 |
-| 维护人 | 主控智能体（默认 Trae）；变更需在 `docs/records/` 留痕 |
+| 维护人 | 主控智能体（默认 Trae）；变更需在 `docs/records` 留痕 |
 
 **v1.4 相对 v1.3 的修订点**（2026-12-05）：
 
-1. §3.1 登记 `docs/delivery/` 为交付管理专用目录（与治理六目录并存，不替代）。
+1. §3.1 登记 `docs/07-commercial/delivery` 为交付管理专用目录（与治理六目录并存，不替代）。
 2. §7.5 根目录洁净补 `MEMORY-CARD.md` 门面例外（只写结论与指针）。
 3. §3.5 与 §9.3 图表数量由「36 对」校正为「39 对」（34 现行 + 5 历史证据；含 FE-034 规格/计划 3 对）。
 4. §8 工具表补 `check-memory-sync.sh` 与 `__tests__/governance-selftest.sh`。
@@ -82,7 +82,7 @@
 2. 本地验证通过：`npx vue-tsc --noEmit`；涉及逻辑改另跑 `npm run build`。
 3. 不违反第 6 章红线。
 4. 文档与索引同步（新增文档已登记 `docs/README.md`）。
-5. 在 `docs/records/` 留一条变更记录（日期 + 任务号 + 改了什么 + 怎么验的）。
+5. 在 `docs/records` 留一条变更记录（日期 + 任务号 + 改了什么 + 怎么验的）。
 6. R5 已对绑定版本的 diff 给出 `APPROVE` 或 `APPROVE_WITH_NITS` 且 nits 已处置；不得以执行者自检代替独立复核。
 7. 主控智能体已将任务状态置为「已完成」；执行智能体不得自行完成状态翻转。
 
@@ -102,22 +102,22 @@
 
 | 目录 | 用途 | 唯一入口 |
 | --- | --- | --- |
-| `docs/tasks/` | 任务大盘、迭代清单 | `docs/tasks/project-tasks.md` |
-| `docs/specs/` | 需求规格、技术方案、契约设计、本规范正文 | `docs/specs/README.md` |
-| `docs/plans/` | 实施计划、重构拆解、迁移计划 | `docs/plans/README.md` |
-| `docs/records/` | 变更记录、改造留痕、缺陷复盘 | `docs/records/README.md` |
-| `docs/reviews/` | 方案评审、代码评审结论 | `docs/reviews/README.md` |
-| `docs/notes/` | 调研、对接备忘、风险纪要 | `docs/notes/README.md` |
+| `docs/tasks` | 任务大盘、迭代清单 | `docs/tasks/project-tasks.md` |
+| `docs/specs` | 需求规格、技术方案、契约设计、本规范正文 | `docs/specs/README.md` |
+| `docs/plans` | 实施计划、重构拆解、迁移计划 | `docs/plans/README.md` |
+| `docs/records` | 变更记录、改造留痕、缺陷复盘 | `docs/records/README.md` |
+| `docs/reviews` | 方案评审、代码评审结论 | `docs/reviews/README.md` |
+| `docs/notes` | 调研、对接备忘、风险纪要 | `docs/notes/README.md` |
 
-> **交付管理目录（2026-12-05 登记）**：`docs/delivery/` 是交付管理专用目录，承载交付范围、交付物、需求追踪、质量验证、风险、变更控制、验收、交接与版本说明；与治理六目录并存、不替代，范围变更先改 `docs/delivery/delivery-scope.md` 再同步索引与记录。
+> **交付管理目录（2026-12-05 登记）**：`docs/07-commercial/delivery` 是交付管理专用目录，承载交付范围、交付物、需求追踪、质量验证、风险、变更控制、验收、交接与版本说明；与治理六目录并存、不替代，范围变更先改 `docs/07-commercial/delivery/delivery-scope.md` 再同步索引与记录。
 
 ### 3.2 既有目录与受控归位
 
-`docs/api`、`docs/architecture`、`docs/features`、`docs/guides`、`docs/reference`、`docs/archived` **目录名与位置保持不变**（目录名被治理脚本与 CI 硬编码，重命名收益为零且断链风险最高）。新产出按职责归位，属于既有分类的**放回既有分类**。
+`docs/03-api`、`docs/02-architecture`、`docs/01-guides/features`、`docs/01-guides`、`docs/reference`、`docs/archive/legacy-docs` **目录名与位置保持不变**（目录名被治理脚本与 CI 硬编码，重命名收益为零且断链风险最高）。新产出按职责归位，属于既有分类的**放回既有分类**。
 
 **受控归位（v1.3 新增）**：允许把**单个**错分类文档从其所在目录迁到职责目录，前提是同时满足以下五项：
 
-1. 迁移理由可一句话说清（「文件职责 ≠ 所在目录职责」），并写进 `docs/records/` 的迁移清单（原路径 → 新路径 → 理由）。
+1. 迁移理由可一句话说清（「文件职责 ≠ 所在目录职责」），并写进 `docs/records` 的迁移清单（原路径 → 新路径 → 理由）。
 2. 同一批次内完成**全部**引用更新（正文链接、`docs/README.md` 索引、`docs/diagrams/README.md` 清单、治理脚本白名单）。
 3. `bash scripts/governance/check-doc-refs.sh --strict` 在批次结束时归 0。
 4. 涉及改名时，旧名不得复用；确需保留可发现性时，在原目录留 `MIGRATED.md` 指针。
@@ -143,21 +143,21 @@
 ### 3.5 图表资产：成对、可重制、旧件归档（v1.3 修订）
 
 1. 架构图、UML、时序图、业务流程图、状态机图**一律成对**：`.mmd` 源 + 同名 `.svg` 导出件，两者缺一视为未完成。
-2. **正常维护**：修正图内容时**新增版本文件**（`_v2`）并在 `docs/records/` 写明差异与受影响引用；`_v1` 保留。
+2. **正常维护**：修正图内容时**新增版本文件**（`_v2`）并在 `docs/records` 写明差异与受影响引用；`_v1` 保留。
 3. **全量重制（v1.3 新增）**：允许对全部图表做同名重制，条件是：
-   - 旧件**整体迁入** `docs/diagrams/_legacy/`，`.mmd` 与 `.svg` 成对保留，**不得删除**；
+   - 旧件**整体迁入** `docs/archive/diagrams`，`.mmd` 与 `.svg` 成对保留，**不得删除**；
    - 新版沿用原文件名重写，正文引用路径不变（从而零断链）；
    - `_legacy/` 在 `docs/diagrams/README.md` 登记来源、迁移日期与「历史件，勿引用」标注；
-   - 重制后在 `docs/records/` 列出「图名 / 变更要点 / 依据的源码位置」。
+   - 重制后在 `docs/records` 列出「图名 / 变更要点 / 依据的源码位置」。
 4. **禁止**：只为目录整齐而移动图表文件（会打断既有引用）；禁止删除任何历史图。
-5. **本仓现状**：`docs/diagrams/` 根下现共 **39 对** = 22 对重制 + 9 对本次新增（分片上传/知识库 SSE/站内信 WS/工作流发起待办/租户套餐能力/通知 SSE/权限三层/上传通道/状态机总览）+ 3 对 FE-034 规格/计划图 + 5 对 `archived-*` 历史证据图（刻意不重制）；被重制的 22 对旧版存于 `docs/diagrams/_legacy/`；`AGENTS.md` §3–§7 与 `README.md` 的「架构概览」仍保留内嵌 Mermaid 编码块，其抽取件与正文引用同步维护。
+5. **本仓现状**：`docs/diagrams` 根下现共 **39 对** = 22 对重制 + 9 对本次新增（分片上传/知识库 SSE/站内信 WS/工作流发起待办/租户套餐能力/通知 SSE/权限三层/上传通道/状态机总览）+ 3 对 FE-034 规格/计划图 + 5 对 `archived-*` 历史证据图（刻意不重制）；被重制的 22 对旧版存于 `docs/archive/diagrams`；`AGENTS.md` §3–§7 与 `README.md` 的「架构概览」仍保留内嵌 Mermaid 编码块，其抽取件与正文引用同步维护。
 6. 新增图必须同时提交 `.mmd` 与 `.svg`；`scripts/governance/check-diagram-assets.sh` 校验配对（`_legacy/` 同样要求成对，但单独统计）。
 
 ### 3.6 历史归档的旧路径与断链（豁免口径）
 
-1. 适用范围：`docs/archived/` 下的历史记录、`docs/_archive/`（如有）、`CHANGELOG.md` 历史条目。
+1. 适用范围：`docs/archive/legacy-docs` 下的历史记录、`docs/_archive/`（如有）、`CHANGELOG.md` 历史条目。
 2. 这些文档记录的是当时真实路径与当时真实断链 → **不改正文**，只做两件事：文首加「历史记录说明」（注明正文已迁入 `docs/`、未迁入部分「原文未入库」），并登记 `scripts/governance/doc-refs-allowlist.txt` 写明理由。
-3. **活文档（现行规范、索引、指南、评审）不得豁免**，必须改到可达；本仓 2026-11-16 已把 `docs/archived/project-reports/` 的 3 条相对层级错误修到 0。
+3. **活文档（现行规范、索引、指南、评审）不得豁免**，必须改到可达；本仓 2026-11-16 已把 `docs/archive/project-reports` 的 3 条相对层级错误修到 0。
 4. 豁免准入只有三类：历史归档 / 迁移说明与来源证明 / 评审取证。
 5. 自检口径：`check-doc-refs.sh` 计数必须收敛到 0，否则视为整改未完成。
 
@@ -171,7 +171,7 @@
 | --- | --- | --- | --- |
 | Trae | `.trae/` | 规则镜像、技能定义、缓存索引 | 方案、计划、报告、知识库正文 |
 | WorkBuddy | `.workbuddy/` | memory、automations、RAG/ops 脚本与索引 | 同上 |
-| ZCode | `.zcode/` | 会话计划缓存、ignore 配置 | 同上（计划正文须进 `docs/plans/` 或归档） |
+| ZCode | `.zcode/` | 会话计划缓存、ignore 配置 | 同上（计划正文须进 `docs/plans` 或归档） |
 | Qoder | `.qoder/` | 配置、缓存 | 同上 |
 | Codex | `.codex/` | 配置、缓存 | 同上 |
 | Claude | `.claude/` | 配置、agents 定义 | 同上 |
@@ -195,7 +195,7 @@
 5. 风险与回滚：未验证边界、兼容性风险、回滚提交或文件。
 6. 下一步建议：待办、阻塞项、范围外发现（只登记建议，不顺带修复）。
 
-主控据此更新任务状态；`docs/records/` 由执行智能体追加事实记录，最终关闭仍由主控完成。缺任一必填项视为未交付。
+主控据此更新任务状态；`docs/records` 由执行智能体追加事实记录，最终关闭仍由主控完成。缺任一必填项视为未交付。
 
 ### 4.4 角色卡（跨工具通用）
 
@@ -287,7 +287,7 @@ git branch test master && git push -u origin test
 
 首建时三支指向同一提交（前端 `88ca2d1`、后端 `ee244f89`），历史零变化。旧远端 `main` 已于远端默认分支切换为 `master` 后删除（`git push origin --delete main` + `git fetch --prune`）。
 
-**分支保护**：`master`/`test` 应开「Require PR + 线性历史 + 禁强推 + 禁删除」，`dev` 只禁强推与删除。完整清单见 `docs/guides/github-branch-protection.md`（唯一正文在后端 `docs/05-operations/github-branch-protection.md`）。保护开启后本地 `merge --ff-only && push` 会被拒，须改走 PR + Rebase and merge。
+**分支保护**：`master`/`test` 应开「Require PR + 线性历史 + 禁强推 + 禁删除」，`dev` 只禁强推与删除。完整清单见 `docs/01-guides/github-branch-protection.md`（唯一正文在后端 `docs/05-operations/github-branch-protection.md`）。保护开启后本地 `merge --ff-only && push` 会被拒，须改走 PR + Rebase and merge。
 
 **远端与离线归档（`origin` = `git@github.com:apex-cloud-service/apex-admin-web.git`，SSH 走 443）**：
 
@@ -322,7 +322,7 @@ git branch test master && git push -u origin test
 | `docs/reference/ai-knowledge/04-change-memory.md` | **变更流水台账**（append-only） | **每一次改动**都追加一条 |
 | `MEMORY-CARD.md` | 一页式记忆卡（结论 + 指针） | 结构性变化（页面/路由/依赖/契约前缀/分支/许可变化） |
 | `docs/reference/ai-knowledge/01`–`03` | 现状 / 约定与陷阱 / 契约映射快照 | 该篇描述的结论发生变化时 |
-| `docs/records/<日期>-<主题>.md` | 事件级完整复盘 | 复杂改动（跨模块、跨仓、有踩坑或决策） |
+| `docs/records<日期>-<主题>.md` | 事件级完整复盘 | 复杂改动（跨模块、跨仓、有踩坑或决策） |
 
 **台账一条的必填六字段**：`日期` · `类型`（代码/文档/脚本/许可/分支/远端/治理）· `摘要`（做了什么 + 为什么）· `提交`（短哈希）· `证据`（实测命令与输出、校验脚本结果）· `影响面`（是否影响页面/接口/构建）。
 
@@ -371,10 +371,10 @@ git branch test master && git push -u origin test
 ## 7. 变更纪律与回滚
 
 1. 先登记任务，再动手；改造可评审、可回滚、可分批。
-2. 涉及路由注册、权限码、令牌刷新、租户头、分页口径、上传链路的**功能改动**，先在 `docs/specs/` 出方案。
+2. 涉及路由注册、权限码、令牌刷新、租户头、分页口径、上传链路的**功能改动**，先在 `docs/specs` 出方案。
 3. 文档治理与功能改动**禁止同批提交**。
-4. 回滚三步：`git revert <sha>` → 跑 `verify-docs.sh` → 在 `docs/records/` 记录回滚原因。
-5. 每次改造必须能在 `docs/records/` 找到「改了哪些文件、怎么验的、怎么回滚」。
+4. 回滚三步：`git revert <sha>` → 跑 `verify-docs.sh` → 在 `docs/records` 记录回滚原因。
+5. 每次改造必须能在 `docs/records` 找到「改了哪些文件、怎么验的、怎么回滚」。
 
 ### 7.5 目录总览与「一个主题一个家」（2026-11-16 增补）
 
@@ -383,7 +383,7 @@ git branch test master && git push -u origin test
 | 唯一索引 | `docs/README.md` 的「🗂 目录总览」是全部一级目录的唯一索引；新增目录必须先登记该表 |
 | 必带 README | `docs/` 下每个一级目录必须有 `README.md`（用途 / 收什么 / 不收什么·新去向 / 索引）；`scripts/` 下每个子目录同样必须有 `README.md`，并在 `scripts/README.md` 总索引登记 |
 | 同层文档必登记 | 目录内每个 `.md` 必须在**同目录 `README.md`** 出现其文件名（防「只建文件不登记」），由 `check-doc-layout.sh` 第 7 项机器校验 |
-| 一个主题一个家 | 架构 → `docs/architecture/`；接口 → `docs/api/`；功能 → `docs/features/`；操作 → `docs/guides/`；测试命令 → `docs/reference/testing.md`；图表源 → `docs/diagrams/` |
+| 一个主题一个家 | 架构 → `docs/02-architecture`；接口 → `docs/03-api`；功能 → `docs/01-guides/features`；操作 → `docs/01-guides`；测试命令 → `docs/reference/testing.md`；图表源 → `docs/diagrams` |
 | 测试报告分层 | `reports/{e2e,unit,coverage,lighthouse,stress,audit}/`，文件名固定；只有机器可读汇总件入库（见 `reports/README.md`） |
 | 根目录洁净 | 根目录只放门面/许可文档与 `MEMORY-CARD.md`（一页式导航卡，只写结论与指针，不承载业务正文）；业务 Markdown 一律进 `docs/` |
 | 机器校验 | `scripts/governance/check-doc-layout.sh`（`verify-docs.sh` 第 10 项）：一级目录 README、总览覆盖、根目录散落、reports 分层、**scripts 子目录 README、同层文档登记覆盖** |
@@ -406,7 +406,7 @@ git branch test master && git push -u origin test
 
 脚本说明见 `scripts/governance/README.md`；`--strict` 才产生非零退出码，默认只警告。
 
-图表资产口径（2026-11-16 第三批起）：每张 Mermaid 图以 `docs/diagrams/<name>.mmd` 为源、同名 `.svg` 为导出件，正文引用 `.svg` 并保留「图源」链接；新增图必须同时提交 `.mmd` 与 `.svg`。
+图表资产口径（2026-11-16 第三批起）：每张 Mermaid 图以 `docs/diagrams<name>.mmd` 为源、同名 `.svg` 为导出件，正文引用 `.svg` 并保留「图源」链接；新增图必须同时提交 `.mmd` 与 `.svg`。
 
 ---
 
@@ -416,7 +416,7 @@ git branch test master && git push -u origin test
 
 1. `AGENTS.md`：前置新增第 0 章，原文整体下移为附录 A（`tail -n 712` 哈希 `ae5e19db…53a` 与原文件一致）。
 2. 新建六标准目录 + 各 `README.md` + 任务大盘 `docs/tasks/project-tasks.md`（FE-001~007 待规划、FE-010~013 已完成、FE-014 规范正文入仓已完成、FE-015 治理评审整改已完成）。
-3. 私有目录正文迁入 `docs/`：`.workbuddy/knowledge` 4 份 → `docs/reference/ai-knowledge/`；`.zcode/plans` 6 份 → `docs/archived/ai-sessions/zcode-plans/`（逐文件 SHA-256 一致，仅修 1 处相对链接）。
+3. 私有目录正文迁入 `docs/`：`.workbuddy/knowledge` 4 份 → `docs/reference/ai-knowledge`；`.zcode/plans` 6 份 → `docs/archive/ai-sessions/zcode-plans`（逐文件 SHA-256 一致，仅修 1 处相对链接）。
 4. 新建治理脚本与 pre-commit（警告模式）、`docs/specs/ai-agents/` 五张角色卡。
 5. `.gitignore` 补私有目录标记块，明确「docs 全量入库」。
 6. 本文档（规范正文）与 `docs/records/2026-11-16-docs-governance.md`（执行留痕）入仓。
@@ -471,7 +471,7 @@ git branch test master && git push -u origin test
 - [ ] bash scripts/governance/verify-docs.sh 通过
 - [ ] bash scripts/governance/audit-frontend-rules.sh 无阻断
 - [ ] npx vue-tsc --noEmit 通过（涉及逻辑改动再加 npm run build）
-- [ ] docs/records/ 已留变更记录
+- [ ] docs/records 已留变更记录
 - [ ] 交接包包含改动清单、命令证据、风险与回滚
 - [ ] 独立 R5 已对绑定版本的 diff 给出 APPROVE / APPROVE_WITH_NITS
 - [ ] 主控已更新任务状态；执行智能体未自行置「已完成」
@@ -492,6 +492,6 @@ apex-admin-web/
 │   ├── plans/  records/  reviews/  notes/
 │   ├── reference/ai-knowledge/    # 迁入的知识库 + PROVENANCE
 │   └── archived/ai-sessions/zcode-plans/  # 迁入的会话计划
-├── scripts/governance/            # 自检脚本 + README
+├── scripts/governance            # 自检脚本 + README
 └── .githooks/pre-commit           # 警告模式钩子
 ```

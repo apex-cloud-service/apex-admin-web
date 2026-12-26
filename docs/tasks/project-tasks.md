@@ -15,7 +15,7 @@
 | FE-039 | P1 | 【P1】前端-低代码可视化设计器、运行期数据源与路由权限（承接 FE-038） | 已完成（2026-12-19 R0 关闭：工作区整改进度未提交，提交后回填哈希；独立 R5 首轮 `REQUEST_CHANGES` 的 2 项必须修均在后端并已整改，复验 `APPROVE_WITH_NITS` 必须修 0 项） | R0/执行：Trae 当前会话（业主 2026-12-19 批准整改计划，串行单写）；独立 R5 首轮与复验均为未参与执行的独立上下文子代理 | 按后端 BE-115 计划：表单/页面设计器可视化物料/属性/排序/预览；运行期按白名单 dataSource 加载真实数据并 CRUD；动态路由 perms 校验与 403；单测/E2E/构建/治理 `--strict` 全绿；基线同步；关联后端 BE-115 | 整改计划：`apex-scaffold/docs/plans/2026-12-19-platform-tenant-ddd-lowcode-delivery-remediation-plan.md`；[评审记录](../reviews/2026-12-19-delivery-and-lowcode-review.md) |
 | FE-038 | P1 | 【P1】前端-低代码平台元数据管理/设计器/运行时渲染（对接后端 BE-114） | 已完成（2026-12-19 R0 关闭：功能 `df49974` + R5 建议修 `2c1ae24` + 文档 `af45f53`/`0f8c364` + 关闭文档；独立 R5 `APPROVE_WITH_NITS` 必须修 0 项、5 建议修已采纳；单测 86/776、E2E 29/29、治理脚本全 0；两仓均未 push） | R0/执行：Trae 会话（业主 2026-12-18 批准方案并续作）；独立 R5：未参与执行的独立子代理（见 [R5 复核记录](../reviews/2026-12-18-lowcode-designer-and-renderer-r5-review.md)） | 单测 `npm run test:report` 全绿（86 文件/776 用例）；`npm run build` exit 0；`npm run test:e2e` 全量通过（10 spec/29 用例，含 `e2e/lowcode.spec.ts` 5 例）；治理脚本 `--strict` 全绿；`config/architecture-baseline.json` 同步；独立 R5 复核通过后由 R0 置「已完成」 | [规格](../specs/2026-12-18-lowcode-designer-and-renderer.md)；[交付记录](../records/2026-12-18-lowcode-designer-delivery.md)；后端 BE-114（`apex-scaffold` 提交 `993e1c3a` / `058351ec` / `5599feea` / `be250cc5` / `0f9861a3`） |
 | FE-037 | P2 | 【P2】前端-中台/DDD 模板化重构（FE-034 续作：schema 化/类型拆分/生成器/治理基线） | 已完成（2026-12-16 独立 R5 复验 `APPROVE_WITH_NITS` 无必须修项、NITS 已处理；业主 2026-12-16 直派代登并确认关闭，主控复核可调整） | R0/执行：ZCode（业主 2026-12-14 直派 + 2026-12-16 授权代登）；独立 R5：未参与执行的独立上下文两轮只读复核（首轮 REQUEST_CHANGES 9 项必改已整改 → 复验 **APPROVE_WITH_NITS**）；执行体不自审自放 | 按 [评审方案](../specs/2026-12-14-middle-platform-ddd-template-review.md) 与 [执行计划](../plans/2026-12-14-middle-platform-ddd-template-plan.md) W0–W6：W0 引擎 Spike 裁决不引入（ProPage 扩建）；W3 能力补齐（tree-select/nullable-number/file-upload/custom 注册表/json 校验/defaultPageSize/unit/visibleWhen 函数）；W4 迁移 9 页 schema 并锁定行为等价；W5 类型拆 16 文件 + 两组 DTO 重名消解 + 零丢失（vue-tsc）；W6 `gen-api-from-routes.mjs` 缺口识别（469 行/486 端点/64.0%）；治理基线 `config/architecture-baseline.json` + `check-arch-baseline.sh` + 3 个 selftest + CI `arch-baseline` job；9 对图表 `mp-review-01..09`。R5 整改：document toggleStatus/tags/loadDetail/默认值/分页 pageSize/基线数字/台账表格/名义测试等 9 项已修；`vue-tsc` exit 0、`vitest run` 80 文件/720 用例、`build` exit 0、`playwright test` 24 passed、治理六脚本 `--strict` exit 0 | [执行记录](../records/2026-12-14-middle-platform-review-delivery.md)（§1–§21）；[R5 复核记录](../reviews/2026-12-16-middle-platform-r5-review.md)；[ADR-002](../specs/2026-12-14-adr-002-interfaces-placement.md)；[低代码引擎 Spike](../notes/2026-12-14-lowcode-engine-spike-scope.md)；后端联动 BE-112 |
-| FE-036 | P1 | 【P1】交付-交付就绪整改与 1.3.0 发布基线 | 已完成 | R0/执行：ZCode（业主 2026-12-05 直派）；独立 R5：2026-12-06 两轮复核，第 2 轮 APPROVE_WITH_NITS（绑定 `a87a061`）；大盘代登待主控追认 | 治理登记 `docs/delivery/`、交付事实与状态口径纠错、CI 单测门禁、构建上下文加固、1.3.0 版本/CHANGELOG/tag 与源码包 SHA-256；独立 R5 复核通过且关闭前 nits 已补齐（执行记录 §9） | [执行记录](../records/2026-12-05-delivery-readiness-remediation.md) §9；[版本说明](../delivery/release-notes-1.3.0.md)；tag `v1.3.0` |
+| FE-036 | P1 | 【P1】交付-交付就绪整改与 1.3.0 发布基线 | 已完成 | R0/执行：ZCode（业主 2026-12-05 直派）；独立 R5：2026-12-06 两轮复核，第 2 轮 APPROVE_WITH_NITS（绑定 `a87a061`）；大盘代登待主控追认 | 治理登记 `docs/07-commercial/delivery`、交付事实与状态口径纠错、CI 单测门禁、构建上下文加固、1.3.0 版本/CHANGELOG/tag 与源码包 SHA-256；独立 R5 复核通过且关闭前 nits 已补齐（执行记录 §9） | [执行记录](../records/2026-12-05-delivery-readiness-remediation.md) §9；[版本说明](../07-commercial/delivery/release-notes-1.3.0.md)；tag `v1.3.0` |
 | FE-035 | P1 | 【P1】接口-日期时间响应兼容迁移 | 待复核 | R0/唯一主写：ZCode；R3 规格 APPROVE；R5 静态通过（未出正式 APPROVE）；已随 1.3.0 发布；真实网关联调未验收 | 新旧响应兼容，单测、构建、E2E 和网关联调；与 FE-034、FE-029 的集成串行 | [规格与基线](../specs/2026-12-01-fe035-datetime-contract.md)；BE-078；`zcode/FE-035-datetime`；仅改日志 API/页面、类型、日期契约测试与文档；集成租约 `WAITING` |
 | FE-029 | P1 | 【P1】联调-全量前后端功能核对与 Podman 联调基线 | 搁置 | R0/执行：Codex（2026-11-23 接管）；2026-12-05 核对：受部署方授权材料阻塞，本仓无法推进；1.3.0 基线已冻结 | R3 方案评审 `integration_plan_review`：最终结论 APPROVE（2026-11-18，确认移除不存在的 integration profile、显式唯一 Compose 入口及拓扑边界）；逐项核对全部 `src/api/` 导出函数与后端路由；Podman Compose 真实验证登录/鉴权/核心读写链路并逐项记录未验证项；修复前端契约问题并关联 BE-043；同步文档、配置、脚本、测试与报告；类型、单测、构建、E2E、治理检查通过；R5 独立复核通过后关闭。未完成的受保护接口/reader、知识库配置及 R5 驳回项仍留在 FE-029，不转入 FE-030 | [方案](../specs/2026-11-18-fullstack-integration.md)；旧基线 `f03bb6883a0f05be9cb4fda836062db55f6e4460`；接管基线 `aec9c444dc113ce7b64f78c0956304b54d304727`；BE-043；FE-026 历史基线 |
 | FE-030 | P1 | 【P1】前端中台架构、性能韧性与部署能力分波次评审优化 | 搁置 | R0/执行：Codex；静态审计 R5：Pauli；隔离证据 R5：Lovelace；2026-12-05 核对：Wave A 完成，B1/B2/C 实验已释放未采纳，后续波次无启动条件 | 独立评审 `apex-admin-web` 的模块边界与扩展性、路由/组件/状态管理、包体与首屏性能、API 超时/错误/幂等重试边界、缓存与并发请求、基础设施可观测性、静态资源灰度/蓝绿与回滚；先建立测量基线与现有能力矩阵，再按证据实施最小批次；不得把非幂等写请求自动重试，不改变认证、租户、权限及后端契约；按前端红线运行类型检查、单测、构建、E2E 和治理扫描并生成新报告；未能演练的真实发布环境明确标记未验证 | [方案](../specs/2026-11-23-frontend-resilience-ddd-release.md)；[计划](../plans/2026-11-23-frontend-resilience-ddd-release.md)；与 FE-029/BE-043 的联调遗留分开管理 |
@@ -31,7 +31,7 @@
 - **R0 / 执行者**：Trae 当前会话（业主 2026-12-19 批准；单写者串行）；独立 R5 首轮 `REQUEST_CHANGES`（2 项必须修均在后端）→ 整改 → 新的独立实例复验 `APPROVE_WITH_NITS`（必须修 0 项，见 [评审 §4](../reviews/2026-12-19-delivery-and-lowcode-review.md)）。
 - **执行基线**：前端 `dev @ 5df527e`；后端 `dev @ fbcb3635`。
 - **写入范围**：`src/components/pro/**`、`src/views/lowcode/**`、`src/router/**`、`src/views/error/**`、`e2e/**`、`config/**`、`reports/**`、`docs/**`。
-- **禁止触碰**：`MEMORY-CARD.md`、`docs/reference/ai-knowledge/**` 未提交改动；认证/租户/令牌刷新语义；`vite.config.ts` 分包策略；后端契约；不 push/不强制推送。
+- **禁止触碰**：`MEMORY-CARD.md`、`docs/reference/ai-knowledge**` 未提交改动；认证/租户/令牌刷新语义；`vite.config.ts` 分包策略；后端契约；不 push/不强制推送。
 - **验收命令**：`npm run test:report`、`npm run build`、`npm run test:e2e`、`npm run check:registry`、`npm run check:comments`、治理脚本 `--strict`、`check-arch-baseline.sh --strict`。
 - **结果（2026-12-19 执行完成，R5 `APPROVE_WITH_NITS` 必须修 0 项）**：`npm run test:report` 89 文件/794 用例全通过（覆盖率行 77.68%/分支 68.03%）；`npm run test:e2e` 10 spec/33 用例通过；`npm run build`、`check:registry`、`check:comments` 通过；治理脚本 `--strict` 全部 EXIT=0（`verify-docs`/`check-doc-refs`/`check-doc-layout`/`check-diagram-assets`/`audit-frontend-rules`/`check-memory-sync --worktree`/`check-arch-baseline`），`governance-selftest.sh` 33 通过/0 失败；`config/architecture-baseline.json` 页面总数 70→73、`testBaseline` 89/794/10/33 已同步；证据见 [交付记录](../records/2026-12-19-lowcode-visual-designer-delivery.md) 与 [评审记录](../reviews/2026-12-19-delivery-and-lowcode-review.md)。
 
@@ -41,7 +41,7 @@
 - **独立 R5**：未参与执行的独立子代理已完成复核，结论 **APPROVE_WITH_NITS**（0 必须修 + 5 建议修，建议修已采纳；见 [复核记录](../reviews/2026-12-18-lowcode-designer-and-renderer-r5-review.md)）；R0 已于 2026-12-19 置「已完成」，执行体不自审自放。
 - **全局集成租约**：已释放（2026-12-19 R0 完成集成：后端 BE-114 `5599feea`/`be250cc5`/`0f9861a3`，前端 `2c1ae24`/`0f8c364`/关闭文档；两仓均未 push）。
 - **执行基线**：前端 `dev @ 475e247` → 关闭基线 `dev @ 0f8c364`（功能 `df49974`/`2c1ae24`，文档 `af45f53`/`0f8c364`）；后端 `dev @ 058351ec`（BE-114）→ 关闭基线 `dev @ 0f9861a3`（含整改 `5599feea`、评审 `be250cc5`）。
-- **写入范围**：`src/components/pro/schema.ts`、`src/components/pro/SchemaPage.vue`、`src/api/lowcode.ts`、`src/views/lowcode/**`、`src/router/dynamic.ts`、`src/constants/permissions.ts`、`scripts/build/gen-view-registry.mjs`、`scripts/quality/normalize-test-report.mjs`、`config/architecture-baseline.json`、`components.d.ts`、`e2e/lowcode.spec.ts`、`reports/**`、`docs/**`。
+- **写入范围**：`src/components/pro/schema.ts`、`src/components/pro/SchemaPage.vue`、`src/api/lowcode.ts`、`src/views/lowcode/**`、`src/router/dynamic.ts`、`src/constants/permissions.ts`、`scripts/build/gen-view-registry.mjs`、`scripts/ci/quality/normalize-test-report.mjs`、`config/architecture-baseline.json`、`components.d.ts`、`e2e/lowcode.spec.ts`、`reports/**`、`docs/**`。
 - **禁止触碰**：认证/租户/令牌刷新语义、`vite.config.ts` 分包与图标策略、后端契约与迁移、他人未提交改动（`MEMORY-CARD.md`、`docs/reference/ai-knowledge/01-current-state.md`）。
 - **验收命令**：`npm run test:report`；`npm run build`；`npm run test:e2e`；`npm run check:registry`；`npm run check:comments`；治理脚本 `verify-docs.sh --strict` / `check-doc-refs.sh --strict` / `check-doc-layout.sh` / `check-arch-baseline.sh --strict` / `check-diagram-assets.sh` / `audit-frontend-rules.sh --strict` / `check-memory-sync.sh --strict`。
 - **结果**：单测 86 文件/776 用例通过；`build` exit 0；E2E 全量 29/29 通过（含 lowcode 5 例）；治理脚本全部 exit 0；功能提交 `df49974`，文档批次见交付记录 §7。R5 整改后（schema 标量数组允许 null 对齐后端、`normalize-test-report.mjs` 末尾归一化、更新 payload 回传 `version: dto.lockVersion` 对接后端乐观锁、租约补全局集成租约 `WAITING`）见交付记录 §8 与台账 #220。2026-12-19 R0 关闭：集成 commit 见交付记录 §9，台账 #221。
@@ -53,7 +53,7 @@
 - **R0 / 执行者**：ZCode（业主 2026-12-14 直派评审与执行 + 2026-12-16 授权代登；单写者）。
 - **独立 R5**：未参与执行的独立上下文只读复核（角色卡 `docs/specs/ai-agents/r5-reviewer.md`）；首轮 `REQUEST_CHANGES`（必须修 9 项已逐项整改）→ 复验 **APPROVE_WITH_NITS**（无必须修项，NITS 已处理）；执行体不自审自放。
 - **执行基线**：前端 `dev @ 23c34b3`；后端 `dev @ 1e64c34f`（联动 BE-112）。
-- **写入范围**：`src/components/pro/**`、迁移页 `src/views/**`、`src/types/**`、`src/composables/useCrudPage.ts`、`src/components/Pagination.vue`、`src/constants/permissions.ts`、`scripts/build/gen-*.mjs`、`scripts/governance/**`、`config/architecture-baseline.json`、`.github/workflows/ci.yml`、`e2e/`、`docs/**`。
+- **写入范围**：`src/components/pro/**`、迁移页 `src/views/**`、`src/types/**`、`src/composables/useCrudPage.ts`、`src/components/Pagination.vue`、`src/constants/permissions.ts`、`scripts/build/gen-*.mjs`、`scripts/governance**`、`config/architecture-baseline.json`、`.github/workflows/ci.yml`、`e2e/`、`docs/**`。
 - **禁止触碰**：认证/租户/令牌刷新语义、`vite.config.ts` 分包与图标策略（FE-030）、后端契约与迁移。
 - **验收命令**：`npx vue-tsc --noEmit`；`npx vitest run`；`npm run build`；`npm run test:e2e`；`npm run check:registry`；`node scripts/build/gen-schema-sample.mjs --check`；治理六脚本 `--strict`；`scripts/governance/__tests__/*-selftest.sh`。
 - **结果**：`vue-tsc` exit 0；`vitest run` 80 文件/720 用例；`build` exit 0（57.37s）；`playwright test` 24 passed；治理六脚本 `--strict` exit 0；selftest 12/7/8 项通过。
@@ -78,7 +78,7 @@
 
 - **授权与责任**：用户明确授权当前 Codex 会话接管 FE-029 责任与租约；旧任务继续保持“执行中”，既有未完成链路、reader/知识库前置和 R5 `REJECT` 遗留保留在原卡。
 - **执行基线**：前端 `dev` `aec9c444dc113ce7b64f78c0956304b54d304727`；后端 `dev` `90a2f783e2c251a55f53b0fc1b845b11d537e951`。
-- **现有工作区保护**：接管时保留既有改动：`docs/README.md`、`docs/records/2026-11-19-fullstack-integration.md`、`docs/records/README.md`、`docs/reference/ai-knowledge/04-change-memory.md`、`scripts/integration/README.md`、`scripts/integration/api-route-audit.mjs` 与新增 `docs/records/2026-11-23-api-contract-matrix.md`；不回退、不覆盖。现有 API 矩阵与相关脚本属于 FE-029 未完成交接证据。
+- **现有工作区保护**：接管时保留既有改动：`docs/README.md`、`docs/records/2026-11-19-fullstack-integration.md`、`docs/records/README.md`、`docs/reference/ai-knowledge/04-change-memory.md`、`scripts/test/integration/README.md`、`scripts/test/integration/api-route-audit.mjs` 与新增 `docs/records/2026-11-23-api-contract-matrix.md`；不回退、不覆盖。现有 API 矩阵与相关脚本属于 FE-029 未完成交接证据。
 - **边界**：先核对 R5 `REJECT` 必修项与实际提交/矩阵证据；前后端契约变更仍由 BE-043/FE-029 串行、经 R3 核定。新架构优化另立 FE-030，不挪用本任务未完成项。
 - **独立复核**：保留既有 R3/R5 指派与历史结论；接管后新增实现由不同实例 R5 绑定最终 diff/SHA。
 - **全局集成租约**：`HOLDING`，由当前 Codex R0 接替持有，仅用于串行维护与联调协调；本次授权不包含 commit/push、分支同步或任务关闭。
@@ -152,26 +152,26 @@
 | FE-025 | P1 | 目录规范化：reports 按测试类型分层 + docs 目录总览 + 4 个一级目录 README + 结构自检 | 已完成 | 2026-11-16 | 验收：`check-doc-layout.sh` 5 条断言全 OK（13 个 docs 目录 README 齐全且被总览覆盖、reports 已分层）、`verify-docs.sh` 10 项 0 问题、`check-doc-refs.sh` 0 断链、`check-diagram-assets.sh` 27/27、`npm run build` 46.50s、`npx playwright test` 12 passed 且 junit 落 `reports/e2e/e2e-results.xml`；产出：`reports/README.md`、`docs/{architecture,features,guides,reference}/README.md`、`scripts/governance/check-doc-layout.sh`、规范 §7.5、`docs/plans|records/2026-11-16-directory-normalization*.md` |
 | FE-010 | P1 | 建立治理基线：AGENTS.md 增补第 0 章（原文附录 A 逐字保留） | 已完成 | 2026-11-16 | `AGENTS.md` |
 | FE-011 | P1 | 建立 `docs/{tasks,specs,plans,records,reviews,notes}` 标准目录与索引 | 已完成 | 2026-11-16 | `docs/README.md` 及各目录 README |
-| FE-012 | P1 | 迁移私有目录业务文档：`.workbuddy/knowledge` → `docs/reference/ai-knowledge`；`.zcode/plans` → `docs/archived/ai-sessions/zcode-plans`（内容逐字节校验后移除原件，保留指针） | 已完成 | 2026-11-16 | 迁移记录见 `docs/records/` |
-| FE-013 | P1 | 治理自检脚本与 pre-commit 钩子 | 已完成 | 2026-11-16 | `scripts/governance/`、`.githooks/pre-commit` |
+| FE-012 | P1 | 迁移私有目录业务文档：`.workbuddy/knowledge` → `docs/reference/ai-knowledge`；`.zcode/plans` → `docs/archive/ai-sessions/zcode-plans`（内容逐字节校验后移除原件，保留指针） | 已完成 | 2026-11-16 | 迁移记录见 `docs/records` |
+| FE-013 | P1 | 治理自检脚本与 pre-commit 钩子 | 已完成 | 2026-11-16 | `scripts/governance`、`.githooks/pre-commit` |
 | FE-014 | P3 | 规范正文入仓并补工具目录/忽略规则条款 | 已完成 | 2026-11-16 | `docs/specs/project-governance.md`、`AGENTS.md` 0.1/0.3/0.7、`scripts/governance/README.md` |
 | FE-015 | P2 | 治理评审整改（前端项：死指针 1 处、断链 3 条、规范 §9 范围、离线归档条款） | 已完成 | 2026-11-16 | 验收：`verify-docs.sh` 通过、`check-doc-refs.sh` 0 项；产出：`docs/records/2026-11-16-governance-alignment-remediation.md` |
 | FE-016 | P1 | 许可统一 MIT（`LICENSE` + `package.json` `"license": "MIT"`） | 已完成 | 2026-11-16 | `LICENSE`、`package.json`；验收：`npm run build` 不受影响、两仓许可一致 |
 | FE-017 | P1 | 变更记忆台账 `04-change-memory.md` + 规范 §5.4 强制登记（六字段、append-only） | 已完成 | 2026-11-16 | `docs/reference/ai-knowledge/04-change-memory.md`；验收：提交带 `memory:` 标记（`check-memory-sync.sh` 0 项） |
 | FE-018 | P1 | 台账校验脚本 + `pre-commit`/`commit-msg` 钩子 + 一键预检 `apex-preflight.sh` | 已完成 | 2026-11-16 | `scripts/governance/check-memory-sync.sh`、`.githooks/`、`scripts/dev/apex-preflight.sh`；验收：预检 `OK=16 WARN=1 FAIL=0` |
-| FE-019 | P1 | 分支模型 `dev`/`master`/`test`（删除 `main`）与保护清单成文 | 已完成 | 2026-11-16 | `docs/guides/github-branch-protection.md`；**规则开启待网页操作或 PAT**（匿名 API 403） |
+| FE-019 | P1 | 分支模型 `dev`/`master`/`test`（删除 `main`）与保护清单成文 | 已完成 | 2026-11-16 | `docs/01-guides/github-branch-protection.md`；**规则开启待网页操作或 PAT**（匿名 API 403） |
 | FE-020 | P1 | `dev` 分支一致性评审（D-02/03/04/06/07/08）与整改批次 B1/B2/B3/B5/B6 | 已完成 | 2026-11-16 | `docs/reviews/2026-11-16-dev-branch-governance-audit.md`、`docs/plans/2026-11-16-dev-alignment-remediation-plan.md` |
 | FE-021 | P1 | 整改 B1：`AGENTS.md` 0.8 + 规范 §5.3 口径 + 知识库维护口径 | 已完成 | 2026-11-16 | `AGENTS.md`、`docs/specs/project-governance.md`、`docs/reference/ai-knowledge/README.md`；验收：附录 A 哈希 `ae5e19db…53a` 不变 |
 | FE-022 | P1 | 整改 B3：新增前端最小 CI（`.github/workflows/ci.yml`，文档门禁 4 脚本 + `npm ci && build`） | 已完成 | 2026-11-16 | `.github/workflows/ci.yml`；验收：YAML 解析通过、本地预演 4 脚本全通过 |
 | FE-023 | P2 | 整改 B5：`.gitignore` 去重为单一私有目录区块（含注释独占一行的补正） | 已完成 | 2026-11-16 | `.gitignore`；验收：`check-ignore` 命中、无未跟踪私有目录 |
-| FE-024 | P1 | 整改 B6：GitHub 分支保护「档 1」 | 已完成 | 2026-11-16 | 转 public 后三支 `PUT /protection` 全部成功（禁强推+禁删除，`master`/`test` 加对话解决）；绕钩子实测服务端拒绝删支/强推。见 `docs/guides/github-branch-protection.md` |
-| FE-001 | P2 | `docs/reference/ai-knowledge` 与 `docs/api`、`docs/architecture` 去重收敛：同源结论只保留一份，其余改为交叉链接 | 已完成 | 2026-11-16 | `docs/reviews/2026-11-16-doc-dedup-audit.md`（段落级/行级复核 0 重复）；`03-contract-map.md` 增 §0 关联文档、`ai-knowledge/README.md` 增权威边界 |
-| FE-002 | P2 | 契约映射表核对：`03-contract-map.md` 中的后端端点与 `docs/api/` 逐条对照，补 `page/size` 与 `pageNum/pageSize` 口径标注 | 已完成 | 2026-11-16 | `03-contract-map.md` 增 §2.1 分页口径逐文件对照 + §5 与 `docs/api/README.md` 核对记录（含 1 处按源码更正：办公审批为 `list/total`） |
+| FE-024 | P1 | 整改 B6：GitHub 分支保护「档 1」 | 已完成 | 2026-11-16 | 转 public 后三支 `PUT /protection` 全部成功（禁强推+禁删除，`master`/`test` 加对话解决）；绕钩子实测服务端拒绝删支/强推。见 `docs/01-guides/github-branch-protection.md` |
+| FE-001 | P2 | `docs/reference/ai-knowledge` 与 `docs/03-api`、`docs/02-architecture` 去重收敛：同源结论只保留一份，其余改为交叉链接 | 已完成 | 2026-11-16 | `docs/reviews/2026-11-16-doc-dedup-audit.md`（段落级/行级复核 0 重复）；`03-contract-map.md` 增 §0 关联文档、`ai-knowledge/README.md` 增权威边界 |
+| FE-002 | P2 | 契约映射表核对：`03-contract-map.md` 中的后端端点与 `docs/03-api` 逐条对照，补 `page/size` 与 `pageNum/pageSize` 口径标注 | 已完成 | 2026-11-16 | `03-contract-map.md` 增 §2.1 分页口径逐文件对照 + §5 与 `docs/03-api/README.md` 核对记录（含 1 处按源码更正：办公审批为 `list/total`） |
 | FE-003 | P2 | E2E 覆盖扩展：现有 4 个 spec（auth / dynamic-menu / token-refresh）之外，补工作流、租户、办公审批主链路 | 已完成 | 2026-11-16 | 新增 `e2e/workflow.spec.ts`、`tenant.spec.ts`、`office-approval.spec.ts`（helpers 增 MENUS_FULL/MENUS_WITH_TENANT）；并行与串行均 **12 passed**（config 放宽 expect 15s + retries 1） |
 | FE-004 | P3 | 孤儿页面盘点：75 个 `.vue` 中未在 `src/router/dynamic.ts#VIEW_REGISTRY` 注册的页面清单化 | 已完成 | 2026-11-16 | `docs/records/2026-11-16-orphan-views.md`：66 页面中 5 未注册（均为子组件）；未接线页 `PlatformSelector.vue` 已删除（0 引用、git 可恢复） |
 | FE-005 | P3 | `any` 收敛：统计业务代码中 `any` 使用点，分批替换为显式类型 | 已完成 | 2026-11-16 | `src/mock/index.ts` 增 `MockRequestOptions`（13 处 `any` 清零）、`src/utils/xss-protection.ts` 3 处改 `unknown`；全仓 `: any` 51 → **0**（三批）；每批 `npm run build` 通过 |
 | FE-006 | P3 | AI 私有目录指针桩清理：`docs` 迁移完成后，`.workbuddy/knowledge`、`.zcode/plans` 中的指针文件在无引用时可移除 | 已完成 | 2026-11-16 | 移除私有目录 2 个指针桩（`.workbuddy/knowledge`、`.zcode/plans`）；全仓无指向私有目录的链接 |
-| FE-007 | P3 | 文档图表资产体检：确认 `docs/architecture` 中的时序图/状态机图源文件与导出件成对存在 | 已完成 | 2026-11-16 | `docs/records/2026-11-16-chart-assets.md`：docs 内 0 个 `.mmd`/`.svg`，27 处 Mermaid 内嵌，无孤立资产 |
+| FE-007 | P3 | 文档图表资产体检：确认 `docs/02-architecture` 中的时序图/状态机图源文件与导出件成对存在 | 已完成 | 2026-11-16 | `docs/records/2026-11-16-chart-assets.md`：docs 内 0 个 `.mmd`/`.svg`，27 处 Mermaid 内嵌，无孤立资产 |
 
 ## 3. 阻塞与风险登记
 
@@ -184,5 +184,5 @@
 
 1. 新任务必须先入表再动手；ID 采用 `FE-nnn` 连续编号，不复用。
 2. 状态变更只能由主控智能体执行；执行智能体只提交「完成说明 + 验证命令输出」。
-3. 任务关闭时必须在 `docs/records/` 留一条变更记录（做了什么、验证方式、影响面）。
+3. 任务关闭时必须在 `docs/records` 留一条变更记录（做了什么、验证方式、影响面）。
 4. 每月复核一次：连续两期未动的 `P2/P3` 降级或标 `搁置`，并写原因。

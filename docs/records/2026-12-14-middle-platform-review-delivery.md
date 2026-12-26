@@ -22,7 +22,7 @@
 | 测试 | `src/components/pro/__tests__/schema-samples.spec.ts` | 新增 |
 | CI | `.github/workflows/ci.yml` | 新增 `arch-baseline` job |
 | 图表 | `docs/diagrams/mp-review-01..09.{mmd,svg}` | 新增 9 对 |
-| 文档 | `docs/specs/` `docs/plans/` `docs/reviews/` `docs/notes/` 各 1 篇 | 新增 |
+| 文档 | `docs/specs` `docs/plans` `docs/reviews` `docs/notes/` 各 1 篇 | 新增 |
 | 索引 | 7 个 README 登记 | 修改 |
 | 台账 | `docs/reference/ai-knowledge/04-change-memory.md` | 追加 #188 |
 
@@ -531,7 +531,7 @@ monitor 域 9 页中 **4 页已迁移（约 44%）**，其余为图表/多页签
 
 **为什么不合并而是改名**：两组都不存在「一个是对的、一个是错的」——它们是不同端点的真实契约。合并会抹掉端点差异，改名才让「同名不同形状」的混用风险消失。
 
-**workflow 侧 `WorkflowTaskApprovalRecord` 当前全仓零引用**（工作流实例详情页未展示审批历史），属预留契约。已在类型注释中写明：若确认后端不提供该端点，应连同 `docs/api/` 说明一并移除，不留成死类型。
+**workflow 侧 `WorkflowTaskApprovalRecord` 当前全仓零引用**（工作流实例详情页未展示审批历史），属预留契约。已在类型注释中写明：若确认后端不提供该端点，应连同 `docs/03-api` 说明一并移除，不留成死类型。
 
 ### 13.4 新增测试
 

@@ -64,8 +64,8 @@ bash scripts/build/package-release.sh --version 1.3.0 --out /tmp/release
 
 ## 关联
 
-- [部署指南](../../docs/guides/deployment.md)
-- 图：[guides-deployment-02](../../docs/diagrams/guides-deployment-02.svg)（镜像设计与运行期注入）
+- [部署指南](../../docs/01-guides/deployment.md)
+- 图：[guides-deployment-02](../../docs/diagrams/attachments/guides/deployment-02.svg)（镜像设计与运行期注入）
 ---
 
 ## 附：`gen-view-registry.mjs`（VIEW_REGISTRY 一致性校验，FE-034 W5）

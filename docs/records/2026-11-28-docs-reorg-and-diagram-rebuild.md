@@ -28,7 +28,7 @@
 | 单元/组件测试文件 | 68（31 `*.test.ts` + 37 `*.spec.ts`） | `find src -name '*.test.ts' \| wc -l` 等 |
 | E2E spec | 6 | `find e2e -name '*.spec.ts' \| wc -l` |
 
-> 说明：`verify-docs.sh` 在改动前有 1 项 WARN——AI 工具私有目录下存在本次会话生成的计划正文（>10 行）。该文件属治理规范 §4.1 允许的工具私有目录内容，但 §0.3 要求「计划正文须进 `docs/plans/`」，故本次在归位批次中同步处理。
+> 说明：`verify-docs.sh` 在改动前有 1 项 WARN——AI 工具私有目录下存在本次会话生成的计划正文（>10 行）。该文件属治理规范 §4.1 允许的工具私有目录内容，但 §0.3 要求「计划正文须进 `docs/plans`」，故本次在归位批次中同步处理。
 
 ---
 
@@ -41,15 +41,15 @@
 | D-03 | `AGENTS.md:405`（§9.2 引用段） | 「`: any` 51 处（FE-005）」 | 实测 1 处 | `audit-frontend-rules.sh` 第 3 项 |
 | D-04 | `README.md:189` | `POST /api/v1/auth/login` | `POST /auth/v1/login` | `src/api/auth.ts`；`src/utils/user.ts` 调用链 |
 | D-05 | `README.md:208` | `POST /api/v1/auth/refresh` | `POST /auth/v1/refresh` | `src/utils/request.ts` 刷新端点 |
-| D-06 | `docs/specs/project-governance.md:130` | 「本仓现状：`docs/` 无独立 SVG/MMD」 | 27 对 `.mmd`+`.svg` 齐备 | `docs/diagrams/` 实文件 |
+| D-06 | `docs/specs/project-governance.md:130` | 「本仓现状：`docs/` 无独立 SVG/MMD」 | 27 对 `.mmd`+`.svg` 齐备 | `docs/diagrams` 实文件 |
 | D-07 | `docs/reference/ai-knowledge/04-change-memory.md:32` | 图表基线 `.mmd 0 / .svg 0` | 27 / 27 | 同上 |
 | D-08 | `docs/README.md`「📁 项目结构」 | 只列 guides/features/archived/architecture/api/reference | 实际 13 个一级目录 | `ls docs/*/` |
 | D-09 | `docs/README.md`「文档分类说明」 | 缺 tasks/specs/plans/records/reviews/notes/diagrams | 见 §0.2 标准目录表 | `AGENTS.md` 第 0.2 节 |
 | D-10 | `docs/reference/README.md` §索引 | 表格无表头分隔行，渲染破损 | — | Markdown 规范 |
-| D-11 | `docs/features/README.md`、`docs/guides/README.md` §索引 | 内容列全为 `—` 占位 | — | 文档完整性 |
-| D-12 | `docs/notes/` 3 篇 | 实为执行记录/审计结论 | 应归 `records/`、`reviews/` | 治理规范 §3.1 目录职责 |
-| D-13 | `docs/guides/database-config-verification.md` | 位于 guides | 内容为功能说明，非操作步骤 | 治理规范 §3.1/§7.5「一个主题一个家」 |
-| D-14 | `docs/guides/frontend-backend-integration.md` | 名为「前后端联调」，内容只讲数据库配置 | 需更名 | 文件正文实际范围 |
+| D-11 | `docs/01-guides/features/README.md`、`docs/01-guides/README.md` §索引 | 内容列全为 `—` 占位 | — | 文档完整性 |
+| D-12 | `docs/notes` 3 篇 | 实为执行记录/审计结论 | 应归 `records/`、`reviews/` | 治理规范 §3.1 目录职责 |
+| D-13 | `docs/01-guides/database-config-verification.md` | 位于 guides | 内容为功能说明，非操作步骤 | 治理规范 §3.1/§7.5「一个主题一个家」 |
+| D-14 | `docs/01-guides/frontend-backend-integration.md` | 名为「前后端联调」，内容只讲数据库配置 | 需更名 | 文件正文实际范围 |
 | D-15 | `scripts/` | 无 `scripts/README.md` 总索引；7 个子目录无 README | — | 目录可维护性 |
 | D-16 | `AGENTS.md:303` 登录时序图 | 无 MFA 分支 | 后端返回 `mfaRequired=true` 时走 `/auth/v1/mfa/verify` | `src/stores/user.ts#login`、`src/api/auth.ts` |
 
@@ -69,7 +69,7 @@
 
 - `docs/specs/project-governance.md` 升版 v1.3：版本头改 v1.3 + 新增「v1.3 修订点」四条；§3.2 改为「既有目录与受控归位」（新增五项准入）；§3.5 改为「成对、可重制、旧件归档（v1.3 修订）」；修正「本仓无独立 SVG/MMD」的过期陈述，改为「36 对（27 既有 + 9 新增），旧件 27 对存 `_legacy/`」。
 - `AGENTS.md` 第 0.2 节第 3、5 条同步：受控归位五项准入、图表重制与 `_legacy/` 口径。
-- `scripts/governance/check-diagram-assets.sh` 重写：分「现行图 `docs/diagrams/`」与「历史归档 `_legacy/`」两组统计（`-maxdepth 1` 避免重复计数），两组均校验配对，输出合计。
+- `scripts/governance/check-diagram-assets.sh` 重写：分「现行图 `docs/diagrams`」与「历史归档 `_legacy/`」两组统计（`-maxdepth 1` 避免重复计数），两组均校验配对，输出合计。
 - 本次会话计划正文按 §0.3 迁入 `docs/plans/2026-11-28-docs-reorg-and-diagram-rebuild-plan.md`，私有目录仅留指针桩（消除改动前唯一 WARN）。
 
 证据：`bash scripts/governance/check-diagram-assets.sh` → `现行图 mmd 27 张 · 缺失 0 / 历史归档 0 张 / 合计 27 · [OK] 全部配对`。
@@ -83,20 +83,20 @@
 | `docs/notes/2026-11-16-chart-assets.md` | `docs/records/2026-11-16-chart-assets.md` | 内容为 FE-007 执行留痕（抽取规则、导出命令、踩坑），属记录不属调研 |
 | `docs/notes/2026-11-16-orphan-views.md` | `docs/records/2026-11-16-orphan-views.md` | 内容为 FE-004 执行留痕（处置动作 + 取证数据） |
 | `docs/notes/2026-11-16-doc-dedup-audit.md` | `docs/reviews/2026-11-16-doc-dedup-audit.md` | 内容为去重复核的**审计结论**，属评审 |
-| `docs/guides/frontend-backend-integration.md` | `docs/guides/database-config-integration.md` | 正文只覆盖数据库配置采集与数据源管理一个域，原名「前后端联调」误导 |
+| `docs/01-guides/frontend-backend-integration.md` | `docs/01-guides/database-config-integration.md` | 正文只覆盖数据库配置采集与数据源管理一个域，原名「前后端联调」误导 |
 
 图表资产随文档改名（3 对，`git mv` 保留历史）：
 
 - `guides-frontend-backend-integration-01..03.{mmd,svg}` → `guides-database-config-integration-01..03.{mmd,svg}`
 
-引用同步点（共 8 个文件）：`docs/tasks/project-tasks.md`、`docs/records/2026-11-16-fe-tasks-batch.md`、`docs/notes/README.md`（重写为迁出登记表）、`docs/guides/README.md`（索引补全 + 改名）、`docs/records/README.md`、`docs/reviews/README.md`（重写）、`docs/reference/ai-knowledge/{README.md,03-contract-map.md}`、`docs/README.md`、`docs/architecture/overview.md`、`docs/diagrams/README.md`。
+引用同步点（共 8 个文件）：`docs/tasks/project-tasks.md`、`docs/records/2026-11-16-fe-tasks-batch.md`、`docs/notes/README.md`（重写为迁出登记表）、`docs/01-guides/README.md`（索引补全 + 改名）、`docs/records/README.md`、`docs/reviews/README.md`（重写）、`docs/reference/ai-knowledge{README.md,03-contract-map.md}`、`docs/README.md`、`docs/02-architecture/overview.md`、`docs/diagrams/README.md`。
 
 顺带修复（属本批次引用核查范围）：
 
 - `docs/reviews/README.md`：表格缺表头分隔行导致渲染破损；删去指向不存在文件 `2026-11-17-integration-review-checklist.md` 的死链接；跨仓路径改为纯文本（不构成相对链接）。
 - `scripts/governance/doc-refs-allowlist.txt`：移除 `docs/reviews/README.md` 豁免项（该文件已可达，不应继续豁免）。
 
-**判断纠正**：计划中曾判定 `docs/guides/database-config-verification.md` 应迁 `docs/features/`，实读后发现正文含「4. 验证步骤」等操作步骤，按 §7.5「操作 → guides」应**留在 guides**，故未搬迁。
+**判断纠正**：计划中曾判定 `docs/01-guides/database-config-verification.md` 应迁 `docs/01-guides/features`，实读后发现正文含「4. 验证步骤」等操作步骤，按 §7.5「操作 → guides」应**留在 guides**，故未搬迁。
 
 证据：`check-doc-refs.sh` → `== 结果：0 项 ==`（无私有路径残留、无断链）；`check-doc-layout.sh` → `目录结构自检通过（0 项）`；`check-diagram-assets.sh` → 27/27 配对。
 
@@ -113,29 +113,29 @@
 | D-05 | `AGENTS.md` 附录 A §4.1 登录时序图 | 无 MFA 分支 | **不改附录 A**；勘误表记录 MFA 二步分支 + 新版图 `architecture-auth-and-routing-01` 已含该分支 | `src/stores/user.ts:53-54`、`src/api/auth.ts:55-70` |
 | D-06 | `README.md` 请求主链路图 | `POST /api/v1/auth/login` | `POST /auth/v1/login` + MFA 分支 | `src/api/auth.ts:56` |
 | D-07 | `README.md` 请求主链路图 | `POST /api/v1/auth/refresh` | `POST /auth/v1/refresh` | `src/api/auth.ts:130`、`src/utils/request.ts:16` |
-| D-08 | `docs/specs/project-governance.md` §3.5/§9.2 | 「本仓现状：`docs/` 无独立 SVG/MMD」「`: any` 51 处」 | §3.5 改 36 对口径；§9.2 标注「2026-11-16 时点快照」并新增 §9.4「现状口径」 | `docs/diagrams/` 实文件；`audit-frontend-rules.sh` → `: any` 实测 0 |
-| D-09 | `docs/architecture/overview.md` §7 | 65 文件/475 用例；39 个 API 模块全部有；「未配置 CI 流水线」 | 68 文件/592 用例；31/40；「未配置 ESLint/Prettier/Husky；**CI 已配置** `ci.yml` 两 job」 | `npx vitest run`；`package.json` 无 eslint/prettier/husky；`.github/workflows/ci.yml` 存在 |
-| D-10 | `docs/architecture/overview.md` §5 | `vite.config.ts:80`（alias） | `vite.config.ts:81` | `grep -n "'@'" vite.config.ts` → 81 |
-| D-11 | `docs/architecture/auth-and-routing.md` §7 | VIEW_REGISTRY「与 dynamic.ts:21-69 一致」，漏 4 个 `knowledge/*` | 「21-72，共 51 项」，新增「知识库（4）」分组并标注各域条目数 | `src/router/dynamic.ts:21-72`；`knowledge/*` 键在 69-72 |
+| D-08 | `docs/specs/project-governance.md` §3.5/§9.2 | 「本仓现状：`docs/` 无独立 SVG/MMD」「`: any` 51 处」 | §3.5 改 36 对口径；§9.2 标注「2026-11-16 时点快照」并新增 §9.4「现状口径」 | `docs/diagrams` 实文件；`audit-frontend-rules.sh` → `: any` 实测 0 |
+| D-09 | `docs/02-architecture/overview.md` §7 | 65 文件/475 用例；39 个 API 模块全部有；「未配置 CI 流水线」 | 68 文件/592 用例；31/40；「未配置 ESLint/Prettier/Husky；**CI 已配置** `ci.yml` 两 job」 | `npx vitest run`；`package.json` 无 eslint/prettier/husky；`.github/workflows/ci.yml` 存在 |
+| D-10 | `docs/02-architecture/overview.md` §5 | `vite.config.ts:80`（alias） | `vite.config.ts:81` | `grep -n "'@'" vite.config.ts` → 81 |
+| D-11 | `docs/02-architecture/auth-and-routing.md` §7 | VIEW_REGISTRY「与 dynamic.ts:21-69 一致」，漏 4 个 `knowledge/*` | 「21-72，共 51 项」，新增「知识库（4）」分组并标注各域条目数 | `src/router/dynamic.ts:21-72`；`knowledge/*` 键在 69-72 |
 | D-12 | `docs/reference/testing.md` §3 | 65 文件/475 用例；「39 个 API 模块全部有直接契约用例」 | **68 文件/592 用例**；40 个中 31 个有，列明未覆盖 9 个模块 | `npx vitest run`；逐模块比对 `src/api/*.test.ts` |
-| D-13 | `docs/reference/README.md` §索引 | 表格缺表头分隔行、内容列全 `—` | 重写为完整表 + `ai-knowledge/` 6 文件职责表 | Markdown 规范；`ls docs/reference/ai-knowledge/` |
-| D-14 | `docs/features/README.md` §索引 | 内容列全 `—` | 补 4 篇实际内容要点 + 上传双通道图指针 | 各篇正文 |
-| D-15 | `docs/guides/README.md` §索引 | 内容列全 `—`、含旧文件名 | 补 7 篇内容要点、`database-config-integration.md` 新名 | 各篇正文 |
-| D-16 | `docs/api/README.md` 文首 | 「2026-11-11 核对」 | 补 2026-11-28 复核实证结论（40 模块全有章节；概括式写法说明） | 逐模块章节比对 |
+| D-13 | `docs/reference/README.md` §索引 | 表格缺表头分隔行、内容列全 `—` | 重写为完整表 + `ai-knowledge/` 6 文件职责表 | Markdown 规范；`ls docs/reference/ai-knowledge` |
+| D-14 | `docs/01-guides/features/README.md` §索引 | 内容列全 `—` | 补 4 篇实际内容要点 + 上传双通道图指针 | 各篇正文 |
+| D-15 | `docs/01-guides/README.md` §索引 | 内容列全 `—`、含旧文件名 | 补 7 篇内容要点、`database-config-integration.md` 新名 | 各篇正文 |
+| D-16 | `docs/03-api/README.md` 文首 | 「2026-11-11 核对」 | 补 2026-11-28 复核实证结论（40 模块全有章节；概括式写法说明） | 逐模块章节比对 |
 
 **核验后判定为「文档正确、不需改」的项**（避免误改）：
 
-- `docs/api/README.md` 的端点表：`system`/`iot`/`generator` 等节采用「前缀 + 函数清单」概括，非逐条端点表；抽样 `knowledge`、`operations`、`iot`、`masking` 段落与代码逐条一致（含 `{docId}` vs `${docId}` 仅为占位符命名差异）。
-- `docs/architecture/auth-and-routing.md` 的静态路由表：13 项与 `src/router/index.ts` 逐条一致（path/name/meta.public/meta.hidden）。
-- `docs/architecture/domain-and-state-diagrams.md`：`src/types/workflow.ts:103` 的 7 值枚举、`src/api/tenant.ts:69` 的 5 值状态、绑定 `version` 乐观锁均与代码一致。
-- `docs/features/file-upload-enhanced.md` 与 `docs/api/README.md` 的分片上传契约：与 `src/api/file.ts` 四个 chunk 函数签名及 query/body 分工一致。
+- `docs/03-api/README.md` 的端点表：`system`/`iot`/`generator` 等节采用「前缀 + 函数清单」概括，非逐条端点表；抽样 `knowledge`、`operations`、`iot`、`masking` 段落与代码逐条一致（含 `{docId}` vs `${docId}` 仅为占位符命名差异）。
+- `docs/02-architecture/auth-and-routing.md` 的静态路由表：13 项与 `src/router/index.ts` 逐条一致（path/name/meta.public/meta.hidden）。
+- `docs/02-architecture/domain-and-state-diagrams.md`：`src/types/workflow.ts:103` 的 7 值枚举、`src/api/tenant.ts:69` 的 5 值状态、绑定 `version` 乐观锁均与代码一致。
+- `docs/01-guides/features/file-upload-enhanced.md` 与 `docs/03-api/README.md` 的分片上传契约：与 `src/api/file.ts` 四个 chunk 函数签名及 query/body 分工一致。
 - `AGENTS.md` §0.6.4 的 `npm run lint`（「若脚本存在」限定）与 §9「不得记录不存在的 `npm run lint`」：内部自洽，不改。
 
 证据：`check-doc-refs.sh` → `== 结果：0 项 ==`；`verify-docs.sh` → `✅ 文档治理自检通过（0 项问题）`（改动前为 1 项 WARN）；`npx vitest run` → 68 文件 / 592 用例全绿。
 
 ### 批次 4 · 图表重制与缺口补齐
 
-**处置策略**：27 对既有图原件整体 `git mv` 到 `docs/diagrams/_legacy/`（`.mmd` + `.svg` 成对保留，零删除），按代码重写同名 `.mmd` 并重新导出 `.svg`，正文引用路径不变 → 零断链。
+**处置策略**：27 对既有图原件整体 `git mv` 到 `docs/archive/diagrams`（`.mmd` + `.svg` 成对保留，零删除），按代码重写同名 `.mmd` 并重新导出 `.svg`，正文引用路径不变 → 零断链。
 
 **重制要点**（按代码修正的实质内容）：
 
@@ -166,8 +166,8 @@
 
 | 图 | 覆盖内容 | 依据 |
 | --- | --- | --- |
-| `chunk-upload-flow` | 分片上传：init 校验 → status 断点续传 → 逐片 upload（原始字节流 + query 参数）→ merge 终校验 | `src/api/file.ts:105-151`、`docs/api/README.md:318` |
-| `knowledge-sse-chat` | KB SSE 问答：citations → delta → done、error JSON、终止/释放锁不重连 | `src/views/knowledge/chat/index.vue`、`docs/api/README.md:540` |
+| `chunk-upload-flow` | 分片上传：init 校验 → status 断点续传 → 逐片 upload（原始字节流 + query 参数）→ merge 终校验 | `src/api/file.ts:105-151`、`docs/03-api/README.md:318` |
+| `knowledge-sse-chat` | KB SSE 问答：citations → delta → done、error JSON、终止/释放锁不重连 | `src/views/knowledge/chat/index.vue`、`docs/03-api/README.md:540` |
 | `message-websocket` | 站内信 WS：ticket(30s) → 握手 → 20s ping / 回 pong / 60s 无 pong 断开 → 指数退避重连 | `src/utils/message-socket.ts:5-8,71-92,118-120` |
 | `notification-sse-stream` | 通知 SSE：fetch 流式（EventSource 不可用）、`Accept: text/event-stream`、5s→30s 退避 | `src/utils/notification-stream.ts:22-23,98-108` |
 | `workflow-start-and-task` | 发起流程（businessKey/contextJson 校验）+ 待办 4 类操作端点归属 | `src/api/workflow.ts:95-162` |
@@ -176,7 +176,7 @@
 | `upload-transport-paths` | Axios vs ElUpload/独立 XHR/SSE/WS 五条通道 + 共用 `api-base.ts` + 通道 B 四项能力缺口 | `src/utils/request.ts`、`src/utils/api-base.ts`、两个上传组件 |
 | `state-machine-overview` | 三套状态机总览（工作流实例+任务 / 租户 / 绑定） | `src/types/workflow.ts:103,155`、`src/types/index.ts:1018`、`src/api/office-platform.ts:104` |
 
-**刻意不重制的 5 张**：`archived-project-reports-*`。它们记录 2026-11 后端网关的**历史缺陷状态**（SSE 有通道无发布者、消息模板 `/{id}` 落入 system 兜底 404、system 消息读面被截胡），本仓库代码无法重新推导，重绘等于伪造评审证据。按治理规范 §3.6 归档豁免，迁回 `docs/diagrams/` 根以保持正文引用可达。
+**刻意不重制的 5 张**：`archived-project-reports-*`。它们记录 2026-11 后端网关的**历史缺陷状态**（SSE 有通道无发布者、消息模板 `/{id}` 落入 system 兜底 404、system 消息读面被截胡），本仓库代码无法重新推导，重绘等于伪造评审证据。按治理规范 §3.6 归档豁免，迁回 `docs/diagrams` 根以保持正文引用可达。
 
 **导出工具**：`mmdc` 需 Chrome；本机 `puppeteer` 缓存仅有 chrome-headless-shell 158 而 mmdc 要求 154，改用 `-p` 指定已装的 `Google Chrome for Testing` 解决。该做法已写入 `docs/diagrams/README.md`。
 
@@ -184,7 +184,7 @@
 
 ### 批次 5 · scripts 与配置规范化
 
-**决策：不移动 scripts 下任何脚本文件**。理由：`scripts/` 路径被 7 处硬引用（`package.json` 5 处、`.github/workflows/ci.yml` 7 处、`.githooks/pre-commit` 3 处、`.githooks/commit-msg`、`scripts/integration/*` 内部互引、`scripts/governance/__tests__/governance-selftest.sh`），移动收益为零而回归风险为最大。改为**补文档 + 补索引**。
+**决策：不移动 scripts 下任何脚本文件**。理由：`scripts/` 路径被 7 处硬引用（`package.json` 5 处、`.github/workflows/ci.yml` 7 处、`.githooks/pre-commit` 3 处、`.githooks/commit-msg`、`scripts/test/integration*` 内部互引、`scripts/governance/__tests__/governance-selftest.sh`），移动收益为零而回归风险为最大。改为**补文档 + 补索引**。
 
 新增 README（8 个）：
 
@@ -192,12 +192,12 @@
 | --- | --- |
 | `scripts/README.md` | 总索引：9 个目录职责 + 进入方式 + 「按场景找脚本」速查表 + 5 条通用约定 |
 | `scripts/build/README.md` | Podman + `Containerfile` 多阶段构建；`--tag`/`--api-base-url`/`--no-cache`；退出码 0/1/2；构建期 vs 运行期注入边界 |
-| `scripts/database/README.md` | **显式声明非正式种子**（权威在后端 Flyway）；`menu-init.sql` 的 `parent_id` 需按实际值替换；`archive/` 两文件为历史件；component 必须与 VIEW_REGISTRY 完全一致 |
+| `scripts/data/README.md` | **显式声明非正式种子**（权威在后端 Flyway）；`menu-init.sql` 的 `parent_id` 需按实际值替换；`archive/` 两文件为历史件；component 必须与 VIEW_REGISTRY 完全一致 |
 | `scripts/dev/README.md` | 四模式（默认/`--fast`/`--commit`/`--strict`）；10 项检查清单；附录 A 700 行哈希闸的说明与「改勘误表不改附录 A」 |
-| `scripts/performance/README.md` | Lighthouse 与 autocannon 共用 `preview-server.mjs`；`PERF_PORT` 默认 4173；**无后端环境只能作静态资源基线**；业务接口压测不属本仓 |
-| `scripts/quality/README.md` | `check-comments` 只查存在性不查一致性；`normalize-test-report` 的路径/hostname/覆盖率键归一化范围与「时间戳保留」 |
-| `scripts/security/README.md` | 三步（audit --production / ncu / Snyk 可选）；与 `npm run audit` 的差异对照表 |
-| `scripts/verify/README.md` | C1–C13 全表 + 是否需令牌标注；7 个环境变量；退出码 0/1/2；无 TOKEN 不得宣称鉴权通过 |
+| `scripts/test/performance/README.md` | Lighthouse 与 autocannon 共用 `preview-server.mjs`；`PERF_PORT` 默认 4173；**无后端环境只能作静态资源基线**；业务接口压测不属本仓 |
+| `scripts/ci/quality/README.md` | `check-comments` 只查存在性不查一致性；`normalize-test-report` 的路径/hostname/覆盖率键归一化范围与「时间戳保留」 |
+| `scripts/ci/security/README.md` | 三步（audit --production / ncu / Snyk 可选）；与 `npm run audit` 的差异对照表 |
+| `scripts/test/verify/README.md` | C1–C13 全表 + 是否需令牌标注；7 个环境变量；退出码 0/1/2；无 TOKEN 不得宣称鉴权通过 |
 
 **配置核查结果**（全部就位，无需移动）：
 
@@ -210,7 +210,7 @@
 | 代码生成 | `openapitools.json`(14) | 正确；`npm run generate:api` 非主链路 |
 | 钩子 | `.githooks/{pre-commit,commit-msg,pre-push}` | 正确；均 `-rwxr-xr-x` |
 | 编辑器 | `.editorconfig`(32) | 正确 |
-| `.gitignore` | 无任何忽略 `docs` 的规则 ✅；`docs/diagrams/_legacy/` 未被忽略 ✅（`git check-ignore` 实测） | 合规，无需改动 |
+| `.gitignore` | 无任何忽略 `docs` 的规则 ✅；`docs/archive/diagrams` 未被忽略 ✅（`git check-ignore` 实测） | 合规，无需改动 |
 
 **修正一处对附录 A 的违规改动**：批次 3 曾直接修改 `AGENTS.md` 附录 A 内的 4 处内容（部署行路径、§4.1 时序图缺 MFA、§9 测试/`: any` 数字），导致附录 A 的 700 行 SHA-256 校验失败（`9e9f3cda…` → `db5badf4…`）。按「附录 A 为冻结原文」的既有约束，已：
 
@@ -221,7 +221,7 @@
 
 ### 批次 6 · 索引与记忆同步
 
-- `docs/README.md`：「📁 项目结构」重建为 13 个 `docs/` 一级目录 + 9 个 `scripts/` 子目录 + `container/`/`e2e/`/`reports/` 的完整树；「文档分类说明」补齐治理六目录与 `diagrams/`；「文档命名规范」补治理目录日期前缀与图表命名规则；「按场景查找文档」新增 5 条专题图跳转（权限三层、单飞刷新、站内信 WS、通知 SSE、上传通道、套餐能力、工作流发起）。`docs/diagrams/` 条目从「27 对」更新为「36 对 + `_legacy/` 22 对」。
+- `docs/README.md`：「📁 项目结构」重建为 13 个 `docs/` 一级目录 + 9 个 `scripts/` 子目录 + `container/`/`e2e/`/`reports/` 的完整树；「文档分类说明」补齐治理六目录与 `diagrams/`；「文档命名规范」补治理目录日期前缀与图表命名规则；「按场景查找文档」新增 5 条专题图跳转（权限三层、单飞刷新、站内信 WS、通知 SSE、上传通道、套餐能力、工作流发起）。`docs/diagrams` 条目从「27 对」更新为「36 对 + `_legacy/` 22 对」。
 - `docs/notes/README.md`：重写为「本目录不收执行记录与评审结论」+ 3 篇迁出登记表（原路径 / 现位置 / 理由）。
 - `docs/records/README.md`、`docs/reviews/README.md`：补登新迁入文件。
 - `docs/reference/ai-knowledge/04-change-memory.md`：追加 **#144** 条目（六字段齐全）。
@@ -261,7 +261,7 @@
 | --- | --- |
 | 文档搬迁造成断链 | 每搬一个文件同批改全引用；`check-doc-refs.sh --strict` 为硬门禁 |
 | `scripts/` 移动漏改引用 | 已定位全部引用点（`package.json`、`ci.yml`、`.githooks/*`、脚本互引、治理自测）；每批复跑 `governance-selftest.sh` |
-| 图表重制丢失历史 | 旧件整体移入 `docs/diagrams/_legacy/`，`.mmd`+`.svg` 成对保留，不删除 |
+| 图表重制丢失历史 | 旧件整体移入 `docs/archive/diagrams`，`.mmd`+`.svg` 成对保留，不删除 |
 | 治理规范与实际冲突 | 先升版规范 v1.3 再执行，不静默违规 |
 | 一次性改动过大难以定位 | 拆 7 批，每批独立可 `git revert` |
 
@@ -315,7 +315,7 @@
 
 | 项 | 计划 | 实际 | 原因 |
 | --- | --- | --- | --- |
-| `README.md` 内嵌图 | 3 块抽取为资产 | **仍保留 3 个 ` ```mermaid ` 块**，`README.md` 对 `docs/diagrams/` 引用数为 0 | 见下 |
+| `README.md` 内嵌图 | 3 块抽取为资产 | **仍保留 3 个 ` ```mermaid ` 块**，`README.md` 对 `docs/diagrams` 引用数为 0 | 见下 |
 | `AGENTS.md` 内嵌图 | 14 块抽取为资产 | **仍保留 14 个块，全部位于附录 A 冻结区** | 见下 |
 
 **未执行的原因（两条，均为硬约束）：**
@@ -358,8 +358,8 @@
 | P2-5 | P2 | 任务卡写入范围写「`scripts/**` 仅 README 与引用同步」，实际改了 `check-diagram-assets.sh` 逻辑与 `check-doc-layout.sh` 新增断言 | **待主控处置**：改动方向为收紧（未放宽任何检查、豁免是移除），不构成风险；但按 §0.4 需主控补登范围或拆独立卡。执行体不得自行改任务大盘 |
 | P3-1 | P3 | `_legacy/README.md` 内文 27/22 并存易误读 | **已修**：统一为「迁入 22 对（另 5 对 `archived-*` 未重制、留根目录）」 |
 | P3-2 | P3 | `check-doc-layout.sh` 第 7 项只覆盖 depth-1，文案却写「各级」 | **已修**：文案改「一级目录」，并在脚本头注释写明覆盖范围与已知盲区 |
-| P3-3 | P3 | `check-diagram-assets.sh` 作用域收窄，未写明前置假设 | **已修**：脚本头注释补「前置假设：全部图表源在 `docs/diagrams/`」 |
-| P3-4 | P3 | 第 6 项未覆盖 `scripts/database/archive/` | **已修**：随 P3-2 一并说明 depth-1 口径 |
+| P3-3 | P3 | `check-diagram-assets.sh` 作用域收窄，未写明前置假设 | **已修**：脚本头注释补「前置假设：全部图表源在 `docs/diagrams`」 |
+| P3-4 | P3 | 第 6 项未覆盖 `scripts/data/archive` | **已修**：随 P3-2 一并说明 depth-1 口径 |
 | P3-5 | P3 | 台账 #145 称 `reports/e2e/e2e-results.xml` 为「误入」，实际是白名单入库件 | **已修**：见台账 #146 更正说明（append-only，不改 #145） |
 | P3-6 | P3 | 测试基线前置数字不一致（现状文档写 475 用例，附录 A 写 486） | **已修**：实查病灶为 `01-current-state.md` §1 **现状表整行过期**（66 文件 / 40 模块全覆盖 / 3 个 E2E 文件 / 475 用例 / 「Playwright 无配置无用例」），已按 2026-11-28 实测重写为 68 文件 / 31-40 / 6 spec / 592 用例；`MEMORY-CARD.md` 中的「475」属 11-13 历史沿革条目（当时实测值），保留不动 |
 

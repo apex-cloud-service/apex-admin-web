@@ -3,7 +3,7 @@
 ## 1. 范围
 
 - **任务**：按项目管理与交付标准复核全仓文档、脚本、配置，修正缺失项与不符合项；建立 1.3.0 发布基线。
-- **基准**：`AGENTS.md` 第 0 章、`docs/specs/project-governance.md`、`docs/delivery/` 八件套、`docs/README.md` 索引规则。
+- **基准**：`AGENTS.md` 第 0 章、`docs/specs/project-governance.md`、`docs/07-commercial/delivery` 八件套、`docs/README.md` 索引规则。
 - **基线**：`dev` 分支 · 代码提交 `d8e7f7b` · 版本 `1.3.0`（本批提交为其后继）。
 - **不在范围**：`src/` 业务代码、`e2e/` 用例、后端仓 `apex-scaffold`、ESLint/Prettier 引入。
 
@@ -13,16 +13,16 @@
 
 | 文件 | 改动 |
 | --- | --- |
-| `AGENTS.md` | 0.2 增 `docs/delivery/` 标准子目录与 `MEMORY-CARD.md` 门面例外；0.7 自检命令补齐 6 脚本 + 自测；0.10 勘误表增版本 1.3.0、Node engines、Containerfile Node 22 三行；API 契约覆盖口径修正 |
+| `AGENTS.md` | 0.2 增 `docs/07-commercial/delivery` 标准子目录与 `MEMORY-CARD.md` 门面例外；0.7 自检命令补齐 6 脚本 + 自测；0.10 勘误表增版本 1.3.0、Node engines、Containerfile Node 22 三行；API 契约覆盖口径修正 |
 | `docs/specs/project-governance.md` | 升 v1.4：§3.1 登记 delivery；§7.5 根目录例外；§3.5/§9.3 图表 36→39；§8 补 `check-memory-sync.sh` 与 `governance-selftest.sh` |
 | `docs/specs/2026-11-29-...md`、`docs/plans/2026-11-29-...md` | FE-034 状态改为「部分实施（W1/W2/W5 已合入，W3/W4/W6 未执行）」 |
 | `docs/specs/README.md`、`docs/plans/README.md`、`docs/README.md` | FE-034 状态同步 |
 | `docs/records/README.md` | FE-032「尚未关闭」→ 已完成；FE-033「执行中」→ 已完成（`a79e202`） |
-| `docs/diagrams/_legacy/README.md` | 36 对 → 39 对 |
+| `docs/archive/diagrams/README.md` | 36 对 → 39 对 |
 | `scripts/governance/README.md` | verify-docs 检查项编号补全；27→39；新增 selftest 与变更口径章节 |
 | `docs/plans/2026-11-16-directory-normalization-plan.md` | 顶部加时点说明（27 对为当时值） |
 | `CONTRIBUTING.md` | `main`→`dev`（远端默认 `master`）；`npm run test`→`npx vitest run`；Node engines；报告白名单补 e2e |
-| `docs/api/README.md` | 页脚日期 2026-12-05 |
+| `docs/03-api/README.md` | 页脚日期 2026-12-05 |
 | `docs/reference/ai-knowledge/01-current-state.md` | 版本/Node/工作树/6→9 spec 校正 |
 | `MEMORY-CARD.md` | 版本 1.3.0、Node engines、AGENTS 核对日、工作树状态、契约覆盖口径 |
 
@@ -30,18 +30,18 @@
 
 | 文件 | 改动 |
 | --- | --- |
-| `docs/delivery/requirements-traceability.md` | 第 8/10 行「无契约测试」更正为 `platform.test.ts`；§2.1 改为「31 文件 / 同名 30 / 直接触达 38 / utils 覆盖 2」 |
-| `docs/delivery/deliverables.md` | `.env.production` 移出交付模板；治理脚本 6+自测；基线 `d8e7f7b`/1.3.0；新增打包脚本与版本说明；§5 内部包/客户包边界 |
-| `docs/delivery/quality-plan.md` | CI 三 job；门禁 #9 六脚本+自测；Node 环境矩阵 |
-| `docs/delivery/acceptance-plan.md` | A5 六脚本；基线/版本 |
-| `docs/delivery/handover-checklist.md` | 六脚本；源码包脚本；客户包边界；未验证项改镜像推送/签名（安全联系方式已闭环） |
-| `docs/delivery/change-control.md` | `.env` 规则；发布步骤补 tag 与 SHA256；版本 1.3.0 |
-| `docs/delivery/risk-register.md` | 新增 R-11 CI 单测门禁、R-12 版本/tag 落后、R-13 历史记录测试口令 |
-| `docs/delivery/delivery-scope.md` | 移除内部 SSH 远端信息；版本/Node 校正 |
-| `docs/delivery/README.md` | 版本 v1.1；新增版本说明入口 |
-| `docs/delivery/release-notes-1.3.0.md` | 新增：范围/变更/验证/限制/升级/产物/签署 |
+| `docs/07-commercial/delivery/requirements-traceability.md` | 第 8/10 行「无契约测试」更正为 `platform.test.ts`；§2.1 改为「31 文件 / 同名 30 / 直接触达 38 / utils 覆盖 2」 |
+| `docs/07-commercial/delivery/deliverables.md` | `.env.production` 移出交付模板；治理脚本 6+自测；基线 `d8e7f7b`/1.3.0；新增打包脚本与版本说明；§5 内部包/客户包边界 |
+| `docs/07-commercial/delivery/quality-plan.md` | CI 三 job；门禁 #9 六脚本+自测；Node 环境矩阵 |
+| `docs/07-commercial/delivery/acceptance-plan.md` | A5 六脚本；基线/版本 |
+| `docs/07-commercial/delivery/handover-checklist.md` | 六脚本；源码包脚本；客户包边界；未验证项改镜像推送/签名（安全联系方式已闭环） |
+| `docs/07-commercial/delivery/change-control.md` | `.env` 规则；发布步骤补 tag 与 SHA256；版本 1.3.0 |
+| `docs/07-commercial/delivery/risk-register.md` | 新增 R-11 CI 单测门禁、R-12 版本/tag 落后、R-13 历史记录测试口令 |
+| `docs/07-commercial/delivery/delivery-scope.md` | 移除内部 SSH 远端信息；版本/Node 校正 |
+| `docs/07-commercial/delivery/README.md` | 版本 v1.1；新增版本说明入口 |
+| `docs/07-commercial/delivery/release-notes-1.3.0.md` | 新增：范围/变更/验证/限制/升级/产物/签署 |
 | `docs/README.md` | 删除游离条目；治理自检命令补全；新增「治理目录全量索引」（records/specs/plans/reviews 补登） |
-| `scripts/integration/README.md` | 补 `browser-business-smoke.mjs`、`prepare-authorization.sh`、`podman-verify-authorized.yml`、`auth-tls.conf` |
+| `scripts/test/integration/README.md` | 补 `browser-business-smoke.mjs`、`prepare-authorization.sh`、`podman-verify-authorized.yml`、`auth-tls.conf` |
 | `reports/README.md` | `npm run coverage`→`npm run test:coverage` |
 | `.gitattributes` | `Dockerfile`/`.dockerignore`→`Containerfile`/`.containerignore`，`.env.development`→`.env.example` |
 
@@ -58,8 +58,8 @@
 | `scripts/build/README.md`、`scripts/README.md` | 登记打包脚本 |
 | `CHANGELOG.md` | `Unreleased` 归入 `[1.3.0] — 2026-12`，补本批条目 |
 | `SECURITY.md` | 支持版本 1.3.x |
-| `docs/guides/deployment.md` | 版本 1.3.0、镜像 tag 示例 |
-| `docs/architecture/overview.md` | 版本 1.3.0、CI 三 job |
+| `docs/01-guides/deployment.md` | 版本 1.3.0、镜像 tag 示例 |
+| `docs/02-architecture/overview.md` | 版本 1.3.0、CI 三 job |
 | `docs/reference/testing.md` | CI 三 job 口径 |
 | `docs/reference/ai-knowledge/04-change-memory.md` | 追加 #160–#162 |
 
@@ -125,7 +125,7 @@ bash scripts/build/package-release.sh --version 1.3.0 --out /tmp/apex-release-ch
 
 ### 7.1 过程中发现并修复的两个既有缺陷
 
-1. **附录 A 冻结区被 `b9ae085` 改动**：该提交把附录 A 内两行（`docs/guides/auth-tenant-adaptation.md` → `docs/reviews/…`、测试计数 68/592 → 71/610）就地修改，导致 `tail -n 700` 哈希由 `9e9f3cda…` 变为 `53746a4b…`，与预检硬闸不一致。本批从 `a79e202`（哈希正确）恢复附录 A 原文，改为在第 0 章 0.10 勘误表承载相应事实。
+1. **附录 A 冻结区被 `b9ae085` 改动**：该提交把附录 A 内两行（`docs/01-guides/auth-tenant-adaptation.md` → `docs/reviews…`、测试计数 68/592 → 71/610）就地修改，导致 `tail -n 700` 哈希由 `9e9f3cda…` 变为 `53746a4b…`，与预检硬闸不一致。本批从 `a79e202`（哈希正确）恢复附录 A 原文，改为在第 0 章 0.10 勘误表承载相应事实。
 2. **台账 #161 表格竖线未转义**：`engines` 值 `^22.12 || ^24 || >=26` 中的 `||` 被解析为列分隔符，`check-memory-sync` 报「未填写完整登记字段」；已改为 `^22.12 / ^24 / >=26` 表达。
 
 ### 7.2 2026-12-05 追加：镜像构建与安全联系闭环
@@ -138,7 +138,7 @@ bash scripts/build/package-release.sh --version 1.3.0 --out /tmp/apex-release-ch
 
 1. **E2E 已复跑**：`npx playwright test --workers=2` → **21/21 通过**（1.2m，9 spec，接口层打桩）。
 2. **API 契约静态审计已重跑并落盘**：[2026-12-05-api-route-audit.md](./2026-12-05-api-route-audit.md)。348 个导出函数 → **185 `DOC_MATCH` + 157 `DOC_MATCH_DYNAMIC` + 6 `NO_HTTP_BY_DESIGN`**，`DYNAMIC_ROUTE_REVIEW` / `NOT_IN_ROUTE_INDEX` / `SOURCE_PATH_FOUND_DOC_MISSING` **均为 0**。
-3. **审计脚本修复了三类误判**（`scripts/integration/api-route-audit.mjs`）：
+3. **审计脚本修复了三类误判**（`scripts/test/integration/api-route-audit.mjs`）：
    - 包装函数（`batchForceLogout`→`forceLogout`、`getMyInitiatedApprovals`→`listMyInitiatedApprovals`、`batchTerminateSSOSessions`→`terminateSSOSession`）原被记为「无静态 HTTP 调用」，现递归展开同模块委托；
    - 同模块路径构造函数（`listPath(type)`）原被丢弃，现解析工厂返回模板；
    - 三元路径段（`${enabled ? 'enable' : 'disable'}`）原整条判为待复核，现按字面量分支展开候选路径匹配。

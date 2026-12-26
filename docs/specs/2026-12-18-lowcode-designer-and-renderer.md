@@ -29,7 +29,7 @@
 | 路由 | `src/router/dynamic.ts` | 新增 `toPublishedPageRoutes(pages, existingPaths)`，路径补前导 `/`、name `lowcode-page-${code}`、component 指向 `render.vue`、meta `{title,icon,perms,pageCode,hidden:false}`；`buildDynamicRoutes` 以 `listPublishedPages()` 结果注册（失败/非数组兜底 `[]`） |
 | 权限常量 | `src/constants/permissions.ts` | 新增 lowcode 10 个权限码 |
 | 生成器/类型 | `scripts/build/gen-view-registry.mjs`、`components.d.ts` | allowlist 加入 `lowcode/render`；`SchemaPage` 自动注册 |
-| 报告归一化 | `scripts/quality/normalize-test-report.mjs`、`scripts/quality/README.md` | 归一化剔除 JUnit `<system-out>`/`<system-err>`，修复 11.6MB 膨胀 |
+| 报告归一化 | `scripts/ci/quality/normalize-test-report.mjs`、`scripts/ci/quality/README.md` | 归一化剔除 JUnit `<system-out>`/`<system-err>`，修复 11.6MB 膨胀 |
 | 架构基线 | `config/architecture-baseline.json` | 迁移脚本 94/7、页面 70、渲染器含 `SchemaPage.vue`、消费页 11、视图注册 55、单测 86/776、E2E 10/29 |
 | 测试 | `src/api/lowcode.test.ts`、`src/components/pro/__tests__/{SchemaPage,schema-deserialize}.spec.ts`、`src/views/lowcode/__tests__/{lowcode-lists,render,designers}.spec.ts`、`src/router/__tests__/dynamic.spec.ts`、`src/constants/__tests__/permissions.spec.ts`、`e2e/lowcode.spec.ts` | 新增/扩展 |
 | 报告产物 | `reports/unit/test-results.{xml,json}`、`reports/coverage/coverage-summary.json`、`reports/e2e/e2e-results.xml` | 重新生成 |

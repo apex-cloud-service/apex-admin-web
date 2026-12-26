@@ -1,5 +1,6 @@
 # 变更与改造记录（docs/records）
 
+- [2026-12-26 双仓「AI 项目目录规范 v2」统一重构（FE-043 / BE-122）](./2026-12-26-ai-project-layout-reorg.md) — docs 一级目录收敛为 13 个、图表按类型分子目录并重命名（SVG 70/MMD 70 计数不变）、scripts 归并为 6 组、全仓与跨仓链接改写、门禁与 AGENTS 附录 A 重钉同步；含映射清单与验证证据。
 - [FE-035 日期时间改造记录](2026-12-01-fe035-datetime-contract.md) — 变更、验证与发布边界。
 
 每一次任务关闭、重构、缺陷修复，都要在此留痕，供后续追溯与复盘。
@@ -37,7 +38,7 @@
 | 2026-11-16 | [2026-11-16-orphan-views.md](./2026-11-16-orphan-views.md) | FE-004 孤儿页面盘点与处置（原 `docs/notes/`，2026-11-28 归位） |
 | 2026-11-28 | [2026-11-28-docs-reorg-and-diagram-rebuild.md](./2026-11-28-docs-reorg-and-diagram-rebuild.md) | FE-033 文档/脚本/配置目录重组、文档对照代码评审与图表重制（已完成，提交 `a79e202`） |
 | 2026-12-03 | [2026-12-03-docs-layout-compliance-audit.md](./2026-12-03-docs-layout-compliance-audit.md) | 目录归位合规审计执行记录：2 文件受控归位（guides→reviews/reference）+ 全部活引用更新 + 配置一致性零偏差 |
-| 2026-12-04 | [2026-12-04-delivery-docs-backfill.md](./2026-12-04-delivery-docs-backfill.md) | 按交付规范补齐 `docs/delivery/` 八件套 + 客户交付类文件（行为准则/安全策略/PR 与 Issue 模板），同步治理白名单与索引台账；`src/` 零改动 |
+| 2026-12-04 | [2026-12-04-delivery-docs-backfill.md](./2026-12-04-delivery-docs-backfill.md) | 按交付规范补齐 `docs/07-commercial/delivery` 八件套 + 客户交付类文件（行为准则/安全策略/PR 与 Issue 模板），同步治理白名单与索引台账；`src/` 零改动 |
 | 2026-12-05 | [2026-12-05-delivery-readiness-remediation.md](./2026-12-05-delivery-readiness-remediation.md) | 交付就绪整改：治理登记 delivery、FE-034/图表/契约覆盖口径纠错、交付文档事实修正、CI 单测门禁、构建上下文加固、1.3.0 版本与源码打包脚本 |
 | 2026-12-05 | [2026-12-05-api-route-audit.md](./2026-12-05-api-route-audit.md) | 前端 API 导出与后端路由索引静态对照（348 函数：185 静态匹配 + 157 动态匹配 + 6 纯工具；待复核 0） |
 | 2026-12-19 | [2026-12-19-lowcode-visual-designer-delivery.md](./2026-12-19-lowcode-visual-designer-delivery.md) | FE-039 低代码可视化设计器、运行期 dataSource 适配器、低代码路由权限与 403、单测/E2E/交付文档同步（独立 R5 待指派） |

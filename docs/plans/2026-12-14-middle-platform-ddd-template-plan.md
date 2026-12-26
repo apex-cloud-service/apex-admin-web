@@ -9,9 +9,9 @@
 
 ## 1. 波次总图
 
-![分波次实施与回滚路径](../diagrams/mp-review-08-wave-rollback.svg)
+![分波次实施与回滚路径](../diagrams/attachments/reviews/08-wave-rollback.svg)
 
-> 图源：[mp-review-08-wave-rollback.mmd](../diagrams/mp-review-08-wave-rollback.mmd)
+> 图源：[08-wave-rollback.mmd](../diagrams/attachments/reviews/08-wave-rollback.mmd)
 
 ---
 
@@ -154,7 +154,7 @@ bash scripts/governance/check-arch-baseline.sh --strict
 
 **整域切换的资源约束（强制）**：
 
-`docs/delivery/risk-register.md` R-14 记录「9-JVM 栈在 6C/8GiB 上 OOM」。因此：
+`docs/07-commercial/delivery/risk-register.md` R-14 记录「9-JVM 栈在 6C/8GiB 上 OOM」。因此：
 
 - 整域切换必须「逐域 + 短窗口并行」，禁止多域同时处于过渡态；
 - 本地验证走 `apex-boot-all` 单进程档，不靠加机器解决；
