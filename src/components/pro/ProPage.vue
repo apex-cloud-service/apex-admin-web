@@ -20,7 +20,7 @@
       >
         {{ btn.label }}
       </el-button>
-      <slot name="toolbar-extra" />
+      <slot name="toolbar-extra" :selected-rows="selectedRows" :clear-selection="clearSelection" />
     </div>
 
     <ProSearch
@@ -36,6 +36,7 @@
     </ProSearch>
 
     <ProTable
+      ref="proTableRef"
       :columns="schema.columns"
       :row-actions="schema.rowActions"
       :status-map="schema.statusMap"
@@ -43,7 +44,9 @@
       :status-on-value="statusOn"
       :rows="list"
       :loading="loading"
+      :selectable="isSelectable"
       @action="onRowAction"
+      @selection-change="onSelectionChange"
     >
       <template v-for="name in colSlotNames" #[name]="scope">
         <slot :name="name" v-bind="scope ?? {}" />
@@ -65,6 +68,9 @@
       :rules="formRules"
       :is-edit="dialog.isEdit"
       :saving="saving"
+      :field-events="schema.runFieldEvent"
+      :layout="schema.layout"
+      :t="t"
       @submit="submitWithValidation"
     >
       <template v-for="name in fieldSlotNames" #[name]="scope">
@@ -75,7 +81,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, useSlots, type Component, type PropType } from 'vue'
+import { computed, onMounted, ref, useSlots, watch, type Component, type PropType } from 'vue'
 import { Delete, Download, Edit, Plus, Refresh, Search, Setting, Upload } from '@element-plus/icons-vue'
 import EmptyState from '@/components/EmptyState.vue'
 import Pagination from '@/components/Pagination.vue'
@@ -83,6 +89,7 @@ import ProForm from './ProForm.vue'
 import ProSearch from './ProSearch.vue'
 import ProTable from './ProTable.vue'
 import type { PageSchema, RenderableSchema } from './schema'
+import { resolveSchemaText, type TranslateFn } from './expression'
 import { useCrudPage } from '@/composables/useCrudPage'
 
 const props = defineProps({
@@ -108,11 +115,22 @@ const props = defineProps({
     >,
     default: undefined,
   },
+  /** 是否开启表格多选（首列 checkbox；schema.selectable 亦可开启） */
+  selectable: {
+    type: Boolean,
+    default: false,
+  },
+  /** i18n 翻译函数（用于 titleKey/labelKey/placeholderKey/messagesKey 解析） */
+  t: {
+    type: Function as PropType<TranslateFn>,
+    default: undefined,
+  },
 })
 
 const emit = defineEmits<{
   (e: 'toolbar', key: string, payload?: unknown): void
   (e: 'row-action', key: string, row: Record<string, unknown>): void
+  (e: 'selection-change', rows: Record<string, unknown>[]): void
 }>()
 
 const {
@@ -157,8 +175,43 @@ const toolbar = computed(() => {
   ]
 })
 
+/** 页面标题（支持 titleKey i18n 解析） */
+const resolvedTitle = computed(() => resolveSchemaText(props.schema.title, props.schema.titleKey, props.t))
+
 /** 弹窗标题 */
-const dialogTitle = computed(() => (dialog.isEdit ? `编辑${props.schema.title}` : `新增${props.schema.title}`))
+const dialogTitle = computed(() => (dialog.isEdit ? `编辑${resolvedTitle.value}` : `新增${resolvedTitle.value}`))
+
+/** 是否开启多选：显式 prop 或 schema.selectable 任一为 true 即启用 */
+const isSelectable = computed(() => props.selectable || props.schema.selectable === true)
+
+/** 当前勾选的行 */
+const selectedRows = ref<Record<string, unknown>[]>([])
+
+/** ProTable 实例引用（用于清空勾选） */
+const proTableRef = ref<{ clearSelection?: () => void } | null>(null)
+
+/**
+ * 表格勾选变化：记录选中行并向上透传。
+ * @param rows 当前选中行
+ */
+function onSelectionChange(rows: Record<string, unknown>[]): void {
+  selectedRows.value = rows
+  emit('selection-change', rows)
+}
+
+/** 清空勾选状态（列表刷新后或批量操作完成后调用） */
+function clearSelection(): void {
+  proTableRef.value?.clearSelection?.()
+  selectedRows.value = []
+}
+
+// 列表数据刷新后勾选失效，同步清空选中行（避免批量操作作用到已不在列表中的行）
+watch(
+  () => list.value,
+  () => {
+    selectedRows.value = []
+  },
+)
 
 /** 搜索区的自定义 slot 名（同样只转交真实提供的） */
 const searchSlotNames = computed(() =>
@@ -235,7 +288,7 @@ async function onRowAction(key: string, row: Record<string, unknown>): Promise<v
 
 onMounted(fetchList)
 
-defineExpose({ fetchList, openCreate, openEdit })
+defineExpose({ fetchList, openCreate, openEdit, selectedRows, clearSelection })
 </script>
 
 <style scoped>

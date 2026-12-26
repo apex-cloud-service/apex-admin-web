@@ -151,13 +151,14 @@ describe('buildDynamicRoutes', () => {
     expect(typeof routes[0].component).toBe('function')
   })
 
-  it('已发布页面缺失 routePath/code 或与菜单路径冲突时跳过', async () => {
+  it('已发布页面缺失 routePath/code 或与菜单路径冲突时跳过，冲突输出告警', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
     systemApi.listMenuTree.mockResolvedValue([menu({ id: 50, path: '/system/user', component: 'system/user/index' })])
     lowcodeApi.listPublishedPages.mockResolvedValue([
       { code: 'no_path', name: '无路径', routePath: '' },
       { code: '', name: '无编码', routePath: '/lowcode/render/empty' },
-      { code: 'dup_menu', name: '冲突', routePath: '/system/user' },
-      { code: 'dup_self', name: '重复一', routePath: '/lowcode/render/dup' },
+      { code: 'dup_menu', name: '冲突', routePath: '/system/user', releaseVersion: 2, formCode: 'f1' },
+      { code: 'dup_self', name: '重复一', routePath: '/lowcode/render/dup', releaseVersion: 1, extra: 'ignored' },
       { code: 'dup_self2', name: '重复二', routePath: '/lowcode/render/dup' },
     ])
 
@@ -169,6 +170,67 @@ describe('buildDynamicRoutes', () => {
     expect(paths).not.toContain('/lowcode/render/empty')
     expect(paths.filter((p) => p === '/lowcode/render/dup')).toHaveLength(1)
     expect(routes.filter((r) => String(r.name).startsWith('lowcode-page-'))).toHaveLength(1)
+    expect(warnSpy).toHaveBeenCalledTimes(2)
+    const warnText = warnSpy.mock.calls.flat().join(' ')
+    expect(warnText).toContain('dup_menu')
+    expect(warnText).toContain('dup_self2')
+    expect(routes.find((r) => r.path === '/lowcode/render/dup')?.name).toBe('lowcode-page-dup_self')
+    warnSpy.mockRestore()
+  })
+
+  it('sys_menu 登记的低代码页面菜单应绑定 pageCode 并移除未发布的旧菜单', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    systemApi.listMenuTree.mockResolvedValue([
+      menu({
+        id: 7225,
+        menuType: 0,
+        path: '/lowcode',
+        menuName: '低代码平台',
+        children: [
+          menu({
+            id: 7301,
+            parentId: 7225,
+            menuName: '客户管理',
+            menuType: 1,
+            path: '/lowcode/render/customer_page',
+            component: 'lowcode/render',
+            perms: 'lowcode:page:read',
+          }),
+          menu({
+            id: 7302,
+            parentId: 7225,
+            menuName: '已下线页面',
+            menuType: 1,
+            path: '/lowcode/render/offline',
+            component: 'lowcode/render',
+          }),
+        ],
+      }),
+    ])
+    lowcodeApi.listPublishedPages.mockResolvedValue([
+      {
+        code: 'customer_page',
+        name: '客户管理',
+        routePath: '/lowcode/render/customer_page',
+        perms: 'lowcode:page:read,lowcode:page:update',
+        releaseVersion: 2,
+      },
+    ])
+
+    const routes = await buildDynamicRoutes([])
+
+    expect(routes).toHaveLength(1)
+    const directory = routes[0]
+    expect(directory.children).toHaveLength(1)
+    expect(directory.children?.[0]?.path).toBe('/lowcode/render/customer_page')
+    expect(directory.children?.[0]?.meta).toMatchObject({
+      pageCode: 'customer_page',
+      lowcodePage: true,
+      perms: 'lowcode:page:read,lowcode:page:update',
+    })
+    expect(routes.some((r) => String(r.name).startsWith('lowcode-page-'))).toBe(false)
+    expect(warnSpy).not.toHaveBeenCalled()
+    warnSpy.mockRestore()
   })
 
   it('已发布页面清单返回 null 时按空清单处理，不阻断菜单路由', async () => {

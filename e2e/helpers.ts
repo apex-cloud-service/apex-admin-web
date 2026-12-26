@@ -171,7 +171,23 @@ export async function mockBackend(page: Page, options: { menus?: unknown } = {})
     route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: ok([{ id: 1, code: 'system:user:list', name: '用户查询' }]),
+      body: ok(
+        [
+          'system:user:list',
+          'system:config:list',
+          'system:tenant:list',
+          'kb:space:list',
+          'workflow:monitor:list',
+          'office:approval:list',
+          'monitor:audit:list',
+          'monitor:loginlog:list',
+          'iot:rule:list',
+          'lowcode:form:read',
+          'lowcode:form:update',
+          'lowcode:page:read',
+          'lowcode:page:update',
+        ].map((code, idx) => ({ id: idx + 1, code, name: code })),
+      ),
     }),
   )
   await page.route(/\/admin-api\/v1\/menus/, (route) =>

@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import {
+  FIELD_PALETTE,
   addColumn,
   addField,
   addPageFormField,
@@ -13,6 +14,7 @@ import {
   addSearchItem,
   addToolbarAction,
   clearDataSource,
+  createField,
   emptyFormSchema,
   emptyPageSchema,
   moveColumn,
@@ -28,6 +30,19 @@ import {
 } from '../designer-model'
 
 describe('designer-model 表单操作', () => {
+  it('物料清单包含 nullable-number / file-upload / custom', () => {
+    const controls = FIELD_PALETTE.map((item) => item.control)
+    expect(controls).toContain('nullable-number')
+    expect(controls).toContain('file-upload')
+    expect(controls).toContain('custom')
+  })
+
+  it('custom 字段创建时默认携带 customRender 键', () => {
+    const field = createField('custom', [])
+    expect(field.control).toBe('custom')
+    expect(field.customRender).toBeTruthy()
+  })
+
   it('添加字段生成唯一 prop，移动/删除不修改原对象', () => {
     const base = emptyFormSchema('客户表单')
     const one = addField(base, 'input')

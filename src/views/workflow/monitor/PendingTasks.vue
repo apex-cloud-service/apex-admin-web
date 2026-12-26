@@ -39,6 +39,17 @@
         <el-form-item label="任务名称">
           <span>{{ currentTask?.taskName }}</span>
         </el-form-item>
+        <el-form-item v-if="currentTask?.formCode" label="关联表单">
+          <span>{{ currentTask.formCode }}</span>
+        </el-form-item>
+      </el-form>
+      <FormRuntime
+        v-if="currentTask?.formCode"
+        ref="formRuntimeRef"
+        v-model="formDataModel"
+        :form-code="currentTask.formCode"
+      />
+      <el-form label-width="90px">
         <el-form-item label="审批意见">
           <el-input
             v-model="comment"
@@ -130,6 +141,7 @@
 import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import Pagination from '@/components/Pagination.vue'
+import FormRuntime from '@/components/pro/FormRuntime.vue'
 import { showError } from '@/utils/request'
 import { listUsers } from '@/api/user'
 import {
@@ -181,6 +193,12 @@ const currentTask = ref<WorkflowPendingTask | null>(null)
 const acting = ref(false)
 const completeVisible = ref(false)
 const comment = ref('')
+/** 低代码表单运行期组件引用（办理前校验） */
+const formRuntimeRef = ref<{ validate: () => Promise<boolean> } | null>(null)
+/** 当前办理任务的表单值（与 FormRuntime 双向同步） */
+const formDataModel = ref<Record<string, unknown> | null>(null)
+/** 后端 formData 最大长度（字符） */
+const MAX_FORM_DATA_LENGTH = 262144
 const reassignVisible = ref(false)
 const reassignMode = ref<'transfer' | 'delegate'>('transfer')
 const reassignUserId = ref<string>()
@@ -230,19 +248,67 @@ function onPageChange(nextPage: number, nextSize: number): void {
   loadTasks()
 }
 
+/**
+ * 解析任务携带的表单数据 JSON。
+ * 仅接受 JSON 对象；空值返回 null 且不视为非法，非法 JSON 或非对象标记 invalid。
+ * @param raw 后端返回的 formData 原文字符串
+ */
+function parseFormData(raw?: string): { value: Record<string, unknown> | null; invalid: boolean } {
+  if (raw === undefined || raw === null || raw.trim() === '') return { value: null, invalid: false }
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
+      return { value: parsed as Record<string, unknown>, invalid: false }
+    }
+    return { value: null, invalid: true }
+  } catch {
+    return { value: null, invalid: true }
+  }
+}
+
 /** 打开办理对话框 */
 function openComplete(row: WorkflowPendingTask): void {
   currentTask.value = row
   comment.value = ''
+  if (row.formCode) {
+    const parsed = parseFormData(row.formData)
+    if (parsed.invalid) {
+      ElMessage.warning('任务表单数据不是合法的 JSON 对象，已按空表单处理')
+    }
+    formDataModel.value = parsed.value ?? {}
+  } else {
+    formDataModel.value = null
+  }
   completeVisible.value = true
 }
 
 /** 提交办理（后端 complete 固定为通过语义） */
 async function confirmComplete(): Promise<void> {
   if (!currentTask.value) return
+  let formDataJson: string | undefined
+  if (currentTask.value.formCode) {
+    const formInstance = formRuntimeRef.value
+    if (!formInstance) {
+      ElMessage.warning('表单尚未加载完成，请稍后重试')
+      return
+    }
+    if (!(await formInstance.validate())) {
+      ElMessage.warning('请先完善表单后再提交')
+      return
+    }
+    formDataJson = JSON.stringify(formDataModel.value ?? {})
+    if (formDataJson.length > MAX_FORM_DATA_LENGTH) {
+      ElMessage.warning(`表单数据不能超过 ${MAX_FORM_DATA_LENGTH} 字符`)
+      return
+    }
+  }
   acting.value = true
   try {
-    await completeTask(currentTask.value.id, comment.value || undefined)
+    if (formDataJson !== undefined) {
+      await completeTask(currentTask.value.id, comment.value || undefined, formDataJson)
+    } else {
+      await completeTask(currentTask.value.id, comment.value || undefined)
+    }
     ElMessage.success('任务已办理')
     completeVisible.value = false
     await loadTasks()

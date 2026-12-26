@@ -21,15 +21,28 @@ const mocks = vi.hoisted(() => ({
   createFormSchema: vi.fn(),
   updateFormSchema: vi.fn(),
   publishFormSchema: vi.fn(),
+  validateFormSchema: vi.fn(),
+  listPublishedForms: vi.fn(),
   listPageSchemas: vi.fn(),
   getPageSchema: vi.fn(),
   getPageSchemaByCode: vi.fn(),
   createPageSchema: vi.fn(),
   updatePageSchema: vi.fn(),
   publishPageSchema: vi.fn(),
+  validatePageSchema: vi.fn(),
+  listSystemPermissions: vi.fn(),
+  listFormReleases: vi.fn(),
+  listPageReleases: vi.fn(),
+  getFormRelease: vi.fn(),
+  getPageRelease: vi.fn(),
+  diffFormReleases: vi.fn(),
+  diffPageReleases: vi.fn(),
+  rollbackFormSchema: vi.fn(),
+  rollbackPageSchema: vi.fn(),
   success: vi.fn(),
   warning: vi.fn(),
   error: vi.fn(),
+  confirm: vi.fn().mockResolvedValue('confirm'),
 }))
 
 vi.mock('vue-router', () => ({
@@ -43,15 +56,28 @@ vi.mock('@/api/lowcode', () => ({
   createFormSchema: mocks.createFormSchema,
   updateFormSchema: mocks.updateFormSchema,
   publishFormSchema: mocks.publishFormSchema,
+  validateFormSchema: mocks.validateFormSchema,
+  listPublishedForms: mocks.listPublishedForms,
   listPageSchemas: mocks.listPageSchemas,
   getPageSchema: mocks.getPageSchema,
   getPageSchemaByCode: mocks.getPageSchemaByCode,
   createPageSchema: mocks.createPageSchema,
   updatePageSchema: mocks.updatePageSchema,
   publishPageSchema: mocks.publishPageSchema,
+  validatePageSchema: mocks.validatePageSchema,
+  listFormReleases: mocks.listFormReleases,
+  listPageReleases: mocks.listPageReleases,
+  getFormRelease: mocks.getFormRelease,
+  getPageRelease: mocks.getPageRelease,
+  diffFormReleases: mocks.diffFormReleases,
+  diffPageReleases: mocks.diffPageReleases,
+  rollbackFormSchema: mocks.rollbackFormSchema,
+  rollbackPageSchema: mocks.rollbackPageSchema,
 }))
+vi.mock('@/api/auth', () => ({ listSystemPermissions: mocks.listSystemPermissions }))
 vi.mock('element-plus', () => ({
   ElMessage: { success: mocks.success, warning: mocks.warning, error: mocks.error },
+  ElMessageBox: { confirm: mocks.confirm },
 }))
 
 import FormDesigner from '../form-designer/index.vue'
@@ -83,9 +109,21 @@ const ElInputStub = defineComponent({
   },
 })
 
+/** 下拉选择桩：支持 v-model 与 data-testid 透传 */
+const ElSelectStub = defineComponent({
+  name: 'ElSelect',
+  props: { modelValue: { type: [String, Number, Array], default: '' } },
+  emits: ['update:modelValue'],
+  setup(_, { slots }) {
+    return () => h('div', { class: 'el-select-stub' }, slots.default?.())
+  },
+})
+
 const STUBS = {
   SchemaPage: SchemaPageStub,
+  ReleaseHistoryDrawer: { template: '<div class="release-history-stub" />' },
   'el-input': ElInputStub,
+  'el-select': ElSelectStub,
   'el-page-header': {
     props: ['title'],
     template: '<div class="page-header-stub"><slot name="content" /><slot name="extra" /></div>',
@@ -94,7 +132,6 @@ const STUBS = {
   'el-col': { template: '<div><slot /></div>' },
   'el-form': { template: '<form><slot /></form>' },
   'el-form-item': { props: ['label'], template: '<div><span>{{ label }}</span><slot /></div>' },
-  'el-select': { template: '<div><slot /></div>' },
   'el-option': { props: ['label'], template: '<span>{{ label }}</span>' },
   'el-button': { template: '<button><slot /></button>' },
   'el-tag': { template: '<span><slot /></span>' },
@@ -105,6 +142,7 @@ const STUBS = {
     props: ['title', 'description'],
     template: '<div class="alert-stub">{{ title }}|{{ description }}</div>',
   },
+  'el-dialog': { props: ['modelValue', 'title'], template: '<div class="dialog-stub"><slot /></div>' },
 }
 
 /** 按钮按文本查找 */
@@ -150,6 +188,17 @@ beforeEach(() => {
   mocks.route.query = {}
   mocks.listFormSchemas.mockResolvedValue({ list: [FORM_DTO], total: 1 })
   mocks.listPageSchemas.mockResolvedValue({ list: [PAGE_DTO], total: 1 })
+  mocks.listPublishedForms.mockResolvedValue([
+    { code: 'customer_form', name: '客户信息', version: 1, releaseVersion: 1 },
+  ])
+  mocks.listSystemPermissions.mockResolvedValue([
+    { id: 1, name: '页面只读', code: 'lowcode:page:read', type: 2, status: 1 },
+  ])
+  mocks.validateFormSchema.mockResolvedValue({ valid: true, errors: [] })
+  mocks.validatePageSchema.mockResolvedValue({ valid: true, errors: [] })
+  mocks.listFormReleases.mockResolvedValue([])
+  mocks.listPageReleases.mockResolvedValue([])
+  mocks.confirm.mockResolvedValue('confirm')
 })
 
 describe('表单设计器', () => {
@@ -167,7 +216,7 @@ describe('表单设计器', () => {
     mocks.getFormSchema.mockResolvedValue(FORM_DTO)
     const wrapper = mount(FormDesigner, { global: { stubs: STUBS } })
     await flushPromises()
-    expect(mocks.getFormSchema).toHaveBeenCalledWith(5)
+    expect(mocks.getFormSchema).toHaveBeenCalledWith('5')
     expect(wrapper.text()).toContain('客户信息（1 个字段）')
     expect(wrapper.text()).toContain('客户名称')
     expect(wrapper.text()).toContain('必填')
@@ -281,6 +330,36 @@ describe('表单设计器', () => {
     const payload = mocks.createFormSchema.mock.calls[0][0] as { schemaJson: string }
     expect(payload.schemaJson).toContain('"prop": "input_1"')
   })
+
+  it('添加 custom 控件时属性面板展示 customRender 输入并同步 schemaJson', async () => {
+    const wrapper = mount(FormDesigner, { global: { stubs: STUBS } })
+    await flushPromises()
+    await wrapper.find('[data-testid="form-palette-custom"]').trigger('click')
+    const schemaJson = (wrapper.find('[data-testid="form-designer-schema"]').element as HTMLTextAreaElement).value
+    expect(schemaJson).toContain('"control": "custom"')
+    expect(schemaJson).toContain('"customRender": "custom_1"')
+    const customRenderInput = wrapper.find('[data-testid="form-field-custom-render"]')
+    expect(customRenderInput.exists()).toBe(true)
+    await customRenderInput.setValue('')
+    expect(wrapper.find('[data-testid="form-field-custom-render-error"]').text()).toContain('不能为空')
+  })
+
+  it('发布前校验失败时阻止发布并展示错误列表', async () => {
+    mocks.route.query = { id: '5' }
+    mocks.getFormSchema.mockResolvedValue(FORM_DTO)
+    mocks.validateFormSchema.mockResolvedValue({
+      valid: false,
+      errors: [{ path: 'form[0].prop', message: '字段名重复' }],
+    })
+    const wrapper = mount(FormDesigner, { global: { stubs: STUBS } })
+    await flushPromises()
+    await findButton(wrapper, '发布')!.trigger('click')
+    await flushPromises()
+    expect(mocks.validateFormSchema).toHaveBeenCalledWith(5)
+    expect(mocks.publishFormSchema).not.toHaveBeenCalled()
+    expect(mocks.error).toHaveBeenCalledWith('发布前校验未通过，请修正后重试')
+    expect(wrapper.find('[data-testid="form-validation-errors"]').text()).toContain('form[0].prop')
+  })
 })
 
 describe('页面设计器', () => {
@@ -300,7 +379,7 @@ describe('页面设计器', () => {
     mocks.getPageSchema.mockResolvedValue(PAGE_DTO)
     const wrapper = mount(PageDesigner, { global: { stubs: STUBS } })
     await flushPromises()
-    expect(mocks.getPageSchema).toHaveBeenCalledWith(8)
+    expect(mocks.getPageSchema).toHaveBeenCalledWith('8')
     expect(wrapper.findComponent(SchemaPageStub).props('schemaJson')).toContain('客户列表')
     expect((wrapper.findAll('input')[0].element as HTMLInputElement).value).toBe('customer_page')
   })
@@ -394,5 +473,107 @@ describe('页面设计器', () => {
     await flushPromises()
     expect(mocks.error).toHaveBeenCalled()
     expect(mocks.createPageSchema).not.toHaveBeenCalled()
+  })
+
+  it('路由路径格式非法或权限码超长时阻止保存', async () => {
+    const wrapper = mount(PageDesigner, { global: { stubs: STUBS } })
+    await flushPromises()
+    const inputs = wrapper.findAll('input')
+    await inputs[0].setValue('customer_page')
+    await inputs[1].setValue('客户列表')
+    await inputs[2].setValue('lowcode/customer')
+    await findButton(wrapper, '保存')!.trigger('click')
+    await flushPromises()
+    expect(mocks.warning).toHaveBeenCalledWith(expect.stringContaining('路由路径需以 / 开头'))
+    expect(mocks.createPageSchema).not.toHaveBeenCalled()
+
+    await inputs[2].setValue('/lowcode//customer')
+    await findButton(wrapper, '保存')!.trigger('click')
+    await flushPromises()
+    expect(mocks.warning).toHaveBeenCalledWith(expect.stringContaining('不能包含 // 或 ..'))
+
+    await inputs[2].setValue('/lowcode/customer')
+    await inputs[4].setValue('a'.repeat(101))
+    await findButton(wrapper, '保存')!.trigger('click')
+    await flushPromises()
+    expect(mocks.warning).toHaveBeenCalledWith('权限码最长 100 字符')
+    expect(mocks.createPageSchema).not.toHaveBeenCalled()
+  })
+
+  it('关联表单选择写入 draft.formCode 并同步 schemaJson，清空时移除', async () => {
+    const wrapper = mount(PageDesigner, { global: { stubs: STUBS } })
+    await flushPromises()
+    expect(mocks.listPublishedForms).toHaveBeenCalled()
+    const selects = wrapper.findAllComponents(ElSelectStub)
+    const formCodeSelect = selects.find((item) => item.attributes('data-testid') === 'page-form-code')
+    expect(formCodeSelect).toBeTruthy()
+    formCodeSelect!.vm.$emit('update:modelValue', 'customer_form')
+    await flushPromises()
+    const schemaInput = wrapper.find('[data-testid="page-designer-schema"]')
+    expect((schemaInput.element as HTMLTextAreaElement).value).toContain('"formCode": "customer_form"')
+    formCodeSelect!.vm.$emit('update:modelValue', '')
+    await flushPromises()
+    expect((schemaInput.element as HTMLTextAreaElement).value).not.toContain('formCode')
+  })
+
+  it('页面发布前校验失败时阻止发布并展示错误列表', async () => {
+    mocks.route.query = { id: '8' }
+    mocks.getPageSchema.mockResolvedValue(PAGE_DTO)
+    mocks.validatePageSchema.mockResolvedValue({
+      valid: false,
+      errors: [{ path: 'dataSource.baseUrl', message: '数据源地址不合法' }],
+    })
+    const wrapper = mount(PageDesigner, { global: { stubs: STUBS } })
+    await flushPromises()
+    await findButton(wrapper, '发布')!.trigger('click')
+    await flushPromises()
+    expect(mocks.validatePageSchema).toHaveBeenCalledWith(8)
+    expect(mocks.publishPageSchema).not.toHaveBeenCalled()
+    expect(wrapper.find('[data-testid="page-validation-errors"]').text()).toContain('dataSource.baseUrl')
+  })
+
+  it('数据源操作权限码写入 schemaJson', async () => {
+    const wrapper = mount(PageDesigner, { global: { stubs: STUBS } })
+    await flushPromises()
+    await findButton(wrapper, '配置数据源')!.trigger('click')
+    await wrapper.find('[data-testid="page-datasource-op-create"]').setValue('/admin-api/v1/customers')
+    await wrapper.find('[data-testid="page-datasource-op-permission-create"]').setValue('crm:customer:create')
+    const schemaJson = (wrapper.find('[data-testid="page-designer-schema"]').element as HTMLTextAreaElement).value
+    expect(schemaJson).toContain('"permission": "crm:customer:create"')
+  })
+
+  it('内嵌表单字段支持拖拽重排并写回 schemaJson', async () => {
+    const wrapper = mount(PageDesigner, { global: { stubs: STUBS } })
+    await flushPromises()
+    await wrapper.find('[data-testid="page-palette-input"]').trigger('click')
+    await wrapper.find('[data-testid="page-palette-date"]').trigger('click')
+    const readForm = (): Array<{ prop: string; control: string }> => {
+      const schemaJson = (wrapper.find('[data-testid="page-designer-schema"]').element as HTMLTextAreaElement).value
+      return (JSON.parse(schemaJson) as { form: Array<{ prop: string; control: string }> }).form
+    }
+    expect(readForm().map((f) => f.control)).toEqual(['input', 'date'])
+    // 拖拽把手存在且行可拖拽
+    const row0 = wrapper.find('[data-testid="page-form-field-row-0"]')
+    const row1 = wrapper.find('[data-testid="page-form-field-row-1"]')
+    expect(wrapper.find('[data-testid="page-form-field-drag-0"]').exists()).toBe(true)
+    expect(row0.attributes('draggable')).toBe('true')
+
+    // 将第 0 个字段拖到第 1 个字段位置
+    await row0.trigger('dragstart')
+    await row1.trigger('dragover')
+    await row1.trigger('drop')
+    expect(readForm().map((f) => f.control)).toEqual(['date', 'input'])
+  })
+
+  it('拖拽到自身位置不改变字段顺序', async () => {
+    const wrapper = mount(PageDesigner, { global: { stubs: STUBS } })
+    await flushPromises()
+    await wrapper.find('[data-testid="page-palette-input"]').trigger('click')
+    const before = (wrapper.find('[data-testid="page-designer-schema"]').element as HTMLTextAreaElement).value
+    const row0 = wrapper.find('[data-testid="page-form-field-row-0"]')
+    await row0.trigger('dragstart')
+    await row0.trigger('drop')
+    const after = (wrapper.find('[data-testid="page-designer-schema"]').element as HTMLTextAreaElement).value
+    expect(after).toBe(before)
   })
 })

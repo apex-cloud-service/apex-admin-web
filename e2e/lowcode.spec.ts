@@ -89,6 +89,7 @@ const LOWCODE_PERMISSIONS = [
   'lowcode:page:update',
   'lowcode:page:delete',
   'lowcode:page:publish',
+  'lowcode:runtime:read',
 ].map((code, idx) => ({ id: idx + 1, code, name: code }))
 
 /** 表单 schemaJson 原文（字段预览用） */
@@ -161,9 +162,9 @@ const PUBLISHED_PAGE = {
       operations: {
         list: { url: '/admin-api/v1/customers', method: 'GET' },
         page: { url: '/admin-api/v1/customers', method: 'GET' },
-        create: { url: '/admin-api/v1/customers', method: 'POST' },
-        update: { url: '/admin-api/v1/customers/{id}', method: 'PUT' },
-        remove: { url: '/admin-api/v1/customers/{id}', method: 'DELETE' },
+        create: { url: '/admin-api/v1/customers', method: 'POST', permission: 'lowcode:runtime:read' },
+        update: { url: '/admin-api/v1/customers/{id}', method: 'PUT', permission: 'lowcode:runtime:read' },
+        remove: { url: '/admin-api/v1/customers/{id}', method: 'DELETE', permission: 'lowcode:runtime:read' },
       },
     },
   }),
@@ -270,7 +271,7 @@ test.describe('低代码平台 · 表单管理', () => {
     await expect(page).toHaveURL(/\/lowcode\/form-designer\?id=1$/)
     await expect(page.getByTestId('form-designer-schema')).toBeVisible()
     await expect(page.getByText('客户信息（2 个字段）')).toBeVisible()
-    await expect(page.getByText('已发布', { exact: true })).toBeVisible()
+    await expect(page.getByText('工作副本：已发布')).toBeVisible()
   })
 })
 

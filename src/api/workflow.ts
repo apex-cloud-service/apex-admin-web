@@ -91,18 +91,25 @@ export function getMyPendingTasks(params: { pageNum: number; pageSize: number })
  * 办理任务（后端 complete 固定为通过语义）
  * @param taskId - 任务ID
  * @param comment - 审批意见（最长 1000 字符）
+ * @param formData - 低代码表单数据（JSON 对象字符串，≤262144 字符）；缺省不提交
  */
-export function completeTask(taskId: number, comment?: string) {
-  return post<void>(`/api/v1/workflows/tasks/${taskId}/complete`, { comment })
+export function completeTask(taskId: number, comment?: string, formData?: string) {
+  const payload: { comment?: string; formData?: string } = { comment }
+  if (formData !== undefined) payload.formData = formData
+  return post<void>(`/api/v1/workflows/tasks/${taskId}/complete`, payload)
 }
 
 /**
  * 发起流程实例（发起人取当前登录用户，无需传入）
  * @param workflowCode - 流程定义编码，由调用方提供；可通过 listWorkflowDefinitions 查询可用定义
- * @param payload - businessKey 必填（≤200），contextJson 选填（JSON 字符串，≤10000）
+ * @param payload - businessKey 必填（≤200），contextJson 选填（JSON 字符串，≤10000），
+ *   formData 选填（低代码表单数据 JSON 对象字符串，≤262144；提供时后端优先写入实例 form_data）
  * @returns 新建的流程实例（status 固定 RUNNING）
  */
-export function startWorkflowInstance(workflowCode: string, payload: { businessKey: string; contextJson?: string }) {
+export function startWorkflowInstance(
+  workflowCode: string,
+  payload: { businessKey: string; contextJson?: string; formData?: string },
+) {
   return post<WorkflowStartedInstance>(`/api/v1/workflows/${workflowCode}/instances`, payload)
 }
 

@@ -215,3 +215,23 @@ describe('ProForm tree-select 控件', () => {
     expect(dataAttr).toContain('[object Object]')
   })
 })
+
+describe('ProPage 表达式上下文与 i18n 透传', () => {
+  it('把 t 与 layout 透传给 ProForm，并按 titleKey 解析页面标题', () => {
+    const t = (key: string): string => ({ 'page.probe.title': '探针页' })[key] ?? key
+    const schema = makeSchema({
+      title: '探针',
+      titleKey: 'page.probe.title',
+      layout: { columns: 2 },
+      form: [{ prop: 'name', label: '姓名', control: 'input', labelKey: 'field.name' }],
+    })
+    const wrapper = mount(ProPage, {
+      props: { schema, t },
+      global: { stubs: LAYOUT_STUBS },
+    })
+    const form = wrapper.findComponent(ProForm)
+    expect(form.props('t')).toBe(t)
+    expect(form.props('layout')).toEqual({ columns: 2 })
+    expect(form.props('title')).toBe('新增探针页')
+  })
+})

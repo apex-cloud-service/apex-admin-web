@@ -9,7 +9,8 @@
   操作列由 rowActions 驱动，按权限码与行状态过滤。
 -->
 <template>
-  <el-table v-loading="loading" :data="rows" border stripe>
+  <el-table ref="tableRef" v-loading="loading" :data="rows" border stripe @selection-change="onSelectionChange">
+    <el-table-column v-if="selectable" type="selection" width="48" />
     <el-table-column
       v-for="col in columns"
       :key="col.prop"
@@ -82,7 +83,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { ArrowDown } from '@element-plus/icons-vue'
 import type { RowAction, RowActionItem, StatusMapEntry, TableColumn } from './schema'
 
@@ -103,11 +104,30 @@ const props = defineProps<{
   loading: boolean
   /** 当前用户权限码（用于行操作过滤） */
   permissions?: string[]
+  /** 是否开启多选（首列 checkbox） */
+  selectable?: boolean
 }>()
 
 const emit = defineEmits<{
   (e: 'action', key: string, row: Record<string, unknown>): void
+  (e: 'selection-change', rows: Record<string, unknown>[]): void
 }>()
+
+/** el-table 实例引用（用于清空勾选） */
+const tableRef = ref<{ clearSelection?: () => void } | null>(null)
+
+/**
+ * 表格勾选变化：向上转发选中行。
+ * @param rows 当前选中行
+ */
+function onSelectionChange(rows: Record<string, unknown>[]): void {
+  emit('selection-change', rows)
+}
+
+/** 清空表格勾选状态 */
+function clearSelection(): void {
+  tableRef.value?.clearSelection?.()
+}
 
 /** 操作列宽度：按按钮数量估算，避免文字换行 */
 const actionWidth = computed(() => {
@@ -222,5 +242,6 @@ defineExpose({
   statusLabel: statusLabel,
   statusTagType: statusTagType,
   unitText: unitText,
+  clearSelection: clearSelection,
 })
 </script>

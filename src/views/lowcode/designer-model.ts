@@ -23,12 +23,15 @@ export const FIELD_PALETTE: Array<{ control: FieldControl; label: string }> = [
   { control: 'input', label: '单行文本' },
   { control: 'textarea', label: '多行文本' },
   { control: 'number', label: '数字' },
+  { control: 'nullable-number', label: '可空数字' },
   { control: 'select', label: '下拉选择' },
   { control: 'switch', label: '开关' },
   { control: 'date', label: '日期' },
   { control: 'datetime', label: '日期时间' },
   { control: 'tree-select', label: '树选择' },
+  { control: 'file-upload', label: '文件上传' },
   { control: 'tags', label: '标签' },
+  { control: 'custom', label: '自定义' },
 ]
 
 /** 页面设计器可添加的操作类型 */
@@ -101,6 +104,10 @@ export function createField(control: FieldControl, existingProps: string[]): For
     field.activeValue = true
     field.inactiveValue = false
   }
+  if (control === 'custom') {
+    // custom 控件必须提供 customRender 注册键，默认给一个占位键由属性面板修改
+    field.customRender = 'custom_1'
+  }
   return field
 }
 
@@ -134,6 +141,39 @@ export function moveField(schema: FormSchemaJson, index: number, direction: -1 |
   const form = [...schema.form]
   const [item] = form.splice(index, 1)
   form.splice(target, 0, item)
+  return { ...schema, form }
+}
+
+/** 表单：复制字段（生成唯一 prop 并插入到原字段之后） */
+export function duplicateField(schema: FormSchemaJson, index: number): FormSchemaJson {
+  const field = schema.form[index]
+  if (!field) return schema
+  const prop = nextProp(
+    schema.form.map((item) => item.prop),
+    field.control === 'tree-select' ? 'tree' : field.control,
+  )
+  const copy: FormField = { ...JSON.parse(JSON.stringify(field)), prop }
+  const form = [...schema.form]
+  form.splice(index + 1, 0, copy)
+  return { ...schema, form }
+}
+
+/** 表单：追加字段副本（粘贴场景，自动生成唯一 prop） */
+export function appendFieldCopy(schema: FormSchemaJson, field: FormField): FormSchemaJson {
+  const prop = nextProp(
+    schema.form.map((item) => item.prop),
+    field.control === 'tree-select' ? 'tree' : field.control,
+  )
+  const copy: FormField = { ...JSON.parse(JSON.stringify(field)), prop }
+  return { ...schema, form: [...schema.form, copy] }
+}
+
+/** 表单：拖拽重排字段 */
+export function reorderField(schema: FormSchemaJson, from: number, to: number): FormSchemaJson {
+  if (from === to || from < 0 || to < 0 || from >= schema.form.length || to >= schema.form.length) return schema
+  const form = [...schema.form]
+  const [item] = form.splice(from, 1)
+  form.splice(to, 0, item)
   return { ...schema, form }
 }
 
@@ -193,6 +233,15 @@ export function movePageFormField(schema: PageSchemaJson, index: number, directi
   const form = [...schema.form]
   const [item] = form.splice(index, 1)
   form.splice(target, 0, item)
+  return { ...schema, form }
+}
+
+/** 页面：拖拽重排内嵌表单字段 */
+export function reorderPageFormField(schema: PageSchemaJson, from: number, to: number): PageSchemaJson {
+  if (from === to || from < 0 || to < 0 || from >= schema.form.length || to >= schema.form.length) return schema
+  const form = [...schema.form]
+  const [item] = form.splice(from, 1)
+  form.splice(to, 0, item)
   return { ...schema, form }
 }
 

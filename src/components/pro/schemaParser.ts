@@ -5,21 +5,26 @@
  * 标量类型和低代码数据源 URL 做 fail-loud 校验；类型定义见 `./schema`。
  */
 import type {
+  ActionDef,
   DataSourceOperation,
   FieldControl,
+  FieldEvents,
   FieldOption,
   FieldRule,
   FormField,
   FormSchemaJson,
+  OptionsSource,
   PageDataSource,
   RenderableSchema,
   RowAction,
   RowActionItem,
   SearchField,
   StatusMapEntry,
+  SchemaLayout,
   TableColumn,
   ToolbarAction,
 } from './schema'
+import { validateExpressionAst } from './expression'
 
 /** 判断值是否为普通 JSON 对象 */
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -96,6 +101,111 @@ function requireArray(value: unknown, path: string): unknown[] {
   return value
 }
 
+/** 顶层集合数组最大长度（form/columns/search/rowActions/toolbar） */
+const MAX_COLLECTION_SIZE = 200
+
+/** 选项每一层数组最大长度 */
+const MAX_OPTIONS_PER_LEVEL = 500
+
+/** 选项最大嵌套深度（根 options 为第 1 层） */
+const MAX_OPTIONS_DEPTH = 3
+
+/** 断言必填数组且长度不超过上限 */
+function requireArrayWithLimit(value: unknown, path: string, max: number): unknown[] {
+  const arr = requireArray(value, path)
+  if (arr.length > max) {
+    throw new Error(`schema 校验失败：${path} 最多允许 ${max} 项`)
+  }
+  return arr
+}
+
+/** 生成用于判重的标量键（区分类型，避免 1 与 '1' 误判相同） */
+function scalarKey(value: unknown): string {
+  if (value === null) return 'null'
+  return `${typeof value}:${String(value)}`
+}
+
+/** 校验数组内某标量字段唯一，重复时在重复项路径抛错 */
+function assertUnique(seen: Set<string>, value: unknown, path: string, label: string): void {
+  const key = scalarKey(value)
+  if (seen.has(key)) {
+    throw new Error(`schema 校验失败：${path} ${label}重复`)
+  }
+  seen.add(key)
+}
+
+/** i18n 键最大长度 */
+const MAX_I18N_KEY_LENGTH = 100
+
+/** i18n 键字符集（与后端校验一致） */
+const I18N_KEY_PATTERN = /^[A-Za-z0-9_.:-]+$/
+
+/** 字段栅格 span 范围 */
+const MIN_SPAN = 1
+const MAX_SPAN = 24
+
+/** 根级布局列数范围 */
+const MIN_LAYOUT_COLUMNS = 1
+const MAX_LAYOUT_COLUMNS = 4
+
+/**
+ * 读取可选 i18n 键：长度 ≤ 100 且仅允许 `[A-Za-z0-9_.:-]`（null 视为未声明）。
+ * @param value 原始值
+ * @param path 字段路径
+ * @returns 合法键或 undefined
+ */
+function optionalI18nKey(value: unknown, path: string): string | undefined {
+  if (value === undefined || value === null) return undefined
+  if (typeof value !== 'string') {
+    throw new Error(`schema 校验失败：${path} 必须为字符串`)
+  }
+  if (value.length > MAX_I18N_KEY_LENGTH || !I18N_KEY_PATTERN.test(value)) {
+    throw new Error(
+      `schema 校验失败：${path} 必须为合法 i18n 键（最长 ${MAX_I18N_KEY_LENGTH} 字符，仅允许字母数字及 _.:-）`,
+    )
+  }
+  return value
+}
+
+/**
+ * 读取可选栅格 span：整数且位于 1..24。
+ * @param value 原始值
+ * @param path 字段路径
+ * @returns span 或 undefined
+ */
+function optionalSpan(value: unknown, path: string): number | undefined {
+  if (value === undefined || value === null) return undefined
+  if (!isFiniteNumber(value) || !Number.isInteger(value) || value < MIN_SPAN || value > MAX_SPAN) {
+    throw new Error(`schema 校验失败：${path} 必须为 ${MIN_SPAN}-${MAX_SPAN} 的整数`)
+  }
+  return value
+}
+
+/**
+ * 解析根级布局配置 `{ columns?: 1..4 }`。
+ * @param raw 原始值
+ * @param path 字段路径
+ * @returns 布局配置
+ */
+function parseLayout(raw: unknown, path: string): SchemaLayout {
+  const obj = expectObject(raw, path)
+  allowKeys(obj, ['columns'], path)
+  const layout: SchemaLayout = {}
+  if (obj.columns !== undefined && obj.columns !== null) {
+    const columns = obj.columns
+    if (
+      !isFiniteNumber(columns) ||
+      !Number.isInteger(columns) ||
+      columns < MIN_LAYOUT_COLUMNS ||
+      columns > MAX_LAYOUT_COLUMNS
+    ) {
+      throw new Error(`schema 校验失败：${path}.columns 必须为 ${MIN_LAYOUT_COLUMNS}-${MAX_LAYOUT_COLUMNS} 的整数`)
+    }
+    layout.columns = columns
+  }
+  return layout
+}
+
 /** 校验取值在枚举内 */
 function expectEnum<T extends string>(value: unknown, values: readonly T[], path: string): T {
   if (typeof value !== 'string' || !values.includes(value as T)) {
@@ -158,9 +268,187 @@ const ROW_VISIBLE_WHEN = ['always', 'status-on', 'status-off'] as const
 /** 搜索控件枚举 */
 const SEARCH_CONTROLS = ['input', 'select', 'date', 'datetime'] as const
 
-/** 解析选项数组（递归 children） */
-function parseOptions(raw: unknown, path: string): FieldOption[] {
-  return requireArray(raw, path).map((item, i) => {
+/** 动作类型枚举 */
+const ACTION_KINDS = ['api', 'navigate', 'openForm', 'startWorkflow', 'message'] as const
+
+/** 动作对象字段白名单 */
+const ACTION_KEYS = [
+  'type',
+  'permission',
+  'confirm',
+  'successMessage',
+  'operation',
+  'path',
+  'formCode',
+  'mode',
+  'workflowCode',
+  'level',
+  'text',
+] as const
+
+/** 打开表单模式枚举 */
+const OPEN_FORM_MODES = ['create', 'edit', 'view'] as const
+
+/** 消息级别枚举 */
+const MESSAGE_LEVELS = ['info', 'success', 'warning', 'error'] as const
+
+/** 字段事件名白名单 */
+const EVENT_KEYS = ['onChange', 'onBlur'] as const
+
+/** 选项来源字段白名单 */
+const OPTIONS_SOURCE_KEYS = ['type', 'dictCode', 'api'] as const
+
+/** 选项来源类型枚举 */
+const OPTIONS_SOURCE_TYPES = ['static', 'dict', 'api'] as const
+
+/** 动作操作名模式 */
+const ACTION_OPERATION_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*(:[A-Za-z_][A-Za-z0-9_]*)?$/
+
+/** 数据源编码模式 */
+const DATA_SOURCE_CODE_PATTERN = /^[A-Za-z_][A-Za-z0-9_:-]{0,99}$/
+
+/** 点分路径模式 */
+const DATA_SOURCE_PATH_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/
+
+/** 单字段事件最大动作数 */
+const MAX_ACTIONS_PER_EVENT = 20
+
+/** 数据源参数映射最大条目数 */
+const MAX_PARAM_MAP_ENTRIES = 50
+
+/** 动作文案最大长度 */
+const MAX_ACTION_TEXT_LENGTH = 200
+
+/** 校验动作文案长度 */
+function assertActionTextLength(value: unknown, path: string): void {
+  if (typeof value === 'string' && value.length > MAX_ACTION_TEXT_LENGTH) {
+    throw new Error(`schema 校验失败：${path} 长度不能超过 ${MAX_ACTION_TEXT_LENGTH}`)
+  }
+}
+
+/** 校验站内跳转路径 */
+function assertInternalPath(value: string, path: string): void {
+  if (
+    !value.startsWith('/') ||
+    value.startsWith('//') ||
+    value.includes('://') ||
+    value.includes('..') ||
+    value.includes('\\') ||
+    /\s/.test(value) ||
+    value.length > 200
+  ) {
+    throw new Error(`schema 校验失败：${path} 仅允许站内绝对路径（以 / 开头且不含 ..、协议或空白）`)
+  }
+}
+
+/** 解析声明式动作对象 */
+function parseAction(raw: unknown, path: string): ActionDef {
+  const obj = expectObject(raw, path)
+  allowKeys(obj, ACTION_KEYS, path)
+  const type = expectEnum(obj.type, ACTION_KINDS, `${path}.type`)
+  const action: ActionDef = { type }
+  const permission = optionalString(obj.permission, `${path}.permission`)
+  if (permission !== undefined) action.permission = permission
+  const confirm = optionalString(obj.confirm, `${path}.confirm`)
+  if (confirm !== undefined) {
+    assertActionTextLength(confirm, `${path}.confirm`)
+    action.confirm = confirm
+  }
+  const successMessage = optionalString(obj.successMessage, `${path}.successMessage`)
+  if (successMessage !== undefined) {
+    assertActionTextLength(successMessage, `${path}.successMessage`)
+    action.successMessage = successMessage
+  }
+  switch (type) {
+    case 'api': {
+      const operation = requireNonEmptyString(obj.operation, `${path}.operation`)
+      if (!ACTION_OPERATION_PATTERN.test(operation)) {
+        throw new Error(`schema 校验失败：${path}.operation 操作名格式不合法：${operation}`)
+      }
+      action.operation = operation
+      break
+    }
+    case 'navigate': {
+      const target = requireNonEmptyString(obj.path, `${path}.path`)
+      assertInternalPath(target, `${path}.path`)
+      action.path = target
+      break
+    }
+    case 'openForm': {
+      action.formCode = requireNonEmptyString(obj.formCode, `${path}.formCode`)
+      const mode = optionalEnum(obj.mode, OPEN_FORM_MODES, `${path}.mode`)
+      if (mode !== undefined) action.mode = mode
+      break
+    }
+    case 'startWorkflow': {
+      action.workflowCode = requireNonEmptyString(obj.workflowCode, `${path}.workflowCode`)
+      break
+    }
+    case 'message': {
+      const level = optionalEnum(obj.level, MESSAGE_LEVELS, `${path}.level`)
+      if (level !== undefined) action.level = level
+      const text = requireNonEmptyString(obj.text, `${path}.text`)
+      assertActionTextLength(text, `${path}.text`)
+      action.text = text
+      break
+    }
+  }
+  return action
+}
+
+/** 解析字段事件配置 */
+function parseEvents(raw: unknown, path: string): FieldEvents {
+  const obj = expectObject(raw, path)
+  allowKeys(obj, EVENT_KEYS, path)
+  const events: FieldEvents = {}
+  for (const eventName of EVENT_KEYS) {
+    if (obj[eventName] === undefined) continue
+    const eventPath = `${path}.${eventName}`
+    const arr = requireArrayWithLimit(obj[eventName], eventPath, MAX_ACTIONS_PER_EVENT)
+    events[eventName] = arr.map((item, i) => parseAction(item, `${eventPath}[${i}]`))
+  }
+  return events
+}
+
+/** 解析字段选项来源配置 */
+function parseOptionsSource(raw: unknown, path: string): OptionsSource {
+  const obj = expectObject(raw, path)
+  allowKeys(obj, OPTIONS_SOURCE_KEYS, path)
+  const type = expectEnum(obj.type, OPTIONS_SOURCE_TYPES, `${path}.type`)
+  const dictCode = optionalString(obj.dictCode, `${path}.dictCode`)
+  const source: OptionsSource = { type }
+  if (dictCode !== undefined) source.dictCode = dictCode
+  if (type === 'dict') {
+    source.dictCode = requireNonEmptyString(obj.dictCode, `${path}.dictCode`)
+  }
+  if (type === 'api') {
+    const apiPath = `${path}.api`
+    const apiObj = expectObject(obj.api, apiPath)
+    allowKeys(apiObj, ['url', 'method', 'permission'], apiPath)
+    const url = requireNonEmptyString(apiObj.url, `${apiPath}.url`)
+    assertSafeDataSourceUrl(url, `${apiPath}.url`, 'id')
+    const method = requireNonEmptyString(apiObj.method, `${apiPath}.method`)
+    if (method !== 'GET') {
+      throw new Error(`schema 校验失败：${apiPath}.method 选项来源仅支持 GET 方法`)
+    }
+    const permission = optionalString(apiObj.permission, `${apiPath}.permission`)
+    source.api = { url, method: 'GET', ...(permission !== undefined ? { permission } : {}) }
+  }
+  return source
+}
+
+/**
+ * 解析选项数组（递归 children）。
+ * @param raw 原始选项数组
+ * @param path 当前数组的字段路径
+ * @param depth 当前层级（根 options 为 1）
+ */
+function parseOptions(raw: unknown, path: string, depth = 1): FieldOption[] {
+  if (depth > MAX_OPTIONS_DEPTH) {
+    throw new Error(`schema 校验失败：${path} 选项嵌套最多 ${MAX_OPTIONS_DEPTH} 层`)
+  }
+  const seenValues = new Set<string>()
+  return requireArrayWithLimit(raw, path, MAX_OPTIONS_PER_LEVEL).map((item, i) => {
     const p = `${path}[${i}]`
     const obj = expectObject(item, p)
     allowKeys(obj, ['value', 'label', 'children'], p)
@@ -168,13 +456,17 @@ function parseOptions(raw: unknown, path: string): FieldOption[] {
       throw new Error(`schema 校验失败：${p}.value 缺失`)
     }
     expectScalar(obj.value, `${p}.value`, true)
+    assertUnique(seenValues, obj.value, `${p}.value`, '选项值')
     const option: FieldOption = {
       // 后端允许 option.value 为 null；原样透传，运行时按值匹配
       value: obj.value as FieldOption['value'],
       label: requireNonEmptyString(obj.label, `${p}.label`),
     }
     if (obj.children !== undefined && obj.children !== null) {
-      option.children = parseOptions(obj.children, `${p}.children`)
+      if (depth >= MAX_OPTIONS_DEPTH) {
+        throw new Error(`schema 校验失败：${p}.children 选项嵌套最多 ${MAX_OPTIONS_DEPTH} 层`)
+      }
+      option.children = parseOptions(obj.children, `${p}.children`, depth + 1)
     }
     return option
   })
@@ -192,7 +484,15 @@ function parseRules(raw: unknown, path: string): FieldRule[] {
     const message = optionalString(obj.message, `${p}.message`)
     if (message !== undefined) rule.message = message
     const pattern = optionalString(obj.pattern, `${p}.pattern`)
-    if (pattern !== undefined) rule.pattern = pattern
+    if (pattern !== undefined) {
+      try {
+        // 仅校验正则可编译性，不保留编译结果
+        new RegExp(pattern)
+      } catch {
+        throw new Error(`schema 校验失败：${p}.pattern 不是合法正则`)
+      }
+      rule.pattern = pattern
+    }
     const trigger = optionalEnum(obj.trigger, RULE_TRIGGERS, `${p}.trigger`)
     if (trigger !== undefined) rule.trigger = trigger
     const validator = optionalEnum(obj.validator, RULE_VALIDATORS, `${p}.validator`)
@@ -201,13 +501,50 @@ function parseRules(raw: unknown, path: string): FieldRule[] {
     if (min !== undefined) rule.min = min
     const max = optionalNumber(obj.max, `${p}.max`)
     if (max !== undefined) rule.max = max
+    if (min !== undefined && max !== undefined && min > max) {
+      throw new Error(`schema 校验失败：${p}.min 不能大于 max`)
+    }
     return rule
   })
 }
 
+/**
+ * 校验 defaultValue 与控件类型匹配。
+ * - number/nullable-number → 数字
+ * - tags → 标量数组
+ * - switch → 标量
+ * - 其他 → 标量或标量数组
+ */
+function validateDefaultValue(control: FieldControl, value: unknown, path: string): void {
+  if (control === 'number' || control === 'nullable-number') {
+    if (!isFiniteNumber(value)) {
+      throw new Error(`schema 校验失败：${path} 必须为数字`)
+    }
+    return
+  }
+  if (control === 'tags') {
+    if (!Array.isArray(value) || !value.every((v) => isScalar(v))) {
+      throw new Error(`schema 校验失败：${path} 必须为标量数组`)
+    }
+    return
+  }
+  if (control === 'switch') {
+    if (!isScalar(value)) {
+      throw new Error(`schema 校验失败：${path} 必须为标量`)
+    }
+    return
+  }
+  const scalarOk = isScalar(value)
+  const scalarArrayOk = Array.isArray(value) && value.every((v) => isScalar(v))
+  if (!scalarOk && !scalarArrayOk) {
+    throw new Error(`schema 校验失败：${path} 必须为标量或标量数组`)
+  }
+}
+
 /** 解析表单字段数组 */
 function parseFields(raw: unknown, path: string): FormField[] {
-  return requireArray(raw, path).map((item, i) => {
+  const seenProps = new Set<string>()
+  return requireArrayWithLimit(raw, path, MAX_COLLECTION_SIZE).map((item, i) => {
     const p = `${path}[${i}]`
     const obj = expectObject(item, p)
     allowKeys(
@@ -229,12 +566,25 @@ function parseFields(raw: unknown, path: string): FormField[] {
         'max',
         'activeValue',
         'inactiveValue',
+        'events',
+        'optionsSource',
+        'visibleWhen',
+        'disabledWhen',
+        'requiredWhen',
+        'compute',
+        'span',
+        'titleKey',
+        'labelKey',
+        'placeholderKey',
+        'messagesKey',
       ],
       p,
     )
     const control = expectEnum(obj.control, FIELD_CONTROLS, `${p}.control`)
+    const prop = requireNonEmptyString(obj.prop, `${p}.prop`)
+    assertUnique(seenProps, prop, `${p}.prop`, '字段名')
     const field: FormField = {
-      prop: requireNonEmptyString(obj.prop, `${p}.prop`),
+      prop,
       label: requireNonEmptyString(obj.label, `${p}.label`),
       control,
     }
@@ -255,13 +605,8 @@ function parseFields(raw: unknown, path: string): FormField[] {
       field.customRender = optionalString(customRenderRaw, `${p}.customRender`)
     }
     if (obj.defaultValue !== undefined) {
-      const d = obj.defaultValue
-      const scalarOk = isScalar(d)
-      const scalarArrayOk = Array.isArray(d) && d.every((v) => isScalar(v))
-      if (!scalarOk && !scalarArrayOk) {
-        throw new Error(`schema 校验失败：${p}.defaultValue 必须为标量或标量数组`)
-      }
-      field.defaultValue = d
+      validateDefaultValue(control, obj.defaultValue, `${p}.defaultValue`)
+      field.defaultValue = obj.defaultValue
     }
     if (obj.options !== undefined && obj.options !== null) field.options = parseOptions(obj.options, `${p}.options`)
     if (obj.rules !== undefined && obj.rules !== null) field.rules = parseRules(obj.rules, `${p}.rules`)
@@ -269,6 +614,9 @@ function parseFields(raw: unknown, path: string): FormField[] {
     if (min !== undefined) field.min = min
     const max = optionalNumber(obj.max, `${p}.max`)
     if (max !== undefined) field.max = max
+    if (min !== undefined && max !== undefined && min > max) {
+      throw new Error(`schema 校验失败：${p}.min 不能大于 max`)
+    }
     if (obj.activeValue !== undefined && obj.activeValue !== null) {
       expectScalar(obj.activeValue, `${p}.activeValue`, false)
       field.activeValue = obj.activeValue as string | number | boolean
@@ -277,18 +625,36 @@ function parseFields(raw: unknown, path: string): FormField[] {
       expectScalar(obj.inactiveValue, `${p}.inactiveValue`, false)
       field.inactiveValue = obj.inactiveValue as string | number | boolean
     }
+    if (obj.events !== undefined && obj.events !== null) field.events = parseEvents(obj.events, `${p}.events`)
+    if (obj.optionsSource !== undefined && obj.optionsSource !== null) {
+      field.optionsSource = parseOptionsSource(obj.optionsSource, `${p}.optionsSource`)
+    }
+    for (const exprKey of ['visibleWhen', 'disabledWhen', 'requiredWhen', 'compute'] as const) {
+      if (obj[exprKey] !== undefined && obj[exprKey] !== null) {
+        field[exprKey] = validateExpressionAst(obj[exprKey], `${p}.${exprKey}`)
+      }
+    }
+    const span = optionalSpan(obj.span, `${p}.span`)
+    if (span !== undefined) field.span = span
+    for (const keyField of ['titleKey', 'labelKey', 'placeholderKey', 'messagesKey'] as const) {
+      const key = optionalI18nKey(obj[keyField], `${p}.${keyField}`)
+      if (key !== undefined) field[keyField] = key
+    }
     return field
   })
 }
 
 /** 解析表格列数组 */
 function parseColumns(raw: unknown, path: string): TableColumn[] {
-  return requireArray(raw, path).map((item, i) => {
+  const seenProps = new Set<string>()
+  return requireArrayWithLimit(raw, path, MAX_COLLECTION_SIZE).map((item, i) => {
     const p = `${path}[${i}]`
     const obj = expectObject(item, p)
     allowKeys(obj, ['prop', 'label', 'width', 'minWidth', 'fixed', 'showOverflowTooltip', 'format', 'unit', 'slot'], p)
+    const prop = requireNonEmptyString(obj.prop, `${p}.prop`)
+    assertUnique(seenProps, prop, `${p}.prop`, '列字段名')
     const col: TableColumn = {
-      prop: requireNonEmptyString(obj.prop, `${p}.prop`),
+      prop,
       label: requireNonEmptyString(obj.label, `${p}.label`),
     }
     const width = optionalNumber(obj.width, `${p}.width`)
@@ -311,12 +677,15 @@ function parseColumns(raw: unknown, path: string): TableColumn[] {
 
 /** 解析搜索项数组 */
 function parseSearch(raw: unknown, path: string): SearchField[] {
-  return requireArray(raw, path).map((item, i) => {
+  const seenProps = new Set<string>()
+  return requireArrayWithLimit(raw, path, MAX_COLLECTION_SIZE).map((item, i) => {
     const p = `${path}[${i}]`
     const obj = expectObject(item, p)
     allowKeys(obj, ['prop', 'label', 'control', 'placeholder', 'options', 'width'], p)
+    const prop = requireNonEmptyString(obj.prop, `${p}.prop`)
+    assertUnique(seenProps, prop, `${p}.prop`, '搜索字段名')
     const field: SearchField = {
-      prop: requireNonEmptyString(obj.prop, `${p}.prop`),
+      prop,
       label: requireNonEmptyString(obj.label, `${p}.label`),
       control: expectEnum(obj.control, SEARCH_CONTROLS, `${p}.control`),
     }
@@ -331,12 +700,15 @@ function parseSearch(raw: unknown, path: string): SearchField[] {
 
 /** 解析行操作（仅字符串枚举，不接受函数） */
 function parseRowActions(raw: unknown, path: string): RowAction[] {
-  return requireArray(raw, path).map((item, i) => {
+  const seenKeys = new Set<string>()
+  return requireArrayWithLimit(raw, path, MAX_COLLECTION_SIZE).map((item, i) => {
     const p = `${path}[${i}]`
     const obj = expectObject(item, p)
-    allowKeys(obj, ['key', 'label', 'type', 'permission', 'visibleWhen', 'items', 'labelOn', 'labelOff'], p)
+    allowKeys(obj, ['key', 'label', 'type', 'permission', 'visibleWhen', 'items', 'labelOn', 'labelOff', 'action'], p)
+    const key = requireNonEmptyString(obj.key, `${p}.key`)
+    assertUnique(seenKeys, key, `${p}.key`, '动作标识')
     const action: RowAction = {
-      key: requireNonEmptyString(obj.key, `${p}.key`),
+      key,
       label: requireNonEmptyString(obj.label, `${p}.label`),
     }
     const type = optionalEnum(obj.type, BUTTON_TYPES, `${p}.type`)
@@ -346,12 +718,15 @@ function parseRowActions(raw: unknown, path: string): RowAction[] {
     const visibleWhen = optionalEnum(obj.visibleWhen, ROW_VISIBLE_WHEN, `${p}.visibleWhen`)
     if (visibleWhen !== undefined) action.visibleWhen = visibleWhen
     if (obj.items !== undefined && obj.items !== null) {
+      const seenSubKeys = new Set<string>()
       action.items = requireArray(obj.items, `${p}.items`).map((sub, j) => {
         const sp = `${p}.items[${j}]`
         const subObj = expectObject(sub, sp)
         allowKeys(subObj, ['key', 'label', 'divided'], sp)
+        const subKey = requireNonEmptyString(subObj.key, `${sp}.key`)
+        assertUnique(seenSubKeys, subKey, `${sp}.key`, '子动作标识')
         const subItem: RowActionItem = {
-          key: requireNonEmptyString(subObj.key, `${sp}.key`),
+          key: subKey,
           label: requireNonEmptyString(subObj.label, `${sp}.label`),
         }
         const divided = optionalBoolean(subObj.divided, `${sp}.divided`)
@@ -363,18 +738,22 @@ function parseRowActions(raw: unknown, path: string): RowAction[] {
     if (labelOn !== undefined) action.labelOn = labelOn
     const labelOff = optionalString(obj.labelOff, `${p}.labelOff`)
     if (labelOff !== undefined) action.labelOff = labelOff
+    if (obj.action !== undefined && obj.action !== null) action.action = parseAction(obj.action, `${p}.action`)
     return action
   })
 }
 
 /** 解析工具栏按钮数组 */
 function parseToolbar(raw: unknown, path: string): ToolbarAction[] {
-  return requireArray(raw, path).map((item, i) => {
+  const seenKeys = new Set<string>()
+  return requireArrayWithLimit(raw, path, MAX_COLLECTION_SIZE).map((item, i) => {
     const p = `${path}[${i}]`
     const obj = expectObject(item, p)
-    allowKeys(obj, ['key', 'label', 'type', 'permission', 'icon'], p)
+    allowKeys(obj, ['key', 'label', 'type', 'permission', 'icon', 'action'], p)
+    const key = requireNonEmptyString(obj.key, `${p}.key`)
+    assertUnique(seenKeys, key, `${p}.key`, '按钮标识')
     const btn: ToolbarAction = {
-      key: requireNonEmptyString(obj.key, `${p}.key`),
+      key,
       label: requireNonEmptyString(obj.label, `${p}.label`),
     }
     const type = optionalEnum(obj.type, BUTTON_TYPES, `${p}.type`)
@@ -383,12 +762,14 @@ function parseToolbar(raw: unknown, path: string): ToolbarAction[] {
     if (permission !== undefined) btn.permission = permission
     const icon = optionalString(obj.icon, `${p}.icon`)
     if (icon !== undefined) btn.icon = icon
+    if (obj.action !== undefined && obj.action !== null) btn.action = parseAction(obj.action, `${p}.action`)
     return btn
   })
 }
 
 /** 解析状态映射数组 */
 function parseStatusMap(raw: unknown, path: string): StatusMapEntry[] {
+  const seenValues = new Set<string>()
   return requireArray(raw, path).map((item, i) => {
     const p = `${path}[${i}]`
     const obj = expectObject(item, p)
@@ -397,6 +778,7 @@ function parseStatusMap(raw: unknown, path: string): StatusMapEntry[] {
       throw new Error(`schema 校验失败：${p}.value 缺失`)
     }
     const scalar = expectScalar(obj.value, `${p}.value`, false)
+    assertUnique(seenValues, scalar, `${p}.value`, '状态值')
     const entry: StatusMapEntry = {
       value: scalar as string | number | boolean,
       label: requireNonEmptyString(obj.label, `${p}.label`),
@@ -430,12 +812,15 @@ function parseJsonText(json: string, kind: string): unknown {
  */
 export function deserializeFormSchema(json: string): FormSchemaJson {
   const root = expectObject(parseJsonText(json, '表单'), '$')
-  allowKeys(root, ['key', 'title', 'form'], '$')
+  allowKeys(root, ['key', 'title', 'titleKey', 'layout', 'form'], '$')
   const result: FormSchemaJson = { form: parseFields(root.form, 'form') }
   const key = optionalString(root.key, 'key')
   if (key !== undefined) result.key = key
   const title = optionalString(root.title, 'title')
   if (title !== undefined) result.title = title
+  const titleKey = optionalI18nKey(root.titleKey, 'titleKey')
+  if (titleKey !== undefined) result.titleKey = titleKey
+  if (root.layout !== undefined && root.layout !== null) result.layout = parseLayout(root.layout, 'layout')
   return result
 }
 
@@ -457,6 +842,8 @@ export function deserializePageSchema(json: string): RenderableSchema {
       'formCode',
       'key',
       'title',
+      'titleKey',
+      'layout',
       'paginated',
       'defaultPageSize',
       'columns',
@@ -472,8 +859,7 @@ export function deserializePageSchema(json: string): RenderableSchema {
     ],
     '$',
   )
-  // formCode 仅允许出现在 JSON 中，渲染期不使用；仍校验其类型
-  optionalString(root.formCode, 'formCode')
+  const formCode = optionalString(root.formCode, 'formCode')
   const keyRaw = optionalString(root.key, 'key')
   const titleRaw = optionalString(root.title, 'title')
   const result: RenderableSchema = {
@@ -483,6 +869,10 @@ export function deserializePageSchema(json: string): RenderableSchema {
     form: parseFields(root.form, 'form'),
     api: {},
   }
+  if (formCode !== undefined) result.formCode = formCode
+  const titleKey = optionalI18nKey(root.titleKey, 'titleKey')
+  if (titleKey !== undefined) result.titleKey = titleKey
+  if (root.layout !== undefined && root.layout !== null) result.layout = parseLayout(root.layout, 'layout')
   const paginated = optionalBoolean(root.paginated, 'paginated')
   if (paginated !== undefined) result.paginated = paginated
   if (root.defaultPageSize !== undefined) {
@@ -561,23 +951,87 @@ export function isSafeLowcodeUrl(url: string): boolean {
   return true
 }
 
+/** 数据源禁止命中的敏感前缀（与后端 SchemaJsonValidator 保持一致） */
+const FORBIDDEN_DATASOURCE_PREFIXES = [
+  '/internal/',
+  '/auth/',
+  '/actuator/',
+  '/admin-api/v1/lowcode/',
+  '/admin-api/v1/system/',
+] as const
+
+/** 对地址做至多 3 次解码探测，解码失败返回原值 */
+function decodeProbe(url: string): string {
+  let probe = url
+  for (let i = 0; i < 3; i += 1) {
+    try {
+      const next = decodeURIComponent(probe)
+      if (next === probe) break
+      probe = next
+    } catch {
+      break
+    }
+  }
+  return probe
+}
+
+/** 校验 URL 占位符仅允许 {id} 或 {<idField>} */
+function assertAllowedPlaceholders(url: string, idField: string, path: string): void {
+  const allowed = new Set(['id', idField])
+  let stripped = url
+  const placeholderPattern = /\{([^{}]*)\}/g
+  let match: RegExpExecArray | null
+  while ((match = placeholderPattern.exec(url)) !== null) {
+    if (!allowed.has(match[1])) {
+      throw new Error(`schema 校验失败：${path} 存在不支持的占位符：${match[0]}`)
+    }
+    stripped = stripped.replace(match[0], '')
+  }
+  if (stripped.includes('{') || stripped.includes('}')) {
+    throw new Error(`schema 校验失败：${path} 存在非法占位符`)
+  }
+}
+
 /** 校验数据源地址为同源安全路径（与后端 SchemaJsonValidator 保持一致） */
-function assertSafeDataSourceUrl(url: string, path: string): void {
+function assertSafeDataSourceUrl(url: string, path: string, idField: string): void {
   if (!isSafeLowcodeUrl(url)) {
     throw new Error(`schema 校验失败：${path} 数据源地址不合法`)
   }
   if (!url.startsWith('/api/') && !url.startsWith('/admin-api/')) {
     throw new Error(`schema 校验失败：${path} 数据源地址必须使用 /api/ 或 /admin-api/ 同源路径`)
   }
+  const candidates = [url.toLowerCase(), decodeProbe(url).toLowerCase()]
+  for (const text of candidates) {
+    if (FORBIDDEN_DATASOURCE_PREFIXES.some((prefix) => text.startsWith(prefix))) {
+      throw new Error(`schema 校验失败：${path} 数据源地址命中禁止前缀`)
+    }
+  }
+  assertAllowedPlaceholders(url, idField, path)
 }
 
 /** 解析页面运行期数据源配置 */
 function parseDataSource(raw: unknown, path: string): PageDataSource {
   const obj = expectObject(raw, path)
-  allowKeys(obj, ['baseUrl', 'operations', 'idField', 'pageParam', 'sizeParam'], path)
-  const baseUrl = requireNonEmptyString(obj.baseUrl, `${path}.baseUrl`)
-  assertSafeDataSourceUrl(baseUrl, `${path}.baseUrl`)
-  const dataSource: PageDataSource = { baseUrl }
+  allowKeys(
+    obj,
+    ['code', 'baseUrl', 'operations', 'idField', 'pageParam', 'sizeParam', 'resultPath', 'totalPath', 'paramMap'],
+    path,
+  )
+  const hasCode = obj.code !== undefined && obj.code !== null
+  const hasBase = obj.baseUrl !== undefined && obj.baseUrl !== null
+  const dataSource: PageDataSource = {}
+  if (hasCode) {
+    const code = requireNonEmptyString(obj.code, `${path}.code`)
+    if (!DATA_SOURCE_CODE_PATTERN.test(code)) {
+      throw new Error(`schema 校验失败：${path}.code 数据源编码格式不合法：${code}`)
+    }
+    dataSource.code = code
+  } else if (!hasBase) {
+    requireNonEmptyString(obj.baseUrl, `${path}.baseUrl`)
+  }
+  if (hasBase) {
+    dataSource.baseUrl = requireNonEmptyString(obj.baseUrl, `${path}.baseUrl`)
+  }
   for (const key of ['idField', 'pageParam', 'sizeParam'] as const) {
     if (obj[key] !== undefined) {
       const value = requireNonEmptyString(obj[key], `${path}.${key}`)
@@ -587,20 +1041,54 @@ function parseDataSource(raw: unknown, path: string): PageDataSource {
       dataSource[key] = value
     }
   }
+  for (const key of ['resultPath', 'totalPath'] as const) {
+    if (obj[key] !== undefined && obj[key] !== null) {
+      const value = optionalString(obj[key], `${path}.${key}`)
+      if (value === undefined || !DATA_SOURCE_PATH_PATTERN.test(value)) {
+        throw new Error(`schema 校验失败：${path}.${key} 必须为合法点分路径`)
+      }
+      dataSource[key] = value
+    }
+  }
+  if (obj.paramMap !== undefined && obj.paramMap !== null) {
+    const mapObj = expectObject(obj.paramMap, `${path}.paramMap`)
+    const entries = Object.entries(mapObj)
+    if (entries.length > MAX_PARAM_MAP_ENTRIES) {
+      throw new Error(`schema 校验失败：${path}.paramMap 映射数量不能超过 ${MAX_PARAM_MAP_ENTRIES}`)
+    }
+    const paramMap: Record<string, string> = {}
+    for (const [field, target] of entries) {
+      if (!DATA_SOURCE_PARAM_NAME.test(field)) {
+        throw new Error(`schema 校验失败：${path}.paramMap.${field} 字段名不合法`)
+      }
+      if (typeof target !== 'string' || !DATA_SOURCE_PARAM_NAME.test(target)) {
+        throw new Error(`schema 校验失败：${path}.paramMap.${field} 目标参数名不合法`)
+      }
+      paramMap[field] = target
+    }
+    dataSource.paramMap = paramMap
+  }
+  const idField = dataSource.idField ?? 'id'
+  if (dataSource.baseUrl !== undefined) {
+    assertSafeDataSourceUrl(dataSource.baseUrl, `${path}.baseUrl`, idField)
+  }
   if (obj.operations !== undefined) {
     const operationsRaw = expectObject(obj.operations, `${path}.operations`)
     const allowedOperations = ['list', 'page', 'create', 'update', 'remove', 'toggleStatus'] as const
-    allowKeys(operationsRaw, allowedOperations, `${path}.operations`)
+    const customOperationPattern = /^custom:[A-Za-z_][A-Za-z0-9_]*$/
     const operations: NonNullable<PageDataSource['operations']> = {}
-    for (const op of allowedOperations) {
-      if (operationsRaw[op] === undefined) continue
+    const operationNames = Object.keys(operationsRaw)
+    for (const op of operationNames) {
+      if (!(allowedOperations as readonly string[]).includes(op) && !customOperationPattern.test(op)) {
+        throw new Error(`schema 校验失败：${path}.operations 存在不允许的键「${op}」`)
+      }
       const opPath = `${path}.operations.${op}`
       const opObj = expectObject(operationsRaw[op], opPath)
-      allowKeys(opObj, ['url', 'method'], opPath)
+      allowKeys(opObj, ['url', 'method', 'permission'], opPath)
       const url = requireNonEmptyString(opObj.url, `${opPath}.url`)
-      assertSafeDataSourceUrl(url, `${opPath}.url`)
+      assertSafeDataSourceUrl(url, `${opPath}.url`, idField)
       const method = requireNonEmptyString(opObj.method, `${opPath}.method`)
-      const allowedMethods: Record<(typeof allowedOperations)[number], string[]> = {
+      const allowedMethods: Record<string, string[]> = {
         list: ['GET'],
         page: ['GET'],
         create: ['POST'],
@@ -608,10 +1096,16 @@ function parseDataSource(raw: unknown, path: string): PageDataSource {
         remove: ['DELETE'],
         toggleStatus: ['POST', 'PUT'],
       }
-      if (!allowedMethods[op].includes(method)) {
+      const methods = customOperationPattern.test(op) ? ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] : allowedMethods[op]
+      if (!methods.includes(method)) {
         throw new Error(`schema 校验失败：${opPath}.method 操作 ${op} 不支持方法: ${method}`)
       }
-      operations[op] = { url, method: method as DataSourceOperation['method'] }
+      const permission = optionalString(opObj.permission, `${opPath}.permission`)
+      operations[op as keyof NonNullable<PageDataSource['operations']>] = {
+        url,
+        method: method as DataSourceOperation['method'],
+        ...(permission !== undefined ? { permission } : {}),
+      }
     }
     dataSource.operations = operations
   }

@@ -15,7 +15,10 @@
       <template #content>
         <span class="page-designer__title">{{ form.name || '未命名页面' }}</span>
         <el-tag v-if="currentId" class="page-designer__tag" :type="form.status === 1 ? 'success' : 'info'">
-          {{ form.status === 1 ? '已发布' : '草稿' }}
+          {{ form.status === 1 ? '工作副本：已发布' : '工作副本：草稿' }}
+        </el-tag>
+        <el-tag v-if="form.releaseVersion" class="page-designer__tag" type="success">
+          线上版本 v{{ form.releaseVersion }}
         </el-tag>
       </template>
       <template #extra>
@@ -30,7 +33,10 @@
             <el-option v-for="item in options" :key="item.id" :label="item.name" :value="item.id" />
           </el-select>
           <el-button :loading="saving" @click="save">保存</el-button>
-          <el-button type="success" :loading="publishing" :disabled="!currentId" @click="publish"> 发布 </el-button>
+          <el-button type="success" :loading="publishing" @click="publish"> 发布 </el-button>
+          <el-button :disabled="!currentId" data-testid="page-open-history" @click="historyVisible = true">
+            版本历史
+          </el-button>
         </div>
       </template>
     </el-page-header>
@@ -55,12 +61,59 @@
       </el-form-item>
       <el-form-item label="路由路径">
         <el-input v-model="form.routePath" placeholder="如 /lowcode/customer-list" />
+        <div class="page-designer__hint">必填；以 / 开头，仅允许字母/数字/_/-//，禁止 // 与 ..</div>
       </el-form-item>
       <el-form-item label="菜单图标">
         <el-input v-model="form.icon" placeholder="如 User" />
       </el-form-item>
       <el-form-item label="权限码">
-        <el-input v-model="form.perms" placeholder="如 lowcode:page:read" />
+        <el-input v-model="form.perms" placeholder="如 lowcode:page:read" maxlength="100" show-word-limit />
+        <el-select
+          v-model="pickedPerms"
+          class="page-designer__perm-select"
+          data-testid="page-perms-picker"
+          multiple
+          filterable
+          clearable
+          placeholder="从系统权限选择（可多选）"
+        >
+          <el-option
+            v-for="item in permissionOptions"
+            :key="item.code"
+            :label="`${item.code}（${item.name}）`"
+            :value="item.code"
+          />
+        </el-select>
+        <div class="page-designer__hint">多个权限码以英文逗号分隔，最长 100 字符；可从系统权限列表选择或手动输入。</div>
+      </el-form-item>
+      <el-form-item label="关联表单">
+        <el-select
+          :model-value="draft.formCode ?? ''"
+          class="page-designer__form-code"
+          data-testid="page-form-code"
+          filterable
+          clearable
+          placeholder="选择已发布表单（可选）"
+          @update:model-value="onFormCodeChange"
+        >
+          <el-option
+            v-for="item in publishedForms"
+            :key="item.code"
+            :label="`${item.name}（${item.code}）`"
+            :value="item.code"
+          />
+        </el-select>
+        <el-button
+          size="small"
+          data-testid="page-sync-form-fields"
+          :disabled="!draft.formCode"
+          @click="onSyncFormFields"
+        >
+          从关联表单同步字段
+        </el-button>
+        <div class="page-designer__hint">
+          仅可选择已发布表单；保存/发布时后端校验关联表单存在且已发布；页面 form 为空时运行期自动加载关联表单字段。
+        </div>
       </el-form-item>
       <el-form-item label="描述">
         <el-input v-model="form.description" type="textarea" :rows="2" placeholder="页面用途说明" />
@@ -122,7 +175,30 @@
               <FieldPalette testid-prefix="page-palette" @add="onAddFormField" />
             </div>
             <el-empty v-if="draft.form.length === 0" description="点击物料添加表单字段" :image-size="50" />
-            <div v-for="(field, index) in draft.form" v-else :key="field.prop + index" class="designer-row">
+            <div
+              v-for="(field, index) in draft.form"
+              v-else
+              :key="field.prop + index"
+              class="designer-row designer-form-row"
+              :class="{
+                'is-dragging': dragIndex === index,
+                'is-drag-over': dragOverIndex === index && dragIndex !== index,
+              }"
+              :data-testid="`page-form-field-row-${index}`"
+              draggable="true"
+              @dragstart="onFormFieldDragStart(index, $event)"
+              @dragover.prevent="onFormFieldDragOver(index)"
+              @drop.prevent="onFormFieldDrop(index)"
+              @dragend="onFormFieldDragEnd"
+            >
+              <span
+                class="designer-drag-handle"
+                title="拖拽调整字段顺序"
+                :data-testid="`page-form-field-drag-${index}`"
+                aria-hidden="true"
+              >
+                ⋮⋮
+              </span>
               <el-input
                 :model-value="field.prop"
                 placeholder="字段 prop"
@@ -147,7 +223,11 @@
               <span class="designer-section__title">行操作（{{ (draft.rowActions ?? []).length }}）</span>
               <el-button size="small" data-testid="page-add-row-action" @click="onAddRowAction">添加行操作</el-button>
             </div>
-            <div v-for="(action, index) in draft.rowActions ?? []" :key="action.key + index" class="designer-row">
+            <div
+              v-for="(action, index) in draft.rowActions ?? []"
+              :key="action.key + index"
+              class="designer-row designer-row--wrap"
+            >
               <el-input
                 :model-value="action.key"
                 placeholder="操作 key"
@@ -158,6 +238,63 @@
                 placeholder="操作文案"
                 @update:model-value="(value: string) => onUpdateRowAction(index, { label: value })"
               />
+              <el-select
+                :model-value="action.action?.type ?? ''"
+                class="designer-row__select"
+                clearable
+                placeholder="动作类型"
+                :data-testid="`page-row-action-type-${index}`"
+                @update:model-value="(value: string) => onActionTypeChange('row', index, value)"
+              >
+                <el-option
+                  v-for="item in actionTypeOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+              <template v-if="action.action">
+                <el-input
+                  v-if="action.action.type === 'api'"
+                  :model-value="action.action.operation ?? ''"
+                  placeholder="操作名（如 remove/custom:approve）"
+                  @update:model-value="(value: string) => onActionFieldChange('row', index, 'operation', value)"
+                />
+                <el-input
+                  v-if="action.action.type === 'navigate'"
+                  :model-value="action.action.path ?? ''"
+                  placeholder="站内路径（如 /system/user）"
+                  @update:model-value="(value: string) => onActionFieldChange('row', index, 'path', value)"
+                />
+                <el-input
+                  v-if="action.action.type === 'openForm'"
+                  :model-value="action.action.formCode ?? ''"
+                  placeholder="表单编码"
+                  @update:model-value="(value: string) => onActionFieldChange('row', index, 'formCode', value)"
+                />
+                <el-input
+                  v-if="action.action.type === 'startWorkflow'"
+                  :model-value="action.action.workflowCode ?? ''"
+                  placeholder="流程编码"
+                  @update:model-value="(value: string) => onActionFieldChange('row', index, 'workflowCode', value)"
+                />
+                <el-input
+                  v-if="action.action.type === 'message'"
+                  :model-value="action.action.text ?? ''"
+                  placeholder="提示文案"
+                  @update:model-value="(value: string) => onActionFieldChange('row', index, 'text', value)"
+                />
+                <el-input
+                  :model-value="action.action.permission ?? ''"
+                  placeholder="权限码（可选）"
+                  @update:model-value="(value: string) => onActionFieldChange('row', index, 'permission', value)"
+                />
+                <el-input
+                  :model-value="action.action.confirm ?? ''"
+                  placeholder="确认文案（可选）"
+                  @update:model-value="(value: string) => onActionFieldChange('row', index, 'confirm', value)"
+                />
+              </template>
               <el-button size="small" type="danger" @click="onRemoveRowAction(index)">删除</el-button>
             </div>
           </div>
@@ -167,7 +304,11 @@
               <span class="designer-section__title">工具栏（{{ (draft.toolbar ?? []).length }}）</span>
               <el-button size="small" data-testid="page-add-toolbar" @click="onAddToolbar">添加工具栏按钮</el-button>
             </div>
-            <div v-for="(action, index) in draft.toolbar ?? []" :key="action.key + index" class="designer-row">
+            <div
+              v-for="(action, index) in draft.toolbar ?? []"
+              :key="action.key + index"
+              class="designer-row designer-row--wrap"
+            >
               <el-input
                 :model-value="action.key"
                 placeholder="按钮 key"
@@ -178,6 +319,63 @@
                 placeholder="按钮文案"
                 @update:model-value="(value: string) => onUpdateToolbar(index, { label: value })"
               />
+              <el-select
+                :model-value="action.action?.type ?? ''"
+                class="designer-row__select"
+                clearable
+                placeholder="动作类型"
+                :data-testid="`page-toolbar-action-type-${index}`"
+                @update:model-value="(value: string) => onActionTypeChange('toolbar', index, value)"
+              >
+                <el-option
+                  v-for="item in actionTypeOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+              <template v-if="action.action">
+                <el-input
+                  v-if="action.action.type === 'api'"
+                  :model-value="action.action.operation ?? ''"
+                  placeholder="操作名（如 remove/custom:approve）"
+                  @update:model-value="(value: string) => onActionFieldChange('toolbar', index, 'operation', value)"
+                />
+                <el-input
+                  v-if="action.action.type === 'navigate'"
+                  :model-value="action.action.path ?? ''"
+                  placeholder="站内路径（如 /system/user）"
+                  @update:model-value="(value: string) => onActionFieldChange('toolbar', index, 'path', value)"
+                />
+                <el-input
+                  v-if="action.action.type === 'openForm'"
+                  :model-value="action.action.formCode ?? ''"
+                  placeholder="表单编码"
+                  @update:model-value="(value: string) => onActionFieldChange('toolbar', index, 'formCode', value)"
+                />
+                <el-input
+                  v-if="action.action.type === 'startWorkflow'"
+                  :model-value="action.action.workflowCode ?? ''"
+                  placeholder="流程编码"
+                  @update:model-value="(value: string) => onActionFieldChange('toolbar', index, 'workflowCode', value)"
+                />
+                <el-input
+                  v-if="action.action.type === 'message'"
+                  :model-value="action.action.text ?? ''"
+                  placeholder="提示文案"
+                  @update:model-value="(value: string) => onActionFieldChange('toolbar', index, 'text', value)"
+                />
+                <el-input
+                  :model-value="action.action.permission ?? ''"
+                  placeholder="权限码（可选）"
+                  @update:model-value="(value: string) => onActionFieldChange('toolbar', index, 'permission', value)"
+                />
+                <el-input
+                  :model-value="action.action.confirm ?? ''"
+                  placeholder="确认文案（可选）"
+                  @update:model-value="(value: string) => onActionFieldChange('toolbar', index, 'confirm', value)"
+                />
+              </template>
               <el-button size="small" type="danger" @click="onRemoveToolbar(index)">删除</el-button>
             </div>
           </div>
@@ -205,12 +403,35 @@
             </div>
             <template v-if="draft.dataSource">
               <div class="designer-row">
+                <span class="designer-row__label">数据源编码</span>
+                <el-input
+                  data-testid="page-datasource-code"
+                  :model-value="draft.dataSource.code ?? ''"
+                  placeholder="引用注册表编码（与基础地址二选一）"
+                  @update:model-value="(value: string) => onDataSourceParamChange({ code: value || undefined })"
+                />
+              </div>
+              <div class="designer-row">
                 <span class="designer-row__label">基础地址</span>
                 <el-input
                   data-testid="page-datasource-base-url"
-                  :model-value="draft.dataSource.baseUrl"
+                  :model-value="draft.dataSource.baseUrl ?? ''"
                   placeholder="/admin-api/v1/customers"
                   @update:model-value="onBaseUrlChange"
+                />
+              </div>
+              <div class="designer-row">
+                <span class="designer-row__label">结果路径</span>
+                <el-input
+                  :model-value="draft.dataSource.resultPath ?? ''"
+                  placeholder="如 data.list"
+                  @update:model-value="(value: string) => onDataSourceParamChange({ resultPath: value || undefined })"
+                />
+                <span class="designer-row__label">总数路径</span>
+                <el-input
+                  :model-value="draft.dataSource.totalPath ?? ''"
+                  placeholder="如 data.total"
+                  @update:model-value="(value: string) => onDataSourceParamChange({ totalPath: value || undefined })"
                 />
               </div>
               <div class="designer-row">
@@ -254,6 +475,13 @@
                     :value="method"
                   />
                 </el-select>
+                <el-input
+                  :data-testid="`page-datasource-op-permission-${op}`"
+                  :model-value="operationPermission(op)"
+                  :disabled="operationUrl(op) === ''"
+                  placeholder="权限码（写操作必填）"
+                  @update:model-value="(value: string) => onOperationPermissionChange(op, value)"
+                />
               </div>
             </template>
             <div v-else class="designer-section__hint">未配置数据源时页面仅用于只读预览，不会发起业务请求。</div>
@@ -287,6 +515,24 @@
         </div>
       </el-col>
     </el-row>
+
+    <el-dialog v-model="validationVisible" title="发布前校验未通过" width="640px">
+      <el-alert type="error" :closable="false" show-icon title="请修正以下问题后再发布" />
+      <ul class="page-designer__validation-errors" data-testid="page-validation-errors">
+        <li v-for="(item, index) in validationErrors" :key="index">
+          <code>{{ item.path }}</code>
+          ：{{ item.message }}
+        </li>
+      </ul>
+    </el-dialog>
+
+    <ReleaseHistoryDrawer
+      v-model="historyVisible"
+      type="page"
+      :schema-id="currentId"
+      :schema-name="form.name"
+      @rolled-back="onRolledBack"
+    />
   </div>
 </template>
 
@@ -296,16 +542,25 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
   createPageSchema,
+  getFormSchemaByCode,
   getPageSchema,
   getPageSchemaByCode,
   listPageSchemas,
+  listPublishedForms,
   publishPageSchema,
   updatePageSchema,
+  validatePageSchema,
   type PageSchemaDTO,
   type PageSchemaRequest,
+  type PublishedFormDTO,
+  type SchemaValidationError,
 } from '@/api/lowcode'
+import { listSystemPermissions, type SystemPermission } from '@/api/auth'
 import {
+  deserializeFormSchema,
   deserializePageSchema,
+  type ActionDef,
+  type ActionKind,
   type DataSourceOperation,
   type FieldControl,
   type PageDataSource,
@@ -325,6 +580,7 @@ import {
   emptyPageSchema,
   moveColumn,
   movePageFormField,
+  reorderPageFormField,
   removeColumn,
   removePageFormField,
   removeRowAction,
@@ -340,6 +596,7 @@ import {
   updateToolbarAction,
 } from '../designer-model'
 import FieldPalette from '../components/FieldPalette.vue'
+import ReleaseHistoryDrawer from '../components/ReleaseHistoryDrawer.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -354,17 +611,52 @@ const form = reactive({
   perms: '',
   schemaJson: '{"title":"新建页面","columns":[],"form":[]}',
   status: 0,
+  releaseVersion: undefined as number | undefined,
 })
 
 /** 当前编辑中的可视化页面 schema（由合法 schemaJson 同步） */
 const draft = ref<PageSchemaJson>(emptyPageSchema())
-const currentId = ref(0)
+const currentId = ref<number | string>(0)
 const options = ref<PageSchemaDTO[]>([])
-const selectedId = ref<number | undefined>(undefined)
+const selectedId = ref<number | string | undefined>(undefined)
 const currentLockVersion = ref<number | undefined>(undefined)
 const saving = ref(false)
 const publishing = ref(false)
 const loadError = ref('')
+/** 已发布表单清单（关联表单选择器） */
+const publishedForms = ref<PublishedFormDTO[]>([])
+/** 系统权限码清单（权限码选择器） */
+const permissionOptions = ref<SystemPermission[]>([])
+/** 版本历史抽屉可见性 */
+const historyVisible = ref(false)
+/** 发布前校验错误弹窗 */
+const validationVisible = ref(false)
+const validationErrors = ref<SchemaValidationError[]>([])
+
+/** 路由路径格式（与后端 PageSchemaRequest 校验一致） */
+const ROUTE_PATH_PATTERN = /^\/[A-Za-z0-9_\-/]*$/
+
+/** 权限码选择器双向绑定（逗号串与数组互转） */
+const pickedPerms = computed<string[]>({
+  get: () =>
+    form.perms
+      .split(',')
+      .map((item) => item.trim())
+      .filter((item) => item !== ''),
+  set: (value) => {
+    form.perms = value.join(',')
+  },
+})
+
+/** 本地校验页面表单（路由路径/权限码），返回错误文案或空串 */
+function validatePageForm(): string {
+  const routePath = form.routePath.trim()
+  if (routePath === '') return '请输入路由路径'
+  if (!ROUTE_PATH_PATTERN.test(routePath)) return '路由路径需以 / 开头，仅允许字母、数字、下划线、短横线与斜杠'
+  if (routePath.includes('//') || routePath.includes('..')) return '路由路径不能包含 // 或 ..'
+  if (form.perms.length > 100) return '权限码最长 100 字符'
+  return ''
+}
 
 /** 解析/白名单校验错误（空串表示合法） */
 const parseError = computed<string>(() => {
@@ -418,6 +710,80 @@ function operationUrl(op: keyof NonNullable<PageDataSource['operations']>): stri
 /** 读取某操作方法（默认按 REST 约定） */
 function operationMethod(op: keyof NonNullable<PageDataSource['operations']>): DataSourceOperation['method'] {
   return draft.value.dataSource?.operations?.[op]?.method ?? defaultOperationMethod(op)
+}
+
+/** 读取某操作权限码 */
+function operationPermission(op: keyof NonNullable<PageDataSource['operations']>): string {
+  return draft.value.dataSource?.operations?.[op]?.permission ?? ''
+}
+
+/** 更新关联表单编码（写回 schemaJson 的 formCode，清空时移除字段） */
+function onFormCodeChange(value: unknown): void {
+  const code = typeof value === 'string' ? value.trim() : ''
+  const next: PageSchemaJson = { ...draft.value }
+  if (code !== '') next.formCode = code
+  else delete next.formCode
+  applyDraft(next)
+}
+
+/** 从关联表单同步字段到页面内嵌表单（覆盖当前表单字段） */
+async function onSyncFormFields(): Promise<void> {
+  const formCode = draft.value.formCode
+  if (!formCode) {
+    ElMessage.warning('请先选择关联表单')
+    return
+  }
+  try {
+    const dto = await getFormSchemaByCode(formCode)
+    const fields = deserializeFormSchema(dto.schemaJson).form
+    applyDraft({ ...draft.value, form: fields })
+    ElMessage.success(`已从关联表单同步 ${fields.length} 个字段`)
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : '同步关联表单字段失败')
+  }
+}
+
+/** 动作类型下拉选项 */
+const actionTypeOptions: Array<{ value: ActionKind; label: string }> = [
+  { value: 'api', label: '调用接口' },
+  { value: 'navigate', label: '站内跳转' },
+  { value: 'openForm', label: '打开表单' },
+  { value: 'startWorkflow', label: '发起流程' },
+  { value: 'message', label: '消息提示' },
+]
+
+/** 设置行操作/工具栏按钮的动作类型（清空即移除 action） */
+function onActionTypeChange(kind: 'row' | 'toolbar', index: number, value: string): void {
+  const type = value as ActionKind | ''
+  const action: ActionDef | undefined = type === '' ? undefined : { type }
+  if (kind === 'row') {
+    applyDraft(updateRowAction(draft.value, index, { action }))
+  } else {
+    applyDraft(updateToolbarAction(draft.value, index, { action }))
+  }
+}
+
+/** 更新行操作/工具栏按钮动作字段（空串移除字段） */
+function onActionFieldChange(
+  kind: 'row' | 'toolbar',
+  index: number,
+  field: keyof Omit<ActionDef, 'type'>,
+  value: string,
+): void {
+  const current = kind === 'row' ? draft.value.rowActions?.[index]?.action : draft.value.toolbar?.[index]?.action
+  if (!current) return
+  const nextAction: ActionDef = { ...current }
+  const trimmed = value.trim()
+  if (trimmed === '') {
+    delete nextAction[field]
+  } else {
+    ;(nextAction as unknown as Record<string, unknown>)[field] = trimmed
+  }
+  if (kind === 'row') {
+    applyDraft(updateRowAction(draft.value, index, { action: nextAction }))
+  } else {
+    applyDraft(updateToolbarAction(draft.value, index, { action: nextAction }))
+  }
 }
 
 /** 添加列 */
@@ -475,13 +841,55 @@ function onRemoveFormField(index: number): void {
   applyDraft(removePageFormField(draft.value, index))
 }
 
+/** 内嵌表单字段拖拽起始下标 */
+const dragIndex = ref<number | null>(null)
+/** 内嵌表单字段拖拽悬停下标（高亮落点） */
+const dragOverIndex = ref<number | null>(null)
+
+/**
+ * 开始拖拽内嵌表单字段。
+ * @param index 被拖拽字段下标
+ * @param event 原生拖拽事件
+ */
+function onFormFieldDragStart(index: number, event?: DragEvent): void {
+  dragIndex.value = index
+  event?.dataTransfer?.setData?.('text/plain', String(index))
+}
+
+/**
+ * 拖拽经过目标字段：记录落点高亮。
+ * @param index 目标字段下标
+ */
+function onFormFieldDragOver(index: number): void {
+  if (dragIndex.value === null) return
+  dragOverIndex.value = index
+}
+
+/**
+ * 放置拖拽字段：调用 reorderPageFormField 重排并写回 schemaJson。
+ * @param index 目标字段下标
+ */
+function onFormFieldDrop(index: number): void {
+  const from = dragIndex.value
+  dragIndex.value = null
+  dragOverIndex.value = null
+  if (from === null || from === index) return
+  applyDraft(reorderPageFormField(draft.value, from, index))
+}
+
+/** 结束拖拽：清理拖拽状态 */
+function onFormFieldDragEnd(): void {
+  dragIndex.value = null
+  dragOverIndex.value = null
+}
+
 /** 添加行操作 */
 function onAddRowAction(): void {
   applyDraft(addRowAction(draft.value))
 }
 
 /** 更新行操作 */
-function onUpdateRowAction(index: number, patch: { key?: string; label?: string }): void {
+function onUpdateRowAction(index: number, patch: { key?: string; label?: string; action?: ActionDef }): void {
   applyDraft(updateRowAction(draft.value, index, patch))
 }
 
@@ -496,7 +904,7 @@ function onAddToolbar(): void {
 }
 
 /** 更新工具栏按钮 */
-function onUpdateToolbar(index: number, patch: { key?: string; label?: string }): void {
+function onUpdateToolbar(index: number, patch: { key?: string; label?: string; action?: ActionDef }): void {
   applyDraft(updateToolbarAction(draft.value, index, patch))
 }
 
@@ -520,21 +928,18 @@ function onBaseUrlChange(value: string): void {
   applyDraft(setDataSource(draft.value, { baseUrl: value }))
 }
 
-/** 更新数据源参数名（空值从配置中移除） */
-function onDataSourceParamChange(patch: Partial<Pick<PageDataSource, 'idField' | 'pageParam' | 'sizeParam'>>): void {
-  const nextPatch: Partial<Omit<PageDataSource, 'operations'>> = {}
-  for (const key of ['idField', 'pageParam', 'sizeParam'] as const) {
-    if (key in patch) {
-      if (patch[key] === undefined) {
-        const next = setDataSource(draft.value, {})
-        if (next.dataSource) delete next.dataSource[key]
-        applyDraft(next)
-        return
-      }
-      nextPatch[key] = patch[key]
-    }
+/** 更新数据源配置字段（空值从配置中移除） */
+function onDataSourceParamChange(
+  patch: Partial<Pick<PageDataSource, 'code' | 'idField' | 'pageParam' | 'sizeParam' | 'resultPath' | 'totalPath'>>,
+): void {
+  const next = setDataSource(draft.value, {})
+  if (!next.dataSource) return
+  const target = next.dataSource as Record<string, unknown>
+  for (const [key, value] of Object.entries(patch)) {
+    if (value === undefined || value === '') delete target[key]
+    else target[key] = value
   }
-  applyDraft(setDataSource(draft.value, nextPatch))
+  applyDraft(next)
 }
 
 /** 更新某操作 URL（留空即删除自定义操作，回落缺省 REST 推导） */
@@ -544,7 +949,14 @@ function onOperationUrlChange(op: keyof NonNullable<PageDataSource['operations']
     applyDraft(setDataSourceOperation(draft.value, op, undefined))
     return
   }
-  applyDraft(setDataSourceOperation(draft.value, op, { url, method: operationMethod(op) }))
+  const permission = operationPermission(op)
+  applyDraft(
+    setDataSourceOperation(draft.value, op, {
+      url,
+      method: operationMethod(op),
+      ...(permission !== '' ? { permission } : {}),
+    }),
+  )
 }
 
 /** 更新某操作 HTTP 方法 */
@@ -554,7 +966,28 @@ function onOperationMethodChange(
 ): void {
   const url = operationUrl(op)
   if (url === '') return
-  applyDraft(setDataSourceOperation(draft.value, op, { url, method }))
+  const permission = operationPermission(op)
+  applyDraft(
+    setDataSourceOperation(draft.value, op, {
+      url,
+      method,
+      ...(permission !== '' ? { permission } : {}),
+    }),
+  )
+}
+
+/** 更新某操作权限码（空串则移除 permission） */
+function onOperationPermissionChange(op: keyof NonNullable<PageDataSource['operations']>, value: string): void {
+  const url = operationUrl(op)
+  if (url === '') return
+  const permission = value.trim()
+  applyDraft(
+    setDataSourceOperation(draft.value, op, {
+      url,
+      method: operationMethod(op),
+      ...(permission !== '' ? { permission } : {}),
+    }),
+  )
 }
 
 /** 用后端 DTO 回填设计器状态 */
@@ -569,6 +1002,7 @@ function fill(dto: PageSchemaDTO): void {
   form.perms = dto.perms ?? ''
   form.schemaJson = dto.schemaJson
   form.status = dto.status
+  form.releaseVersion = dto.releaseVersion
   currentLockVersion.value = dto.lockVersion
 }
 
@@ -585,6 +1019,7 @@ function resetBlank(): void {
   form.perms = ''
   form.schemaJson = '{"title":"新建页面","columns":[],"form":[]}'
   form.status = 0
+  form.releaseVersion = undefined
 }
 
 /** 加载页面列表供选择器展示 */
@@ -597,8 +1032,28 @@ async function loadOptions(): Promise<void> {
   }
 }
 
+/** 加载已发布表单清单（关联表单选择器） */
+async function loadPublishedForms(): Promise<void> {
+  try {
+    const res = await listPublishedForms()
+    publishedForms.value = Array.isArray(res) ? res : []
+  } catch {
+    publishedForms.value = []
+  }
+}
+
+/** 加载系统权限码清单（权限码选择器，失败时保留手动输入） */
+async function loadPermissions(): Promise<void> {
+  try {
+    const res = await listSystemPermissions()
+    permissionOptions.value = Array.isArray(res) ? res : []
+  } catch {
+    permissionOptions.value = []
+  }
+}
+
 /** 选择已有页面后加载详情 */
-async function onSelectExisting(id: number | undefined): Promise<void> {
+async function onSelectExisting(id: string | number | undefined): Promise<void> {
   if (id === undefined || id === null) {
     resetBlank()
     return
@@ -614,10 +1069,10 @@ async function onSelectExisting(id: number | undefined): Promise<void> {
 async function init(): Promise<void> {
   const idParam = typeof route.query.id === 'string' ? route.query.id : ''
   const codeParam = typeof route.query.code === 'string' ? route.query.code : ''
-  await loadOptions()
+  await Promise.all([loadOptions(), loadPublishedForms(), loadPermissions()])
   if (idParam !== '') {
     try {
-      fill(await getPageSchema(Number(idParam)))
+      fill(await getPageSchema(idParam))
     } catch (error) {
       loadError.value = error instanceof Error ? error.message : String(error)
     }
@@ -632,23 +1087,27 @@ async function init(): Promise<void> {
   }
 }
 
-/** 保存（新建走 create，编辑走 update），保存前校验必填项与 schemaJson */
-async function save(): Promise<void> {
+/**
+ * 保存（新建走 create，编辑走 update），保存前校验必填项、路由路径与 schemaJson。
+ * @returns 是否保存成功
+ */
+async function save(): Promise<boolean> {
   if (form.code.trim() === '') {
     ElMessage.warning('请输入页面编码')
-    return
+    return false
   }
   if (form.name.trim() === '') {
     ElMessage.warning('请输入页面名称')
-    return
+    return false
   }
-  if (form.routePath.trim() === '') {
-    ElMessage.warning('请输入路由路径')
-    return
+  const formError = validatePageForm()
+  if (formError !== '') {
+    ElMessage.warning(formError)
+    return false
   }
   if (parseError.value !== '') {
     ElMessage.error(parseError.value || 'schemaJson 校验失败')
-    return
+    return false
   }
   const payload: PageSchemaRequest = {
     code: form.code.trim(),
@@ -659,28 +1118,46 @@ async function save(): Promise<void> {
     perms: form.perms,
     schemaJson: form.schemaJson,
   }
-  if (currentId.value > 0) payload.version = currentLockVersion.value
+  if (Number(currentId.value) > 0) payload.version = currentLockVersion.value
   saving.value = true
   try {
     const saved =
-      currentId.value > 0 ? await updatePageSchema(currentId.value, payload) : await createPageSchema(payload)
+      Number(currentId.value) > 0 ? await updatePageSchema(currentId.value, payload) : await createPageSchema(payload)
     if (saved) fill(saved)
     ElMessage.success('页面已保存')
+    return true
   } catch (error) {
     ElMessage.error(error instanceof Error ? error.message : '保存页面失败')
+    return false
   } finally {
     saving.value = false
   }
 }
 
-/** 发布当前已保存页面 */
+/** 发布前校验并展示错误列表，返回是否允许发布 */
+async function runPublishValidation(): Promise<boolean> {
+  try {
+    const result = await validatePageSchema(currentId.value)
+    if (result.valid) return true
+    validationErrors.value = result.errors ?? []
+    validationVisible.value = true
+    ElMessage.error('发布前校验未通过，请修正后重试')
+    return false
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : '发布前校验失败')
+    return false
+  }
+}
+
+/** 发布当前页面（未保存时先保存，再执行发布前校验） */
 async function publish(): Promise<void> {
-  if (currentId.value <= 0) {
-    ElMessage.warning('请先保存页面')
-    return
+  if (Number(currentId.value) <= 0) {
+    const saved = await save()
+    if (!saved || Number(currentId.value) <= 0) return
   }
   publishing.value = true
   try {
+    if (!(await runPublishValidation())) return
     const published = await publishPageSchema(currentId.value)
     if (published) fill(published)
     ElMessage.success('页面已发布')
@@ -688,6 +1165,13 @@ async function publish(): Promise<void> {
     ElMessage.error(error instanceof Error ? error.message : '发布页面失败')
   } finally {
     publishing.value = false
+  }
+}
+
+/** 版本回滚成功：用返回的 DTO 刷新设计器 */
+function onRolledBack(dto: PageSchemaDTO | unknown): void {
+  if (dto && typeof dto === 'object' && 'id' in dto) {
+    fill(dto as PageSchemaDTO)
   }
 }
 
@@ -713,6 +1197,22 @@ onMounted(() => void init())
 }
 .page-designer__select {
   width: 200px;
+}
+.page-designer__hint {
+  width: 100%;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+.page-designer__perm-select,
+.page-designer__form-code {
+  width: 100%;
+  margin-top: 6px;
+}
+.page-designer__validation-errors {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  line-height: 24px;
 }
 .page-designer__alert {
   margin: 12px 0;
@@ -755,6 +1255,32 @@ onMounted(() => void init())
   align-items: center;
   gap: 6px;
   margin-bottom: 6px;
+}
+.designer-row--wrap {
+  flex-wrap: wrap;
+}
+.designer-form-row {
+  padding: 2px 4px;
+  border: 1px dashed transparent;
+  border-radius: 4px;
+  transition:
+    border-color 0.15s ease,
+    opacity 0.15s ease;
+}
+.designer-form-row.is-dragging {
+  opacity: 0.5;
+}
+.designer-form-row.is-drag-over {
+  border-color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+}
+.designer-drag-handle {
+  cursor: grab;
+  user-select: none;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  letter-spacing: -2px;
+  padding: 0 2px;
 }
 .designer-row__label {
   min-width: 64px;

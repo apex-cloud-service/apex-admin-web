@@ -8,136 +8,162 @@
   （部门/菜单这类选择器需要选中间层级）。
 -->
 <template>
-  <el-dialog v-model="visible" :title="title" :width="width" destroy-on-close>
+  <el-dialog v-model="visible" :title="displayTitle" :width="width" destroy-on-close>
     <el-form ref="formRef" :model="model" :rules="rules" label-width="100px">
-      <el-form-item v-for="f in fields" :key="f.prop" :label="f.label" :prop="f.prop">
-        <template v-if="hasFieldSlot(f.prop)">
-          <slot :name="`field-${f.prop}`" />
-        </template>
-        <template v-else-if="f.control === 'input'">
-          <el-input
-            v-model="model[f.prop]"
-            :placeholder="f.placeholder || `请输入${f.label}`"
-            :disabled="isEdit && f.disabledOnEdit"
-            clearable
-          />
-        </template>
-        <template v-else-if="f.control === 'textarea'">
-          <el-input
-            v-model="model[f.prop]"
-            type="textarea"
-            :rows="3"
-            :placeholder="f.placeholder || `请输入${f.label}`"
-            :disabled="isEdit && f.disabledOnEdit"
-          />
-        </template>
-        <template v-else-if="f.control === 'number'">
-          <el-input-number v-model="model[f.prop]" :min="f.min" :max="f.max" :disabled="isEdit && f.disabledOnEdit" />
-        </template>
-        <template v-else-if="f.control === 'nullable-number'">
-          <!--
+      <el-row :gutter="16" class="pro-form-grid">
+        <template v-for="f in visibleFields" :key="f.prop">
+          <el-col :span="spanOf(f)">
+            <el-form-item :label="labelOf(f)" :prop="f.prop" :required="isFieldRequired(f)" :rules="fieldRules(f)">
+              <template v-if="hasFieldSlot(f.prop)">
+                <slot :name="`field-${f.prop}`" />
+              </template>
+              <template v-else-if="f.control === 'input'">
+                <el-input
+                  v-model="model[f.prop]"
+                  :placeholder="placeholderOf(f, '请输入')"
+                  :disabled="isFieldDisabled(f)"
+                  clearable
+                  @change="emitFieldEvent(f, 'onChange')"
+                  @blur="emitFieldEvent(f, 'onBlur')"
+                />
+              </template>
+              <template v-else-if="f.control === 'textarea'">
+                <el-input
+                  v-model="model[f.prop]"
+                  type="textarea"
+                  :rows="3"
+                  :placeholder="placeholderOf(f, '请输入')"
+                  :disabled="isFieldDisabled(f)"
+                  @change="emitFieldEvent(f, 'onChange')"
+                  @blur="emitFieldEvent(f, 'onBlur')"
+                />
+              </template>
+              <template v-else-if="f.control === 'number'">
+                <el-input-number
+                  v-model="model[f.prop]"
+                  :min="f.min"
+                  :max="f.max"
+                  :disabled="isFieldDisabled(f)"
+                  @change="emitFieldEvent(f, 'onChange')"
+                  @blur="emitFieldEvent(f, 'onBlur')"
+                />
+              </template>
+              <template v-else-if="f.control === 'nullable-number'">
+                <!--
             三态数字：空 = 不限（null）、有值 = 限额、不接受 0。
             用于租户配额这类「null 表示不限制」的字段——
             普通 number 控件会把空值当作 0 提交，语义就错了。
           -->
-          <el-input-number
-            v-model="model[f.prop]"
-            :min="f.min ?? 1"
-            :max="f.max"
-            :controls="false"
-            :disabled="isEdit && f.disabledOnEdit"
-            :placeholder="f.placeholder || '留空表示不限制'"
-            style="width: 100%"
-          />
+                <el-input-number
+                  v-model="model[f.prop]"
+                  :min="f.min ?? 1"
+                  :max="f.max"
+                  :controls="false"
+                  :disabled="isFieldDisabled(f)"
+                  :placeholder="placeholderOf(f, '') || '留空表示不限制'"
+                  style="width: 100%"
+                  @change="emitFieldEvent(f, 'onChange')"
+                  @blur="emitFieldEvent(f, 'onBlur')"
+                />
+              </template>
+              <template v-else-if="f.control === 'file-upload'">
+                <FileUpload
+                  :accept="f.accept"
+                  :disabled="isFieldDisabled(f)"
+                  @success="onFileUploaded(f.prop, $event)"
+                />
+              </template>
+              <template v-else-if="f.control === 'custom'">
+                <component
+                  :is="customComponentOf(f)"
+                  v-if="customComponentOf(f)"
+                  v-model="model[f.prop]"
+                  :field="f"
+                  :disabled="isFieldDisabled(f)"
+                  @change="emitFieldEvent(f, 'onChange')"
+                />
+                <el-alert
+                  v-else
+                  type="warning"
+                  :closable="false"
+                  show-icon
+                  :title="`自定义控件「${f.customRender ?? '(未指定)'}」未注册`"
+                  description="请在应用启动期调用 registerCustomField 注册，否则该字段无法编辑。"
+                />
+              </template>
+              <template v-else-if="f.control === 'select'">
+                <el-select
+                  v-model="model[f.prop]"
+                  :placeholder="placeholderOf(f, '请选择')"
+                  :disabled="isFieldDisabled(f)"
+                  clearable
+                  @change="emitFieldEvent(f, 'onChange')"
+                >
+                  <el-option v-for="o in f.options ?? []" :key="String(o.value)" :label="o.label" :value="o.value" />
+                </el-select>
+              </template>
+              <template v-else-if="f.control === 'tags'">
+                <el-select
+                  v-model="model[f.prop]"
+                  multiple
+                  filterable
+                  allow-create
+                  default-first-option
+                  :placeholder="placeholderOf(f, '请输入')"
+                  :disabled="isFieldDisabled(f)"
+                  clearable
+                  @change="emitFieldEvent(f, 'onChange')"
+                />
+              </template>
+              <template v-else-if="f.control === 'switch'">
+                <el-switch
+                  v-model="model[f.prop]"
+                  :active-value="f.activeValue ?? true"
+                  :inactive-value="f.inactiveValue ?? false"
+                  :disabled="isFieldDisabled(f)"
+                  @change="emitFieldEvent(f, 'onChange')"
+                />
+              </template>
+              <template v-else-if="f.control === 'tree-select'">
+                <el-tree-select
+                  v-model="model[f.prop]"
+                  :data="f.options ?? []"
+                  :placeholder="placeholderOf(f, '请选择')"
+                  :disabled="isFieldDisabled(f)"
+                  :filterable="f.filterable ?? false"
+                  :props="{ value: 'value', label: 'label', children: 'children' }"
+                  check-strictly
+                  clearable
+                  @change="emitFieldEvent(f, 'onChange')"
+                />
+              </template>
+              <template v-else-if="f.control === 'date'">
+                <el-date-picker
+                  v-model="model[f.prop]"
+                  type="date"
+                  value-format="YYYY-MM-DD"
+                  :placeholder="placeholderOf(f, '请选择')"
+                  :disabled="isFieldDisabled(f)"
+                  @change="emitFieldEvent(f, 'onChange')"
+                />
+              </template>
+              <template v-else-if="f.control === 'datetime'">
+                <el-date-picker
+                  v-model="model[f.prop]"
+                  type="datetime"
+                  value-format="YYYY-MM-DD HH:mm:ss"
+                  :placeholder="placeholderOf(f, '请选择')"
+                  :disabled="isFieldDisabled(f)"
+                  @change="emitFieldEvent(f, 'onChange')"
+                />
+              </template>
+              <template v-else>
+                <el-input v-model="model[f.prop]" :disabled="isFieldDisabled(f)" />
+              </template>
+            </el-form-item>
+          </el-col>
         </template>
-        <template v-else-if="f.control === 'file-upload'">
-          <FileUpload
-            :accept="f.accept"
-            :disabled="isEdit && f.disabledOnEdit"
-            @success="onFileUploaded(f.prop, $event)"
-          />
-        </template>
-        <template v-else-if="f.control === 'custom'">
-          <component
-            :is="customComponentOf(f)"
-            v-if="customComponentOf(f)"
-            v-model="model[f.prop]"
-            :field="f"
-            :disabled="isEdit && f.disabledOnEdit"
-          />
-          <el-alert
-            v-else
-            type="warning"
-            :closable="false"
-            show-icon
-            :title="`自定义控件「${f.customRender ?? '(未指定)'}」未注册`"
-            description="请在应用启动期调用 registerCustomField 注册，否则该字段无法编辑。"
-          />
-        </template>
-        <template v-else-if="f.control === 'select'">
-          <el-select
-            v-model="model[f.prop]"
-            :placeholder="f.placeholder || `请选择${f.label}`"
-            :disabled="isEdit && f.disabledOnEdit"
-            clearable
-          >
-            <el-option v-for="o in f.options ?? []" :key="String(o.value)" :label="o.label" :value="o.value" />
-          </el-select>
-        </template>
-        <template v-else-if="f.control === 'tags'">
-          <el-select
-            v-model="model[f.prop]"
-            multiple
-            filterable
-            allow-create
-            default-first-option
-            :placeholder="f.placeholder || `请输入${f.label}`"
-            :disabled="isEdit && f.disabledOnEdit"
-            clearable
-          />
-        </template>
-        <template v-else-if="f.control === 'switch'">
-          <el-switch
-            v-model="model[f.prop]"
-            :active-value="f.activeValue ?? true"
-            :inactive-value="f.inactiveValue ?? false"
-            :disabled="isEdit && f.disabledOnEdit"
-          />
-        </template>
-        <template v-else-if="f.control === 'tree-select'">
-          <el-tree-select
-            v-model="model[f.prop]"
-            :data="f.options ?? []"
-            :placeholder="f.placeholder || `请选择${f.label}`"
-            :disabled="isEdit && f.disabledOnEdit"
-            :filterable="f.filterable ?? false"
-            :props="{ value: 'value', label: 'label', children: 'children' }"
-            check-strictly
-            clearable
-          />
-        </template>
-        <template v-else-if="f.control === 'date'">
-          <el-date-picker
-            v-model="model[f.prop]"
-            type="date"
-            value-format="YYYY-MM-DD"
-            :placeholder="f.placeholder || `请选择${f.label}`"
-            :disabled="isEdit && f.disabledOnEdit"
-          />
-        </template>
-        <template v-else-if="f.control === 'datetime'">
-          <el-date-picker
-            v-model="model[f.prop]"
-            type="datetime"
-            value-format="YYYY-MM-DD HH:mm:ss"
-            :placeholder="f.placeholder || `请选择${f.label}`"
-            :disabled="isEdit && f.disabledOnEdit"
-          />
-        </template>
-        <template v-else>
-          <el-input v-model="model[f.prop]" :disabled="isEdit && f.disabledOnEdit" />
-        </template>
-      </el-form-item>
+      </el-row>
     </el-form>
     <template #footer>
       <el-button @click="visible = false">取消</el-button>
@@ -147,12 +173,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, useSlots, type Component } from 'vue'
+import { computed, ref, useSlots, watch, type Component } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import FileUpload from '@/components/FileUpload.vue'
 import { getCustomField } from './custom-fields'
 import type { FileUploadResult } from '@/types'
-import type { FormField } from './schema'
+import { evaluateExpression, resolveSchemaText, type TranslateFn } from './expression'
+import type { FormField, SchemaLayout } from './schema'
 
 const props = defineProps<{
   /** 弹窗标题 */
@@ -169,6 +196,18 @@ const props = defineProps<{
   isEdit: boolean
   /** 保存中 */
   saving: boolean
+  /** 字段事件执行器（onChange/onBlur） */
+  fieldEvents?: (
+    field: FormField,
+    eventName: 'onChange' | 'onBlur',
+    model: Record<string, unknown>,
+  ) => void | Promise<void>
+  /** 标题 i18n 键（有 key 时优先翻译，缺失回退 title） */
+  titleKey?: string
+  /** 根级栅格布局（columns 决定缺省列宽） */
+  layout?: SchemaLayout
+  /** i18n 翻译函数（缺省尝试全局 __APEX_I18N__，缺失回退原文） */
+  t?: TranslateFn
 }>()
 
 /** 弹窗显示状态（双向绑定） */
@@ -189,6 +228,164 @@ function hasFieldSlot(prop: string): boolean {
 
 /** 内部 el-form 实例（父级通过 form-ready 事件获得，用于触发 validate） */
 const formRef = ref<FormInstance>()
+
+/** 弹窗标题（支持 titleKey i18n 解析） */
+const displayTitle = computed(() => resolveSchemaText(props.title, props.titleKey, props.t))
+
+/**
+ * 解析字段标签（支持 labelKey）。
+ * @param field 字段定义
+ * @returns 展示标签
+ */
+function labelOf(field: FormField): string {
+  return resolveSchemaText(field.label, field.labelKey, props.t)
+}
+
+/**
+ * 解析字段占位提示（支持 placeholderKey）。
+ * @param field 字段定义
+ * @param prefix 缺省占位前缀（请输入/请选择；空串表示无前缀）
+ * @returns 展示占位文本
+ */
+function placeholderOf(field: FormField, prefix: string): string {
+  const raw = field.placeholder || (prefix === '' ? '' : `${prefix}${labelOf(field)}`)
+  return resolveSchemaText(raw, field.placeholderKey, props.t)
+}
+
+/**
+ * 判断字段当前是否可见（visibleWhen 求值为真时显示）。
+ * @param field 字段定义
+ * @returns 是否显示
+ */
+function isFieldVisible(field: FormField): boolean {
+  if (!field.visibleWhen) return true
+  return Boolean(evaluateExpression(field.visibleWhen, props.model))
+}
+
+/** 当前可见字段列表（visibleWhen 为假时隐藏） */
+const visibleFields = computed(() => props.fields.filter((field) => isFieldVisible(field)))
+
+/**
+ * 判断字段当前是否禁用（disabledOnEdit 或 disabledWhen）。
+ * @param field 字段定义
+ * @returns 是否禁用
+ */
+function isFieldDisabled(field: FormField): boolean {
+  if (props.isEdit && field.disabledOnEdit) return true
+  if (!field.disabledWhen) return false
+  return Boolean(evaluateExpression(field.disabledWhen, props.model))
+}
+
+/**
+ * 字段当前是否必填（静态 rules.required 或 requiredWhen 动态判定）。
+ * @param field 字段定义
+ * @returns 是否必填
+ */
+function isFieldRequired(field: FormField): boolean {
+  const staticRequired = (props.rules?.[field.prop] as Array<{ required?: boolean }> | undefined)?.some(
+    (rule) => rule.required === true,
+  )
+  if (staticRequired) return true
+  if (!field.requiredWhen) return false
+  return Boolean(evaluateExpression(field.requiredWhen, props.model))
+}
+
+/**
+ * 计算字段生效校验规则：翻译规则消息，并在 requiredWhen 为真时补齐必填规则。
+ * @param field 字段定义
+ * @returns 规则数组；无规则返回 undefined
+ */
+function fieldRules(field: FormField): unknown[] | undefined {
+  const baseRules = (props.rules?.[field.prop] as unknown[] | undefined) ?? []
+  const rules = baseRules.map((rule) => {
+    if (!rule || typeof rule !== 'object') return rule
+    const item = rule as Record<string, unknown>
+    if (typeof item.message === 'string' && field.messagesKey) {
+      return { ...item, message: resolveSchemaText(item.message, field.messagesKey, props.t) }
+    }
+    return item
+  })
+  if (field.requiredWhen && Boolean(evaluateExpression(field.requiredWhen, props.model))) {
+    const hasRequired = rules.some(
+      (rule) => !!rule && typeof rule === 'object' && (rule as { required?: boolean }).required === true,
+    )
+    if (!hasRequired) {
+      const fallback = `请输入${labelOf(field)}`
+      rules.unshift({
+        required: true,
+        message: resolveSchemaText(fallback, field.messagesKey, props.t),
+        trigger: 'blur',
+      })
+    }
+  }
+  return rules.length > 0 ? rules : undefined
+}
+
+/** 根级布局推导的缺省列宽（columns 1..4，缺省 24 单列） */
+const defaultSpan = computed(() => {
+  const columns = props.layout?.columns
+  if (typeof columns === 'number' && Number.isInteger(columns) && columns >= 1 && columns <= 4) {
+    return Math.floor(24 / columns)
+  }
+  return 24
+})
+
+/**
+ * 字段栅格列宽（span 1..24，缺省按 layout.columns 推导）。
+ * @param field 字段定义
+ * @returns el-col span
+ */
+function spanOf(field: FormField): number {
+  const raw = typeof field.span === 'number' && Number.isFinite(field.span) ? Math.trunc(field.span) : defaultSpan.value
+  return Math.min(24, Math.max(1, raw))
+}
+
+/** 计算表达式是否正在写回（避免无限循环） */
+let computing = false
+
+/** 计算表达式写回：模型变化时求值并写回字段值，值未变化时不写入 */
+function applyComputed(): void {
+  if (computing) return
+  computing = true
+  try {
+    for (const field of props.fields) {
+      if (!field.compute) continue
+      const result = evaluateExpression(field.compute, props.model)
+      if (result === undefined) continue
+      const current = props.model[field.prop]
+      if (current === result) continue
+      if (current !== null && typeof current === 'object') {
+        try {
+          if (JSON.stringify(current) === JSON.stringify(result)) continue
+        } catch {
+          // 忽略序列化失败，按不相等处理
+        }
+      }
+      props.model[field.prop] = result
+    }
+  } finally {
+    computing = false
+  }
+}
+
+// 模型变化时重新计算 compute 字段（值相同时不写入，天然收敛）
+watch(
+  () => props.model,
+  () => applyComputed(),
+  { deep: true, immediate: true },
+)
+
+// 字段定义变化（如切换 schema）时重新计算
+watch(
+  () => props.fields,
+  () => applyComputed(),
+  { deep: false },
+)
+
+// 弹窗打开时立即计算一次
+watch(visible, (open) => {
+  if (open) applyComputed()
+})
 
 /**
  * 解析自定义控件组件。
@@ -216,6 +413,17 @@ function onFileUploaded(prop: string, result: FileUploadResult): void {
   props.model[prop] = result.url
 }
 
+/**
+ * 触发字段事件（onChange/onBlur）。
+ * @param field 字段定义
+ * @param eventName 事件名
+ */
+function emitFieldEvent(field: FormField, eventName: 'onChange' | 'onBlur'): void {
+  if (!props.fieldEvents) return
+  if (!field.events?.[eventName]?.length) return
+  void props.fieldEvents(field, eventName, props.model)
+}
+
 const emit = defineEmits<{
   (e: 'submit'): void
 }>()
@@ -238,3 +446,16 @@ async function validate(): Promise<boolean> {
 
 defineExpose({ validate })
 </script>
+
+<style scoped>
+.pro-form-grid :deep(.el-col) {
+  margin-bottom: 0;
+}
+/* 窄屏（<768px）强制单列 */
+@media (max-width: 767px) {
+  .pro-form-grid :deep(.el-col) {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+  }
+}
+</style>

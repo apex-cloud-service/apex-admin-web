@@ -77,6 +77,8 @@ export interface WorkflowDefinition {
   nodes: WorkflowNode[]
   /** 流程连线列表 */
   edges: WorkflowEdge[]
+  /** 关联低代码表单编码 */
+  formCode?: string
   /** 创建时间 */
   createTime?: string
   /** 更新时间 */
@@ -117,6 +119,10 @@ export interface WorkflowInstance {
   createTime: string
   /** 是否已挂起 */
   suspended?: boolean
+  /** 关联低代码表单编码（后端返回时可用） */
+  formCode?: string
+  /** 表单数据 JSON 字符串（后端返回时可用） */
+  formData?: string
 }
 
 /**
@@ -133,6 +139,10 @@ export interface WorkflowInstanceDetail {
   tasks: WorkflowTask[]
   /** 当前节点ID */
   currentNodeId?: string
+  /** 关联低代码表单编码（后端返回时可用） */
+  formCode?: string
+  /** 表单数据 JSON 字符串（后端返回时可用） */
+  formData?: string
 }
 
 // ========== 工作流任务 ==========
@@ -179,6 +189,10 @@ export interface WorkflowTask {
   transferredFrom?: number
   /** 转办来源用户姓名 */
   transferredFromName?: string
+  /** 关联低代码表单编码（后端返回时可用） */
+  formCode?: string
+  /** 表单数据 JSON 字符串（后端返回时可用） */
+  formData?: string
 }
 
 // ========== 审批记录 ==========
@@ -308,6 +322,10 @@ export interface InstanceQueryParams {
   nodeId?: string
   /** 创建时间 */
   createTime?: string
+  /** 关联低代码表单编码（后端返回时可用） */
+  formCode?: string
+  /** 表单数据 JSON 字符串（后端返回时可用） */
+  formData?: string
 }
 
 /**
@@ -335,6 +353,10 @@ export interface WorkflowStartedInstance {
   endTime?: string
   /** 创建时间 */
   createTime?: string
+  /** 关联低代码表单编码（后端返回时可用） */
+  formCode?: string
+  /** 表单数据 JSON 字符串（后端返回时可用） */
+  formData?: string
 }
 
 /**
@@ -432,6 +454,8 @@ export interface WorkflowDefinitionInfo {
   publishedBy?: number
   nodes?: WorkflowDefinitionNode[]
   edges?: WorkflowDefinitionEdge[]
+  /** 关联低代码表单编码 */
+  formCode?: string
 }
 
 /** 工作流定义写操作返回（后端领域对象 WorkflowDefinition，字段与查询 DTO 不同） */
@@ -443,6 +467,8 @@ export interface WorkflowDefinitionEntity {
   version: number
   /** 原始 DAG JSON 字符串 */
   dagJson: string
+  /** 关联低代码表单编码 */
+  formCode?: string
   /** 1=启用 0=禁用（注意与查询 DTO 的 boolean 不同） */
   enabled: number
   status: string
@@ -461,6 +487,8 @@ export interface WorkflowDefinitionCreatePayload {
   description?: string
   /** DAG JSON（≤60000 字符，含 nodes/edges） */
   dagJson: string
+  /** 关联低代码表单编码（可选） */
+  formCode?: string
 }
 
 /** 工作流定义更新请求（后端 UpdateWorkflowDefinitionRequest，无 code/version） */
@@ -468,4 +496,6 @@ export interface WorkflowDefinitionUpdatePayload {
   workflowName: string
   description?: string
   dagJson: string
+  /** 关联低代码表单编码（可选） */
+  formCode?: string
 }

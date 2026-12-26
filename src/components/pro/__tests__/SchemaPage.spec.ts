@@ -13,15 +13,24 @@ import { defineComponent, h } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import SchemaPage from '../SchemaPage.vue'
 
-/** ProPage 桩：仅暴露 schema/toolbar props 并渲染占位 */
+/** ProPage 桩：仅暴露 schema/toolbar props 并渲染占位，透传事件 */
 const ProPageStub = defineComponent({
   name: 'ProPage',
   props: {
     schema: { type: Object, required: true },
     toolbar: { type: Array, default: undefined },
   },
-  setup(props) {
-    return () => h('div', { class: 'pro-page-stub' }, String((props.schema as { title?: string }).title ?? ''))
+  emits: ['toolbar', 'row-action'],
+  setup(props, { emit }) {
+    return () =>
+      h(
+        'div',
+        {
+          class: 'pro-page-stub',
+          onClick: () => emit('row-action', 'custom-row', { id: 1 }),
+        },
+        String((props.schema as { title?: string }).title ?? ''),
+      )
   },
 })
 
@@ -96,5 +105,19 @@ describe('SchemaPage', () => {
     expect(wrapper.find('.pro-page-stub').text()).toBe('订单列表')
     const schema = wrapper.findComponent(ProPageStub).props('schema') as { columns: Array<{ prop: string }> }
     expect(schema.columns[0].prop).toBe('orderNo')
+  })
+
+  it('透传 ProPage 的 toolbar 与 row-action 事件', async () => {
+    const wrapper = mount(SchemaPage, {
+      props: { schemaJson: VALID_SCHEMA },
+      global: { stubs: STUBS },
+    })
+    const proPage = wrapper.findComponent(ProPageStub)
+    proPage.vm.$emit('toolbar', 'export')
+    proPage.vm.$emit('row-action', 'detail', { id: 9 })
+    await flushPromises()
+
+    expect(wrapper.emitted('toolbar')).toEqual([['export', undefined]])
+    expect(wrapper.emitted('row-action')).toEqual([['detail', { id: 9 }]])
   })
 })

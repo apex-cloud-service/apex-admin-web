@@ -14,10 +14,15 @@ import { flushPromises, mount } from '@vue/test-utils'
 const mocks = vi.hoisted(() => ({
   getPageSchemaByCode: vi.fn(),
   route: { meta: {} as Record<string, unknown>, query: {} as Record<string, unknown> },
+  warning: vi.fn(),
 }))
 
-vi.mock('vue-router', () => ({ useRoute: () => mocks.route }))
+vi.mock('vue-router', () => ({
+  useRoute: () => mocks.route,
+  useRouter: () => ({ push: vi.fn() }),
+}))
 vi.mock('@/api/lowcode', () => ({ getPageSchemaByCode: mocks.getPageSchemaByCode }))
+vi.mock('element-plus', () => ({ ElMessage: { warning: mocks.warning } }))
 
 import RenderPage from '../render.vue'
 
@@ -28,6 +33,7 @@ const SchemaPageStub = defineComponent({
     schemaJson: { type: String, required: true },
     preview: { type: Boolean, default: false },
   },
+  emits: ['toolbar', 'row-action'],
   setup(props) {
     return () => h('div', { class: 'schema-page-stub', 'data-preview': String(props.preview) }, props.schemaJson)
   },
@@ -103,5 +109,29 @@ describe('低代码渲染入口', () => {
     expect(error.exists()).toBe(true)
     expect(error.text()).toContain('页面不存在')
     expect(wrapper.findComponent(SchemaPageStub).exists()).toBe(false)
+  })
+
+  it('未配置执行器的自定义动作给出警告，内置动作不提示', async () => {
+    mocks.route.meta = { pageCode: 'action_page' }
+    mocks.getPageSchemaByCode.mockResolvedValue({
+      id: 3,
+      code: 'action_page',
+      name: '动作页面',
+      routePath: '/lowcode/render/action_page',
+      schemaJson: '{"title":"动作页面","columns":[],"form":[]}',
+      status: 1,
+    })
+    const wrapper = mount(RenderPage, { global: { stubs: STUBS } })
+    await flushPromises()
+    const schemaPage = wrapper.findComponent(SchemaPageStub)
+    schemaPage.vm.$emit('toolbar', 'create')
+    schemaPage.vm.$emit('row-action', 'edit', { id: 1 })
+    schemaPage.vm.$emit('toolbar', 'export')
+    schemaPage.vm.$emit('row-action', 'approve', { id: 1 })
+    await flushPromises()
+
+    expect(mocks.warning).toHaveBeenCalledTimes(2)
+    expect(mocks.warning).toHaveBeenNthCalledWith(1, '动作「export」尚未配置执行器')
+    expect(mocks.warning).toHaveBeenNthCalledWith(2, '动作「approve」尚未配置执行器')
   })
 })

@@ -16,6 +16,7 @@
 import type { RouteRecordRaw } from 'vue-router'
 import { listMenuTree } from '@/api/system'
 import { listPublishedPages } from '@/api/lowcode'
+import { logger } from '@/utils/logger'
 import type { MenuNode } from '@/types'
 
 /** 后端 component 字段 → 前端视图组件注册表 */
@@ -75,6 +76,10 @@ const VIEW_REGISTRY: Record<string, () => Promise<unknown>> = {
   'lowcode/page/index': () => import('@/views/lowcode/page/index.vue'),
   'lowcode/form-designer/index': () => import('@/views/lowcode/form-designer/index.vue'),
   'lowcode/page-designer/index': () => import('@/views/lowcode/page-designer/index.vue'),
+  'lowcode/render': () => import('@/views/lowcode/render.vue'),
+  'lowcode/package/index': () => import('@/views/lowcode/package/index.vue'),
+  'lowcode/data-model/index': () => import('@/views/lowcode/data-model/index.vue'),
+  'workflow/designer/index': () => import('@/views/workflow/designer/index.vue'),
 }
 
 /**
@@ -108,6 +113,7 @@ function toRouteRecord(node: MenuNode): RouteRecordRaw | null {
       title: node.menuName,
       icon: node.icon,
       perms: node.perms,
+      lowcodeComponent: component === 'lowcode/render',
       // visible=0 只设置 hidden，仍注册路由；侧栏仅过滤 Root 直接子项，目录子项不再次过滤
       hidden: node.visible === 0,
     },
@@ -116,21 +122,38 @@ function toRouteRecord(node: MenuNode): RouteRecordRaw | null {
 
 /**
  * 将已发布低代码页面转换为动态路由记录。
- * 按 routePath 注册渲染入口；缺失路径或与已有路径冲突的条目跳过。
- * @param pages 已发布页面清单
+ * 按 routePath 注册渲染入口；缺失路径的条目跳过，
+ * 与已有路径冲突时保留先注册者并输出告警（不再静默跳过）。
+ * @param pages 已发布页面清单（兼容后端新增扩展字段）
  * @param existingPaths 已占用的路由路径集合（同时用于去重）
  * @returns 路由记录数组
  */
 function toPublishedPageRoutes(
-  pages: Array<{ code: string; name: string; routePath?: string; icon?: string; perms?: string }>,
+  pages: Array<{
+    code: string
+    name: string
+    routePath?: string
+    icon?: string
+    perms?: string
+    releaseVersion?: number
+    formCode?: string
+    [key: string]: unknown
+  }>,
   existingPaths: Set<string>,
+  lowcodeMenuPaths: Set<string> = new Set(),
 ): RouteRecordRaw[] {
   const routes: RouteRecordRaw[] = []
   for (const page of pages) {
     const raw = (page.routePath || '').trim()
     if (!raw || !page.code) continue
     const path = raw.startsWith('/') ? raw : `/${raw}`
-    if (existingPaths.has(path)) continue
+    if (existingPaths.has(path)) {
+      // 已由 sys_menu 登记的低代码菜单路由已绑定 pageCode，无需重复注册
+      if (!lowcodeMenuPaths.has(path)) {
+        logger.warn(`[lowcode] 已发布页面「${page.code}」的路由路径 ${path} 与已有路由冲突，已跳过注册`)
+      }
+      continue
+    }
     existingPaths.add(path)
     routes.push({
       path,
@@ -165,6 +188,45 @@ export async function buildDynamicRoutes(_permissions: string[]): Promise<RouteR
       .catch(() => []),
   ])
   const routes = menus.map(toRouteRecord).filter((r): r is RouteRecordRaw => r !== null)
+  // 低代码页面菜单（sys_menu component=lowcode/render）与已发布页面按 routePath 对齐：
+  // 匹配的菜单路由绑定 pageCode/lowcodePage 并保留菜单顺序，未匹配的旧菜单路由移除。
+  const pageByPath = new Map<string, (typeof publishedPages)[number]>()
+  for (const page of publishedPages) {
+    const raw = (page.routePath || '').trim()
+    if (!raw || !page.code) continue
+    pageByPath.set(raw.startsWith('/') ? raw : `/${raw}`, page)
+  }
+  const lowcodeMenuPaths = new Set<string>()
+  const pruneMenuRoutes = (items: RouteRecordRaw[], parentPath = ''): RouteRecordRaw[] => {
+    const kept: RouteRecordRaw[] = []
+    for (const item of items) {
+      const raw = item.path || ''
+      const full = raw.startsWith('/') ? raw : `${parentPath.replace(/\/$/, '')}/${raw}`
+      if (item.meta?.lowcodeComponent === true) {
+        const page = pageByPath.get(full)
+        if (!page) continue
+        item.meta = {
+          ...item.meta,
+          title: page.name || item.meta.title,
+          icon: page.icon || item.meta.icon,
+          perms: page.perms ?? item.meta.perms,
+          pageCode: page.code,
+          lowcodePage: true,
+        }
+        lowcodeMenuPaths.add(full)
+        kept.push(item)
+        continue
+      }
+      if (item.children?.length) {
+        const children = pruneMenuRoutes(item.children, full)
+        if (children.length === 0) continue
+        item.children = children
+      }
+      kept.push(item)
+    }
+    return kept
+  }
+  const menuRoutes = pruneMenuRoutes(routes)
   // 收集菜单路由已占用路径（含目录与子路由），避免已发布页面覆盖菜单
   const existingPaths = new Set<string>()
   const collectPaths = (items: RouteRecordRaw[], parentPath = ''): void => {
@@ -175,7 +237,7 @@ export async function buildDynamicRoutes(_permissions: string[]): Promise<RouteR
       if (item.children?.length) collectPaths(item.children, full)
     }
   }
-  collectPaths(routes)
-  routes.push(...toPublishedPageRoutes(publishedPages, existingPaths))
-  return routes
+  collectPaths(menuRoutes)
+  menuRoutes.push(...toPublishedPageRoutes(publishedPages, existingPaths, lowcodeMenuPaths))
+  return menuRoutes
 }

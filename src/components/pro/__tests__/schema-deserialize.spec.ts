@@ -142,8 +142,8 @@ describe('deserializePageSchema', () => {
     expect(result.key).toBe('lowcode-page')
     expect(result.title).toBe('客户列表')
     expect(result.api).toEqual({})
-    // formCode 仅走校验、不写入渲染结果，RenderableSchema 上无该字段
-    expect((result as unknown as Record<string, unknown>).formCode).toBeUndefined()
+    // 页面 formCode 写入渲染结果，供运行期在 form 为空时加载关联表单字段
+    expect(result.formCode).toBe('customer_form')
     expect(result.paginated).toBe(true)
     expect(result.defaultPageSize).toBe(20)
     expect(result.search).toEqual([{ prop: 'keyword', label: '关键字', control: 'input' }])

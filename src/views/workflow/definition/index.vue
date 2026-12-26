@@ -43,6 +43,9 @@
       </el-table-column>
       <el-table-column prop="name" label="流程名称" min-width="160" show-overflow-tooltip />
       <el-table-column prop="version" label="版本" width="80" />
+      <el-table-column prop="formCode" label="关联表单" width="160" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.formCode || '-' }}</template>
+      </el-table-column>
       <el-table-column label="状态" width="100">
         <template #default="{ row }">
           <el-tag :type="statusTagType(row.status)" size="small">{{ statusName(row.status) }}</el-tag>
@@ -91,6 +94,23 @@
         <el-form-item label="流程名称" prop="workflowName">
           <el-input v-model="form.workflowName" placeholder="流程显示名称" />
         </el-form-item>
+        <el-form-item label="关联表单" prop="formCode">
+          <el-select
+            v-model="form.formCode"
+            clearable
+            filterable
+            placeholder="选择已发布低代码表单（可选）"
+            data-testid="workflow-form-code"
+            style="width: 100%"
+          >
+            <el-option
+              v-for="item in publishedForms"
+              :key="item.code"
+              :label="`${item.name}（${item.code}）`"
+              :value="item.code"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item label="描述" prop="description">
           <el-input v-model="form.description" type="textarea" :rows="2" maxlength="500" show-word-limit />
         </el-form-item>
@@ -119,6 +139,7 @@
           <el-descriptions-item label="流程名称">{{ detail.name }}</el-descriptions-item>
           <el-descriptions-item label="版本">{{ detail.version }}</el-descriptions-item>
           <el-descriptions-item label="状态">{{ statusName(detail.status) }}</el-descriptions-item>
+          <el-descriptions-item label="关联表单" :span="2">{{ detail.formCode || '-' }}</el-descriptions-item>
           <el-descriptions-item label="描述" :span="2">{{ detail.description || '-' }}</el-descriptions-item>
           <el-descriptions-item label="发布时间" :span="2">{{ detail.publishedAt || '-' }}</el-descriptions-item>
         </el-descriptions>
@@ -171,6 +192,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { Plus, Refresh, Search } from '@element-plus/icons-vue'
 import Pagination from '@/components/Pagination.vue'
 import { showError } from '@/utils/request'
+import { listPublishedForms, type PublishedFormDTO } from '@/api/lowcode'
 import {
   createWorkflowDefinition,
   getWorkflowDefinition,
@@ -208,7 +230,21 @@ const form = reactive({
   workflowName: '',
   description: '',
   dagJson: '',
+  formCode: '',
 })
+
+/** 已发布低代码表单清单（关联表单下拉） */
+const publishedForms = ref<PublishedFormDTO[]>([])
+
+/** 加载已发布表单清单（失败时保持空列表，仍可保存无关联表单的流程） */
+async function loadPublishedForms(): Promise<void> {
+  try {
+    const res = await listPublishedForms()
+    publishedForms.value = Array.isArray(res) ? res : []
+  } catch {
+    publishedForms.value = []
+  }
+}
 const formRules: FormRules = {
   workflowCode: [
     { required: true, message: '请输入流程编码', trigger: 'blur' },
@@ -310,6 +346,7 @@ function openCreateDialog(): void {
     workflowName: '',
     description: '',
     dagJson: '{\n  "nodes": [],\n  "edges": []\n}',
+    formCode: '',
   })
   formVisible.value = true
 }
@@ -327,6 +364,7 @@ async function openEditDialog(row: WorkflowDefinitionInfo): Promise<void> {
         row.id != null
           ? JSON.stringify({ nodes: full.nodes ?? [], edges: full.edges ?? [] }, null, 2)
           : '{\n  "nodes": [],\n  "edges": []\n}',
+      formCode: full.formCode || '',
     })
     formVisible.value = true
   } catch (error) {
@@ -345,6 +383,7 @@ async function submitForm(): Promise<void> {
         workflowName: form.workflowName,
         description: form.description || undefined,
         dagJson: form.dagJson,
+        formCode: form.formCode || undefined,
       })
       ElMessage.success('流程定义已更新')
     } else {
@@ -353,6 +392,7 @@ async function submitForm(): Promise<void> {
         workflowName: form.workflowName,
         description: form.description || undefined,
         dagJson: form.dagJson,
+        formCode: form.formCode || undefined,
       })
       ElMessage.success('流程定义已创建')
     }
@@ -427,7 +467,10 @@ async function openVersions(row: WorkflowDefinitionInfo): Promise<void> {
   }
 }
 
-onMounted(fetchList)
+onMounted(() => {
+  fetchList()
+  void loadPublishedForms()
+})
 </script>
 
 <style scoped>

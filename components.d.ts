@@ -81,6 +81,7 @@ declare module 'vue' {
     EmptyState: typeof import('./src/components/EmptyState.vue')['default']
     FileUpload: typeof import('./src/components/FileUpload.vue')['default']
     FileUploadEnhanced: typeof import('./src/components/FileUploadEnhanced.vue')['default']
+    FormRuntime: typeof import('./src/components/pro/FormRuntime.vue')['default']
     GlobalSearch: typeof import('./src/components/GlobalSearch/index.vue')['default']
     NotificationCenter: typeof import('./src/components/NotificationCenter/index.vue')['default']
     Pagination: typeof import('./src/components/Pagination.vue')['default']

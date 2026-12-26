@@ -94,6 +94,18 @@ export const staticRoutes: RouteRecordRaw[] = [
         meta: { title: '流程详情', hidden: true, activeMenu: '/workflow/monitor' },
       },
       {
+        path: 'workflow/designer',
+        name: 'WorkflowDesigner',
+        component: () => import('@/views/workflow/designer/index.vue'),
+        meta: { title: '流程设计器', hidden: true },
+      },
+      {
+        path: 'lowcode/data-model',
+        name: 'LowcodeDataModel',
+        component: () => import('@/views/lowcode/data-model/index.vue'),
+        meta: { title: '数据模型设计', hidden: true },
+      },
+      {
         path: 'demo/file-upload',
         name: 'FileUploadDemo',
         component: () => import('@/views/demo/FileUploadDemo.vue'),

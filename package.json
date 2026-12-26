@@ -27,7 +27,8 @@
     "lint:fix": "eslint src e2e --fix",
     "format:check": "prettier --check \"src/**/*.{ts,vue}\" \"e2e/**/*.ts\" eslint.config.mjs .prettierrc.json",
     "test:e2e:firefox": "playwright test --project=firefox --workers=2",
-    "test:e2e:webkit": "playwright test --project=webkit --workers=2"
+    "test:e2e:webkit": "playwright test --project=webkit --workers=2",
+    "test:e2e:real": "bash ../apex-scaffold/scripts/dev/run-real-browser-e2e.sh"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",

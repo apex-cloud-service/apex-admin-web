@@ -9,6 +9,7 @@
  * - schema 必须可被 TypeScript 完整约束，不提供 `any` 逃生口。
  * - 自定义渲染通过具名 slot 暴露，不在 schema 里塞函数组件。
  */
+import type { Expression } from './expression'
 
 /** 行数据的最小约束：必须可按字段名访问，且有主键 id */
 export type RowRecord = { id: string | number } & Record<string, unknown>
@@ -65,6 +66,72 @@ export interface FieldRule {
   validator?: 'json'
 }
 
+/** 动作类型（与后端 SchemaJsonValidator 白名单一致） */
+export type ActionKind = 'api' | 'navigate' | 'openForm' | 'startWorkflow' | 'message'
+
+/**
+ * 声明式动作定义。
+ *
+ * 由动作执行器统一处理：权限校验、二次确认、loading、成功/失败提示。
+ * 字段按动作类型取用：api→operation；navigate→path；openForm→formCode/mode；
+ * startWorkflow→workflowCode；message→level/text。
+ */
+export interface ActionDef {
+  /** 动作类型 */
+  type: ActionKind
+  /** 执行所需权限码（空则不校验） */
+  permission?: string
+  /** 二次确认文案（空则不确认） */
+  confirm?: string
+  /** 成功提示文案 */
+  successMessage?: string
+  /** api 动作对应的数据源操作名（如 remove/update/create/custom:xxx） */
+  operation?: string
+  /** navigate 动作的站内绝对路径（以 / 开头） */
+  path?: string
+  /** openForm 动作关联的表单编码 */
+  formCode?: string
+  /** openForm 动作模式 */
+  mode?: 'create' | 'edit' | 'view'
+  /** startWorkflow 动作的流程编码 */
+  workflowCode?: string
+  /** message 动作的提示级别 */
+  level?: 'info' | 'success' | 'warning' | 'error'
+  /** message 动作的提示文本 */
+  text?: string
+}
+
+/** 字段事件配置（onChange/onBlur 触发动作数组） */
+export interface FieldEvents {
+  /** 值变更时触发 */
+  onChange?: ActionDef[]
+  /** 失焦时触发 */
+  onBlur?: ActionDef[]
+}
+
+/**
+ * 字段选项来源配置。
+ *
+ * - static：使用字段自身 `options`
+ * - dict：按系统字典编码加载
+ * - api：按 GET 同源接口加载（运行期校验 permission）
+ */
+export interface OptionsSource {
+  /** 来源类型 */
+  type: 'static' | 'dict' | 'api'
+  /** 字典编码（type=dict 必填） */
+  dictCode?: string
+  /** 远程选项接口（type=api 必填，仅支持 GET） */
+  api?: {
+    /** 同源 GET 地址 */
+    url: string
+    /** 固定为 GET */
+    method: 'GET'
+    /** 所需权限码 */
+    permission?: string
+  }
+}
+
 /** 单个表单字段 */
 export interface FormField {
   /** 字段名（对应 DTO 属性） */
@@ -118,6 +185,34 @@ export interface FormField {
    * 后者会让核心类型随业务页数量线性膨胀。
    */
   customRender?: string
+  /** 字段事件（onChange/onBlur 动作编排） */
+  events?: FieldEvents
+  /** 字段选项来源（static/dict/api） */
+  optionsSource?: OptionsSource
+  /** 条件显隐表达式（求值为真时显示，缺省显示） */
+  visibleWhen?: Expression
+  /** 条件禁用表达式（求值为真时禁用） */
+  disabledWhen?: Expression
+  /** 条件必填表达式（求值为真时动态必填） */
+  requiredWhen?: Expression
+  /** 计算表达式（模型变化时求值并写回字段值） */
+  compute?: Expression
+  /** 栅格列宽（1..24，缺省按根 layout.columns 推导或 24） */
+  span?: number
+  /** 字段标题 i18n 键 */
+  titleKey?: string
+  /** 字段标签 i18n 键 */
+  labelKey?: string
+  /** 占位提示 i18n 键 */
+  placeholderKey?: string
+  /** 校验消息 i18n 键 */
+  messagesKey?: string
+}
+
+/** 根级栅格布局配置 */
+export interface SchemaLayout {
+  /** 表单列数（1..4，缺省单列） */
+  columns?: number
 }
 
 /** 表格列 */
@@ -233,6 +328,8 @@ export interface RowAction {
   labelOn?: string
   /** 行状态为「关闭」时的按钮文案（缺省回退 `label`）。 */
   labelOff?: string
+  /** 声明式动作配置（配置后由运行期动作执行器处理） */
+  action?: ActionDef
 }
 
 /** 工具栏按钮 */
@@ -247,6 +344,8 @@ export interface ToolbarAction {
   permission?: string
   /** 图标名（Element Plus 图标组件的全局注册名） */
   icon?: string
+  /** 声明式动作配置（配置后由运行期动作执行器处理） */
+  action?: ActionDef
 }
 
 /**
@@ -277,8 +376,14 @@ export interface PageSchema<T, P> {
   key: string
   /** 页面标题（用于「新增/编辑 + 标题」弹窗名） */
   title: string
+  /** 页面标题 i18n 键 */
+  titleKey?: string
+  /** 根级栅格布局 */
+  layout?: SchemaLayout
   /** 是否分页（false 时走 list，true 时走 page） */
   paginated?: boolean
+  /** 是否开启表格多选（首列 checkbox） */
+  selectable?: boolean
   /**
    * 首屏每页条数。
    *
@@ -340,22 +445,35 @@ export interface PageSchema<T, P> {
 
 /** 数据源操作定义（仅纯数据，无函数） */
 export interface DataSourceOperation {
-  /** 同源相对地址（必须以 /api/ 或 /admin-api/ 开头，可含 {id} 占位） */
+  /** 同源相对地址（必须以 /api/ 或 /admin-api/ 开头，可含 {id} 或 {<idField>} 占位） */
   url: string
   /** HTTP 方法 */
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+  /**
+   * 操作所需权限码（运行期发送请求前校验当前用户权限）。
+   * 非 GET 操作必须配置，未配置时运行期拒绝执行。
+   */
+  permission?: string
 }
 
 /** 页面运行期数据源配置（对应后端页面 Schema 的 dataSource 白名单） */
 export interface PageDataSource {
-  /** 基础同源地址 */
-  baseUrl: string
+  /** 数据源注册表编码（与 baseUrl 二选一；配置后从注册表解析基础地址与操作） */
+  code?: string
+  /** 基础同源地址（未配置 code 时必填） */
+  baseUrl?: string
   /** 主键字段名，缺省 id */
   idField?: string
   /** 分页页码参数名，缺省 page */
   pageParam?: string
   /** 分页大小参数名，缺省 size */
   sizeParam?: string
+  /** 列表响应数据路径（点分路径，如 data.list） */
+  resultPath?: string
+  /** 列表响应总数路径（点分路径，如 data.total） */
+  totalPath?: string
+  /** 查询参数映射：表单字段名 -> 接口参数名 */
+  paramMap?: Record<string, string>
   /** 操作配置 */
   operations?: Partial<Record<'list' | 'page' | 'create' | 'update' | 'remove' | 'toggleStatus', DataSourceOperation>>
 }
@@ -379,7 +497,21 @@ export type ToolbarHandlers = Record<string, () => void | Promise<void>>
 export interface RenderableSchema {
   key: string
   title: string
+  /** 页面标题 i18n 键 */
+  titleKey?: string
+  /** 根级栅格布局 */
+  layout?: SchemaLayout
+  /** 关联表单编码（页面 form 为空时运行期加载该表单字段） */
+  formCode?: string
+  /** 字段事件执行器（由 SchemaPage 注入，ProForm 在 change/blur 时调用） */
+  runFieldEvent?: (
+    field: FormField,
+    eventName: 'onChange' | 'onBlur',
+    model: Record<string, unknown>,
+  ) => void | Promise<void>
   paginated?: boolean
+  /** 是否开启表格多选（首列 checkbox） */
+  selectable?: boolean
   /** 首屏每页条数（缺省 DEFAULT_PAGE_SIZE） */
   defaultPageSize?: number
   columns: TableColumn[]
@@ -424,6 +556,10 @@ export interface FormSchemaJson {
   key?: string
   /** 表单标题 */
   title?: string
+  /** 表单标题 i18n 键 */
+  titleKey?: string
+  /** 根级栅格布局 */
+  layout?: SchemaLayout
   /** 表单字段 */
   form: FormField[]
 }
@@ -463,6 +599,8 @@ export interface RowActionJson {
   labelOn?: string
   /** 行状态关闭时文案 */
   labelOff?: string
+  /** 声明式动作配置 */
+  action?: ActionDef
 }
 
 /**
@@ -479,6 +617,10 @@ export interface PageSchemaJson {
   key?: string
   /** 页面标题 */
   title?: string
+  /** 页面标题 i18n 键 */
+  titleKey?: string
+  /** 根级栅格布局 */
+  layout?: SchemaLayout
   /** 是否分页 */
   paginated?: boolean
   /** 每页条数（正整数） */
@@ -506,3 +648,5 @@ export interface PageSchemaJson {
 }
 
 export { deserializeFormSchema, deserializePageSchema, isSafeLowcodeUrl } from './schemaParser'
+export type { Expression, TranslateFn } from './expression'
+export { evaluateExpression, resolveSchemaText, lookupTranslation } from './expression'
