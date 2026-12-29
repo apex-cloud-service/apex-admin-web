@@ -1,7 +1,7 @@
 # 03 · 契约地图（前端 ↔ 后端）
 
 > 用途：后端改路径/字段时，10 秒定位该改哪个 `src/api` 文件与哪些页面。
-> 采集：2026-12-19。前端可确认的是**调用路径**；目标环境网关是否暴露这些路径需外部核验。
+> 采集：2026-12-29。前端可确认的是**调用路径**；目标环境网关是否暴露这些路径需外部核验。
 
 ## 0. 关联文档（权威分工）
 
@@ -60,7 +60,7 @@
 | `search.ts` | 全文搜索与索引重建 | 后端承接搜索服务 |
 | `masking.ts` | `/api/v1/masking/**` | 规则只读（启动配置）+ 批量试算 |
 | `knowledge.ts` | `/admin-api/v1/kb/spaces`、`/kb/documents`、`/kb/manual-documents`；`/api/v1/kb/spaces`、`/kb/search`、`/kb/chat/conversations` | 空间列表分页走 `PageResponse`，`/api/v1/kb/spaces` 返回裸数组；检索为 hybrid |
-| `lowcode.ts` | `/admin-api/v1/lowcode/**`（表单/页面 Schema 列表/创建/按 code/按 id/更新/删除/发布/下线，页面另有已发布清单，共 17 端点） | 分页 `page/size` 返回 `PageResponse`；`status` 0 草稿 / 1 已发布；更新草稿传详情 `lockVersion` 作 `version` 乐观锁 |
+| `lowcode.ts` | `/admin-api/v1/lowcode/**`（BE-121 后扩至 53 个路由注册：表单/页面 Schema CRUD、发布/下线、发布历史/回滚/diff、校验/克隆/导入导出、数据源服务端代理、数据模型与实际 DDL/导出、物料与应用模板） | 分页 `page/size` 返回 `PageResponse`；`status` 0 草稿 / 1 已发布；更新草稿传详情 `lockVersion` 作 `version` 乐观锁；Long 主键统一字符串化（`LowcodeId`） |
 
 ### 2.1 分页口径对照（2026-11-16 逐文件核对）
 

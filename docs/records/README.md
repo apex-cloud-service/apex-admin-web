@@ -44,3 +44,4 @@
 | 2026-12-19 | [2026-12-19-lowcode-visual-designer-delivery.md](./2026-12-19-lowcode-visual-designer-delivery.md) | FE-039 低代码可视化设计器、运行期 dataSource 适配器、低代码路由权限与 403、单测/E2E/交付文档同步（独立 R5 待指派） |
 | 2026-12-24 | [2026-12-24-fe041-split-large-components-and-browser-matrix.md](./2026-12-24-fe041-split-large-components-and-browser-matrix.md) | FE-041 巨型 SFC/schema 拆分（6 文件至 508–758 行）+ WebKit/CI 浏览器矩阵 |
 | 2026-12-24 | [2026-12-24-fe042-dependency-security-remediation.md](./2026-12-24-fe042-dependency-security-remediation.md) | FE-042 生产依赖安全修复：axios/follow-redirects/source-map-js 高危升级（0 high / 1 moderate echarts 登记 R-17） |
+| 2026-12-29 | [2026-12-29-fullstack-e2e.md](./2026-12-29-fullstack-e2e.md) | FE-044/BE-123 全功能前后端真实联调：隔离 Podman 全栈（新补聚合/任务/脱敏/知识库/Meilisearch）、真实后端 Playwright 13 spec/29 用例（24 通过、5 外部 BLOCKED）、逐页巡检、覆盖矩阵与前后端缺陷修复 |

@@ -1,6 +1,6 @@
-# 01 · 前端现状（2026-12-24）
+# 01 · 前端现状（2026-12-29）
 
-> 采集：2026-12-24（末次代码提交 `fce820b`，12-24；结构数字于 12-24 实测并复核），`package.json` + `src/` 实测 + `git log`。数字会漂移，结论比数字寿命长。
+> 采集：2026-12-29（末次代码提交 `de869e7`（12-26），末次提交 `736b9fb`（12-26，FE-043 目录规范 v2）；结构数字于 12-29 实测并复核），`package.json` + `src/` 实测 + `git log`。数字会漂移，结论比数字寿命长。
 
 ## 1. 技术与规模
 
@@ -8,13 +8,13 @@
 | --- | --- |
 | 版本 / 运行时 | `1.3.0`；Node `^22.12 / ^24 / >=26`（Vitest 5 锁定依赖的 engines 要求） |
 | 主栈 | Vue 3.5 · Vite 6 · TypeScript ~5.7 · Vue Router 4 · Pinia 2 · Element Plus 2 · Axios · ECharts 5 · CropperJS 1 |
-| 页面 | `src/views` 下 **73 个 `.vue`**，16 个业务目录（11-16 删除 0 引用遗留页 `office/components/PlatformSelector.vue`；11-18 `62855d2` 删除 0 引用 `workflow/components/TaskActions.vue`；12-18 `df49974` FE-038 新增 `lowcode` 目录 5 页；12-19 FE-039 新增 `error/Forbidden.vue` 与 `lowcode/components/{FieldPalette,FieldPropertyPanel}.vue`） |
+| 页面 | `src/views` 下 **77 个 `.vue`**，16 个业务目录（11-16 删除 0 引用遗留页 `office/components/PlatformSelector.vue`；11-18 `62855d2` 删除 0 引用 `workflow/components/TaskActions.vue`；12-18 `df49974` FE-038 新增 `lowcode` 目录 5 页；12-19 FE-039 新增 `error/Forbidden.vue` 与 `lowcode/components/{FieldPalette,FieldPropertyPanel}.vue`；12-26 `de869e7` BE-121 新增 `lowcode/data-model/index.vue`、`lowcode/package/index.vue`、`lowcode/components/ReleaseHistoryDrawer.vue`、`workflow/designer/index.vue`） |
 | 接口层 | `src/api` **41 个业务文件**（另有 32 个 `*.test.ts` 契约测试文件），无统一 `index.ts` |
 | 状态 | `src/stores` 4 个：`user` / `permission` / `app` / `office` |
 | 复用 | `src/composables` 7 个（`useCrud` / `useTableConfig` / `useFormDraft` / `useBreakpoint` / `useAgenda` 等）+ `src/components`（分页、全局搜索、空态、上传、`pro/SchemaPage.vue`） |
-| 测试 | 单元 **90 个**：`src/api/` 32 个 `*.test.ts` 契约测试文件（同名覆盖 31 个模块，`platform.test.ts` 跨模块触达 8 个模块）+ 58 个 `*.spec.ts`；另有 **10 个** Playwright E2E spec / 33 用例（`e2e/`，接口层打桩；Chromium 全量 + Firefox/WebKit 冒烟各 11 用例，已纳入 CI）；**2026-12-24 实测 798 用例全绿**（`npx vitest run`，含 ESLint/Prettier 门禁） |
-| 文档 | `docs/` 下 **147 个 Markdown**（文件合计 287）+ 图表资产 **48 对** `.mmd`/`.svg`（根下 48 对，`_legacy/` 另 22 对；14 个一级目录，含 `diagrams/`、`delivery/` 与治理六目录） |
-| 工作树 | 12-23 FE-040 全量评审整改 F1–F3 已入库（末次提交 `f3c6b79`）；12-23 实测工作树仅本次记忆卡与现状快照校准待提交，其余干净 |
+| 测试 | 单元 **108 个**：`src/api/` 32 个 `*.test.ts` 契约测试文件（同名覆盖 31 个模块，`platform.test.ts` 跨模块触达 8 个模块）+ 76 个 `*.spec.ts`；另有 **13 个** Playwright E2E spec（`e2e/`，Chromium 全量 38 通过 + Firefox/WebKit 冒烟各 11 通过，其中 1 个真实后端 spec 需 `REAL_BACKEND_E2E=1` 才执行，已纳入 CI）；**2026-12-26 实测 988 用例全绿**（`npx vitest run`，含 ESLint/Prettier 门禁） |
+| 文档 | `docs/` 下 **150 个 Markdown**（文件合计 291）+ 图表资产 **48 对** `.mmd`/`.svg`（48 对现行 + `archive/diagrams` 另 22 对；FE-043 后 13 个一级目录，含 `diagrams/`、`07-commercial/delivery` 与治理六目录；图表按类型分子目录） |
+| 工作树 | 干净（2026-12-29 实测；12-24～12-26 FE-042/FE-043/BE-121 前端改动均已提交） |
 
 ## 2. 启动与验证
 
@@ -27,7 +27,7 @@ npx vitest run         # 单次测试
 ```
 
 - 已有 `npm run lint` / `lint:fix` / `format:check` / `check:comments`（ESLint 9 flat config + Prettier）；**无**独立 typecheck 脚本，类型检查用 `npx vue-tsc --noEmit` 或 `npm run build`。
-- 覆盖率无阈值；Playwright 已配置（`playwright.config.ts`，Chromium 全量 10 spec / 33 用例 + Firefox/WebKit 冒烟各 11 用例；`npm run test:e2e` / `:firefox` / `:webkit`，接口层打桩，已入 CI `e2e` job）。
+- 覆盖率无阈值；Playwright 已配置（`playwright.config.ts`，13 个 E2E spec，Chromium 全量 38 通过 + Firefox/WebKit 冒烟各 11 通过；`npm run test:e2e` / `:firefox` / `:webkit`，其中 1 个真实后端 spec 需 `REAL_BACKEND_E2E=1`，其余接口层打桩，已入 CI `e2e` job）。
 - 开发代理覆盖 `/api`、`/admin-api` 与 OAuth2 授权/令牌路径，`/api` 已开 `ws: true`。
 
 ## 3. 构建与部署
@@ -47,7 +47,7 @@ npx vitest run         # 单次测试
 | 系统管理 | `api/system.ts`、`api/database.ts` | 用户/角色/菜单/部门/字典/参数/定时任务 + 数据源 |
 | 租户 | `api/tenant.ts`、`views/system/tenant/` | 平台侧台账、生命周期、配额（`/api/v2/platform/tenants`） |
 | 账号安全 | `api/mfa.ts`、`api/ip-access-control.ts` | MFA 配置、IP 白/黑名单 |
-| 工作流 | `api/workflow.ts`、`views/workflow/` | 发起、实例、待办办理、定义管理（`/api/v2/workflow-definitions`） |
+| 工作流 | `api/workflow.ts`、`views/workflow/` | 发起、实例、待办办理、定义管理（`/api/v2/workflow-definitions`）与可视化流程设计器（12-26 BE-121 新增 `workflow/designer`） |
 | 办公平台 | `api/office*.ts`、`api/meeting-room.ts` | 绑定、组织同步与向导、会议室、审批 |
 | 站内信 | `api/message.ts`、`utils/message-socket.ts` | 收件箱/已发送/模板、游标增量、WS 推送、渠道投递记录 |
 | 文件与分享 | `api/file.ts`、`api/file-share.ts` | 上传、分享创建/撤销/兑换（匿名 `/share` 页） |
@@ -64,7 +64,7 @@ npx vitest run         # 单次测试
 | 通知中心（SSE） | `api/notification.ts`、`utils/notification-stream.ts`、`components/NotificationCenter/index.vue` | 收件箱分页、未读数、单条/全部已读；实时流 `GET /api/v1/notifications/stream`（`text/event-stream`，用 `fetch` 带 `Bearer` 头，不用原生 `EventSource`） |
 | 在线会话 | `api/session.ts`、`views/monitor/session.vue` | 会话列表、强制下线 |
 | 知识库 | `api/knowledge.ts`、`views/knowledge/{space,document,search,chat}` | 空间管理（`/admin-api/v1/kb/spaces`）、文档摄取与手动录入（`/admin-api/v1/kb/documents`、`/manual-documents`）、混合检索（`/api/v1/kb/search`）、RAG 问答会话（`/api/v1/kb/chat/conversations`） |
-| 低代码平台 | `api/lowcode.ts`、`components/pro/SchemaPage.vue`、`views/lowcode/{form,page,form-designer,page-designer,render}.vue` | `/admin-api/v1/lowcode` 17 端点：表单/页面 Schema 增删改查、发布/下线、按 `code` 读取已发布与清单；设计器与已发布页面动态路由渲染 |
+| 低代码平台 | `api/lowcode.ts`、`components/pro/SchemaPage.vue`、`views/lowcode/{form,page,form-designer,page-designer,render,data-model,package}`、`views/lowcode/components/ReleaseHistoryDrawer.vue` | `/admin-api/v1/lowcode` 已扩至 53 个路由注册（BE-121 增数据源服务端代理、发布/回滚/导入导出、数据模型 CRUD/DDL/导出、应用模板）；前端支持可视化设计器、发布历史抽屉、导入导出与数据模型页，无 eval 表达式求值、i18n 与栅格响应式；Long 主键字符串化（`LowcodeId`） |
 | 授权同意 | `views/oauth2/consent.vue` | 匿名同意页 + 未登录先登录回跳 |
 | MFA 二步 | `api/mfa.ts`、`views/login/index.vue`、`stores/user.ts` | 登录返回 `mfaRequired` 时走 `POST /auth/v1/mfa/verify` 交换令牌 |
 
@@ -77,7 +77,9 @@ npx vitest run         # 单次测试
 5. `utils/` 下的缓存、XSS、性能监控工具**不是全局生效**，是否执行要看调用点。
 6. Mock 仅 `import.meta.env.DEV` 动态加载，不得当生产数据源。
 
-## 6. 近期交付（2026-12-23）
+## 6. 近期交付（2026-12-26）
+
+- 12-24～12-26（**FE-042 依赖安全 + 刷新令牌 Cookie 化 + BE-121 低代码整改 + FE-043 目录规范 v2**）：12-24 `a0ef3d8` 升级 axios/follow-redirects/source-map-js 修复生产依赖高危漏洞（high 3→0，echarts moderate 登记 R-17）；`c9706cf` refresh token 改由后端 `HttpOnly` Cookie 下发（移除 localStorage 读写、axios `withCredentials`、401 单飞刷新凭 Cookie 调用）、权限与路由守卫 fail-closed、通知 SSE/知识库问答 401 刷新一次后重放、nginx 增加 CSP/Referrer-Policy/Permissions-Policy 与入口 HTML `no-store`；`79075ad` 固定基础镜像 digest 并补齐前端 CI/release 门禁。12-26 `de869e7` BE-121 低代码平台整改：数据模型/应用模板/导入导出/发布历史、可视化流程设计器、无 eval 表达式求值、i18n、栅格响应式、批量发布/下线、字段拖拽、代理数据源调用、Long 主键字符串化；补 vitest/Playwright 用例与 `npm run test:e2e:real` gated 真实后端 E2E；`736b9fb` FE-043 docs 一级目录收敛为 13 个、图表按类型分子目录（48 对现行 + 22 对归档）、scripts 归并 6 组。单元测试 108 文件 / **988** 用例全绿（`reports/unit/test-results.json`），E2E 13 spec / Chromium 38 通过、Firefox/WebKit 冒烟各 11 通过；`src/views` 73→**77**、`docs/` Markdown 147→**150**（文件 287→**291**）；版本仍 1.3.0。
 
 - 12-24（**FE-042 生产依赖安全修复**）：`npm audit --omit=dev` 复跑发现真实生产依赖漏洞，锁定升级 axios 1.20.0→1.23.0、follow-redirects 1.16.0→1.16.3、source-map-js 1.2.1→1.3.0（`a0ef3d8`，仅 `package-lock.json`），生产依赖 high 3→0；echarts 5.6.0 moderate（GHSA-fgmj-fm8m-jvvx，修复需 6.1.0 跨主版本）登记 R-17；`npm ci`/build/lint/format/comments、90 文件 798 用例、三浏览器 E2E（33/11/11）全绿，记录 `docs/records/2026-12-24-fe042-dependency-security-remediation.md`。
 - 12-24（**FE-041 巨型 SFC 拆分与 WebKit 浏览器矩阵**）：`schema.ts`（1103→508）拆出 `schemaParser.ts`；`monitor/dashboard/index.vue`（1217→547）拆出 `useDashboardCharts`/`dashboardFormat`/`dashboard.css`；`system/generator/index.vue`（1181→599）拆出 `useGeneratorManagement`/`useGeneratorWizard`；`system/auth/index.vue`（945→612）拆出 4 个页签 composable；`office/organization/index.vue`（904→517）拆出部门/员工/同步 composable 与 `orgFormat`；`FileUploadEnhanced.vue`（883→758）拆出压缩纯函数与外部样式；`playwright.config.ts` 新增 `webkit` 冒烟 project 与 `test:e2e:webkit`，CI 新增 `e2e` job（Chromium 全量 + Firefox/WebKit 冒烟）；build/lint/format/comments/90 文件 798 用例与三浏览器 E2E 全绿，记录 `docs/records/2026-12-24-fe041-split-large-components-and-browser-matrix.md`。
