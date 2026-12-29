@@ -32,6 +32,8 @@ const VIEW_REGISTRY: Record<string, () => Promise<unknown>> = {
   'system/job/query': () => import('@/views/system/job/query.vue'),
   'system/generator/index': () => import('@/views/system/generator/index.vue'),
   'system/auth/index': () => import('@/views/system/auth/index.vue'),
+  'system/auth-config/index': () => import('@/views/system/auth/index.vue'),
+  'system/oauth2-clients/index': () => import('@/views/system/auth/index.vue'),
   'system/sso/index': () => import('@/views/system/sso/index.vue'),
   'system/masking/index': () => import('@/views/system/masking/index.vue'),
   'system/tenant/index': () => import('@/views/system/tenant/index.vue'),
@@ -102,7 +104,7 @@ function toRouteRecord(node: MenuNode): RouteRecordRaw | null {
     }
   }
   // 菜单：需可解析的组件
-  const component = node.component || ''
+  const component = (node.component || '').replace(/^\/+/, '')
   const loader = VIEW_REGISTRY[component]
   if (!loader) return null
   return {

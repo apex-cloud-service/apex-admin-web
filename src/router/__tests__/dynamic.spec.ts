@@ -48,6 +48,18 @@ describe('buildDynamicRoutes', () => {
     expect(await buildDynamicRoutes([])).toEqual([])
   })
 
+  it('兼容历史菜单的认证配置组件别名与前导斜杠', async () => {
+    systemApi.listMenuTree.mockResolvedValue([
+      menu({ id: 201, path: '/system/oauth2-clients', component: '/system/oauth2-clients/index' }),
+      menu({ id: 202, path: '/system/auth-config', component: 'system/auth-config/index' }),
+    ])
+
+    const routes = await buildDynamicRoutes([])
+
+    expect(routes).toHaveLength(2)
+    expect(routes.map((route) => route.path)).toEqual(['/system/oauth2-clients', '/system/auth-config'])
+  })
+
   it('已登记菜单生成带 meta 的路由并保留权限码', async () => {
     systemApi.listMenuTree.mockResolvedValue([
       menu({

@@ -78,6 +78,12 @@ export const staticRoutes: RouteRecordRaw[] = [
         meta: { title: '工作台', icon: 'Odometer' },
       },
       {
+        path: 'profile',
+        name: 'Profile',
+        component: () => import('@/views/profile/index.vue'),
+        meta: { title: '个人中心', hidden: true },
+      },
+      {
         path: 'workflow/monitor/dashboard',
         redirect: 'workflow/monitor',
       },
