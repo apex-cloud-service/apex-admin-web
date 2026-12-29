@@ -20,6 +20,35 @@ case ${VERIFY_BROWSER_MODE:-} in
   *) printf 'Invalid VERIFY_BROWSER_MODE\n' >&2; exit 1 ;;
 esac
 compose=(podman-compose -p "$project" -f "$FRONTEND_ROOT/scripts/test/integration/podman-verify.yml")
+FULLSTACK=0
+if [[ ${1:-} == --fullstack ]]; then
+  FULLSTACK=1
+fi
+AUTO_AUTH_DIR=''
+AUTO_TLS_DIR=''
+if (( FULLSTACK )); then
+  export VERIFY_WEB_PORT="${VERIFY_WEB_PORT:-$(python3 - <<'PY'
+import socket
+s = socket.socket()
+s.bind(('127.0.0.1', 0))
+print(s.getsockname()[1])
+s.close()
+PY
+)}"
+  compose+=(-f "$FRONTEND_ROOT/scripts/test/integration/podman-verify-fullstack.yml" --profile meilisearch)
+  if [[ -z ${VERIFY_AUTHORIZATION_CONFIG_DIR:-} ]]; then
+    AUTO_AUTH_DIR=$(mktemp -d "${TMPDIR:-/tmp}/apex-fullstack-auth.XXXXXX")
+    AUTO_TLS_DIR=$(mktemp -d "${TMPDIR:-/tmp}/apex-fullstack-tls.XXXXXX")
+    chmod 700 "$AUTO_AUTH_DIR" "$AUTO_TLS_DIR"
+    AUTHORIZATION_OUT_DIR="$AUTO_AUTH_DIR" \
+      AUTHORIZATION_TLS_DIR="$AUTO_TLS_DIR" \
+      bash "$FRONTEND_ROOT/scripts/test/integration/prepare-authorization.sh" --materials-only >/dev/null
+    export VERIFY_AUTHORIZATION_CONFIG_DIR="$AUTO_AUTH_DIR"
+    export VERIFY_AUTHORIZATION_TLS_DIR="$AUTO_TLS_DIR"
+  fi
+  export VERIFY_AUTHORIZATION_TLS_DIR="${VERIFY_AUTHORIZATION_TLS_DIR:-$FRONTEND_ROOT/.runtime/authorization-tls}"
+  export VERIFY_AUTHORIZATION_NGINX_CONF="${VERIFY_AUTHORIZATION_NGINX_CONF:-$FRONTEND_ROOT/scripts/test/integration/auth-tls.conf}"
+fi
 
 # 受保护链路依赖部署方授权材料：integration/office/workflow 的 Handler 上
 # @RequirePermission 由 *SecurityAspect 经 IntegrationPermissionClient 校验，
@@ -108,8 +137,8 @@ if ! project_is_empty; then
   printf 'Cannot confirm that %s has no existing resources\n' "$project" >&2
   exit 1
 fi
-if (($# > 1)) || [[ $# == 1 && $1 != --frontend-test ]]; then
-  printf 'Usage: %s [--frontend-test]\n' "$0" >&2
+if (($# > 1)) || [[ $# == 1 && $1 != --frontend-test && $1 != --fullstack ]]; then
+  printf 'Usage: %s [--frontend-test|--fullstack]\n' "$0" >&2
   exit 1
 fi
 cleanup() {
@@ -135,6 +164,7 @@ cleanup() {
     exit 1
   fi
   printf 'Isolated containers and network removed; no volumes deleted\n'
+  if [[ -n $AUTO_AUTH_DIR ]]; then rm -rf "$AUTO_AUTH_DIR" "$AUTO_TLS_DIR"; fi
   release_project_lock
   exit "$status"
 }
@@ -153,7 +183,17 @@ if [[ -n ${VERIFY_BROWSER_PASSWORD_FILE:-} ]]; then
   printf 'External browser passwords are not accepted by the isolated smoke; use its dedicated fixture account\n' >&2
   exit 1
 fi
-for service in apex-auth-service apex-system-service apex-office-service apex-workflow-service apex-file-service apex-integration-service apex-gateway; do
+required_services=(apex-auth-service apex-system-service apex-office-service apex-workflow-service apex-file-service apex-integration-service apex-gateway)
+if (( FULLSTACK )); then
+  required_services+=(apex-knowledge-service apex-aggregation-service apex-job-service apex-masking-service)
+  if [[ ${VERIFY_SKIP_BUILD:-0} != 1 ]]; then
+    printf 'Building backend service JARs with fixed JDK/mvnd\n'
+    zsh -c 'cd "$1" && source scripts/build/init-build-env.sh >/dev/null && mvnd -T4 -B -pl :apex-auth-service,:apex-system-service,:apex-office-service,:apex-workflow-service,:apex-file-service,:apex-integration-service,:apex-knowledge-service,:apex-aggregation-service,:apex-job-service,:apex-masking-service,:apex-gateway -am -DskipTests package' _ "$BACKEND_ROOT" >/dev/null
+    printf 'Building frontend container image\n'
+    podman build -q -f "$FRONTEND_ROOT/Containerfile" -t "$VERIFY_FRONTEND_IMAGE" "$FRONTEND_ROOT" >/dev/null
+  fi
+fi
+for service in "${required_services[@]}"; do
   [[ -s "$BACKEND_ROOT/apex-services-bom/$service/target/$service-1.3.1.jar" ]] || { printf 'Missing test JAR for %s\n' "$service" >&2; exit 1; }
 done
 export VERIFY_DB_PASSWORD VERIFY_JWT VERIFY_CONFIG_KEY VERIFY_AES VERIFY_RSA_PRIVATE VERIFY_RSA_PUBLIC
@@ -177,7 +217,9 @@ if [[ -n ${config_dir:-} && -f "$config_dir/verify-keys.env" ]]; then
 fi
 
 install_cleanup
-"${compose[@]}" run --rm --no-deps -T browser timeout 90 node scripts/test/integration/browser-auth-smoke.mjs --launch-only
+if (( ! FULLSTACK )); then
+  "${compose[@]}" run --rm --no-deps -T browser timeout 90 node scripts/test/integration/browser-auth-smoke.mjs --launch-only
+fi
 "${compose[@]}" up -d mysql redis
 exec_in() { podman exec "${project}_${1}_1" "${@:2}"; }
 exec_in mysql awk '$2 == "/var/lib/mysql" && $3 == "tmpfs" {ok=1} END {exit !ok}' /proc/mounts
@@ -196,7 +238,7 @@ until sql 'SELECT 1' >/dev/null 2>&1; do
   sleep 3
 done
 [[ $(sql "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='apex_system'") == 0 ]]
-sql 'CREATE DATABASE apex_auth; CREATE DATABASE apex_office; CREATE DATABASE apex_workflow; CREATE DATABASE apex_file; CREATE DATABASE apex_integration; CREATE DATABASE apex_knowledge'
+sql 'CREATE DATABASE apex_auth; CREATE DATABASE apex_office; CREATE DATABASE apex_workflow; CREATE DATABASE apex_file; CREATE DATABASE apex_integration; CREATE DATABASE apex_knowledge; CREATE DATABASE apex_gateway'
 
 diagnose() {
   local container="${project}_${1}_1"
@@ -250,10 +292,17 @@ if [[ -n ${VERIFY_SSE_MARKER:-} ]]; then
 fi
 checks=('apex-gateway:远程 JWKS 合并完成' 'apex-system-service:JWKS 公钥快照已更新')
 if [[ -z ${VERIFY_SSE_MARKER:-} && ${VERIFY_BROWSER_MODE:-} != --system-reads && ${VERIFY_BROWSER_MODE:-} != --monitor-reads ]]; then
-  "${compose[@]}" up -d apex-office-service apex-workflow-service apex-file-service apex-integration-service apex-knowledge-service
+  extra=()
+  if (( FULLSTACK )); then extra+=(meilisearch apex-aggregation-service apex-job-service apex-masking-service); fi
+  "${compose[@]}" up -d apex-office-service apex-workflow-service apex-file-service apex-integration-service apex-knowledge-service "${extra[@]}"
   for target in apex-office-service:8084 apex-workflow-service:8093 apex-file-service:8085 apex-integration-service:8094 apex-knowledge-service:8100; do
     wait_port "${target%:*}" "${target#*:}"
   done
+  if (( FULLSTACK )); then
+    wait_port apex-aggregation-service 8098
+    wait_port apex-job-service 8095
+    wait_port apex-masking-service 8096
+  fi
   wait_port apex-integration-service 8097
   checks+=({apex-workflow-service,apex-file-service,apex-integration-service,apex-knowledge-service}':JWKS 公钥快照已更新')
 fi
@@ -379,7 +428,14 @@ WHERE tenant_id='default' AND (code LIKE 'integration:%' OR code LIKE 'iot:%'
   }
   printf 'Isolated auth-center domain permissions fixture confirmed (integration/iot/office/workflow/kb)\n'
 fi
-if [[ ${VERIFY_BROWSER_MODE:-} == --system-reads ]]; then
+if (( FULLSTACK )); then
+  podman exec -i "${project}_mysql_1" sh -ec 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot -h127.0.0.1' < "$FRONTEND_ROOT/scripts/test/integration/fullstack-permissions.sql" || {
+    printf 'Isolated fullstack permission fixture failed\n' >&2
+    exit 1
+  }
+  printf 'Isolated fullstack permission fixture confirmed (all current @RequirePermission codes)\n'
+fi
+if [[ ${VERIFY_BROWSER_MODE:-} == --system-reads || ${FULLSTACK:-0} == 1 ]]; then
   [[ $(sql "SELECT COUNT(*) FROM apex_system.sys_user s
 JOIN apex_system.sys_user_role ur ON ur.user_id=s.id AND ur.deleted=0
 JOIN apex_system.sys_role r ON r.id=ur.role_id AND r.deleted=0 AND r.status=1
@@ -455,9 +511,8 @@ if [[ -n ${VERIFY_AUTHORIZATION_CONFIG_DIR:-} ]]; then
 import re, sys
 path, reader_id, token = sys.argv[1], sys.argv[2], sys.argv[3]
 text = open(path).read()
-if f'authorization-reader-user-id: "{reader_id}"' not in text:
-    raise SystemExit(f'reader-user-id mismatch: file expects different reader than {reader_id}')
-text = re.sub(r'("default":\s*")eyJ[^"]+(")', lambda m: m.group(1) + token + m.group(2), text)
+text = re.sub(r'(authorization-reader-user-id:\s*")[^"]*(")', lambda m: m.group(1) + reader_id + m.group(2), text)
+text = re.sub(r'("default":\s*")[^"]+(")', lambda m: m.group(1) + token + m.group(2), text)
 open(path, 'w').write(text)
 PY
   say_reader_token "reader token issued inside this stack and written into authorization.yml (tenant default)"
@@ -554,6 +609,20 @@ except Exception as e:
     done
     say_reader_token "gateway recovered after protected-service restart"
   fi
+fi
+if (( FULLSTACK )); then
+  printf 'Running real-backend Playwright suite against http://127.0.0.1:%s\n' "$VERIFY_WEB_PORT"
+  fullstack_status=0
+  (
+    cd "$FRONTEND_ROOT"
+    NO_PROXY="127.0.0.1,localhost,${NO_PROXY:-}" no_proxy="127.0.0.1,localhost,${no_proxy:-}" \
+    REAL_BACKEND_E2E=1 \
+    REAL_E2E_BASE_URL="http://127.0.0.1:${VERIFY_WEB_PORT}" \
+    REAL_E2E_ADMIN_USERNAME=admin \
+    REAL_E2E_ADMIN_PASSWORD="$VERIFY_BROWSER_PASSWORD" \
+    npx playwright test --config playwright.real.config.ts
+  ) || fullstack_status=$?
+  exit "$fullstack_status"
 fi
 "${compose[@]}" up -d browser
 publish_status=0

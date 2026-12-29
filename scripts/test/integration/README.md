@@ -8,6 +8,10 @@
 | `podman-smoke.sh` | 检查前端容器内 Nginx 配置、网关 DNS、首页与 system 健康反代 | `bash scripts/test/integration/podman-smoke.sh` |
 | `podman-verify.sh` | 编排专属临时栈并运行真实 Chromium 业务冒烟 | `bash scripts/test/integration/podman-verify.sh` |
 | `podman-verify.sh --frontend-test` | 在同一隔离项目前置检查下运行单测、生产构建与模拟 Chromium E2E | `bash scripts/test/integration/podman-verify.sh --frontend-test` |
+| `podman-verify.sh --fullstack` | 启动完整隔离业务栈（含聚合、任务、脱敏、知识库与 Meilisearch），执行真实后端 Playwright 全量联调与逐页巡检 | `VERIFY_SKIP_BUILD=1 bash scripts/test/integration/podman-verify.sh --fullstack`（诊断可加 `VERIFY_KEEP_STACK=1`） |
+| `check-real-backend-coverage.mjs` | 校验 `e2e/real-backend/coverage-manifest.ts` 覆盖全部视图、API 模块与独立路由，并禁止打桩/自签 JWT | `npm run check:e2e:coverage` |
+| `report-real-backend.mjs` | 汇总 Playwright JSON 结果生成真实联调覆盖矩阵 | `node scripts/test/integration/report-real-backend.mjs` |
+| `fullstack-permissions.sql` | 全栈联调栈权限与办公收件人夹具（仅用于空库 tmpfs 隔离栈） | 由 `podman-verify.sh --fullstack` 自动执行 |
 | `browser-auth-smoke.mjs` | 用真实 Chromium 提交登录并核验身份、角色、权限及后端菜单渲染 | 在隔离 `podman-compose` 的 Playwright 服务中运行 `node scripts/test/integration/browser-auth-smoke.mjs` |
 | `browser-auth-smoke.mjs --business` | 扩展工作台聚合、通知 SSE 建连、站内信 WebSocket 心跳、真实刷新与字典读写 | 仅在可销毁的 `podman-compose` 临时库中运行 `node scripts/test/integration/browser-auth-smoke.mjs --business` |
 | `browser-auth-smoke.mjs --business --domains` | 另验工作流待办分页、连接器管理列表、图片 multipart 上传（线上 `fileName` 与页面 `objectName` 一致）及总览三个来源均 `UP` | 同一隔离项目内需启动工作流、文件、集成服务，并将测试文件存储目录挂载为 tmpfs |
@@ -24,7 +28,7 @@
 
 隔离栈使用 `podman-verify.yml`，不对宿主发布任何端口。需预先准备 Playwright 镜像对应的仓库依赖、Compose 中的本地镜像和后端 `1.3.1` JAR；`BACKEND_ROOT` 默认指向同级 `apex-scaffold`，默认前端镜像为 `localhost/apex-admin-web:latest`，`VERIFY_FRONTEND_IMAGE` 可覆盖该标签。JAR 复制到容器本地后由 JVM 加载。验证栈中的超时不修改正式编排；工作流、文件和集成使用认证中心 JWKS 的轮换密钥验签，不使用 OAuth2 元数据服务的单公钥覆盖。办公及集成管理的成功场景需要可信 HTTPS 授权中心、已确认的共享身份命名空间和同租户专用 reader；缺项时冒烟测试保留失败，不跳过。
 
-工作流定义管理和知识库管理也依赖授权中心。供部署方核对的配置前缀分别为 `office.security.authorization`、`integration.security.authorization`、`workflow.security.authorization`、`apex.knowledge.security.authorization`；各前缀下的 `base-url` 为 JVM 信任的 HTTPS 地址，`shared-user-namespace` 仅在部署方确认 `userId`、`tenantId` 同源后启用，`reader-tokens` 按精确租户 ID 注入专用读取凭据。授权中心须设置 `AUTH_CENTER_AUTHORIZATION_READER_USER_ID` 为有效的专用读取账号。凭据由安全配置渠道注入，不能用浏览器管理员凭据代替，不输出凭据或展开后的 Compose 配置。工作流待办通过不表示流程定义权限已通过。当前隔离编排未启动知识库 profile，因此不包含知识空间、文档摄取、检索和问答验收。
+工作流定义管理和知识库管理也依赖授权中心。供部署方核对的配置前缀分别为 `office.security.authorization`、`integration.security.authorization`、`workflow.security.authorization`、`apex.knowledge.security.authorization`；各前缀下的 `base-url` 为 JVM 信任的 HTTPS 地址，`shared-user-namespace` 仅在部署方确认 `userId`、`tenantId` 同源后启用，`reader-tokens` 按精确租户 ID 注入专用读取凭据。授权中心须设置 `AUTH_CENTER_AUTHORIZATION_READER_USER_ID` 为有效的专用读取账号。凭据由安全配置渠道注入，不能用浏览器管理员凭据代替，不输出凭据或展开后的 Compose 配置。工作流待办通过不表示流程定义权限已通过。基础冒烟模式不启动知识库 profile；`--fullstack` 模式启用 knowledge 与 Meilisearch，并包含知识空间、文档摄取、检索与问答接口验收（外部模型凭据缺失的问答场景显式标记 `BLOCKED`）。
 
 部署方可在安全渠道将非提交目录提供给验证主机，并通过 `VERIFY_AUTHORIZATION_CONFIG_DIR` 传入该目录路径。目录必须仅当前用户可访问（目录 `0700`、文件 `0600`），且仅包含 `authorization.yml` 与 `truststore.p12`；前端不读取文件内容，Compose 只读挂载目录到需要统一授权的 JVM 服务。`authorization.yml` 按 Spring Boot YAML 属性结构提供 `auth-center.authorization-reader-user-id` 以及各域 `*.security.authorization` 的 HTTPS `base-url`、经确认的 `shared-user-namespace: true` 和按真实 tenant ID 精确映射的 `reader-tokens`。PKCS#12 truststore 使用口令 `changeit`，只含部署方提供的授权中心 CA 链。不要把 reader token 写入仓库、命令参数、日志或报告。未设置该变量时不加载授权覆盖；材料不齐或权限过宽时脚本在启动前拒绝运行。
 

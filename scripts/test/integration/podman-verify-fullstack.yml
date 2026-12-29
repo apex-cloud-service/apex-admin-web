@@ -1,0 +1,6 @@
+# 隔离全栈联调覆盖：仅为前端容器发布宿主回环端口，供宿主 Playwright 访问；
+# 其余服务仍只在隔离栈网络内，不向宿主发布端口。
+services:
+  apex-admin-web:
+    ports:
+      - "127.0.0.1:${VERIFY_WEB_PORT:?set VERIFY_WEB_PORT}:80"

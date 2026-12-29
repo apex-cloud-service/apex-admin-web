@@ -36,6 +36,13 @@ PROXY_HOST="${AUTHORIZATION_PROXY_HOST:-apex-auth-tls}"
 PROXY_PORT="${AUTHORIZATION_PROXY_PORT:-8443}"
 OUT_DIR="${AUTHORIZATION_OUT_DIR:-$(mktemp -d "${TMPDIR:-/tmp}/apex-authorization.XXXXXX")}"
 TLS_DIR="${AUTHORIZATION_TLS_DIR:-$FRONTEND_ROOT/.runtime/authorization-tls}"
+MATERIALS_ONLY=0
+if [[ ${1:-} == '--materials-only' ]]; then
+  MATERIALS_ONLY=1
+elif [[ -n ${1:-} ]]; then
+  printf 'Usage: %s [--materials-only]\n' "$0" >&2
+  exit 2
+fi
 
 say() { printf '[authorization] %s\n' "$*"; }
 die() { printf '[authorization] 失败：%s\n' "$*" >&2; exit 1; }
@@ -100,6 +107,11 @@ keytool -list -keystore "$OUT_DIR/truststore.p12" -storepass changeit -storetype
 chmod 600 "$OUT_DIR/truststore.p12"
 
 # ---------- 3. 用 auth-service 真实登录取得 reader token ----------
+if (( MATERIALS_ONLY )); then
+  say '仅生成材料：跳过启动依赖服务，占位 token 由全栈编排在 auth 就绪后替换'
+  READER_TOKEN='placeholder-reader-token-replaced-by-fullstack'
+  READER_USER_ID='0'
+else
 say '启动依赖服务（mysql/redis/auth/system）以真实签发 reader token'
 "${COMPOSE[@]}" up -d mysql redis >/dev/null
 exec_in() { podman exec "${PROJECT}_${1}_1" "${@:2}"; }
@@ -145,6 +157,7 @@ READER_USER_ID=$(exec_in mysql env \
   MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot -h127.0.0.1 -Nse \
   "SELECT id FROM apex_auth.auth_user WHERE username=\"$READER_USERNAME\" AND tenant_id=\"$AUTHORIZATION_TENANT\" AND status=1 AND deleted=0 LIMIT 1"' 2>/dev/null || true)
 [[ -n ${READER_USER_ID:-} ]] || die "未找到可用 reader 账号：$READER_USERNAME / $TENANT"
+fi
 
 # ---------- 4. authorization.yml ----------
 # 显式设置 timeout：*PermissionProperties 的默认值是 3s，单机多 JVM 联调时余量偏小，
@@ -217,6 +230,10 @@ entries=$(find "$OUT_DIR" -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')
 
 say "完成"
 printf '\n材料目录：%s\nTLS 证书：%s\n\n' "$OUT_DIR" "$TLS_DIR"
-printf '下一步（同一条命令内复用该目录）：\n'
-printf '  VERIFY_AUTHORIZATION_CONFIG_DIR=%s VERIFY_BROWSER_MODE=--integration-reads \\\n' "$OUT_DIR"
-printf '    bash scripts/test/integration/podman-verify.sh\n'
+if (( MATERIALS_ONLY )); then
+  printf '仅材料模式完成，占位 token 由调用方在认证服务就绪后替换并重载受保护服务。\n'
+else
+  printf '下一步（同一条命令内复用该目录）：\n'
+  printf '  VERIFY_AUTHORIZATION_CONFIG_DIR=%s VERIFY_BROWSER_MODE=--integration-reads \\\n' "$OUT_DIR"
+  printf '    bash scripts/test/integration/podman-verify.sh\n'
+fi
