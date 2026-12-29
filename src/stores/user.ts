@@ -144,12 +144,12 @@ export const useUserStore = defineStore('user', () => {
    * @returns 本地令牌、身份、权限及初始化标记清理完成
    */
   async function logout(): Promise<void> {
+    const currentToken = token.value || getToken()
+    clearLocal()
     try {
-      await logoutApi()
+      await logoutApi(currentToken || undefined)
     } catch {
       // 服务端登出失败不阻塞本地清理
-    } finally {
-      clearLocal()
     }
   }
 

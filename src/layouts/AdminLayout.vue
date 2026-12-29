@@ -228,9 +228,10 @@ function handleCommand(command: string): void {
   }
   if (command === 'logout') {
     ElMessageBox.confirm('确认退出当前登录？', '提示', { type: 'warning' })
-      .then(async () => {
-        await userStore.logout()
-        router.push('/login')
+      .then(() => {
+        const loggingOut = userStore.logout()
+        void router.replace('/login')
+        void loggingOut.catch(() => undefined)
       })
       .catch(() => {
         // 取消确认或退出流程异常均在此静默结束

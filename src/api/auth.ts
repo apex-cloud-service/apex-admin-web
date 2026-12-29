@@ -74,8 +74,12 @@ export function verifyMfaChallenge(challengeToken: string, code: string): Promis
 /**
  * 退出登录（服务端失效 Token，需携带登录态）。
  */
-export function logout(): Promise<void> {
-  return post<void>('/api/v1/auth/logout')
+export function logout(token?: string): Promise<void> {
+  return post<void>(
+    '/api/v1/auth/logout',
+    undefined,
+    token ? { headers: { Authorization: `Bearer ${token}` } } : undefined,
+  )
 }
 
 /**
