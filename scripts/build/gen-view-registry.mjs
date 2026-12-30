@@ -1,37 +1,33 @@
 #!/usr/bin/env node
 /**
- * VIEW_REGISTRY 一致性校验与生成建议（FE-034 W5）
+ * VIEW_REGISTRY 一致性校验与基线对比（FE-045 W4 调整）
  * ------------------------------------------------------------------
  * 用途
- *   `src/router/dynamic.ts` 的 VIEW_REGISTRY 把「后端菜单 component 字符串」映射到
- *   前端视图模块。新增页面时必须手工加一行，是「新增页面必改 4 处」的主要来源之一。
- *
- *   本脚本不改运行时行为，只做两件事：
- *     1. 校验 —— 注册表里的每一项是否指向真实存在的 .vue 文件；
- *                是否遗漏了应注册的页面（扫描 views 目录后与注册表求差集）；
- *     2. 建议 —— 以 --emit 输出可直接替换的注册表片段（供人工确认后粘贴）。
+ *   各业务域通过 `src/features/<domain>/routes.ts` 声明菜单 component → 视图懒加载映射，
+ *   `src/router/viewRegistry.ts` 聚合为只读 VIEW_REGISTRY。本脚本只做静态校验，不改变运行时：
+ *     0. 聚合注册表是否引用了全部业务域 routes.ts，且无重复键；
+ *     1. 注册表每一项是否指向真实存在的 .vue 文件；
+ *     2. views 目录是否遗漏应注册页面（allowlist 兜底，--strict 失败）；
+ *     3. 注册表 key → 视图路径是否与 `config/view-registry.baseline.json` 逐项等价；
+ *     4. 以 --emit 输出可直接粘贴的注册表片段（供人工确认后使用）。
  *
  * fail-closed
- *   未在 allowlist 中的「未注册页面」默认告警，--strict 时失败；
- *   注册表指向不存在文件一律失败（无论是否 strict），因为运行时会导致菜单 404。
- *
- * 已知边界
- *   · 只扫描 `src/views/**` 的 .vue，`components/`、`layouts/` 不参与；
- *   · 后端 menu component 的命名约定（`<域>/<页>/index` 或 `<域>/<页>`）由脚本推断，
- *     与实际后端种子不一致时需人工在 ALLOWLIST 登记；
- *   · 「已注册但后端不使用」无法由本仓判定，须对照后端菜单数据。
+ *   · routes.ts 指向不存在视图、重复键、聚合遗漏、基线漂移一律失败；
+ *   · 未注册页面在 --strict 时失败，非 strict 仅告警。
  *
  * 用法
- *   node scripts/build/gen-view-registry.mjs             # 校验并输出明细
- *   node scripts/build/gen-view-registry.mjs --strict    # 有未注册页则 exit 1
- *   node scripts/build/gen-view-registry.mjs --emit      # 输出注册表片段
+ *   node scripts/build/gen-view-registry.mjs
+ *   node scripts/build/gen-view-registry.mjs --strict
+ *   node scripts/build/gen-view-registry.mjs --emit
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')
-const DYNAMIC = join(ROOT, 'src/router/dynamic.ts')
+const FEATURES = join(ROOT, 'src/features')
+const AGGREGATOR = join(ROOT, 'src/router/viewRegistry.ts')
+const BASELINE = join(ROOT, 'config/view-registry.baseline.json')
 const VIEWS = join(ROOT, 'src/views')
 
 const args = process.argv.slice(2)
@@ -71,19 +67,23 @@ const ALLOWLIST = new Set([
   'lowcode/render',
 ])
 
-/** 从 dynamic.ts 解析现有注册表的 key → 视图相对路径 */
-function parseRegistry() {
-  const text = readFileSync(DYNAMIC, 'utf8')
-  const start = text.indexOf('const VIEW_REGISTRY')
-  const end = text.indexOf('\n}', start)
-  const block = text.slice(start, end)
-  const entries = []
-  const re = /'([^']+)':\s*\(\)\s*=>\s*import\('@\/views\/([^']+?)\.vue'\)/g
-  let m
-  while ((m = re.exec(block)) !== null) {
-    entries.push({ key: m[1], view: m[2] })
+/** 收集业务域 routes.ts 文件，返回 { domain, entries } */
+function parseDomainRoutes() {
+  const domains = []
+  if (!existsSync(FEATURES)) return domains
+  for (const domain of readdirSync(FEATURES).sort()) {
+    const routesFile = join(FEATURES, domain, 'routes.ts')
+    if (!existsSync(routesFile)) continue
+    const text = readFileSync(routesFile, 'utf8')
+    const entries = []
+    const re = /'([^']+)':\s*\(\)\s*=>\s*import\('@\/views\/([^']+?)\.vue'\)/g
+    let m
+    while ((m = re.exec(text)) !== null) {
+      entries.push({ key: m[1], view: m[2], domain })
+    }
+    domains.push({ domain, entries })
   }
-  return entries
+  return domains
 }
 
 /** 递归收集 src/views 下所有 .vue，返回相对 src/views 的路径（去扩展名） */
@@ -99,32 +99,55 @@ function collectViews(dir = VIEWS, acc = []) {
   return acc
 }
 
-/**
- * 由视图路径推断后端菜单 component 字符串。
- * 约定：`<域>/<页>/index` → `<域>/<页>/index`；`<域>/<页>.vue` → `<域>/<页>/index`。
- * 例：`integration/connector` → `integration/connector/index`
- *     `monitor/session`      → `monitor/session/index`
- */
+/** 由视图路径推断后端菜单 component 字符串 */
 function inferKey(viewPath) {
   return viewPath.endsWith('/index') ? viewPath : `${viewPath}/index`
 }
 
-const registry = parseRegistry()
+const domainRoutes = parseDomainRoutes()
+const registry = domainRoutes.flatMap((d) => d.entries)
 const registryViews = new Set(registry.map((e) => e.view))
 const registryKeys = new Set(registry.map((e) => e.key))
-
 const views = collectViews()
 let fail = 0
 
-console.log(`== 1. 注册表项指向真实文件（${registry.length} 项）==`)
+console.log('== 0. 聚合注册表与业务域 routes 一致性 ==')
+const routeDomains = new Set(domainRoutes.map((d) => d.domain))
+if (existsSync(AGGREGATOR)) {
+  const aggregatorText = readFileSync(AGGREGATOR, 'utf8')
+  const imported = new Set([...aggregatorText.matchAll(/from '@\/features\/([^/']+)\/routes'/g)].map((m) => m[1]))
+  for (const domain of routeDomains) {
+    if (!imported.has(domain)) {
+      console.error(`  [FAIL] viewRegistry.ts 未引用业务域 routes：${domain}`)
+      fail++
+    }
+  }
+  for (const domain of imported) {
+    if (!routeDomains.has(domain)) {
+      console.error(`  [FAIL] viewRegistry.ts 引用了不存在的 routes：${domain}`)
+      fail++
+    }
+  }
+} else {
+  console.error('  [FAIL] 缺少 src/router/viewRegistry.ts')
+  fail++
+}
+if (fail === 0) console.log(`  [OK]   ${routeDomains.size} 个业务域均已聚合`)
+
+console.log(`\n== 1. 注册表项指向真实文件（${registry.length} 项）==`)
+const seenKeys = new Map()
 for (const e of registry) {
-  const exists = views.includes(e.view)
-  if (!exists) {
+  if (seenKeys.has(e.key)) {
+    console.error(`  [FAIL] 重复注册键 ${e.key}：${seenKeys.get(e.key)} 与 ${e.domain}`)
+    fail++
+  }
+  seenKeys.set(e.key, e.domain)
+  if (!views.includes(e.view)) {
     console.error(`  [FAIL] ${e.key} → src/views/${e.view}.vue 不存在`)
     fail++
   }
 }
-if (fail === 0) console.log('  [OK]   全部指向存在的 .vue')
+if (fail === 0) console.log('  [OK]   全部指向存在的 .vue 且无重复键')
 
 console.log('\n== 2. views 目录中未注册的页面 ==')
 const unregistered = []
@@ -132,7 +155,6 @@ for (const v of views) {
   if (registryViews.has(v)) continue
   const key = inferKey(v)
   if (registryKeys.has(key)) continue
-  // allowlist 匹配：允许目录级前缀（如 office/console/components 下的文件）
   let allowed = false
   for (const a of ALLOWLIST) {
     if (v === a || v.startsWith(a + '/')) {
@@ -149,10 +171,33 @@ if (unregistered.length === 0) {
   for (const u of unregistered) {
     console.log(`  [WARN] src/views/${u.view}.vue 未注册（建议 key: '${u.suggestedKey}'）`)
   }
-  fail += unregistered.length
+  if (STRICT) fail += unregistered.length
 }
 
-console.log('\n== 3. 注册表 key 与视图路径命名一致性 ==')
+console.log('\n== 3. 注册表与基线逐项等价 ==')
+if (!existsSync(BASELINE)) {
+  console.error(`  [FAIL] 缺少基线文件 ${relative(ROOT, BASELINE)}`)
+  fail++
+} else {
+  const baseline = JSON.parse(readFileSync(BASELINE, 'utf8')).entries || {}
+  const actual = Object.fromEntries(registry.map((e) => [e.key, e.view]))
+  const drift = []
+  for (const [key, view] of Object.entries(baseline)) {
+    if (!(key in actual)) drift.push(`缺失键 ${key}`)
+    else if (actual[key] !== view) drift.push(`${key} 目标由 ${view} 变为 ${actual[key]}`)
+  }
+  for (const key of Object.keys(actual)) {
+    if (!(key in baseline)) drift.push(`新增未登记键 ${key} → ${actual[key]}`)
+  }
+  if (drift.length === 0) {
+    console.log(`  [OK]   ${Object.keys(baseline).length} 项与基线完全一致`)
+  } else {
+    for (const item of drift) console.error(`  [FAIL] ${item}`)
+    fail += drift.length
+  }
+}
+
+console.log('\n== 4. 注册表 key 与视图路径命名一致性 ==')
 let mismatch = 0
 for (const e of registry) {
   const expected = inferKey(e.view)
@@ -164,12 +209,16 @@ for (const e of registry) {
 if (mismatch === 0) console.log('  [OK]   命名一致')
 
 if (EMIT) {
-  console.log('\n== 生成片段（人工确认后替换 dynamic.ts 中的 VIEW_REGISTRY）==')
-  const merged = new Map()
-  for (const e of registry) merged.set(e.key, e.view)
-  for (const u of unregistered) merged.set(u.suggestedKey, u.view)
-  for (const [k, v] of [...merged.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
-    console.log(`  '${k}': () => import('@/views/${v}.vue'),`)
+  console.log('\n== 生成片段（人工确认后替换对应业务域 src/features/<domain>/routes.ts）==')
+  for (const domain of domainRoutes) {
+    const merged = new Map(domain.entries.map((e) => [e.key, e.view]))
+    for (const u of unregistered) {
+      if (u.view.startsWith(domain.domain + '/')) merged.set(u.suggestedKey, u.view)
+    }
+    console.log(`\n// ${domain.domain}`)
+    for (const [k, v] of [...merged.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+      console.log(`  '${k}': () => import('@/views/${v}.vue'),`)
+    }
   }
 }
 

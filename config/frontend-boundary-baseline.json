@@ -1,0 +1,6 @@
+{
+  "$comment": "前端平台/业务域依赖边界基线（FE-045 W4）。存量违规已由 2026-12-30 重构清零；新增违规由 scripts/governance/check-boundaries.mjs 阻断，确需调整须 architectural review 后显式登记。",
+  "schemaVersion": 1,
+  "baselineDate": "2026-12-30",
+  "violations": []
+}

@@ -110,6 +110,12 @@ jobs:
       - name: 校验路由注册表（VIEW_REGISTRY 与 views 目录一致）
         run: npm run check:registry
 
+      - name: 跨仓契约字段对拍
+        run: npm run check:contracts
+
+      - name: 平台/业务域依赖边界检查
+        run: npm run check:boundaries
+
       - name: 代码规范与注释检查（ESLint / Prettier / check-comments）
         run: |
           npm run lint

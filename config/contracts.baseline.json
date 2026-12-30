@@ -1,0 +1,131 @@
+{
+  "$comment": "跨仓核心契约字段对拍基线（FE-045 W1）。校验脚本 scripts/governance/check-contracts.mjs；只约束已声明契约，已有字段须归入 sharedFields，未迁移字段归入 backendOnly/frontendOnly。",
+  "schemaVersion": 1,
+  "baselineDate": "2026-12-30",
+  "contracts": [
+    {
+      "id": "auth.LoginResponse ↔ LoginResult",
+      "backendFile": "../apex-scaffold/apex-components-parent/apex-auth/src/main/java/com/apex/scaffold/auth/application/dto/LoginResponse.java",
+      "backendType": "LoginResponse",
+      "frontendFile": "src/types/index.ts",
+      "frontendType": "LoginResult",
+      "backendFields": [
+        "accessToken",
+        "accountId",
+        "challengeToken",
+        "expiresIn",
+        "mfaRequired",
+        "tenantId",
+        "tokenType",
+        "userId",
+        "username"
+      ],
+      "sharedFields": [
+        "accessToken",
+        "challengeToken",
+        "expiresIn",
+        "mfaRequired",
+        "tenantId",
+        "tokenType",
+        "userId",
+        "username"
+      ],
+      "backendOnly": ["accountId"],
+      "frontendOnly": [
+        "authTicket",
+        "authTicketExpiresIn",
+        "isNewUser",
+        "nextAction",
+        "openId",
+        "refreshToken",
+        "unionId",
+        "userInfo"
+      ]
+    },
+    {
+      "id": "system.PageResponse ↔ PageResponse",
+      "backendFile": "../apex-scaffold/apex-components-parent/apex-system/src/main/java/com/apex/scaffold/application/dto/PageResponse.java",
+      "backendType": "PageResponse",
+      "frontendFile": "src/types/common.ts",
+      "frontendType": "PageResponse",
+      "backendFields": ["list", "pages", "pageNum", "pageSize", "total"],
+      "sharedFields": ["list", "pages", "pageNum", "pageSize", "total"],
+      "backendOnly": [],
+      "frontendOnly": ["hasNext"]
+    },
+    {
+      "id": "system.MenuDTO ↔ MenuNode",
+      "backendFile": "../apex-scaffold/apex-components-parent/apex-system/src/main/java/com/apex/scaffold/application/dto/admin/MenuDTO.java",
+      "backendType": "MenuDTO",
+      "frontendFile": "src/types/index.ts",
+      "frontendType": "MenuNode",
+      "backendFields": [
+        "children",
+        "component",
+        "createTime",
+        "icon",
+        "id",
+        "menuName",
+        "menuType",
+        "parentId",
+        "path",
+        "perms",
+        "sort",
+        "status",
+        "visible"
+      ],
+      "sharedFields": [
+        "children",
+        "component",
+        "createTime",
+        "icon",
+        "id",
+        "menuName",
+        "menuType",
+        "parentId",
+        "path",
+        "perms",
+        "sort",
+        "status",
+        "visible"
+      ],
+      "backendOnly": [],
+      "frontendOnly": []
+    },
+    {
+      "id": "system.UserDTO ↔ UserIdentity",
+      "backendFile": "../apex-scaffold/apex-components-parent/apex-system/src/main/java/com/apex/scaffold/application/dto/UserDTO.java",
+      "backendType": "UserDTO",
+      "frontendFile": "src/types/index.ts",
+      "frontendType": "UserIdentity",
+      "backendFields": [
+        "avatarUrl",
+        "birthday",
+        "createTime",
+        "gender",
+        "id",
+        "lastLoginTime",
+        "nickName",
+        "openId",
+        "phone",
+        "status",
+        "unionId"
+      ],
+      "sharedFields": [
+        "avatarUrl",
+        "birthday",
+        "createTime",
+        "gender",
+        "id",
+        "lastLoginTime",
+        "nickName",
+        "openId",
+        "phone",
+        "status",
+        "unionId"
+      ],
+      "backendOnly": [],
+      "frontendOnly": ["nickname", "permissions", "roles", "tenantId", "username"]
+    }
+  ]
+}

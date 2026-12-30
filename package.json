@@ -18,6 +18,8 @@
     "test:stress": "node scripts/test/performance/stress-test.mjs",
     "check:comments": "node scripts/ci/quality/check-comments.mjs",
     "check:registry": "node scripts/build/gen-view-registry.mjs --strict",
+    "check:contracts": "node scripts/governance/check-contracts.mjs",
+    "check:boundaries": "node scripts/governance/check-boundaries.mjs",
     "verify:deploy": "bash scripts/test/verify/post-deploy-check.sh",
     "analyze": "vite build && open dist/stats.html",
     "generate:api": "openapi-generator-cli generate",
