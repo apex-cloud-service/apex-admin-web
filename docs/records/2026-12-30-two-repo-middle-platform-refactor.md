@@ -1,6 +1,6 @@
 # 2026-12-30 双仓中台化零风险重构前端执行记录（FE-045）
 
-> 状态：**R5 复验 APPROVE_WITH_NITS（必须修 0），待提交与 R0 集成**（业主 2026-12-30 已确认方案；尚未提交、尚未推送）
+> 状态：**已完成 R0 集成（`dev`，未推送）**：独立 R5 复验 `APPROVE_WITH_NITS`（必须修 0）；集成提交 `e9b545e`（平台内核）、`74e4fbb`（业务域路由注册表）、`480d1f9`（脚本/CI/基线）、`09b7db5`（E2E 配置头注释）、`612c524`（计划/记录/台账），收尾文档随本次提交。
 > 规范正文唯一归属后端仓：`apex-scaffold/docs/specs/2026-12-30-two-repo-middle-platform-refactor.md`
 > 后端执行记录：`apex-scaffold/docs/records/2026-12-30-two-repo-middle-platform-refactor.md`（BE-124）
 

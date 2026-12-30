@@ -10,7 +10,7 @@
 
 | 日期 | 主题 | 状态 | 文件 |
 | --- | --- | --- | --- |
-| 2026-12-30 | 双仓中台化零风险重构前端执行清单（平台内核、路由注册表聚合与边界门禁） | 待复核（W0–W4/W6 已完成，W5 未触发；规范正文在后端仓） | [2026-12-30-two-repo-middle-platform-refactor-frontend-execution-plan.md](./2026-12-30-two-repo-middle-platform-refactor-frontend-execution-plan.md) |
+| 2026-12-30 | 双仓中台化零风险重构前端执行清单（平台内核、路由注册表聚合与边界门禁） | 已完成（W0–W4/W6 已落地、R5 复验通过、R0 已集成到 `dev`，W5 未触发；规范正文在后端仓） | [2026-12-30-two-repo-middle-platform-refactor-frontend-execution-plan.md](./2026-12-30-two-repo-middle-platform-refactor-frontend-execution-plan.md) |
 | 2026-12-14 | 中台架构与模板化重构分波次计划（W0–W6，含 W0 引擎门槛与 ADR-002 裁决） | 已执行完成（2026-12-16） | [2026-12-14-middle-platform-ddd-template-plan.md](./2026-12-14-middle-platform-ddd-template-plan.md) |
 | 2026-11-29 | FE-034 前端模板化（schema+渲染器）与类型/权限/路由收敛分波次计划 | **部分实施**（W1/W2/W5 已落地；W3/W4/W6 未执行） | [2026-11-29-frontend-template-driven-architecture.md](./2026-11-29-frontend-template-driven-architecture.md) |
 | 2026-11-28 | 全仓文档/脚本/配置目录重组 + 图表全量重制 + 代码对照评审（FE-033） | 已完成（提交 `a79e202` 三支同指） | [2026-11-28-docs-reorg-and-diagram-rebuild-plan.md](./2026-11-28-docs-reorg-and-diagram-rebuild-plan.md) |

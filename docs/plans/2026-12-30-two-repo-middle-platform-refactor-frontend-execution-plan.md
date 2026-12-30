@@ -21,4 +21,4 @@
 
 ## 当前进展
 
-- 2026-12-30：W0–W4 与 W6 前端项已完成并自测通过（平台内核/契约/域路由注册表/边界与契约门禁/CI/记录台账），W5 未触发；独立 R5 首轮 `REQUEST_CHANGES` 的 4 项必须修整改后复验 `APPROVE_WITH_NITS`（必须修 0，nits 已处置）；详见 [执行记录](../records/2026-12-30-two-repo-middle-platform-refactor.md)。待提交与 R0 集成。
+- 2026-12-30：W0–W4 与 W6 前端项已完成并自测通过（平台内核/契约/域路由注册表/边界与契约门禁/CI/记录台账），W5 未触发；独立 R5 首轮 `REQUEST_CHANGES` 的 4 项必须修整改后复验 `APPROVE_WITH_NITS`（必须修 0，nits 已处置）；详见 [执行记录](../records/2026-12-30-two-repo-middle-platform-refactor.md)。R0 已按 `feat(platform)` / `feat(router)` / `chore(scripts)` / `chore(test)` / `docs(governance)` 分批集成到 `dev`（`e9b545e`、`74e4fbb`、`480d1f9`、`09b7db5`、`612c524`；收尾文档随本次提交），未推送远端。
