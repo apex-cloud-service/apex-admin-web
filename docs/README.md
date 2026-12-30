@@ -23,6 +23,8 @@
 - [验收方案](07-commercial/delivery/acceptance-plan.md) — 验收项、准出条件、不可复跑项处理
 - [交付交接清单](07-commercial/delivery/handover-checklist.md) — 交付前/中/后逐项核对与签署
 - [版本发布说明 1.3.0](07-commercial/delivery/release-notes-1.3.0.md) — 范围、变更、验证证据、已知限制、升级与产物校验
+- [2026-12-30 双仓中台化零风险重构前端执行记录（FE-045）](records/2026-12-30-two-repo-middle-platform-refactor.md) — W0–W4/W6 改动清单、110 文件/996 用例与门禁证据、未验证项与回滚（待独立复核）。
+- [2026-12-30 双仓中台化零风险重构前端执行清单（FE-045）](plans/2026-12-30-two-repo-middle-platform-refactor-frontend-execution-plan.md) — 平台内核/契约/业务域路由清单与边界门禁；规范正文唯一归属后端仓 `apex-scaffold/docs/specs/2026-12-30-two-repo-middle-platform-refactor.md`。
 - [2026-12-26 双仓「AI 项目目录规范 v2」统一重构（FE-043 / BE-122）](records/2026-12-26-ai-project-layout-reorg.md) — docs 一级目录收敛为 13 个、图表按类型分子目录并重命名（70/70 计数不变）、scripts 归并为 6 组、全仓与跨仓链接改写、门禁与附录 A 重钉同步
 - [FE-039 低代码可视化设计器与路由权限交付记录](records/2026-12-19-lowcode-visual-designer-delivery.md) — 可视化设计器、运行期 dataSource 适配器、403 权限与验证证据
 - [2026-12-19 低代码与交付规范评审](reviews/2026-12-19-delivery-and-lowcode-review.md) — 低代码能力与交付物现状评估及整改结论
