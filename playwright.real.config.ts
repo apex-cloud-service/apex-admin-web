@@ -1,3 +1,9 @@
+/**
+ * 真实后端全栈联调 Playwright 配置（e2e/real-backend）
+ * ------------------------------------------------------------------
+ * 由 `npm run test:e2e:real` 在隔离全栈栈上调用；单 worker 顺序执行，
+ * 目标地址经 `REAL_E2E_BASE_URL` 注入，报告与产物写入 `reports/e2e-real`。
+ */
 import { defineConfig, devices } from '@playwright/test'
 
 const baseURL = process.env.REAL_E2E_BASE_URL || 'http://127.0.0.1:5173'
