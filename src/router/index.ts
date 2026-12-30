@@ -10,10 +10,10 @@ import { logger } from '@/utils/logger'
 import { shallowReactive } from 'vue'
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { getToken } from '@/utils/auth'
-import { useUserStore } from '@/stores/user'
 import AdminLayout from '@/layouts/AdminLayout.vue'
-import { buildDynamicRoutes } from '@/router/dynamic'
-import { canAccessLowcodeRoute, canAccessRoute } from '@/router/permissionGuard'
+import { useUserStore } from '@/platform/kernel/session'
+import { canAccessLowcodeRoute, canAccessRoute } from '@/platform/kernel/permission'
+import { buildDynamicRoutes } from '@/platform/kernel/router'
 
 /** 静态路由（不参与权限控制） */
 export const staticRoutes: RouteRecordRaw[] = [

@@ -200,8 +200,8 @@ import {
   type PasswordRecoveryChannel,
 } from '@/api/password-recovery'
 import { buildAuthUrl } from '@/api/oauth2'
-import { useUserStore } from '@/stores/user'
-import { showError } from '@/utils/request'
+import { useUserStore } from '@/platform/kernel/session'
+import { showError } from '@/platform/kernel/request'
 
 const router = useRouter()
 const route = useRoute()

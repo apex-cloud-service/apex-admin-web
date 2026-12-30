@@ -6,7 +6,7 @@
  * 无权限时从 DOM 中移除元素。
  */
 import type { Directive, DirectiveBinding } from 'vue'
-import { usePermissionStore } from '@/stores/permission'
+import { usePermissionStore } from '@/platform/kernel/permission'
 
 /**
  * 指令挂载与更新时统一执行权限校验。
