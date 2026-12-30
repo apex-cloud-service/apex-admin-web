@@ -1,6 +1,6 @@
-# 01 · 前端现状（2026-12-29）
+# 01 · 前端现状（2026-12-30）
 
-> 采集：2026-12-29（末次代码提交 `de869e7`（12-26），末次提交 `736b9fb`（12-26，FE-043 目录规范 v2）；结构数字于 12-29 实测并复核），`package.json` + `src/` 实测 + `git log`。数字会漂移，结论比数字寿命长。
+> 采集：2026-12-30（末次提交 `18901d7`（12-30，FE-045 中台化重构与 R0 集成）；结构数字于 12-30 实测并复核），`package.json` + `src/` 实测 + `git log`。数字会漂移，结论比数字寿命长。
 
 ## 1. 技术与规模
 
@@ -12,9 +12,9 @@
 | 接口层 | `src/api` **41 个业务文件**（另有 32 个 `*.test.ts` 契约测试文件），无统一 `index.ts` |
 | 状态 | `src/stores` 4 个：`user` / `permission` / `app` / `office` |
 | 复用 | `src/composables` 7 个（`useCrud` / `useTableConfig` / `useFormDraft` / `useBreakpoint` / `useAgenda` 等）+ `src/components`（分页、全局搜索、空态、上传、`pro/SchemaPage.vue`） |
-| 测试 | 单元 **108 个**：`src/api/` 32 个 `*.test.ts` 契约测试文件（同名覆盖 31 个模块，`platform.test.ts` 跨模块触达 8 个模块）+ 76 个 `*.spec.ts`；另有 **13 个** Playwright E2E spec（`e2e/`，Chromium 全量 38 通过 + Firefox/WebKit 冒烟各 11 通过，其中 1 个真实后端 spec 需 `REAL_BACKEND_E2E=1` 才执行，已纳入 CI）；**2026-12-26 实测 988 用例全绿**（`npx vitest run`，含 ESLint/Prettier 门禁） |
-| 文档 | `docs/` 下 **150 个 Markdown**（文件合计 291）+ 图表资产 **48 对** `.mmd`/`.svg`（48 对现行 + `archive/diagrams` 另 22 对；FE-043 后 13 个一级目录，含 `diagrams/`、`07-commercial/delivery` 与治理六目录；图表按类型分子目录） |
-| 工作树 | 干净（2026-12-29 实测；12-24～12-26 FE-042/FE-043/BE-121 前端改动均已提交） |
+| 测试 | 单元 **110 个**：`src/api/` 32 个 `*.test.ts` 契约测试文件（同名覆盖 31 个模块，`platform.test.ts` 跨模块触达 8 个模块）+ 78 个 `*.spec.ts`（FE-045 新增平台内核与视图注册表快照 2 文件）；另有 **13 个** Playwright E2E spec（`e2e/`，Chromium 全量 38 通过 + Firefox/WebKit 冒烟各 11 通过，其中 1 个真实后端 spec 需 `REAL_BACKEND_E2E=1` 才执行，已纳入 CI）；**2026-12-30 实测 996 用例全绿**（`npx vitest run`，含 ESLint/Prettier 门禁） |
+| 文档 | `docs/` 下 **153 个 Markdown**（文件合计 **294**）+ 图表资产 **48 对** `.mmd`/`.svg`（48 对现行 + `archive/diagrams` 另 22 对；FE-043 后 13 个一级目录，含 `diagrams/`、`07-commercial/delivery` 与治理六目录；图表按类型分子目录） |
+| 工作树 | 干净（2026-12-30 实测；12-24～12-30 FE-042/FE-043/BE-121/FE-044/FE-045 前端改动均已提交） |
 
 ## 2. 启动与验证
 
@@ -77,8 +77,10 @@ npx vitest run         # 单次测试
 5. `utils/` 下的缓存、XSS、性能监控工具**不是全局生效**，是否执行要看调用点。
 6. Mock 仅 `import.meta.env.DEV` 动态加载，不得当生产数据源。
 
-## 6. 近期交付（2026-12-26）
+## 6. 近期交付（2026-12-30）
 
+- 12-30（**FE-045 双仓中台化零风险重构**）：`e9b545e` 收敛 `src/platform/kernel` 与 `src/platform/contracts`（会话/权限/请求/路由守卫统一入口，旧 `router/permissionGuard` 保留再导出）；`74e4fbb` 按 11 个业务域拆分 `src/features/*/routes.ts` 并由 `src/router/viewRegistry.ts` 等价聚合（61 项视图映射）；`480d1f9` 新增 `check:contracts`/`check:boundaries`/`check:registry` 脚本与基线并接入 CI；`09b7db5` 补齐 `playwright.real.config.ts` 头注释；`612c524`/`18901d7` 落盘执行计划、记录、R5 两轮复核（首轮 `REQUEST_CHANGES` 4 项整改、复验 `APPROVE_WITH_NITS` 必须修 0）与 R0 集成。前端既有 110 文件/996 用例、`vue-tsc`、`lint`、`format:check`、`check:comments`、`build` 全绿；`*.spec.ts` 76→**78**、`docs/` 文件 292→**294**（Markdown 151→**153**），views 仍 **77**，版本仍 1.3.0。
+- 12-29（**FE-044 全功能真实联调**）：`8d139f4` 新增真实后端隔离全栈联调套件与覆盖报告（`e2e/real-backend/` 13 个 spec、`playwright.real.config.ts`、`npm run test:e2e:real` 经 `scripts/test/integration/podman-verify.sh --fullstack`；默认 `playwright.config.ts` 以 `testIgnore: ['**/real-backend/**']` 排除，默认 E2E 仍 13 spec）；`1c64180` 补 `/profile` 隐藏路由并兼容历史菜单组件名与带前导斜杠组件路径；`15b8605` 登出先清理本地会话并兼容认证中心令牌；`c4970f5` 登记联调记录并同步项目文档。`docs/` Markdown 150→**151**（文件 291→**292**）。
 - 12-24～12-26（**FE-042 依赖安全 + 刷新令牌 Cookie 化 + BE-121 低代码整改 + FE-043 目录规范 v2**）：12-24 `a0ef3d8` 升级 axios/follow-redirects/source-map-js 修复生产依赖高危漏洞（high 3→0，echarts moderate 登记 R-17）；`c9706cf` refresh token 改由后端 `HttpOnly` Cookie 下发（移除 localStorage 读写、axios `withCredentials`、401 单飞刷新凭 Cookie 调用）、权限与路由守卫 fail-closed、通知 SSE/知识库问答 401 刷新一次后重放、nginx 增加 CSP/Referrer-Policy/Permissions-Policy 与入口 HTML `no-store`；`79075ad` 固定基础镜像 digest 并补齐前端 CI/release 门禁。12-26 `de869e7` BE-121 低代码平台整改：数据模型/应用模板/导入导出/发布历史、可视化流程设计器、无 eval 表达式求值、i18n、栅格响应式、批量发布/下线、字段拖拽、代理数据源调用、Long 主键字符串化；补 vitest/Playwright 用例与 `npm run test:e2e:real` gated 真实后端 E2E；`736b9fb` FE-043 docs 一级目录收敛为 13 个、图表按类型分子目录（48 对现行 + 22 对归档）、scripts 归并 6 组。单元测试 108 文件 / **988** 用例全绿（`reports/unit/test-results.json`），E2E 13 spec / Chromium 38 通过、Firefox/WebKit 冒烟各 11 通过；`src/views` 73→**77**、`docs/` Markdown 147→**150**（文件 287→**291**）；版本仍 1.3.0。
 
 - 12-24（**FE-042 生产依赖安全修复**）：`npm audit --omit=dev` 复跑发现真实生产依赖漏洞，锁定升级 axios 1.20.0→1.23.0、follow-redirects 1.16.0→1.16.3、source-map-js 1.2.1→1.3.0（`a0ef3d8`，仅 `package-lock.json`），生产依赖 high 3→0；echarts 5.6.0 moderate（GHSA-fgmj-fm8m-jvvx，修复需 6.1.0 跨主版本）登记 R-17；`npm ci`/build/lint/format/comments、90 文件 798 用例、三浏览器 E2E（33/11/11）全绿，记录 `docs/records/2026-12-24-fe042-dependency-security-remediation.md`。

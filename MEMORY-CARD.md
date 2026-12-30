@@ -1,7 +1,7 @@
 # 记忆卡 · apex-admin-web（管理后台前端）
 
 > **用法**：接手前端或需要改页面时先读本卡（约 3 分钟），细节按文末指针进入 `AGENTS.md` 与 `docs/`。
-> **基线**：2026-12-29 实测（`package.json` + 源码 + `git log`）· 版本 1.3.0 · `dev` 分支，末次提交 `736b9fb`（12-26，FE-043 目录规范 v2；末次代码提交 `de869e7` 12-26，BE-121 低代码整改前端与流程设计器）
+> **基线**：2026-12-30 实测（`package.json` + 源码 + `git log`）· 版本 1.3.0 · `dev` 分支，末次提交 `18901d7`（12-30，FE-045 中台化重构与 R0 集成；末次功能提交 `74e4fbb` 12-30，业务域路由注册表聚合）
 > **仓库基线**：默认工作分支 **`dev`**（长期分支 `master`/`dev`/`test`，`main` 已删除）· 远端 `origin` 见 `delivery-scope.md`（交付渠道提供）· 许可 **MIT**（`package.json` 已声明）
 > **权威优先级**：执行代码与类型定义 > `AGENTS.md`（附录 A 核对日 2026-11-13，差异见第 0.10 节勘误表）> `docs/` > 本卡。文档与实现冲突时以代码为准并回改文档。
 
@@ -30,7 +30,9 @@ Apex Scaffold 的管理后台（前后端分离独立工程），消费 `apex-sc
 ```text
 src/
 ├── api/          41 个按业务域拆分的类型化接口文件（无统一 index.ts）
-├── router/       index.ts 静态路由 + dynamic.ts 菜单转路由 + VIEW_REGISTRY
+├── platform/     kernel（会话/权限/请求/路由守卫统一入口）+ contracts（跨仓核心契约类型）
+├── features/     11 个业务域路由注册表（features/*/routes.ts）
+├── router/       index.ts 静态路由 + dynamic.ts 菜单转路由 + viewRegistry.ts 等价聚合
 ├── views/        77 个 .vue 页面/组件，16 个业务目录
 ├── stores/       user / permission / app / office
 ├── layouts/      AdminLayout（菜单、顶栏、面包屑、未读角标、权限码告警）
@@ -41,9 +43,9 @@ src/
 └── test/         Vitest 全局准备
 ```
 
-业务目录：`dashboard` `system` `monitor` `data` `office` `workflow` `integration` `iot` `knowledge` `lowcode` `oauth2` `profile` `public` `login` `demo` `error`。单元测试文件 **108 个**（32 个 `src/api/*.test.ts` 契约测试文件 + 76 个 `*.spec.ts` 单测，含 `components/pro/__tests__` 7 文件、迁移页等价性测试 9 页与 `useCrudPage`/`Pagination` 回归）；**2026-12-26 实测 988 用例全绿**（`reports/unit/test-results.json`）。另有 Playwright E2E **13 个 spec**（`npm run test:e2e`，Chromium 全量 38 通过 + Firefox 冒烟 `npm run test:e2e:firefox` + WebKit 冒烟 `npm run test:e2e:webkit` 各 11 通过；含 1 个 `REAL_BACKEND_E2E=1` gated 真实后端 spec）、CI（`.github/workflows/ci.yml`：治理 + 构建 + 规范检查 + 单测 + `e2e` 浏览器矩阵 job + 信息性依赖审计（`reports/audit` 作为 `frontend-dependency-audit` artifact 归档），ESLint/Prettier 门禁已接入）、Lighthouse（`test:perf`）与 autocannon 压测（`test:stress`）。
+业务目录：`dashboard` `system` `monitor` `data` `office` `workflow` `integration` `iot` `knowledge` `lowcode` `oauth2` `profile` `public` `login` `demo` `error`。单元测试文件 **110 个**（32 个 `src/api/*.test.ts` 契约测试文件 + 78 个 `*.spec.ts` 单测，含 `components/pro/__tests__` 7 文件、迁移页等价性测试 9 页与 `useCrudPage`/`Pagination` 回归，FE-045 新增平台内核与视图注册表快照 2 文件）；**2026-12-30 实测 996 用例全绿**（`npx vitest run`）。另有 Playwright E2E **13 个 spec**（`npm run test:e2e`，Chromium 全量 38 通过 + Firefox 冒烟 `npm run test:e2e:firefox` + WebKit 冒烟 `npm run test:e2e:webkit` 各 11 通过；含 1 个 `REAL_BACKEND_E2E=1` gated 真实后端 spec）、CI（`.github/workflows/ci.yml`：治理 + 构建 + 规范检查 + 单测 + `e2e` 浏览器矩阵 job + 信息性依赖审计（`reports/audit` 作为 `frontend-dependency-audit` artifact 归档），ESLint/Prettier 门禁已接入）、Lighthouse（`test:perf`）与 autocannon 压测（`test:stress`）。
 
-文档与图表：`docs/` 共 13 个一级目录（2026-12-26 FE-043 目录规范 v2 收敛后，含 `diagrams/`、`07-commercial/delivery`）；图表资产 **48 对 `.mmd`+`.svg`**（43 现行 + 5 历史证据，按类型分子目录），旧件 22 对在 `docs/archive/diagrams`（勿引用）；`docs/` 文件总数 291（md 150）。交付管理八件套 + 版本发布说明见 `docs/07-commercial/delivery`；脚本归并为 6 组，总索引 `scripts/README.md`。
+文档与图表：`docs/` 共 13 个一级目录（2026-12-26 FE-043 目录规范 v2 收敛后，含 `diagrams/`、`07-commercial/delivery`）；图表资产 **48 对 `.mmd`+`.svg`**（43 现行 + 5 历史证据，按类型分子目录），旧件 22 对在 `docs/archive/diagrams`（勿引用）；`docs/` 文件总数 **294**（md **153**）。交付管理八件套 + 版本发布说明见 `docs/07-commercial/delivery`；脚本归并为 6 组，总索引 `scripts/README.md`。
 
 ## 4. 契约前缀（后端改路径必查这里）
 
@@ -97,8 +99,10 @@ src/
 | 集成/IoT/在线会话/密码找回页 404 或返回 HTML | 代理须覆盖 `/integration/v1`、`/auth/v1\|v2`（带版本前缀，勿用裸 `/integration` 撞菜单路由）；`/oauth2/consent` 仅 POST 反代 |
 | 站内信模板编辑/删除 404 | 网关 office 路由须含 `/admin-api/v1/message-templates/**`（后端已修，环境需滚动新配置） |
 
-## 7. 当前状态（2026-12-29）
+## 7. 当前状态（2026-12-30）
 
+- 12-30（**FE-045 双仓中台化零风险重构**）：`e9b545e` 收敛 `src/platform/kernel` 与 `src/platform/contracts`（会话/权限/请求/路由守卫统一入口，旧 `router/permissionGuard` 保留再导出）；`74e4fbb` 按 11 个业务域拆分 `src/features/*/routes.ts` 并由 `src/router/viewRegistry.ts` 等价聚合（61 项视图映射）；`480d1f9` 新增 `check:contracts`/`check:boundaries`/`check:registry` 脚本与基线并接入 CI（契约三类字段集合互斥、`@JsonIgnore` 归位、边界 0 违规、注册表逐项等价）；`09b7db5` 补齐 `playwright.real.config.ts` 头注释；`612c524`/`18901d7` 落盘执行计划、记录、R5 两轮复核（首轮 `REQUEST_CHANGES` 4 项整改、复验 `APPROVE_WITH_NITS` 必须修 0）与 R0 集成。前端既有 110 文件/996 用例、`vue-tsc`、`lint`、`format:check`、`check:comments`、`build` 全绿；`*.spec.ts` 76→**78**、`docs/` 文件 292→**294**（Markdown 151→**153**），views 仍 **77**，版本仍 1.3.0。
+- 12-29（**FE-044 全功能真实联调**）：`8d139f4` 新增真实后端隔离全栈联调套件（`e2e/real-backend/` 13 个 spec、`playwright.real.config.ts`、`npm run test:e2e:real` 经 `scripts/test/integration/podman-verify.sh --fullstack` 驱动，隔离栈扩至聚合/任务/脱敏/知识库与 Meilisearch，新增覆盖清单校验、覆盖矩阵报告与 API 路由审计；默认 `playwright.config.ts` 以 `testIgnore: ['**/real-backend/**']` 排除该套件，默认 E2E 仍 13 spec 打桩）；`1c64180` 补 `/profile` 隐藏路由并兼容历史菜单组件名与带前导斜杠组件路径；`15b8605` 登出先清理本地会话并兼容认证中心令牌；`c4970f5` 登记联调记录并同步项目文档。`docs/` Markdown 150→**151**（文件 291→**292**）。
 - 12-24～12-26（**BE-118 前端配套 + BE-121 低代码整改 + FE-043 目录规范 v2**）：12-24 `a0ef3d8` FE-042 升级 axios/follow-redirects/source-map-js 修复生产依赖高危漏洞（high 3→0）、`c9706cf` refresh token 改由后端 `HttpOnly` Cookie 下发（移除 localStorage 读写、axios `withCredentials`、401 单飞刷新凭 Cookie）、权限与路由守卫 fail-closed、通知 SSE/知识库问答 401 刷新重放、nginx 安全头；`79075ad` 固定基础镜像 digest 并补齐前端 CI/release 门禁。12-26 `de869e7` BE-121 低代码平台整改：数据模型/应用模板/导入导出/发布历史、可视化流程设计器、无 eval 表达式求值、i18n、栅格响应式、代理数据源与 Long 主键字符串化，新增 `views/lowcode/data-model`、`views/lowcode/package`、`ReleaseHistoryDrawer.vue`、`views/workflow/designer` 四页（views 73→**77**），单测 108 文件/**988** 用例全绿、E2E 13 spec（Chromium 38 通过）、版本仍 1.3.0；`736b9fb` FE-043 docs 一级目录收敛为 13 个、图表按类型分子目录（48 对现行 + 22 对归档，SVG/MMD 各 70）、scripts 归并 6 组，`docs/` Markdown 147→**150**（文件 287→**291**）。
 
 - 12-24（**FE-041 巨型 SFC 拆分与 WebKit 浏览器矩阵**）：`schema.ts`（1103→508）拆出 `schemaParser.ts`；`monitor/dashboard/index.vue`（1217→547）拆出 `useDashboardCharts`/`dashboardFormat`/`dashboard.css`；`system/generator/index.vue`（1181→599）拆出管理/向导两个 composable；`system/auth/index.vue`（945→612）拆出 4 个页签 composable；`office/organization/index.vue`（904→517）拆出部门/员工/同步 composable 与 `orgFormat`；`FileUploadEnhanced.vue`（883→758）拆出压缩纯函数与外部样式；`playwright.config.ts` 增 `webkit` project、`package.json` 增 `test:e2e:webkit`，CI 增 `e2e` job（Chromium 全量 + Firefox/WebKit 冒烟，上传 `reports/e2e` artifact）；build/lint/format/comments/90 文件 798 用例与三浏览器矩阵全绿，记录 `docs/records/2026-12-24-fe041-split-large-components-and-browser-matrix.md`。
